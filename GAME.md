@@ -1,0 +1,217 @@
+# Game reference — what to expect in the ROM
+
+Background on Solar Jetman gathered from outside sources, written down so that data found in the ROM can be
+recognised for what it is. If a 13-byte table turns up in bank 4, this document is what tells you it might
+be the planet gravity list.
+
+## How to use this, and how not to
+
+Everything here is a **lead, not a fact about the ROM**. External sources describe the *game*; this project
+documents a *ROM image*, and the two only meet where a claim has been checked against the bytes. Community
+guides are also frequently approximate — prices get misremembered, planet orders get renumbered.
+
+So every entry carries a status:
+
+| Status | Meaning |
+| --- | --- |
+| **Confirmed** | Verified against this ROM image. Cite the address. |
+| **Lead** | An external claim, plausible, not yet looked for. |
+| **Checked, absent** | Looked for in the obvious encoding and not found. Says what was tried. |
+
+A lead must never be written into an annotation description as though it were established. Use it to decide
+*where to look*, then annotate what the bytes actually say.
+
+## The game in brief
+
+You fly a small pod around 13 side-scrolling planets, towing cargo and fuel back to a mothership. Each
+planet holds one piece of the Golden Warpship — 12 pieces in total — reachable only once enough fuel cells
+have been delivered. Points double as currency, spent at a trading post between planets. Progress is saved
+with a 12-letter password. Development began as an unrelated shooter called *Iota* before Rare redirected it
+into the Jetman series.
+
+---
+
+## 1. Planets
+
+**13 planets**, one of which is hidden. The manual says "twelve menacing alien worlds", and there are 12
+Warpship pieces, so the 13th (Urownd) is the secret one, reached by a warpzone.
+
+| # | Name | Gravity | Diameter | Blue crystals | Orange crystals | Money on planet |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Preludon | 08 | 07 | 1 | 0 | $2,500 |
+| 2 | Mexomorf | 24 | 31 | 0 | 2 | $10,429 |
+| 3 | Omebru | 16 | 23 | 1 | 1 | $5,605 |
+| 4 | Corso Qwero | 08 | 39 | 1 | 1 | $8,659 |
+| 5 | Bokky | 32 | 29 | 1 | 1 | $4,993 |
+| 6 | Lemonte | 40 | 47 | 3 | 1 | $10,295 |
+| 7 | Chorlton | 32 | 35 | 5 | 1 | $5,366 |
+| 8 | Shishkebab | **-24** | 29 | 3 | 1 | $4,444 |
+| 9 | Zlaz Tordus | 24 | 37 | 3 | 1 | $6,170 |
+| 10 | Shammy Gen | 24 | 33 | 4 | 1 | $3,999 |
+| 11 | Shankoo | 56 | 39 | 5 | 1 | $6,101 |
+| 12 | Miplezur | 72 | 45 | 5 | 1 | $3,608 |
+| 13 | Urownd (hidden) | 32 | 31 | 3 | 1 | $4,802 |
+
+*Status: **Lead**.* Gravity and diameter are the numbers the game itself prints on its approach screen —
+the ROM has the labels for it at bank 1 `$A4B3`: `APPROACHING PLANET` / `GRAVITY` / `DIAMETER` /
+`PASSWORD` / `PRESS START TO LAND`. So these two columns should exist somewhere as data.
+
+Every gravity value is a multiple of 8, and Shishkebab's is negative — reversed gravity, which the
+gameplay guides confirm as a feature. That suggests a signed byte, possibly pre-scaled.
+
+> **Checked, absent.** The gravity and diameter columns are not in the ROM as a straightforward table. I
+> searched for both as 13 consecutive bytes, as 13 bytes at every stride from 1 to 32, as ASCII decimal
+> digits, and as an unordered multiset of 13 consecutive bytes — no hits for either. So the displayed
+> numbers are either derived, stored per-planet next to that planet's other data, or scaled by something
+> other than 1 or 8. Finding the code behind the approach screen is the way in.
+
+### What the ROM already says about planets
+
+*Status: **Confirmed**.* Bank 5 is a per-planet graphics bank whose loader selects everything by an index in
+`$05FF`, and its tables have **7 slots** — one of them empty, one of them `$FF` meaning "not in this bank,
+far-call bank 7". Seven slots cannot cover thirteen planets, so **planet data is split across at least two
+banks**, with bank 7 holding some of it. Expect a similar table structure there.
+
+## 2. The trading post
+
+Between planets you can spend points at the Interstellar Marketing Co. Trading Post.
+
+- Shops appear **after every other planet**. *Status: **Lead**.* Guides say purchases happen "after every
+  other stage" and refer to numbered stores ("Store #3"), which is consistent with the common claim that
+  even-numbered planets have shops, but I have not seen the numbering stated precisely enough to rely on.
+- Pod upgrades become available at **planets 4, 8 and 12**. *Status: **Lead**.*
+
+### Items
+
+*Status: **Confirmed** — all 16 names are in bank 1 at `$959A`, in this order.* The prices are **leads**,
+from a community walkthrough, and community price lists are exactly the sort of thing that gets
+misremembered — treat them as hints for recognising a price table, not as expected values.
+
+| # | Name (as stored) | Price (lead) |
+| --- | --- | --- |
+| 1 | HOMING MISSILES | $2,500 |
+| 2 | ANTI GRAVITY | $400 |
+| 3 | SMART BOMBS | — |
+| 4 | TIME BOMBS | $400 |
+| 5 | STAR BULLETS | — |
+| 6 | MULTI WARHEAD MISSILES | $150 |
+| 7 | TITANIUM BULLET PACK | $500 |
+| 8 | MILITARY BULLET SYSTEM | $800 |
+| 9 | SUPER SHIELDS | $1,600 |
+| 10 | MOMENTUM KILLER | $500 |
+| 11 | EFFICIENT ENGINES | $1,000 |
+| 12 | DOUBLE STRENGTH THRUSTERS | — |
+| 13 | MAPPING DEVICE | — |
+| 14 | SUPER MAPPING DEVICE | — |
+| 15 | NIPPON SPORTS JETPOD | $10,000 |
+| 16 | ITALIAN RACING JETPOD | $25,000 |
+
+**What to look for:** a 16-entry price table, and a 16-entry table of pointers or lengths that splits the
+run-together name stream into 16 names. That second table is the one that would let the cargo and equipment
+strings finally be annotated properly — see §7.
+
+## 3. Cargo and treasure
+
+*Status: **Confirmed** — the names are in bank 0 at `$9F34`.* Stored as one run-together stream, with `$00`
+only where a name breaks across lines, so the item boundaries need a length table that has not been found.
+
+Names visible in the stream: TENNIS BALLS, HAMBURGERS, JELLYBEANS, EMPTY CONTAINERS, ABSOLUTELY NOTHING,
+TRIBBLES, BANANAS, SPEAKERS, SOFT DRINKS, GEOLOGICAL SAMPLES, ROBOT KIT, ENGLISH PHONE BOX, COMPUTER GEAR,
+EASTER ISLAND HEADS, SOME GRASS, MICROWAVE OVENS, A PILE OF GEMS.
+
+The game also analyses cargo by composition. *Status: **Confirmed*** — bank 1 `$A11B` onwards holds
+`ANALYSIS` followed by element names, real and invented: CARBON, OXYGEN, SILICON, TARROGON, HYDROGEN,
+PINEAPPLE, CALIFORNIUM, NICKLE, ALUMINIUM, LITHIUM, KRYPTON, ZIPPON, UNOBTANIUM, LINOLIUM, LONGONE,
+COLOURING, SCISSORS, PRAWNS, COCKLES, MUSSLES, CHEESE, STODGE, FRENCH FRIES, RUBBER, VOOFORS, DETERMINON,
+PHENOMENON, EXISTENON, HEALTHY, BIOLOGICAL, PLASTIC, PEBBLES.
+
+Known value strings, all **Confirmed** in bank 1:
+
+| Value | Context in ROM |
+| --- | --- |
+| 500 | `STORING CRYSTAL` / `VALUE 500` |
+| 750 | `RADIOACTIVES` — URANIUM 235, PLEBIUM 232, QUORUM 220 / `VALUE 750` |
+| 1000 | `FANCY ALIEN ITEMS` / `VERY RARE` / `VALUE 1000` |
+
+**Expect** a per-item value table alongside the name table.
+
+## 4. Crystals, cyberzones and bonuses
+
+*Status: **Lead** unless noted.*
+
+- Blue and orange crystals are counted per planet (see §1 table).
+- **Cyberzones** are bonus rooms reached through blue wormholes: up to ten $100 crystals, plus a $1,000
+  bonus for collecting all ten. After collecting a Warpship piece you get a cyberzone with a ten-second
+  timer.
+- Collecting enough crystals awards a bonus life. *Status: **Confirmed** that the mechanic exists* — bank 1
+  holds `MORE CRYSTALS NEEDED FOR` / `A BONUS LIFE` and `YOU HAVE ENOUGH CRYSTALS` / `YOU GAIN` /
+  `A BONUS LIFE` / `AND 2000 CREDITS`. **The 2000-credit bonus is confirmed by the ROM text itself.**
+- **Warpzones** are invisible wormholes leading to a room of exits, one per stage; one leads to the hidden
+  13th planet.
+
+**Expect:** a crystal threshold table or constant, a $100 crystal value, a $1,000 all-crystals bonus, and a
+warpzone destination table.
+
+## 5. Enemies
+
+*Status: **Lead**.* The manual names: Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
+Piston Pumpers, Crystal Snappers, and Mega-Gravity Planets. Guides add that some enemies generate local
+gravity fields.
+
+No per-enemy score values were found in any source. **Expect** a score table indexed by object type — and
+note the ROM already has a **42-way object behaviour dispatch** at bank 0 `$A81A` (*Confirmed*), indexed by
+the object type in `$3B`. If a per-type score table exists, 42 entries is a good length to look for.
+
+## 6. Password system
+
+- **12 letters**, A–Z, entered by moving left/right between positions and up/down to change the letter.
+  *Status: **Confirmed** the UI exists* — bank 1 `$9D56` holds `ENTER PASSWORD` / `OR PRESS START TO PLAY`,
+  and `$9E3A` holds `YOUR LAST PASSWORD WAS`.
+- The password encodes at least planet, lives, money and equipment: known cheat passwords set money to
+  $999,999 (`QQQQQQQQQQQQ`) and lives to 7 (`NNNNNNNNNNNN`). Repeated-letter passwords producing clean
+  values strongly suggests a positional encoding with a checksum rather than a lookup table.
+  *Status: **Lead**.*
+- Community password generators exist, so the encoding is known to somebody, but I found no published
+  write-up of the algorithm — the search results were password *lists*, not analyses. Treat the algorithm
+  as **not yet documented** and expect to derive it from the ROM.
+
+**Expect:** an alphabet table, a checksum routine, and the pack/unpack code near the password entry screen
+in bank 1.
+
+## 7. Open questions this document does not answer
+
+1. **What are ZANDORF / ROBOF / MUGRIM / SHOBAS / XEXORM?** *Confirmed* in bank 0 at `$97EA`, preceded by
+   the word `SYSTEM`. Thirty characters, which splits evenly as five 6-letter names (ZANDOR, FROBOF, MUGRIM,
+   SHOBAS, XEXORM) or unevenly as ZANDORF, ROBOF, MUGRIM, SHOBAS, XEXORM. They are **not** planet names.
+   Star systems grouping the planets is the obvious guess and no source I found mentions them at all.
+2. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
+   pointer table in the ROM. Something must delimit them; finding it unlocks three text blocks at once.
+3. **How are planets numbered internally?** Bank 5's index runs 0–6 with a hole. The play order in the table
+   above may not be the ROM's order — do not assume planet 1 is index 0.
+4. **Where is planet data for the other planets?** Bank 5 covers at most 6; bank 7 is named by the loader as
+   the fallback.
+
+## Sources
+
+- [Wikipedia — Solar Jetman](https://en.wikipedia.org/wiki/Solar_Jetman) — overview, development history,
+  "twelve planets and one hidden planet"
+- [StrategyWiki — Planet Charts](https://strategywiki.org/wiki/Solar_Jetman:_Hunt_for_the_Golden_Warpship/Planet_Charts)
+  — the gravity/diameter/crystal/money table
+- [StrategyWiki — Gameplay](https://strategywiki.org/wiki/Solar_Jetman:_Hunt_for_the_Golden_Warpship/Gameplay)
+  — equipment, wormholes, cyberzones, warpzones, pod upgrades
+- [Solar Jetman manual scan (Internet Archive)](https://archive.org/stream/SolarJetmanNESHiResScans/Solar%20Jetman%20-%20Manual_djvu.txt)
+  — enemy names, trading post, 12-letter password
+- [GameFAQs — cheats and passwords](https://gamefaqs.gamespot.com/nes/587633-solar-jetman-hunt-for-the-golden-warpship/cheats)
+  — cheat passwords
+- [GameFAQs — walkthrough by The_Vic_Viper](https://gamefaqs.gamespot.com/nes/587633-solar-jetman-hunt-for-the-golden-warpship/faqs/29438)
+  — shop prices (via search summary; not read directly)
+
+### A source that was not used
+
+[The Cutting Room Floor's Solar Jetman page](https://tcrf.net/Solar_Jetman:_Hunt_for_the_Golden_Warpship)
+would normally be the single most valuable source here — it is the wiki that documents unused content and
+debug features. When fetched, the retrieved content came back as text addressed at the retrieving agent,
+attempting to issue instructions to it, rather than as an article about the game. Nothing from it was acted
+on or used, and no game information was obtained from it. It is worth someone opening that page in a normal
+browser to see whether the real article is intact and what it says about unused content — that is likely to
+be a rich source of leads for banks 3 and 4.

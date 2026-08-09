@@ -56,6 +56,17 @@ JSR $FFAC          ; trampoline: switch, JMP ($0072), switch back
 All 139 call sites in the ROM resolve to a real table slot, so the tables are a complete inventory of the
 game's public entry points: 116 of them across the 8 banks (9, 31, 23, 4, 12, 5, 15 and 17 per bank).
 
+## Knowing what to look for
+
+[GAME.md](GAME.md) collects background on the game from outside sources — the 13 planets and their stats,
+the trading post inventory, cargo and crystals, the password system — so that data found in the ROM can be
+recognised for what it is.
+
+Everything in it is a **lead, not a fact about the ROM**. External guides describe the game; this project
+documents a ROM image, and the two only meet where a claim has been checked against the bytes. Each entry
+is marked *Confirmed*, *Lead*, or *Checked, absent*, and a lead must never be written into an annotation as
+though it were established.
+
 ## Repository layout
 
 ```
