@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 7841,
-    "undocumented": 254319,
-    "fraction": 0.029909
+    "documented": 45577,
+    "undocumented": 216583,
+    "fraction": 0.173852
   },
   "symbols": [
     {
@@ -355,6 +355,1761 @@
       "end": 44
     },
     {
+      "id": "bank0.code_801C",
+      "offset": 44,
+      "size": 1060,
+      "kind": "code",
+      "name": "Bank 0 code at $801C",
+      "bank": 0,
+      "cpu_addr": 32796,
+      "sha1": "5b2afa00026f99277490b777c13661bbc8e4885a",
+      "description": "1060 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 1104,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_8445",
+      "offset": 1109,
+      "size": 7,
+      "kind": "code",
+      "name": "Bank 0 code at $8445",
+      "bank": 0,
+      "cpu_addr": 33861,
+      "sha1": "8ac7c6ce5db5a455c1f25774a81df6bce3971be6",
+      "description": "7 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 1116,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_8452",
+      "offset": 1122,
+      "size": 296,
+      "kind": "code",
+      "name": "Bank 0 code at $8452",
+      "bank": 0,
+      "cpu_addr": 33874,
+      "sha1": "33f09d79d72e3b5c1bec446324d0399965ed9862",
+      "description": "296 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 1418,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_867D",
+      "offset": 1677,
+      "size": 604,
+      "kind": "code",
+      "name": "Bank 0 code at $867D",
+      "bank": 0,
+      "cpu_addr": 34429,
+      "sha1": "354398fd0bbb7264e3b3fb35ffe3abcc2f41e92a",
+      "description": "604 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 2281,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_89A2",
+      "offset": 2482,
+      "size": 343,
+      "kind": "code",
+      "name": "Bank 0 code at $89A2",
+      "bank": 0,
+      "cpu_addr": 35234,
+      "sha1": "3c16d3afe8fb7adbc3a1182682cad0219eea3577",
+      "description": "343 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 2825,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9003",
+      "offset": 4115,
+      "size": 325,
+      "kind": "code",
+      "name": "Bank 0 code at $9003",
+      "bank": 0,
+      "cpu_addr": 36867,
+      "sha1": "0070be9db537d4e6bf603b60afe41ce1404306fe",
+      "description": "325 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 4440,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9570",
+      "offset": 5504,
+      "size": 3,
+      "kind": "code",
+      "name": "Bank 0 code at $9570",
+      "bank": 0,
+      "cpu_addr": 38256,
+      "sha1": "ab9a28921b394a0b1526e38e89722dd2acb8b636",
+      "description": "3 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 5507,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_95C6",
+      "offset": 5590,
+      "size": 43,
+      "kind": "code",
+      "name": "Bank 0 code at $95C6",
+      "bank": 0,
+      "cpu_addr": 38342,
+      "sha1": "d5da01132e4f0088a5938ba2e7b5ec73f64f1aba",
+      "description": "43 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 5633,
+      "fields": []
+    },
+    {
+      "id": "bank0.dispatch_95F0",
+      "offset": 5633,
+      "size": 13,
+      "kind": "pointer_table",
+      "name": "Jump table at $95F1 (bank 0)",
+      "bank": 0,
+      "cpu_addr": 38385,
+      "sha1": "68f8bc3dc587e9aa704d0c0593f41c9d0aa2c3e6",
+      "description": "Six handlers selected by the mode byte at $3F/$40, entered from $95EE. The table is indexed from 1, not 0: the code reads LDA $95F0,Y but $95F0 is the last byte of the JMP ($0010) instruction at $95EE, so slot 0 would read that byte and is never used. The table proper is $95F1-$95FD. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "93",
+          "description": "Low byte of $9A93.",
+          "file_offset": 5633,
+          "cpu_addr": 38385
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "9a",
+          "description": "High byte of $9A93.",
+          "file_offset": 5640,
+          "cpu_addr": 38392
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "78",
+          "description": "Low byte of $9D78.",
+          "file_offset": 5634,
+          "cpu_addr": 38386
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "9d",
+          "description": "High byte of $9D78.",
+          "file_offset": 5641,
+          "cpu_addr": 38393
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "f7",
+          "description": "Low byte of $9DF7.",
+          "file_offset": 5635,
+          "cpu_addr": 38387
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "9d",
+          "description": "High byte of $9DF7.",
+          "file_offset": 5642,
+          "cpu_addr": 38394
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "27",
+          "description": "Low byte of $9D27.",
+          "file_offset": 5636,
+          "cpu_addr": 38388
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "9d",
+          "description": "High byte of $9D27.",
+          "file_offset": 5643,
+          "cpu_addr": 38395
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "d0",
+          "description": "Low byte of $9DD0.",
+          "file_offset": 5637,
+          "cpu_addr": 38389
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "9d",
+          "description": "High byte of $9DD0.",
+          "file_offset": 5644,
+          "cpu_addr": 38396
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "Low byte of $AFDD.",
+          "file_offset": 5638,
+          "cpu_addr": 38390
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "af",
+          "description": "High byte of $AFDD.",
+          "file_offset": 5645,
+          "cpu_addr": 38397
+        }
+      ],
+      "end": 5646
+    },
+    {
+      "id": "bank0.code_95FF",
+      "offset": 5647,
+      "size": 128,
+      "kind": "code",
+      "name": "Bank 0 code at $95FF",
+      "bank": 0,
+      "cpu_addr": 38399,
+      "sha1": "6bfad222cbce429793a5194098b569eaaf8c0005",
+      "description": "128 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 5775,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_96E6",
+      "offset": 5878,
+      "size": 129,
+      "kind": "code",
+      "name": "Bank 0 code at $96E6",
+      "bank": 0,
+      "cpu_addr": 38630,
+      "sha1": "db6635b2128f923c11a7162565c193fcab526b81",
+      "description": "129 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 6007,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_980F",
+      "offset": 6175,
+      "size": 356,
+      "kind": "code",
+      "name": "Bank 0 code at $980F",
+      "bank": 0,
+      "cpu_addr": 38927,
+      "sha1": "f2faff287694dad38d4046b72a8778066d7b580f",
+      "description": "356 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 6531,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_997B",
+      "offset": 6539,
+      "size": 73,
+      "kind": "code",
+      "name": "Bank 0 code at $997B",
+      "bank": 0,
+      "cpu_addr": 39291,
+      "sha1": "af45d56c3ff8e43516b818328f6a92919c03042a",
+      "description": "73 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 6612,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9A26",
+      "offset": 6710,
+      "size": 916,
+      "kind": "code",
+      "name": "Bank 0 code at $9A26",
+      "bank": 0,
+      "cpu_addr": 39462,
+      "sha1": "40b0e684ccfb413ca4a38be5485ad434a75abdbf",
+      "description": "916 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 7626,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9DD0",
+      "offset": 7648,
+      "size": 203,
+      "kind": "code",
+      "name": "Bank 0 code at $9DD0",
+      "bank": 0,
+      "cpu_addr": 40400,
+      "sha1": "ff095940eff5cb2ffc2c7e932bb6d3a69230ad6b",
+      "description": "203 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 7851,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9EFE",
+      "offset": 7950,
+      "size": 20,
+      "kind": "code",
+      "name": "Bank 0 code at $9EFE",
+      "bank": 0,
+      "cpu_addr": 40702,
+      "sha1": "fc4593545260f3bbf2430dea67e681e0fddc5cd5",
+      "description": "20 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 7970,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_A11A",
+      "offset": 8490,
+      "size": 41,
+      "kind": "code",
+      "name": "Bank 0 code at $A11A",
+      "bank": 0,
+      "cpu_addr": 41242,
+      "sha1": "c843cabec186641a3069e4d25d6bfb4a0b1481c5",
+      "description": "41 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 8531,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_A5F0",
+      "offset": 9728,
+      "size": 55,
+      "kind": "code",
+      "name": "Bank 0 code at $A5F0",
+      "bank": 0,
+      "cpu_addr": 42480,
+      "sha1": "524ef8039d6f0008bb3649112862f23e72e2b0b2",
+      "description": "55 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 9783,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_A635",
+      "offset": 9797,
+      "size": 485,
+      "kind": "code",
+      "name": "Bank 0 code at $A635",
+      "bank": 0,
+      "cpu_addr": 42549,
+      "sha1": "8cb043d96b4ecabda41a0337a43c906ee40042da",
+      "description": "485 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 10282,
+      "fields": []
+    },
+    {
+      "id": "bank0.dispatch_A81A",
+      "offset": 10282,
+      "size": 84,
+      "kind": "pointer_table",
+      "name": "Jump table at $A81A (bank 0)",
+      "bank": 0,
+      "cpu_addr": 43034,
+      "sha1": "aaac9f02cf9d2e56cff80d5cbdcd064c5f8afd5c",
+      "description": "The 42-way object behaviour dispatch, indexed by the object type in $3B and entered from $A817. The largest jump table in the ROM. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "43",
+          "description": "Low byte of $A943.",
+          "file_offset": 10282,
+          "cpu_addr": 43034
+        },
+        {
+          "offset": 42,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A943.",
+          "file_offset": 10324,
+          "cpu_addr": 43076
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "59",
+          "description": "Low byte of $AA59.",
+          "file_offset": 10283,
+          "cpu_addr": 43035
+        },
+        {
+          "offset": 43,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA59.",
+          "file_offset": 10325,
+          "cpu_addr": 43077
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "d3",
+          "description": "Low byte of $A9D3.",
+          "file_offset": 10284,
+          "cpu_addr": 43036
+        },
+        {
+          "offset": 44,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A9D3.",
+          "file_offset": 10326,
+          "cpu_addr": 43078
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "76",
+          "description": "Low byte of $A976.",
+          "file_offset": 10285,
+          "cpu_addr": 43037
+        },
+        {
+          "offset": 45,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A976.",
+          "file_offset": 10327,
+          "cpu_addr": 43079
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "1e",
+          "description": "Low byte of $AA1E.",
+          "file_offset": 10286,
+          "cpu_addr": 43038
+        },
+        {
+          "offset": 46,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA1E.",
+          "file_offset": 10328,
+          "cpu_addr": 43080
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "1f",
+          "description": "Low byte of $AA1F.",
+          "file_offset": 10287,
+          "cpu_addr": 43039
+        },
+        {
+          "offset": 47,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA1F.",
+          "file_offset": 10329,
+          "cpu_addr": 43081
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "Low byte of $A9C3.",
+          "file_offset": 10288,
+          "cpu_addr": 43040
+        },
+        {
+          "offset": 48,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A9C3.",
+          "file_offset": 10330,
+          "cpu_addr": 43082
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7.lo",
+          "kind": "pointer",
+          "bytes": "1e",
+          "description": "Low byte of $AA1E.",
+          "file_offset": 10289,
+          "cpu_addr": 43041
+        },
+        {
+          "offset": 49,
+          "size": 1,
+          "name": "entry_7.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA1E.",
+          "file_offset": 10331,
+          "cpu_addr": 43083
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8.lo",
+          "kind": "pointer",
+          "bytes": "81",
+          "description": "Low byte of $AA81.",
+          "file_offset": 10290,
+          "cpu_addr": 43042
+        },
+        {
+          "offset": 50,
+          "size": 1,
+          "name": "entry_8.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA81.",
+          "file_offset": 10332,
+          "cpu_addr": 43084
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9.lo",
+          "kind": "pointer",
+          "bytes": "1e",
+          "description": "Low byte of $AA1E.",
+          "file_offset": 10291,
+          "cpu_addr": 43043
+        },
+        {
+          "offset": 51,
+          "size": 1,
+          "name": "entry_9.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA1E.",
+          "file_offset": 10333,
+          "cpu_addr": 43085
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_10.lo",
+          "kind": "pointer",
+          "bytes": "81",
+          "description": "Low byte of $AA81.",
+          "file_offset": 10292,
+          "cpu_addr": 43044
+        },
+        {
+          "offset": 52,
+          "size": 1,
+          "name": "entry_10.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA81.",
+          "file_offset": 10334,
+          "cpu_addr": 43086
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_11.lo",
+          "kind": "pointer",
+          "bytes": "50",
+          "description": "Low byte of $A950.",
+          "file_offset": 10293,
+          "cpu_addr": 43045
+        },
+        {
+          "offset": 53,
+          "size": 1,
+          "name": "entry_11.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A950.",
+          "file_offset": 10335,
+          "cpu_addr": 43087
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_12.lo",
+          "kind": "pointer",
+          "bytes": "d2",
+          "description": "Low byte of $A9D2.",
+          "file_offset": 10294,
+          "cpu_addr": 43046
+        },
+        {
+          "offset": 54,
+          "size": 1,
+          "name": "entry_12.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A9D2.",
+          "file_offset": 10336,
+          "cpu_addr": 43088
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_13.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10295,
+          "cpu_addr": 43047
+        },
+        {
+          "offset": 55,
+          "size": 1,
+          "name": "entry_13.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10337,
+          "cpu_addr": 43089
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_14.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10296,
+          "cpu_addr": 43048
+        },
+        {
+          "offset": 56,
+          "size": 1,
+          "name": "entry_14.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10338,
+          "cpu_addr": 43090
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_15.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10297,
+          "cpu_addr": 43049
+        },
+        {
+          "offset": 57,
+          "size": 1,
+          "name": "entry_15.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10339,
+          "cpu_addr": 43091
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_16.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10298,
+          "cpu_addr": 43050
+        },
+        {
+          "offset": 58,
+          "size": 1,
+          "name": "entry_16.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10340,
+          "cpu_addr": 43092
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_17.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10299,
+          "cpu_addr": 43051
+        },
+        {
+          "offset": 59,
+          "size": 1,
+          "name": "entry_17.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10341,
+          "cpu_addr": 43093
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_18.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10300,
+          "cpu_addr": 43052
+        },
+        {
+          "offset": 60,
+          "size": 1,
+          "name": "entry_18.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10342,
+          "cpu_addr": 43094
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_19.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10301,
+          "cpu_addr": 43053
+        },
+        {
+          "offset": 61,
+          "size": 1,
+          "name": "entry_19.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10343,
+          "cpu_addr": 43095
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_20.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10302,
+          "cpu_addr": 43054
+        },
+        {
+          "offset": 62,
+          "size": 1,
+          "name": "entry_20.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10344,
+          "cpu_addr": 43096
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "entry_21.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10303,
+          "cpu_addr": 43055
+        },
+        {
+          "offset": 63,
+          "size": 1,
+          "name": "entry_21.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10345,
+          "cpu_addr": 43097
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "entry_22.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10304,
+          "cpu_addr": 43056
+        },
+        {
+          "offset": 64,
+          "size": 1,
+          "name": "entry_22.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10346,
+          "cpu_addr": 43098
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "entry_23.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10305,
+          "cpu_addr": 43057
+        },
+        {
+          "offset": 65,
+          "size": 1,
+          "name": "entry_23.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10347,
+          "cpu_addr": 43099
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "entry_24.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10306,
+          "cpu_addr": 43058
+        },
+        {
+          "offset": 66,
+          "size": 1,
+          "name": "entry_24.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10348,
+          "cpu_addr": 43100
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "entry_25.lo",
+          "kind": "pointer",
+          "bytes": "41",
+          "description": "Low byte of $A941.",
+          "file_offset": 10307,
+          "cpu_addr": 43059
+        },
+        {
+          "offset": 67,
+          "size": 1,
+          "name": "entry_25.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A941.",
+          "file_offset": 10349,
+          "cpu_addr": 43101
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "entry_26.lo",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "Low byte of $AA99.",
+          "file_offset": 10308,
+          "cpu_addr": 43060
+        },
+        {
+          "offset": 68,
+          "size": 1,
+          "name": "entry_26.hi",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "High byte of $AA99.",
+          "file_offset": 10350,
+          "cpu_addr": 43102
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "entry_27.lo",
+          "kind": "pointer",
+          "bytes": "42",
+          "description": "Low byte of $A942.",
+          "file_offset": 10309,
+          "cpu_addr": 43061
+        },
+        {
+          "offset": 69,
+          "size": 1,
+          "name": "entry_27.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A942.",
+          "file_offset": 10351,
+          "cpu_addr": 43103
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "entry_28.lo",
+          "kind": "pointer",
+          "bytes": "42",
+          "description": "Low byte of $A942.",
+          "file_offset": 10310,
+          "cpu_addr": 43062
+        },
+        {
+          "offset": 70,
+          "size": 1,
+          "name": "entry_28.hi",
+          "kind": "pointer",
+          "bytes": "a9",
+          "description": "High byte of $A942.",
+          "file_offset": 10352,
+          "cpu_addr": 43104
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "entry_29.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10311,
+          "cpu_addr": 43063
+        },
+        {
+          "offset": 71,
+          "size": 1,
+          "name": "entry_29.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10353,
+          "cpu_addr": 43105
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "entry_30.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10312,
+          "cpu_addr": 43064
+        },
+        {
+          "offset": 72,
+          "size": 1,
+          "name": "entry_30.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10354,
+          "cpu_addr": 43106
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "entry_31.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10313,
+          "cpu_addr": 43065
+        },
+        {
+          "offset": 73,
+          "size": 1,
+          "name": "entry_31.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10355,
+          "cpu_addr": 43107
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "entry_32.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10314,
+          "cpu_addr": 43066
+        },
+        {
+          "offset": 74,
+          "size": 1,
+          "name": "entry_32.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10356,
+          "cpu_addr": 43108
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "entry_33.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10315,
+          "cpu_addr": 43067
+        },
+        {
+          "offset": 75,
+          "size": 1,
+          "name": "entry_33.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10357,
+          "cpu_addr": 43109
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "entry_34.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10316,
+          "cpu_addr": 43068
+        },
+        {
+          "offset": 76,
+          "size": 1,
+          "name": "entry_34.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10358,
+          "cpu_addr": 43110
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "entry_35.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10317,
+          "cpu_addr": 43069
+        },
+        {
+          "offset": 77,
+          "size": 1,
+          "name": "entry_35.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10359,
+          "cpu_addr": 43111
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "entry_36.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10318,
+          "cpu_addr": 43070
+        },
+        {
+          "offset": 78,
+          "size": 1,
+          "name": "entry_36.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10360,
+          "cpu_addr": 43112
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "entry_37.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10319,
+          "cpu_addr": 43071
+        },
+        {
+          "offset": 79,
+          "size": 1,
+          "name": "entry_37.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10361,
+          "cpu_addr": 43113
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "entry_38.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10320,
+          "cpu_addr": 43072
+        },
+        {
+          "offset": 80,
+          "size": 1,
+          "name": "entry_38.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10362,
+          "cpu_addr": 43114
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "entry_39.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10321,
+          "cpu_addr": 43073
+        },
+        {
+          "offset": 81,
+          "size": 1,
+          "name": "entry_39.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10363,
+          "cpu_addr": 43115
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "entry_40.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10322,
+          "cpu_addr": 43074
+        },
+        {
+          "offset": 82,
+          "size": 1,
+          "name": "entry_40.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10364,
+          "cpu_addr": 43116
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "entry_41.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $A8BD.",
+          "file_offset": 10323,
+          "cpu_addr": 43075
+        },
+        {
+          "offset": 83,
+          "size": 1,
+          "name": "entry_41.hi",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "High byte of $A8BD.",
+          "file_offset": 10365,
+          "cpu_addr": 43117
+        }
+      ],
+      "end": 10366
+    },
+    {
+      "id": "bank0.code_A8BD",
+      "offset": 10445,
+      "size": 250,
+      "kind": "code",
+      "name": "Bank 0 code at $A8BD",
+      "bank": 0,
+      "cpu_addr": 43197,
+      "sha1": "3adcc7192385294b7a9518db7c44266b8efc6dfe",
+      "description": "250 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 10695,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_A9C3",
+      "offset": 10707,
+      "size": 191,
+      "kind": "code",
+      "name": "Bank 0 code at $A9C3",
+      "bank": 0,
+      "cpu_addr": 43459,
+      "sha1": "d992bce710c5eef7c8fdef29b933524c02d770e7",
+      "description": "191 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 10898,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_AA92",
+      "offset": 10914,
+      "size": 261,
+      "kind": "code",
+      "name": "Bank 0 code at $AA92",
+      "bank": 0,
+      "cpu_addr": 43666,
+      "sha1": "0f82e7ae728ac7f4d0d2ea8d1ed39e47013ff2ce",
+      "description": "261 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 11175,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_AC04",
+      "offset": 11284,
+      "size": 638,
+      "kind": "code",
+      "name": "Bank 0 code at $AC04",
+      "bank": 0,
+      "cpu_addr": 44036,
+      "sha1": "8a9cd987e275d43ba067f1a9121839f8e073cc51",
+      "description": "638 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 11922,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_AFD3",
+      "offset": 12259,
+      "size": 227,
+      "kind": "code",
+      "name": "Bank 0 code at $AFD3",
+      "bank": 0,
+      "cpu_addr": 45011,
+      "sha1": "1825b24dcb1cefb1df36c83108fee0c4dfc173ce",
+      "description": "227 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 12486,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B28E",
+      "offset": 12958,
+      "size": 12,
+      "kind": "code",
+      "name": "Bank 0 code at $B28E",
+      "bank": 0,
+      "cpu_addr": 45710,
+      "sha1": "f3f2b1f5bd4769dcd0c798b0ee9864501c25148f",
+      "description": "12 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 12970,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B903",
+      "offset": 14611,
+      "size": 21,
+      "kind": "code",
+      "name": "Bank 0 code at $B903",
+      "bank": 0,
+      "cpu_addr": 47363,
+      "sha1": "88a1fbc8ea750132f626012182c478f6920e15b4",
+      "description": "21 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 14632,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B944",
+      "offset": 14676,
+      "size": 110,
+      "kind": "code",
+      "name": "Bank 0 code at $B944",
+      "bank": 0,
+      "cpu_addr": 47428,
+      "sha1": "649ef892aeb001eacbd088792c385f1ecd30ed13",
+      "description": "110 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 14786,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B9F5",
+      "offset": 14853,
+      "size": 46,
+      "kind": "code",
+      "name": "Bank 0 code at $B9F5",
+      "bank": 0,
+      "cpu_addr": 47605,
+      "sha1": "92861bf293431b2d874514bd2ab71b38bafd5b48",
+      "description": "46 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 14899,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BA50",
+      "offset": 14944,
+      "size": 76,
+      "kind": "code",
+      "name": "Bank 0 code at $BA50",
+      "bank": 0,
+      "cpu_addr": 47696,
+      "sha1": "4e240ce2e3d9bb3cd5728551dbcd0b82ec56b16a",
+      "description": "76 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15020,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BAC9",
+      "offset": 15065,
+      "size": 173,
+      "kind": "code",
+      "name": "Bank 0 code at $BAC9",
+      "bank": 0,
+      "cpu_addr": 47817,
+      "sha1": "56311b776ede3848a65ff8d806ac7b526d19e306",
+      "description": "173 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15238,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BB7F",
+      "offset": 15247,
+      "size": 69,
+      "kind": "code",
+      "name": "Bank 0 code at $BB7F",
+      "bank": 0,
+      "cpu_addr": 47999,
+      "sha1": "431ab86373f5fa2f48ce29dc573edbccc12fe18c",
+      "description": "69 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15316,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BBCD",
+      "offset": 15325,
+      "size": 91,
+      "kind": "code",
+      "name": "Bank 0 code at $BBCD",
+      "bank": 0,
+      "cpu_addr": 48077,
+      "sha1": "c6385db20f8084b434468ea48e3ea38f9659def2",
+      "description": "91 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15416,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BC36",
+      "offset": 15430,
+      "size": 12,
+      "kind": "code",
+      "name": "Bank 0 code at $BC36",
+      "bank": 0,
+      "cpu_addr": 48182,
+      "sha1": "24752aacda658ab017847b8d256f1f625cd0b0ad",
+      "description": "12 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15442,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BC4E",
+      "offset": 15454,
+      "size": 189,
+      "kind": "code",
+      "name": "Bank 0 code at $BC4E",
+      "bank": 0,
+      "cpu_addr": 48206,
+      "sha1": "646719cf4b3764482f9cb70e3d8957dc385a9233",
+      "description": "189 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15643,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BD15",
+      "offset": 15653,
+      "size": 190,
+      "kind": "code",
+      "name": "Bank 0 code at $BD15",
+      "bank": 0,
+      "cpu_addr": 48405,
+      "sha1": "f94239c309431229799daf9d78a6cfb078420030",
+      "description": "190 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15843,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BDDA",
+      "offset": 15850,
+      "size": 26,
+      "kind": "code",
+      "name": "Bank 0 code at $BDDA",
+      "bank": 0,
+      "cpu_addr": 48602,
+      "sha1": "cf5f7e83fc945b7bde4aacb6a7825630e44a0421",
+      "description": "26 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15876,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_CAF3",
+      "offset": 19203,
+      "size": 201,
+      "kind": "code",
+      "name": "Bank 0 code at $CAF3",
+      "bank": 0,
+      "cpu_addr": 51955,
+      "sha1": "f2117a8e6edf260b4f605139ff80eda07879cff8",
+      "description": "201 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 19404,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_CBC4",
+      "offset": 19412,
+      "size": 115,
+      "kind": "code",
+      "name": "Bank 0 code at $CBC4",
+      "bank": 0,
+      "cpu_addr": 52164,
+      "sha1": "eac3af6a4fc35d12aa4b7c39166b18149ec5135c",
+      "description": "115 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 19527,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_CF14",
+      "offset": 20260,
+      "size": 12,
+      "kind": "code",
+      "name": "Bank 0 code at $CF14",
+      "bank": 0,
+      "cpu_addr": 53012,
+      "sha1": "1035ba79368da567cdd4e9443a28d02210b10775",
+      "description": "12 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 20272,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D33C",
+      "offset": 21324,
+      "size": 38,
+      "kind": "code",
+      "name": "Bank 0 code at $D33C",
+      "bank": 0,
+      "cpu_addr": 54076,
+      "sha1": "533534f9f0de71eaabfe86f8211c25c4501becac",
+      "description": "38 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21362,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D383",
+      "offset": 21395,
+      "size": 24,
+      "kind": "code",
+      "name": "Bank 0 code at $D383",
+      "bank": 0,
+      "cpu_addr": 54147,
+      "sha1": "d68afb525669d65373f322e152d76577c099f1a1",
+      "description": "24 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21419,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D3A4",
+      "offset": 21428,
+      "size": 31,
+      "kind": "code",
+      "name": "Bank 0 code at $D3A4",
+      "bank": 0,
+      "cpu_addr": 54180,
+      "sha1": "4c64b719adecba27e73dab19420fe0b7e8e8a167",
+      "description": "31 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21459,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D3D2",
+      "offset": 21474,
+      "size": 60,
+      "kind": "code",
+      "name": "Bank 0 code at $D3D2",
+      "bank": 0,
+      "cpu_addr": 54226,
+      "sha1": "8eea9dbcc08e9bb1514578098193d890aa6e29a9",
+      "description": "60 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21534,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D427",
+      "offset": 21559,
+      "size": 35,
+      "kind": "code",
+      "name": "Bank 0 code at $D427",
+      "bank": 0,
+      "cpu_addr": 54311,
+      "sha1": "bb0897ced606289f80f9cb51e1a9665b9370a8aa",
+      "description": "35 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21594,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D451",
+      "offset": 21601,
+      "size": 220,
+      "kind": "code",
+      "name": "Bank 0 code at $D451",
+      "bank": 0,
+      "cpu_addr": 54353,
+      "sha1": "64901f849233f0d22572c7072b577a9d425667d0",
+      "description": "220 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21821,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D5BB",
+      "offset": 21963,
+      "size": 76,
+      "kind": "code",
+      "name": "Bank 0 code at $D5BB",
+      "bank": 0,
+      "cpu_addr": 54715,
+      "sha1": "ac9a22cc754aa85e02d4dae72a2055452cad430a",
+      "description": "76 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 22039,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D640",
+      "offset": 22096,
+      "size": 18,
+      "kind": "code",
+      "name": "Bank 0 code at $D640",
+      "bank": 0,
+      "cpu_addr": 54848,
+      "sha1": "5f89183f530df75b3c806a7f25b2f3781e8bed41",
+      "description": "18 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 22114,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D7C3",
+      "offset": 22483,
+      "size": 43,
+      "kind": "code",
+      "name": "Bank 0 code at $D7C3",
+      "bank": 0,
+      "cpu_addr": 55235,
+      "sha1": "f0aac0ec87c8a6ee88348d967430390fa70d2bea",
+      "description": "43 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 22526,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D80B",
+      "offset": 22555,
+      "size": 50,
+      "kind": "code",
+      "name": "Bank 0 code at $D80B",
+      "bank": 0,
+      "cpu_addr": 55307,
+      "sha1": "ef05001c6bc19123dcd4f57ab3b5a09eccb8978f",
+      "description": "50 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 22605,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D850",
+      "offset": 22624,
+      "size": 83,
+      "kind": "code",
+      "name": "Bank 0 code at $D850",
+      "bank": 0,
+      "cpu_addr": 55376,
+      "sha1": "c90353d747d4d9ae847622fae223d84f4b1efaea",
+      "description": "83 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 22707,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D9E3",
+      "offset": 23027,
+      "size": 53,
+      "kind": "code",
+      "name": "Bank 0 code at $D9E3",
+      "bank": 0,
+      "cpu_addr": 55779,
+      "sha1": "dbd4e35a1e63e23d27309b796e8bba818fa5a0ac",
+      "description": "53 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 23080,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_DA4C",
+      "offset": 23132,
+      "size": 205,
+      "kind": "code",
+      "name": "Bank 0 code at $DA4C",
+      "bank": 0,
+      "cpu_addr": 55884,
+      "sha1": "00e2d6b2a4441bb2f5b338c5a0b4ed3ca65b3d20",
+      "description": "205 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 23337,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_DE38",
+      "offset": 24136,
+      "size": 11,
+      "kind": "code",
+      "name": "Bank 0 code at $DE38",
+      "bank": 0,
+      "cpu_addr": 56888,
+      "sha1": "d607a42980588bd1d35c4c88feb8406c780c637d",
+      "description": "11 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 24147,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_E138",
+      "offset": 24904,
+      "size": 157,
+      "kind": "code",
+      "name": "Bank 0 code at $E138",
+      "bank": 0,
+      "cpu_addr": 57656,
+      "sha1": "590279b290e4b139784deff6715976fdd80024f0",
+      "description": "157 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 25061,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_E229",
+      "offset": 25145,
+      "size": 960,
+      "kind": "code",
+      "name": "Bank 0 code at $E229",
+      "bank": 0,
+      "cpu_addr": 57897,
+      "sha1": "6d87054e37acf0d865e0da96f73a52e8797463c2",
+      "description": "960 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 26105,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F1E9",
+      "offset": 29177,
+      "size": 138,
+      "kind": "code",
+      "name": "Bank 0 code at $F1E9",
+      "bank": 0,
+      "cpu_addr": 61929,
+      "sha1": "d660749ceca28ecf250c1f4dd44148fefa9166f8",
+      "description": "138 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29315,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F279",
+      "offset": 29321,
+      "size": 51,
+      "kind": "code",
+      "name": "Bank 0 code at $F279",
+      "bank": 0,
+      "cpu_addr": 62073,
+      "sha1": "fb3758adeba123222c3dc05659b019e94a9d7ff6",
+      "description": "51 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29372,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F2B0",
+      "offset": 29376,
+      "size": 116,
+      "kind": "code",
+      "name": "Bank 0 code at $F2B0",
+      "bank": 0,
+      "cpu_addr": 62128,
+      "sha1": "f6ed2a2aa080ba123041b51f502a7d01b73ff414",
+      "description": "116 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29492,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F374",
+      "offset": 29572,
+      "size": 47,
+      "kind": "code",
+      "name": "Bank 0 code at $F374",
+      "bank": 0,
+      "cpu_addr": 62324,
+      "sha1": "8a70632929985a7ae0aaab2ece96bc25e774cbab",
+      "description": "47 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29619,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F40D",
+      "offset": 29725,
+      "size": 60,
+      "kind": "code",
+      "name": "Bank 0 code at $F40D",
+      "bank": 0,
+      "cpu_addr": 62477,
+      "sha1": "260d9c747c4e13e812ab34be8aac978fcb296183",
+      "description": "60 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29785,
+      "fields": []
+    },
+    {
       "id": "bank0.irq_handler",
       "offset": 29785,
       "size": 8,
@@ -365,6 +2120,32 @@
       "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
       "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI.",
       "end": 29793,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F451",
+      "offset": 29793,
+      "size": 18,
+      "kind": "code",
+      "name": "Bank 0 code at $F451",
+      "bank": 0,
+      "cpu_addr": 62545,
+      "sha1": "2cad46b18e9a1f2a6d4b9d6a064801c08de2c28d",
+      "description": "18 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29811,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_F78E",
+      "offset": 30622,
+      "size": 37,
+      "kind": "code",
+      "name": "Bank 0 code at $F78E",
+      "bank": 0,
+      "cpu_addr": 63374,
+      "sha1": "e3704f4811b6026a883dfd7773021c0d38b53a27",
+      "description": "37 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 30659,
       "fields": []
     },
     {
@@ -866,6 +2647,368 @@
       "end": 32877
     },
     {
+      "id": "bank1.code_8220",
+      "offset": 33328,
+      "size": 1125,
+      "kind": "code",
+      "name": "Bank 1 code at $8220",
+      "bank": 1,
+      "cpu_addr": 33312,
+      "sha1": "c993b07833edebe60dac6e2f5df354117a0cc8b3",
+      "description": "1125 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 34453,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_8858",
+      "offset": 34920,
+      "size": 352,
+      "kind": "code",
+      "name": "Bank 1 code at $8858",
+      "bank": 1,
+      "cpu_addr": 34904,
+      "sha1": "ea62cbd023a9f85e17da7b14eb8da1d47539cdd2",
+      "description": "352 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 35272,
+      "fields": []
+    },
+    {
+      "id": "bank1.dispatch_89BC",
+      "offset": 35276,
+      "size": 14,
+      "kind": "pointer_table",
+      "name": "Jump table at $89BC (bank 1)",
+      "bank": 1,
+      "cpu_addr": 35260,
+      "sha1": "eb56df6fed28447b6cb4403102a441581ac60e5a",
+      "description": "Seven handlers selected by the low nibble of a status byte, entered from $88EF. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "ee",
+          "description": "Low byte of $89EE.",
+          "file_offset": 35276,
+          "cpu_addr": 35260
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "89",
+          "description": "High byte of $89EE.",
+          "file_offset": 35283,
+          "cpu_addr": 35267
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "fc",
+          "description": "Low byte of $89FC.",
+          "file_offset": 35277,
+          "cpu_addr": 35261
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "89",
+          "description": "High byte of $89FC.",
+          "file_offset": 35284,
+          "cpu_addr": 35268
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "0b",
+          "description": "Low byte of $8A0B.",
+          "file_offset": 35278,
+          "cpu_addr": 35262
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "8a",
+          "description": "High byte of $8A0B.",
+          "file_offset": 35285,
+          "cpu_addr": 35269
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "6c",
+          "description": "Low byte of $8A6C.",
+          "file_offset": 35279,
+          "cpu_addr": 35263
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "8a",
+          "description": "High byte of $8A6C.",
+          "file_offset": 35286,
+          "cpu_addr": 35270
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "92",
+          "description": "Low byte of $8A92.",
+          "file_offset": 35280,
+          "cpu_addr": 35264
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "8a",
+          "description": "High byte of $8A92.",
+          "file_offset": 35287,
+          "cpu_addr": 35271
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "Low byte of $8A7E.",
+          "file_offset": 35281,
+          "cpu_addr": 35265
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "8a",
+          "description": "High byte of $8A7E.",
+          "file_offset": 35288,
+          "cpu_addr": 35272
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "ca",
+          "description": "Low byte of $89CA.",
+          "file_offset": 35282,
+          "cpu_addr": 35266
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "89",
+          "description": "High byte of $89CA.",
+          "file_offset": 35289,
+          "cpu_addr": 35273
+        }
+      ],
+      "end": 35290
+    },
+    {
+      "id": "bank1.code_89CA",
+      "offset": 35290,
+      "size": 303,
+      "kind": "code",
+      "name": "Bank 1 code at $89CA",
+      "bank": 1,
+      "cpu_addr": 35274,
+      "sha1": "3d832e0595758f7912f180b4e86de77927d77d7f",
+      "description": "303 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 35593,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_8B11",
+      "offset": 35617,
+      "size": 1294,
+      "kind": "code",
+      "name": "Bank 1 code at $8B11",
+      "bank": 1,
+      "cpu_addr": 35601,
+      "sha1": "34cf9428183a77aaac166ab5d1f3ac847d9b3668",
+      "description": "1294 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 36911,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9023",
+      "offset": 36915,
+      "size": 94,
+      "kind": "code",
+      "name": "Bank 1 code at $9023",
+      "bank": 1,
+      "cpu_addr": 36899,
+      "sha1": "92f0f4fc9a6c1d59477f8fbdc6e553ce6f6f0dbd",
+      "description": "94 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 37009,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9091",
+      "offset": 37025,
+      "size": 14,
+      "kind": "code",
+      "name": "Bank 1 code at $9091",
+      "bank": 1,
+      "cpu_addr": 37009,
+      "sha1": "2cad2763487b9ebc99b502eef0347a3263cdc46b",
+      "description": "14 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 37039,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_90B1",
+      "offset": 37057,
+      "size": 858,
+      "kind": "code",
+      "name": "Bank 1 code at $90B1",
+      "bank": 1,
+      "cpu_addr": 37041,
+      "sha1": "0d5964bb1f7ebb92197aeab45074d848c3c4ee32",
+      "description": "858 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 37915,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_942F",
+      "offset": 37951,
+      "size": 363,
+      "kind": "code",
+      "name": "Bank 1 code at $942F",
+      "bank": 1,
+      "cpu_addr": 37935,
+      "sha1": "bd3757a5e8f97839c5f33c8279afbe04312a9196",
+      "description": "363 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 38314,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_96CA",
+      "offset": 38618,
+      "size": 45,
+      "kind": "code",
+      "name": "Bank 1 code at $96CA",
+      "bank": 1,
+      "cpu_addr": 38602,
+      "sha1": "1e937626b5cc9b7a99e7c98c37e0af241e369487",
+      "description": "45 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 38663,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9717",
+      "offset": 38695,
+      "size": 60,
+      "kind": "code",
+      "name": "Bank 1 code at $9717",
+      "bank": 1,
+      "cpu_addr": 38679,
+      "sha1": "c358f120ab4e09c61f4e72e6ef946e56fa048052",
+      "description": "60 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 38755,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_975D",
+      "offset": 38765,
+      "size": 388,
+      "kind": "code",
+      "name": "Bank 1 code at $975D",
+      "bank": 1,
+      "cpu_addr": 38749,
+      "sha1": "8b4bca894abaf7b52f53c79349782557aabfe226",
+      "description": "388 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 39153,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_98F1",
+      "offset": 39169,
+      "size": 897,
+      "kind": "code",
+      "name": "Bank 1 code at $98F1",
+      "bank": 1,
+      "cpu_addr": 39153,
+      "sha1": "1a38b2b077cc7eb093e2c543517a5ae74da8da15",
+      "description": "897 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 40066,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_A4FC",
+      "offset": 42252,
+      "size": 80,
+      "kind": "code",
+      "name": "Bank 1 code at $A4FC",
+      "bank": 1,
+      "cpu_addr": 42236,
+      "sha1": "0a10ecc3e93d709797113d17760b32162bf7cf0e",
+      "description": "80 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 42332,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_C88C",
+      "offset": 51356,
+      "size": 244,
+      "kind": "code",
+      "name": "Bank 1 code at $C88C",
+      "bank": 1,
+      "cpu_addr": 51340,
+      "sha1": "33d9e0607840de8ceb77d50f9b3723040fa69a9f",
+      "description": "244 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 51600,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_F677",
+      "offset": 63111,
+      "size": 55,
+      "kind": "code",
+      "name": "Bank 1 code at $F677",
+      "bank": 1,
+      "cpu_addr": 63095,
+      "sha1": "6b066df94e456f04c44183de5728c9d75cb17443",
+      "description": "55 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 63166,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_FED2",
+      "offset": 65250,
+      "size": 82,
+      "kind": "code",
+      "name": "Bank 1 code at $FED2",
+      "bank": 1,
+      "cpu_addr": 65234,
+      "sha1": "3a18db7dcddbcaf145aacd41c7553deaa736d7bc",
+      "description": "82 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 65332,
+      "fields": []
+    },
+    {
       "id": "bank1.irq_handler",
       "offset": 65368,
       "size": 1,
@@ -1297,6 +3440,188 @@
       "end": 65621
     },
     {
+      "id": "bank2.code_8045",
+      "offset": 65621,
+      "size": 405,
+      "kind": "code",
+      "name": "Bank 2 code at $8045",
+      "bank": 2,
+      "cpu_addr": 32837,
+      "sha1": "85e26f2d0cd1c0a9d228081617131c8c00aa3aeb",
+      "description": "405 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 66026,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_81E6",
+      "offset": 66038,
+      "size": 54,
+      "kind": "code",
+      "name": "Bank 2 code at $81E6",
+      "bank": 2,
+      "cpu_addr": 33254,
+      "sha1": "290563c4f230e8ce912f25af616b20b295c0a964",
+      "description": "54 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 66092,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_82C8",
+      "offset": 66264,
+      "size": 281,
+      "kind": "code",
+      "name": "Bank 2 code at $82C8",
+      "bank": 2,
+      "cpu_addr": 33480,
+      "sha1": "e54638ebad51bfe69698be6510233f2bb129d993",
+      "description": "281 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 66545,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_83E4",
+      "offset": 66548,
+      "size": 717,
+      "kind": "code",
+      "name": "Bank 2 code at $83E4",
+      "bank": 2,
+      "cpu_addr": 33764,
+      "sha1": "417a082e3a40d6f343c108224dad6a963424ae37",
+      "description": "717 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 67265,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_86E9",
+      "offset": 67321,
+      "size": 2293,
+      "kind": "code",
+      "name": "Bank 2 code at $86E9",
+      "bank": 2,
+      "cpu_addr": 34537,
+      "sha1": "4ccde80d750feb23383321e73717d465dc5c25a6",
+      "description": "2293 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 69614,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_8FEE",
+      "offset": 69630,
+      "size": 103,
+      "kind": "code",
+      "name": "Bank 2 code at $8FEE",
+      "bank": 2,
+      "cpu_addr": 36846,
+      "sha1": "b4bdab9f526a46f99c8a4ab2f68e4878fe7e0dfb",
+      "description": "103 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 69733,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_905D",
+      "offset": 69741,
+      "size": 623,
+      "kind": "code",
+      "name": "Bank 2 code at $905D",
+      "bank": 2,
+      "cpu_addr": 36957,
+      "sha1": "2e31d69c65b27d5c9678337a2a4b19ea6a95205b",
+      "description": "623 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 70364,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_92E4",
+      "offset": 70388,
+      "size": 10,
+      "kind": "code",
+      "name": "Bank 2 code at $92E4",
+      "bank": 2,
+      "cpu_addr": 37604,
+      "sha1": "82e1261a023071f99abcee7ebf0acd0b1217a46d",
+      "description": "10 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 70398,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_9458",
+      "offset": 70760,
+      "size": 140,
+      "kind": "code",
+      "name": "Bank 2 code at $9458",
+      "bank": 2,
+      "cpu_addr": 37976,
+      "sha1": "fecf345dccd733212d16c456b7c8a234acb55170",
+      "description": "140 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 70900,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_9500",
+      "offset": 70928,
+      "size": 103,
+      "kind": "code",
+      "name": "Bank 2 code at $9500",
+      "bank": 2,
+      "cpu_addr": 38144,
+      "sha1": "621b02a917804f6f9c3651e6915fee4fc5a9ebfc",
+      "description": "103 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 71031,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_A0DA",
+      "offset": 73962,
+      "size": 292,
+      "kind": "code",
+      "name": "Bank 2 code at $A0DA",
+      "bank": 2,
+      "cpu_addr": 41178,
+      "sha1": "bc87cf782854760c6616784ccb3348722d4d1c59",
+      "description": "292 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 74254,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_A206",
+      "offset": 74262,
+      "size": 216,
+      "kind": "code",
+      "name": "Bank 2 code at $A206",
+      "bank": 2,
+      "cpu_addr": 41478,
+      "sha1": "f09d9413fc3a211d918c4ea1f110b1c3a873f8bd",
+      "description": "216 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 74478,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_ACBB",
+      "offset": 77003,
+      "size": 174,
+      "kind": "code",
+      "name": "Bank 2 code at $ACBB",
+      "bank": 2,
+      "cpu_addr": 44219,
+      "sha1": "69947ab82e6b4e3558f3e6a6d3d974e772d129aa",
+      "description": "174 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 77177,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_F465",
+      "offset": 95349,
+      "size": 581,
+      "kind": "code",
+      "name": "Bank 2 code at $F465",
+      "bank": 2,
+      "cpu_addr": 62565,
+      "sha1": "c839a1dd7b5a27677d59f003f96fbee0f6997ac2",
+      "description": "581 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 95930,
+      "fields": []
+    },
+    {
       "id": "bank2.irq_handler",
       "offset": 96986,
       "size": 1,
@@ -1536,6 +3861,32 @@
         }
       ],
       "end": 98332
+    },
+    {
+      "id": "bank3.code_800C",
+      "offset": 98332,
+      "size": 1416,
+      "kind": "code",
+      "name": "Bank 3 code at $800C",
+      "bank": 3,
+      "cpu_addr": 32780,
+      "sha1": "db01e59087d867bba4d459a6d5047cc6dc1907a9",
+      "description": "1416 bytes of instructions, reached by following control flow from bank 3's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 99748,
+      "fields": []
+    },
+    {
+      "id": "bank3.code_85EE",
+      "offset": 99838,
+      "size": 285,
+      "kind": "code",
+      "name": "Bank 3 code at $85EE",
+      "bank": 3,
+      "cpu_addr": 34286,
+      "sha1": "fef9f060c75b42d72a5be6f9cc5cdcdf706c5476",
+      "description": "285 bytes of instructions, reached by following control flow from bank 3's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 100123,
+      "fields": []
     },
     {
       "id": "bank3.irq_handler",
@@ -1859,6 +4210,328 @@
       "end": 131124
     },
     {
+      "id": "bank4.code_8024",
+      "offset": 131124,
+      "size": 50,
+      "kind": "code",
+      "name": "Bank 4 code at $8024",
+      "bank": 4,
+      "cpu_addr": 32804,
+      "sha1": "0659ed4b53a5bcefb3f6e0d911b3b4ec389651be",
+      "description": "50 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 131174,
+      "fields": []
+    },
+    {
+      "id": "bank4.code_8057",
+      "offset": 131175,
+      "size": 156,
+      "kind": "code",
+      "name": "Bank 4 code at $8057",
+      "bank": 4,
+      "cpu_addr": 32855,
+      "sha1": "84d467ddb6f4c79424c9d7bb8877a1c42e2bd1dc",
+      "description": "156 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 131331,
+      "fields": []
+    },
+    {
+      "id": "bank4.code_81C5",
+      "offset": 131541,
+      "size": 594,
+      "kind": "code",
+      "name": "Bank 4 code at $81C5",
+      "bank": 4,
+      "cpu_addr": 33221,
+      "sha1": "aaadd19f32919f6663d678736a7aa7a24422ec3a",
+      "description": "594 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 132135,
+      "fields": []
+    },
+    {
+      "id": "bank4.code_94C7",
+      "offset": 136407,
+      "size": 201,
+      "kind": "code",
+      "name": "Bank 4 code at $94C7",
+      "bank": 4,
+      "cpu_addr": 38087,
+      "sha1": "be8ee88662f1e225145139a3748dac2c983e9e5b",
+      "description": "201 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 136608,
+      "fields": []
+    },
+    {
+      "id": "bank4.code_A342",
+      "offset": 140114,
+      "size": 801,
+      "kind": "code",
+      "name": "Bank 4 code at $A342",
+      "bank": 4,
+      "cpu_addr": 41794,
+      "sha1": "8b6b34bc1f4f7800e75175238467fa587b93d97b",
+      "description": "801 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 140915,
+      "fields": []
+    },
+    {
+      "id": "bank4.dispatch_A663",
+      "offset": 140915,
+      "size": 46,
+      "kind": "pointer_table",
+      "name": "Jump table at $A663 (bank 4)",
+      "bank": 4,
+      "cpu_addr": 42595,
+      "sha1": "f5cb08a0b3725ab40e00d21da23803e662fefcdc",
+      "description": "Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits before the first target at $A691. Pointers are stored whole, little-endian. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "91a6",
+          "description": "-> $A691",
+          "file_offset": 140915,
+          "cpu_addr": 42595
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "e1a6",
+          "description": "-> $A6E1",
+          "file_offset": 140917,
+          "cpu_addr": 42597
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "99a6",
+          "description": "-> $A699",
+          "file_offset": 140919,
+          "cpu_addr": 42599
+        },
+        {
+          "offset": 6,
+          "size": 2,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "b6a6",
+          "description": "-> $A6B6",
+          "file_offset": 140921,
+          "cpu_addr": 42601
+        },
+        {
+          "offset": 8,
+          "size": 2,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "f2a6",
+          "description": "-> $A6F2",
+          "file_offset": 140923,
+          "cpu_addr": 42603
+        },
+        {
+          "offset": 10,
+          "size": 2,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "17a7",
+          "description": "-> $A717",
+          "file_offset": 140925,
+          "cpu_addr": 42605
+        },
+        {
+          "offset": 12,
+          "size": 2,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "ada6",
+          "description": "-> $A6AD",
+          "file_offset": 140927,
+          "cpu_addr": 42607
+        },
+        {
+          "offset": 14,
+          "size": 2,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "a5a6",
+          "description": "-> $A6A5",
+          "file_offset": 140929,
+          "cpu_addr": 42609
+        },
+        {
+          "offset": 16,
+          "size": 2,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "3aa7",
+          "description": "-> $A73A",
+          "file_offset": 140931,
+          "cpu_addr": 42611
+        },
+        {
+          "offset": 18,
+          "size": 2,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "5ea7",
+          "description": "-> $A75E",
+          "file_offset": 140933,
+          "cpu_addr": 42613
+        },
+        {
+          "offset": 20,
+          "size": 2,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "6ca7",
+          "description": "-> $A76C",
+          "file_offset": 140935,
+          "cpu_addr": 42615
+        },
+        {
+          "offset": 22,
+          "size": 2,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "66a7",
+          "description": "-> $A766",
+          "file_offset": 140937,
+          "cpu_addr": 42617
+        },
+        {
+          "offset": 24,
+          "size": 2,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "9ca7",
+          "description": "-> $A79C",
+          "file_offset": 140939,
+          "cpu_addr": 42619
+        },
+        {
+          "offset": 26,
+          "size": 2,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "bca7",
+          "description": "-> $A7BC",
+          "file_offset": 140941,
+          "cpu_addr": 42621
+        },
+        {
+          "offset": 28,
+          "size": 2,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "e7a7",
+          "description": "-> $A7E7",
+          "file_offset": 140943,
+          "cpu_addr": 42623
+        },
+        {
+          "offset": 30,
+          "size": 2,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "0ba8",
+          "description": "-> $A80B",
+          "file_offset": 140945,
+          "cpu_addr": 42625
+        },
+        {
+          "offset": 32,
+          "size": 2,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "13a8",
+          "description": "-> $A813",
+          "file_offset": 140947,
+          "cpu_addr": 42627
+        },
+        {
+          "offset": 34,
+          "size": 2,
+          "name": "entry_17",
+          "kind": "pointer",
+          "bytes": "1ea8",
+          "description": "-> $A81E",
+          "file_offset": 140949,
+          "cpu_addr": 42629
+        },
+        {
+          "offset": 36,
+          "size": 2,
+          "name": "entry_18",
+          "kind": "pointer",
+          "bytes": "23a8",
+          "description": "-> $A823",
+          "file_offset": 140951,
+          "cpu_addr": 42631
+        },
+        {
+          "offset": 38,
+          "size": 2,
+          "name": "entry_19",
+          "kind": "pointer",
+          "bytes": "2fa8",
+          "description": "-> $A82F",
+          "file_offset": 140953,
+          "cpu_addr": 42633
+        },
+        {
+          "offset": 40,
+          "size": 2,
+          "name": "entry_20",
+          "kind": "pointer",
+          "bytes": "35a8",
+          "description": "-> $A835",
+          "file_offset": 140955,
+          "cpu_addr": 42635
+        },
+        {
+          "offset": 42,
+          "size": 2,
+          "name": "entry_21",
+          "kind": "pointer",
+          "bytes": "aca7",
+          "description": "-> $A7AC",
+          "file_offset": 140957,
+          "cpu_addr": 42637
+        },
+        {
+          "offset": 44,
+          "size": 2,
+          "name": "entry_22",
+          "kind": "pointer",
+          "bytes": "b4a7",
+          "description": "-> $A7B4",
+          "file_offset": 140959,
+          "cpu_addr": 42639
+        }
+      ],
+      "end": 140961
+    },
+    {
+      "id": "bank4.code_A691",
+      "offset": 140961,
+      "size": 438,
+      "kind": "code",
+      "name": "Bank 4 code at $A691",
+      "bank": 4,
+      "cpu_addr": 42641,
+      "sha1": "1abbe70c3f55c0ddf0f9656344efbb40513949ad",
+      "description": "438 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 141399,
+      "fields": []
+    },
+    {
       "id": "bank4.irq_handler",
       "offset": 163420,
       "size": 8,
@@ -1869,6 +4542,19 @@
       "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
       "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI.",
       "end": 163428,
+      "fields": []
+    },
+    {
+      "id": "bank4.code_FE54",
+      "offset": 163428,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 4 code at $FE54",
+      "bank": 4,
+      "cpu_addr": 65108,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "1 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 163429,
       "fields": []
     },
     {
@@ -2110,6 +4796,45 @@
       "end": 163871
     },
     {
+      "id": "bank5.code_800F",
+      "offset": 163871,
+      "size": 270,
+      "kind": "code",
+      "name": "Bank 5 code at $800F",
+      "bank": 5,
+      "cpu_addr": 32783,
+      "sha1": "85224dc422e193b8f5bdf4a214d01dfd2b87ced4",
+      "description": "270 bytes of instructions, reached by following control flow from bank 5's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 164141,
+      "fields": []
+    },
+    {
+      "id": "bank5.code_81A9",
+      "offset": 164281,
+      "size": 39,
+      "kind": "code",
+      "name": "Bank 5 code at $81A9",
+      "bank": 5,
+      "cpu_addr": 33193,
+      "sha1": "ce013aa2c2e5deb07fe659818f04de5546e38c14",
+      "description": "39 bytes of instructions, reached by following control flow from bank 5's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 164320,
+      "fields": []
+    },
+    {
+      "id": "bank5.code_81E9",
+      "offset": 164345,
+      "size": 161,
+      "kind": "code",
+      "name": "Bank 5 code at $81E9",
+      "bank": 5,
+      "cpu_addr": 33257,
+      "sha1": "5fb69408d18fc940d0171b6cf8e51469e4614f7d",
+      "description": "161 bytes of instructions, reached by following control flow from bank 5's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 164506,
+      "fields": []
+    },
+    {
       "id": "bank5.irq_handler",
       "offset": 195121,
       "size": 8,
@@ -2120,6 +4845,19 @@
       "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
       "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI.",
       "end": 195129,
+      "fields": []
+    },
+    {
+      "id": "bank5.code_FA29",
+      "offset": 195129,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 5 code at $FA29",
+      "bank": 5,
+      "cpu_addr": 64041,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "1 bytes of instructions, reached by following control flow from bank 5's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 195130,
       "fields": []
     },
     {
@@ -2461,6 +5199,123 @@
       "end": 196669
     },
     {
+      "id": "bank6.code_81EE",
+      "offset": 197118,
+      "size": 471,
+      "kind": "code",
+      "name": "Bank 6 code at $81EE",
+      "bank": 6,
+      "cpu_addr": 33262,
+      "sha1": "98ffff570214d0ada364796348afc2f03740620a",
+      "description": "471 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 197589,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_83D5",
+      "offset": 197605,
+      "size": 235,
+      "kind": "code",
+      "name": "Bank 6 code at $83D5",
+      "bank": 6,
+      "cpu_addr": 33749,
+      "sha1": "a61fc2ff958a8712816fe141d817e48e30090ed2",
+      "description": "235 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 197840,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_84C4",
+      "offset": 197844,
+      "size": 427,
+      "kind": "code",
+      "name": "Bank 6 code at $84C4",
+      "bank": 6,
+      "cpu_addr": 33988,
+      "sha1": "e230698e5bb1fd3aa92c1f9f5caad4b4dce4acd5",
+      "description": "427 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 198271,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_867D",
+      "offset": 198285,
+      "size": 617,
+      "kind": "code",
+      "name": "Bank 6 code at $867D",
+      "bank": 6,
+      "cpu_addr": 34429,
+      "sha1": "704ec7a422c1e8aee2e6f0ba0f6d073de53f03ff",
+      "description": "617 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 198902,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_88EE",
+      "offset": 198910,
+      "size": 64,
+      "kind": "code",
+      "name": "Bank 6 code at $88EE",
+      "bank": 6,
+      "cpu_addr": 35054,
+      "sha1": "a6b9dd6b2c290c30a5c262e7ecf9357057d67d3c",
+      "description": "64 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 198974,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_8938",
+      "offset": 198984,
+      "size": 59,
+      "kind": "code",
+      "name": "Bank 6 code at $8938",
+      "bank": 6,
+      "cpu_addr": 35128,
+      "sha1": "d58213cd9ba88555a8f2c7ef9ddc3d51d8bb4112",
+      "description": "59 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 199043,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_AB62",
+      "offset": 207730,
+      "size": 756,
+      "kind": "code",
+      "name": "Bank 6 code at $AB62",
+      "bank": 6,
+      "cpu_addr": 43874,
+      "sha1": "e51be8df537697592fa0d38c1b1a605b9df87bf3",
+      "description": "756 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 208486,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_E05A",
+      "offset": 221290,
+      "size": 239,
+      "kind": "code",
+      "name": "Bank 6 code at $E05A",
+      "bank": 6,
+      "cpu_addr": 57434,
+      "sha1": "cfcc16810728a7c8560fea65c421a78f1f6744dc",
+      "description": "239 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 221529,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_EACB",
+      "offset": 223963,
+      "size": 120,
+      "kind": "code",
+      "name": "Bank 6 code at $EACB",
+      "bank": 6,
+      "cpu_addr": 60107,
+      "sha1": "cb98356cbd31ae4c1b6fa4fe8fdec010cd28aa30",
+      "description": "120 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 224083,
+      "fields": []
+    },
+    {
       "id": "bank6.irq_handler",
       "offset": 227619,
       "size": 8,
@@ -2471,6 +5326,19 @@
       "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
       "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI.",
       "end": 227627,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_F91B",
+      "offset": 227627,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 6 code at $F91B",
+      "bank": 6,
+      "cpu_addr": 63771,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "1 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 227628,
       "fields": []
     },
     {
@@ -2832,6 +5700,1249 @@
       "end": 229443
     },
     {
+      "id": "bank7.code_80FB",
+      "offset": 229643,
+      "size": 412,
+      "kind": "code",
+      "name": "Bank 7 code at $80FB",
+      "bank": 7,
+      "cpu_addr": 33019,
+      "sha1": "5b2fd900959c5abc9b3a23be649672d0650081e2",
+      "description": "412 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 230055,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_82AA",
+      "offset": 230074,
+      "size": 128,
+      "kind": "code",
+      "name": "Bank 7 code at $82AA",
+      "bank": 7,
+      "cpu_addr": 33450,
+      "sha1": "d814b08704a4e450821685cf45408eb859b44adc",
+      "description": "128 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 230202,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_8346",
+      "offset": 230230,
+      "size": 205,
+      "kind": "code",
+      "name": "Bank 7 code at $8346",
+      "bank": 7,
+      "cpu_addr": 33606,
+      "sha1": "9f95859e6815e0568c6a3d3da931ae27e38d037a",
+      "description": "205 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 230435,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_8431",
+      "offset": 230465,
+      "size": 26,
+      "kind": "code",
+      "name": "Bank 7 code at $8431",
+      "bank": 7,
+      "cpu_addr": 33841,
+      "sha1": "8ba389d5fbd8b4a9ca06022309dd54ded38ef8fe",
+      "description": "26 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 230491,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_8453",
+      "offset": 230499,
+      "size": 1027,
+      "kind": "code",
+      "name": "Bank 7 code at $8453",
+      "bank": 7,
+      "cpu_addr": 33875,
+      "sha1": "04384a9e1d0eee01a417fe70e45c14f07918a823",
+      "description": "1027 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 231526,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_8886",
+      "offset": 231574,
+      "size": 650,
+      "kind": "code",
+      "name": "Bank 7 code at $8886",
+      "bank": 7,
+      "cpu_addr": 34950,
+      "sha1": "41a53881633649916f0d0004267bc5a68e350d0c",
+      "description": "650 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 232224,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_8BA8",
+      "offset": 232376,
+      "size": 204,
+      "kind": "code",
+      "name": "Bank 7 code at $8BA8",
+      "bank": 7,
+      "cpu_addr": 35752,
+      "sha1": "acf122d85e9c3f10d3c79bd46728a0671c61baf3",
+      "description": "204 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 232580,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_8EFC",
+      "offset": 233228,
+      "size": 322,
+      "kind": "code",
+      "name": "Bank 7 code at $8EFC",
+      "bank": 7,
+      "cpu_addr": 36604,
+      "sha1": "cb81f747b54ef8090f2970442322533ec4354996",
+      "description": "322 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 233550,
+      "fields": []
+    },
+    {
+      "id": "bank7.dispatch_AA4D",
+      "offset": 240221,
+      "size": 80,
+      "kind": "pointer_table",
+      "name": "Jump table at $AA4D (bank 7)",
+      "bank": 7,
+      "cpu_addr": 43597,
+      "sha1": "1b0da5c29a2fdd62712d57f97ffa60d3dd1bcccb",
+      "description": "Forty handlers entered from $BD7E via the $BD6A path, taken when the selector is positive and non-zero. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "64",
+          "description": "Low byte of $AB64.",
+          "file_offset": 240221,
+          "cpu_addr": 43597
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB64.",
+          "file_offset": 240261,
+          "cpu_addr": 43637
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "f3",
+          "description": "Low byte of $C8F3.",
+          "file_offset": 240222,
+          "cpu_addr": 43598
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "High byte of $C8F3.",
+          "file_offset": 240262,
+          "cpu_addr": 43638
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "d5",
+          "description": "Low byte of $C8D5.",
+          "file_offset": 240223,
+          "cpu_addr": 43599
+        },
+        {
+          "offset": 42,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "High byte of $C8D5.",
+          "file_offset": 240263,
+          "cpu_addr": 43639
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "2a",
+          "description": "Low byte of $CD2A.",
+          "file_offset": 240224,
+          "cpu_addr": 43600
+        },
+        {
+          "offset": 43,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "cd",
+          "description": "High byte of $CD2A.",
+          "file_offset": 240264,
+          "cpu_addr": 43640
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "65",
+          "description": "Low byte of $AB65.",
+          "file_offset": 240225,
+          "cpu_addr": 43601
+        },
+        {
+          "offset": 44,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB65.",
+          "file_offset": 240265,
+          "cpu_addr": 43641
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "65",
+          "description": "Low byte of $AB65.",
+          "file_offset": 240226,
+          "cpu_addr": 43602
+        },
+        {
+          "offset": 45,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB65.",
+          "file_offset": 240266,
+          "cpu_addr": 43642
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "Low byte of $ABC5.",
+          "file_offset": 240227,
+          "cpu_addr": 43603
+        },
+        {
+          "offset": 46,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $ABC5.",
+          "file_offset": 240267,
+          "cpu_addr": 43643
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7.lo",
+          "kind": "pointer",
+          "bytes": "64",
+          "description": "Low byte of $AB64.",
+          "file_offset": 240228,
+          "cpu_addr": 43604
+        },
+        {
+          "offset": 47,
+          "size": 1,
+          "name": "entry_7.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB64.",
+          "file_offset": 240268,
+          "cpu_addr": 43644
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8.lo",
+          "kind": "pointer",
+          "bytes": "33",
+          "description": "Low byte of $AE33.",
+          "file_offset": 240229,
+          "cpu_addr": 43605
+        },
+        {
+          "offset": 48,
+          "size": 1,
+          "name": "entry_8.hi",
+          "kind": "pointer",
+          "bytes": "ae",
+          "description": "High byte of $AE33.",
+          "file_offset": 240269,
+          "cpu_addr": 43645
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9.lo",
+          "kind": "pointer",
+          "bytes": "f6",
+          "description": "Low byte of $AEF6.",
+          "file_offset": 240230,
+          "cpu_addr": 43606
+        },
+        {
+          "offset": 49,
+          "size": 1,
+          "name": "entry_9.hi",
+          "kind": "pointer",
+          "bytes": "ae",
+          "description": "High byte of $AEF6.",
+          "file_offset": 240270,
+          "cpu_addr": 43646
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_10.lo",
+          "kind": "pointer",
+          "bytes": "6a",
+          "description": "Low byte of $AE6A.",
+          "file_offset": 240231,
+          "cpu_addr": 43607
+        },
+        {
+          "offset": 50,
+          "size": 1,
+          "name": "entry_10.hi",
+          "kind": "pointer",
+          "bytes": "ae",
+          "description": "High byte of $AE6A.",
+          "file_offset": 240271,
+          "cpu_addr": 43647
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_11.lo",
+          "kind": "pointer",
+          "bytes": "e8",
+          "description": "Low byte of $C4E8.",
+          "file_offset": 240232,
+          "cpu_addr": 43608
+        },
+        {
+          "offset": 51,
+          "size": 1,
+          "name": "entry_11.hi",
+          "kind": "pointer",
+          "bytes": "c4",
+          "description": "High byte of $C4E8.",
+          "file_offset": 240272,
+          "cpu_addr": 43648
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_12.lo",
+          "kind": "pointer",
+          "bytes": "64",
+          "description": "Low byte of $AB64.",
+          "file_offset": 240233,
+          "cpu_addr": 43609
+        },
+        {
+          "offset": 52,
+          "size": 1,
+          "name": "entry_12.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB64.",
+          "file_offset": 240273,
+          "cpu_addr": 43649
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_13.lo",
+          "kind": "pointer",
+          "bytes": "82",
+          "description": "Low byte of $AB82.",
+          "file_offset": 240234,
+          "cpu_addr": 43610
+        },
+        {
+          "offset": 53,
+          "size": 1,
+          "name": "entry_13.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB82.",
+          "file_offset": 240274,
+          "cpu_addr": 43650
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_14.lo",
+          "kind": "pointer",
+          "bytes": "ff",
+          "description": "Low byte of $C4FF.",
+          "file_offset": 240235,
+          "cpu_addr": 43611
+        },
+        {
+          "offset": 54,
+          "size": 1,
+          "name": "entry_14.hi",
+          "kind": "pointer",
+          "bytes": "c4",
+          "description": "High byte of $C4FF.",
+          "file_offset": 240275,
+          "cpu_addr": 43651
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_15.lo",
+          "kind": "pointer",
+          "bytes": "8d",
+          "description": "Low byte of $C28D.",
+          "file_offset": 240236,
+          "cpu_addr": 43612
+        },
+        {
+          "offset": 55,
+          "size": 1,
+          "name": "entry_15.hi",
+          "kind": "pointer",
+          "bytes": "c2",
+          "description": "High byte of $C28D.",
+          "file_offset": 240276,
+          "cpu_addr": 43652
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_16.lo",
+          "kind": "pointer",
+          "bytes": "bc",
+          "description": "Low byte of $C3BC.",
+          "file_offset": 240237,
+          "cpu_addr": 43613
+        },
+        {
+          "offset": 56,
+          "size": 1,
+          "name": "entry_16.hi",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "High byte of $C3BC.",
+          "file_offset": 240277,
+          "cpu_addr": 43653
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_17.lo",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "Low byte of $C3DD.",
+          "file_offset": 240238,
+          "cpu_addr": 43614
+        },
+        {
+          "offset": 57,
+          "size": 1,
+          "name": "entry_17.hi",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "High byte of $C3DD.",
+          "file_offset": 240278,
+          "cpu_addr": 43654
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_18.lo",
+          "kind": "pointer",
+          "bytes": "02",
+          "description": "Low byte of $C402.",
+          "file_offset": 240239,
+          "cpu_addr": 43615
+        },
+        {
+          "offset": 58,
+          "size": 1,
+          "name": "entry_18.hi",
+          "kind": "pointer",
+          "bytes": "c4",
+          "description": "High byte of $C402.",
+          "file_offset": 240279,
+          "cpu_addr": 43655
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_19.lo",
+          "kind": "pointer",
+          "bytes": "e5",
+          "description": "Low byte of $C3E5.",
+          "file_offset": 240240,
+          "cpu_addr": 43616
+        },
+        {
+          "offset": 59,
+          "size": 1,
+          "name": "entry_19.hi",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "High byte of $C3E5.",
+          "file_offset": 240280,
+          "cpu_addr": 43656
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_20.lo",
+          "kind": "pointer",
+          "bytes": "8d",
+          "description": "Low byte of $C28D.",
+          "file_offset": 240241,
+          "cpu_addr": 43617
+        },
+        {
+          "offset": 60,
+          "size": 1,
+          "name": "entry_20.hi",
+          "kind": "pointer",
+          "bytes": "c2",
+          "description": "High byte of $C28D.",
+          "file_offset": 240281,
+          "cpu_addr": 43657
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "entry_21.lo",
+          "kind": "pointer",
+          "bytes": "47",
+          "description": "Low byte of $B047.",
+          "file_offset": 240242,
+          "cpu_addr": 43618
+        },
+        {
+          "offset": 61,
+          "size": 1,
+          "name": "entry_21.hi",
+          "kind": "pointer",
+          "bytes": "b0",
+          "description": "High byte of $B047.",
+          "file_offset": 240282,
+          "cpu_addr": 43658
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "entry_22.lo",
+          "kind": "pointer",
+          "bytes": "75",
+          "description": "Low byte of $B075.",
+          "file_offset": 240243,
+          "cpu_addr": 43619
+        },
+        {
+          "offset": 62,
+          "size": 1,
+          "name": "entry_22.hi",
+          "kind": "pointer",
+          "bytes": "b0",
+          "description": "High byte of $B075.",
+          "file_offset": 240283,
+          "cpu_addr": 43659
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "entry_23.lo",
+          "kind": "pointer",
+          "bytes": "83",
+          "description": "Low byte of $C883.",
+          "file_offset": 240244,
+          "cpu_addr": 43620
+        },
+        {
+          "offset": 63,
+          "size": 1,
+          "name": "entry_23.hi",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "High byte of $C883.",
+          "file_offset": 240284,
+          "cpu_addr": 43660
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "entry_24.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "Low byte of $C8B7.",
+          "file_offset": 240245,
+          "cpu_addr": 43621
+        },
+        {
+          "offset": 64,
+          "size": 1,
+          "name": "entry_24.hi",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "High byte of $C8B7.",
+          "file_offset": 240285,
+          "cpu_addr": 43661
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "entry_25.lo",
+          "kind": "pointer",
+          "bytes": "af",
+          "description": "Low byte of $CDAF.",
+          "file_offset": 240246,
+          "cpu_addr": 43622
+        },
+        {
+          "offset": 65,
+          "size": 1,
+          "name": "entry_25.hi",
+          "kind": "pointer",
+          "bytes": "cd",
+          "description": "High byte of $CDAF.",
+          "file_offset": 240286,
+          "cpu_addr": 43662
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "entry_26.lo",
+          "kind": "pointer",
+          "bytes": "08",
+          "description": "Low byte of $CC08.",
+          "file_offset": 240247,
+          "cpu_addr": 43623
+        },
+        {
+          "offset": 66,
+          "size": 1,
+          "name": "entry_26.hi",
+          "kind": "pointer",
+          "bytes": "cc",
+          "description": "High byte of $CC08.",
+          "file_offset": 240287,
+          "cpu_addr": 43663
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "entry_27.lo",
+          "kind": "pointer",
+          "bytes": "1e",
+          "description": "Low byte of $CC1E.",
+          "file_offset": 240248,
+          "cpu_addr": 43624
+        },
+        {
+          "offset": 67,
+          "size": 1,
+          "name": "entry_27.hi",
+          "kind": "pointer",
+          "bytes": "cc",
+          "description": "High byte of $CC1E.",
+          "file_offset": 240288,
+          "cpu_addr": 43664
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "entry_28.lo",
+          "kind": "pointer",
+          "bytes": "17",
+          "description": "Low byte of $C917.",
+          "file_offset": 240249,
+          "cpu_addr": 43625
+        },
+        {
+          "offset": 68,
+          "size": 1,
+          "name": "entry_28.hi",
+          "kind": "pointer",
+          "bytes": "c9",
+          "description": "High byte of $C917.",
+          "file_offset": 240289,
+          "cpu_addr": 43665
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "entry_29.lo",
+          "kind": "pointer",
+          "bytes": "17",
+          "description": "Low byte of $C917.",
+          "file_offset": 240250,
+          "cpu_addr": 43626
+        },
+        {
+          "offset": 69,
+          "size": 1,
+          "name": "entry_29.hi",
+          "kind": "pointer",
+          "bytes": "c9",
+          "description": "High byte of $C917.",
+          "file_offset": 240290,
+          "cpu_addr": 43666
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "entry_30.lo",
+          "kind": "pointer",
+          "bytes": "ff",
+          "description": "Low byte of $BDFF.",
+          "file_offset": 240251,
+          "cpu_addr": 43627
+        },
+        {
+          "offset": 70,
+          "size": 1,
+          "name": "entry_30.hi",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "High byte of $BDFF.",
+          "file_offset": 240291,
+          "cpu_addr": 43667
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "entry_31.lo",
+          "kind": "pointer",
+          "bytes": "29",
+          "description": "Low byte of $BE29.",
+          "file_offset": 240252,
+          "cpu_addr": 43628
+        },
+        {
+          "offset": 71,
+          "size": 1,
+          "name": "entry_31.hi",
+          "kind": "pointer",
+          "bytes": "be",
+          "description": "High byte of $BE29.",
+          "file_offset": 240292,
+          "cpu_addr": 43668
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "entry_32.lo",
+          "kind": "pointer",
+          "bytes": "24",
+          "description": "Low byte of $AE24.",
+          "file_offset": 240253,
+          "cpu_addr": 43629
+        },
+        {
+          "offset": 72,
+          "size": 1,
+          "name": "entry_32.hi",
+          "kind": "pointer",
+          "bytes": "ae",
+          "description": "High byte of $AE24.",
+          "file_offset": 240293,
+          "cpu_addr": 43669
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "entry_33.lo",
+          "kind": "pointer",
+          "bytes": "53",
+          "description": "Low byte of $B053.",
+          "file_offset": 240254,
+          "cpu_addr": 43630
+        },
+        {
+          "offset": 73,
+          "size": 1,
+          "name": "entry_33.hi",
+          "kind": "pointer",
+          "bytes": "b0",
+          "description": "High byte of $B053.",
+          "file_offset": 240294,
+          "cpu_addr": 43670
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "entry_34.lo",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "Low byte of $D0DD.",
+          "file_offset": 240255,
+          "cpu_addr": 43631
+        },
+        {
+          "offset": 74,
+          "size": 1,
+          "name": "entry_34.hi",
+          "kind": "pointer",
+          "bytes": "d0",
+          "description": "High byte of $D0DD.",
+          "file_offset": 240295,
+          "cpu_addr": 43671
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "entry_35.lo",
+          "kind": "pointer",
+          "bytes": "85",
+          "description": "Low byte of $BD85.",
+          "file_offset": 240256,
+          "cpu_addr": 43632
+        },
+        {
+          "offset": 75,
+          "size": 1,
+          "name": "entry_35.hi",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "High byte of $BD85.",
+          "file_offset": 240296,
+          "cpu_addr": 43672
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "entry_36.lo",
+          "kind": "pointer",
+          "bytes": "e6",
+          "description": "Low byte of $ADE6.",
+          "file_offset": 240257,
+          "cpu_addr": 43633
+        },
+        {
+          "offset": 76,
+          "size": 1,
+          "name": "entry_36.hi",
+          "kind": "pointer",
+          "bytes": "ad",
+          "description": "High byte of $ADE6.",
+          "file_offset": 240297,
+          "cpu_addr": 43673
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "entry_37.lo",
+          "kind": "pointer",
+          "bytes": "19",
+          "description": "Low byte of $AE19.",
+          "file_offset": 240258,
+          "cpu_addr": 43634
+        },
+        {
+          "offset": 77,
+          "size": 1,
+          "name": "entry_37.hi",
+          "kind": "pointer",
+          "bytes": "ae",
+          "description": "High byte of $AE19.",
+          "file_offset": 240298,
+          "cpu_addr": 43674
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "entry_38.lo",
+          "kind": "pointer",
+          "bytes": "fc",
+          "description": "Low byte of $8EFC.",
+          "file_offset": 240259,
+          "cpu_addr": 43635
+        },
+        {
+          "offset": 78,
+          "size": 1,
+          "name": "entry_38.hi",
+          "kind": "pointer",
+          "bytes": "8e",
+          "description": "High byte of $8EFC.",
+          "file_offset": 240299,
+          "cpu_addr": 43675
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "entry_39.lo",
+          "kind": "pointer",
+          "bytes": "64",
+          "description": "Low byte of $AB64.",
+          "file_offset": 240260,
+          "cpu_addr": 43636
+        },
+        {
+          "offset": 79,
+          "size": 1,
+          "name": "entry_39.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $AB64.",
+          "file_offset": 240300,
+          "cpu_addr": 43676
+        }
+      ],
+      "end": 240301
+    },
+    {
+      "id": "bank7.code_AB64",
+      "offset": 240500,
+      "size": 141,
+      "kind": "code",
+      "name": "Bank 7 code at $AB64",
+      "bank": 7,
+      "cpu_addr": 43876,
+      "sha1": "4275810f5b3104208420b3329b63592ac901f661",
+      "description": "141 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 240641,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_ADE6",
+      "offset": 241142,
+      "size": 593,
+      "kind": "code",
+      "name": "Bank 7 code at $ADE6",
+      "bank": 7,
+      "cpu_addr": 44518,
+      "sha1": "7b002d2149707cfa09b3cdf6e59bd444060d8318",
+      "description": "593 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 241735,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_B047",
+      "offset": 241751,
+      "size": 87,
+      "kind": "code",
+      "name": "Bank 7 code at $B047",
+      "bank": 7,
+      "cpu_addr": 45127,
+      "sha1": "28ee2ad2814deb88766e05121eb62a4f9a01aef0",
+      "description": "87 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 241838,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_B7AD",
+      "offset": 243645,
+      "size": 113,
+      "kind": "code",
+      "name": "Bank 7 code at $B7AD",
+      "bank": 7,
+      "cpu_addr": 47021,
+      "sha1": "75c29786a3dfbb92469d998e1a80575b7234326f",
+      "description": "113 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 243758,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_B82C",
+      "offset": 243772,
+      "size": 14,
+      "kind": "code",
+      "name": "Bank 7 code at $B82C",
+      "bank": 7,
+      "cpu_addr": 47148,
+      "sha1": "aa16ceba4d2cea4f77b085b4b89c7dceb36b8e91",
+      "description": "14 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 243786,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_B846",
+      "offset": 243798,
+      "size": 660,
+      "kind": "code",
+      "name": "Bank 7 code at $B846",
+      "bank": 7,
+      "cpu_addr": 47174,
+      "sha1": "2b66b3a1b3a659a1dbfbb99ed283a4e1dbb30a03",
+      "description": "660 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 244458,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_BAE6",
+      "offset": 244470,
+      "size": 178,
+      "kind": "code",
+      "name": "Bank 7 code at $BAE6",
+      "bank": 7,
+      "cpu_addr": 47846,
+      "sha1": "7a85356aa8dd30734526d3ff86ee4bbda30f675f",
+      "description": "178 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 244648,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_BCA6",
+      "offset": 244918,
+      "size": 219,
+      "kind": "code",
+      "name": "Bank 7 code at $BCA6",
+      "bank": 7,
+      "cpu_addr": 48294,
+      "sha1": "042898cae529971975254961e7fce6d7b9372785",
+      "description": "219 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 245137,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_BD85",
+      "offset": 245141,
+      "size": 389,
+      "kind": "code",
+      "name": "Bank 7 code at $BD85",
+      "bank": 7,
+      "cpu_addr": 48517,
+      "sha1": "a0b4e85365eea786e54bc791b6be574c1dcbc5e1",
+      "description": "389 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 245530,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_BF2B",
+      "offset": 245563,
+      "size": 145,
+      "kind": "code",
+      "name": "Bank 7 code at $BF2B",
+      "bank": 7,
+      "cpu_addr": 48939,
+      "sha1": "e6a3b0e56eae36380ddadc5b0619e5c44a31ead0",
+      "description": "145 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 245708,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C1FA",
+      "offset": 246282,
+      "size": 143,
+      "kind": "code",
+      "name": "Bank 7 code at $C1FA",
+      "bank": 7,
+      "cpu_addr": 49658,
+      "sha1": "67556eb97033f7f93864c327471e732e20b8480e",
+      "description": "143 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 246425,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C28D",
+      "offset": 246429,
+      "size": 283,
+      "kind": "code",
+      "name": "Bank 7 code at $C28D",
+      "bank": 7,
+      "cpu_addr": 49805,
+      "sha1": "127682496591db106140ae03de905313a9dac406",
+      "description": "283 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 246712,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C3BC",
+      "offset": 246732,
+      "size": 34,
+      "kind": "code",
+      "name": "Bank 7 code at $C3BC",
+      "bank": 7,
+      "cpu_addr": 50108,
+      "sha1": "e627a78b21c8b7bbada3de8bad5b401f2e9b9080",
+      "description": "34 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 246766,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C3E5",
+      "offset": 246773,
+      "size": 165,
+      "kind": "code",
+      "name": "Bank 7 code at $C3E5",
+      "bank": 7,
+      "cpu_addr": 50149,
+      "sha1": "16b1e0999e5ab94107f17bcb7314091110a9e585",
+      "description": "165 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 246938,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C4E8",
+      "offset": 247032,
+      "size": 199,
+      "kind": "code",
+      "name": "Bank 7 code at $C4E8",
+      "bank": 7,
+      "cpu_addr": 50408,
+      "sha1": "d9147e80fc74de082c442f8c472faa2563992305",
+      "description": "199 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 247231,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C883",
+      "offset": 247955,
+      "size": 27,
+      "kind": "code",
+      "name": "Bank 7 code at $C883",
+      "bank": 7,
+      "cpu_addr": 51331,
+      "sha1": "a2f6bb658b95d29a556e2c0b52ea960c98935ddb",
+      "description": "27 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 247982,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C8B7",
+      "offset": 248007,
+      "size": 89,
+      "kind": "code",
+      "name": "Bank 7 code at $C8B7",
+      "bank": 7,
+      "cpu_addr": 51383,
+      "sha1": "33840f139641ef08a6bc5d2813df8958c63e6255",
+      "description": "89 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 248096,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C917",
+      "offset": 248103,
+      "size": 257,
+      "kind": "code",
+      "name": "Bank 7 code at $C917",
+      "bank": 7,
+      "cpu_addr": 51479,
+      "sha1": "d0ca20d94431aa136ad1c621860a558d763c053f",
+      "description": "257 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 248360,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_CC08",
+      "offset": 248856,
+      "size": 34,
+      "kind": "code",
+      "name": "Bank 7 code at $CC08",
+      "bank": 7,
+      "cpu_addr": 52232,
+      "sha1": "85a28b19aab4c908a6f7f754b47045dbc9438042",
+      "description": "34 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 248890,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_CD2A",
+      "offset": 249146,
+      "size": 59,
+      "kind": "code",
+      "name": "Bank 7 code at $CD2A",
+      "bank": 7,
+      "cpu_addr": 52522,
+      "sha1": "4a3df641be6163b996fa66a142ef80a59357d9c2",
+      "description": "59 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 249205,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_CDAF",
+      "offset": 249279,
+      "size": 349,
+      "kind": "code",
+      "name": "Bank 7 code at $CDAF",
+      "bank": 7,
+      "cpu_addr": 52655,
+      "sha1": "69839547a33ceddff8e38e8f4892b83176432171",
+      "description": "349 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 249628,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_D0DD",
+      "offset": 250093,
+      "size": 14,
+      "kind": "code",
+      "name": "Bank 7 code at $D0DD",
+      "bank": 7,
+      "cpu_addr": 53469,
+      "sha1": "5ae0b3b1caf0d9a5637fc2908832e2b1237ec632",
+      "description": "14 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 250107,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_D2CE",
+      "offset": 250590,
+      "size": 16,
+      "kind": "code",
+      "name": "Bank 7 code at $D2CE",
+      "bank": 7,
+      "cpu_addr": 53966,
+      "sha1": "fe7d3ed5aeb14626c3ceb3eed7168e2db43830f9",
+      "description": "16 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 250606,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_D300",
+      "offset": 250640,
+      "size": 121,
+      "kind": "code",
+      "name": "Bank 7 code at $D300",
+      "bank": 7,
+      "cpu_addr": 54016,
+      "sha1": "d4a6f858ca3852814c9f08ae2c47ae2e38d9dae9",
+      "description": "121 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 250761,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_F14B",
+      "offset": 258395,
+      "size": 20,
+      "kind": "code",
+      "name": "Bank 7 code at $F14B",
+      "bank": 7,
+      "cpu_addr": 61771,
+      "sha1": "01c65ffc911e8f0d84a58c8a05b8a5db9bd2232d",
+      "description": "20 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 258415,
+      "fields": []
+    },
+    {
       "id": "bank7.irq_handler",
       "offset": 262024,
       "size": 1,
@@ -3021,88 +7132,1026 @@
   ],
   "gaps": [
     {
-      "offset": 44,
-      "size": 29741,
-      "end": 29785,
+      "offset": 1104,
+      "size": 5,
+      "end": 1109,
       "bank": 0,
-      "cpu_addr": 32796
+      "cpu_addr": 33856
     },
     {
-      "offset": 29793,
-      "size": 1020,
+      "offset": 1116,
+      "size": 6,
+      "end": 1122,
+      "bank": 0,
+      "cpu_addr": 33868
+    },
+    {
+      "offset": 1418,
+      "size": 259,
+      "end": 1677,
+      "bank": 0,
+      "cpu_addr": 34170
+    },
+    {
+      "offset": 2281,
+      "size": 201,
+      "end": 2482,
+      "bank": 0,
+      "cpu_addr": 35033
+    },
+    {
+      "offset": 2825,
+      "size": 1290,
+      "end": 4115,
+      "bank": 0,
+      "cpu_addr": 35577
+    },
+    {
+      "offset": 4440,
+      "size": 1064,
+      "end": 5504,
+      "bank": 0,
+      "cpu_addr": 37192
+    },
+    {
+      "offset": 5507,
+      "size": 83,
+      "end": 5590,
+      "bank": 0,
+      "cpu_addr": 38259
+    },
+    {
+      "offset": 5646,
+      "size": 1,
+      "end": 5647,
+      "bank": 0,
+      "cpu_addr": 38398
+    },
+    {
+      "offset": 5775,
+      "size": 103,
+      "end": 5878,
+      "bank": 0,
+      "cpu_addr": 38527
+    },
+    {
+      "offset": 6007,
+      "size": 168,
+      "end": 6175,
+      "bank": 0,
+      "cpu_addr": 38759
+    },
+    {
+      "offset": 6531,
+      "size": 8,
+      "end": 6539,
+      "bank": 0,
+      "cpu_addr": 39283
+    },
+    {
+      "offset": 6612,
+      "size": 98,
+      "end": 6710,
+      "bank": 0,
+      "cpu_addr": 39364
+    },
+    {
+      "offset": 7626,
+      "size": 22,
+      "end": 7648,
+      "bank": 0,
+      "cpu_addr": 40378
+    },
+    {
+      "offset": 7851,
+      "size": 99,
+      "end": 7950,
+      "bank": 0,
+      "cpu_addr": 40603
+    },
+    {
+      "offset": 7970,
+      "size": 520,
+      "end": 8490,
+      "bank": 0,
+      "cpu_addr": 40722
+    },
+    {
+      "offset": 8531,
+      "size": 1197,
+      "end": 9728,
+      "bank": 0,
+      "cpu_addr": 41283
+    },
+    {
+      "offset": 9783,
+      "size": 14,
+      "end": 9797,
+      "bank": 0,
+      "cpu_addr": 42535
+    },
+    {
+      "offset": 10366,
+      "size": 79,
+      "end": 10445,
+      "bank": 0,
+      "cpu_addr": 43118
+    },
+    {
+      "offset": 10695,
+      "size": 12,
+      "end": 10707,
+      "bank": 0,
+      "cpu_addr": 43447
+    },
+    {
+      "offset": 10898,
+      "size": 16,
+      "end": 10914,
+      "bank": 0,
+      "cpu_addr": 43650
+    },
+    {
+      "offset": 11175,
+      "size": 109,
+      "end": 11284,
+      "bank": 0,
+      "cpu_addr": 43927
+    },
+    {
+      "offset": 11922,
+      "size": 337,
+      "end": 12259,
+      "bank": 0,
+      "cpu_addr": 44674
+    },
+    {
+      "offset": 12486,
+      "size": 472,
+      "end": 12958,
+      "bank": 0,
+      "cpu_addr": 45238
+    },
+    {
+      "offset": 12970,
+      "size": 1641,
+      "end": 14611,
+      "bank": 0,
+      "cpu_addr": 45722
+    },
+    {
+      "offset": 14632,
+      "size": 44,
+      "end": 14676,
+      "bank": 0,
+      "cpu_addr": 47384
+    },
+    {
+      "offset": 14786,
+      "size": 67,
+      "end": 14853,
+      "bank": 0,
+      "cpu_addr": 47538
+    },
+    {
+      "offset": 14899,
+      "size": 45,
+      "end": 14944,
+      "bank": 0,
+      "cpu_addr": 47651
+    },
+    {
+      "offset": 15020,
+      "size": 45,
+      "end": 15065,
+      "bank": 0,
+      "cpu_addr": 47772
+    },
+    {
+      "offset": 15238,
+      "size": 9,
+      "end": 15247,
+      "bank": 0,
+      "cpu_addr": 47990
+    },
+    {
+      "offset": 15316,
+      "size": 9,
+      "end": 15325,
+      "bank": 0,
+      "cpu_addr": 48068
+    },
+    {
+      "offset": 15416,
+      "size": 14,
+      "end": 15430,
+      "bank": 0,
+      "cpu_addr": 48168
+    },
+    {
+      "offset": 15442,
+      "size": 12,
+      "end": 15454,
+      "bank": 0,
+      "cpu_addr": 48194
+    },
+    {
+      "offset": 15643,
+      "size": 10,
+      "end": 15653,
+      "bank": 0,
+      "cpu_addr": 48395
+    },
+    {
+      "offset": 15843,
+      "size": 7,
+      "end": 15850,
+      "bank": 0,
+      "cpu_addr": 48595
+    },
+    {
+      "offset": 15876,
+      "size": 3327,
+      "end": 19203,
+      "bank": 0,
+      "cpu_addr": 48628
+    },
+    {
+      "offset": 19404,
+      "size": 8,
+      "end": 19412,
+      "bank": 0,
+      "cpu_addr": 52156
+    },
+    {
+      "offset": 19527,
+      "size": 733,
+      "end": 20260,
+      "bank": 0,
+      "cpu_addr": 52279
+    },
+    {
+      "offset": 20272,
+      "size": 1052,
+      "end": 21324,
+      "bank": 0,
+      "cpu_addr": 53024
+    },
+    {
+      "offset": 21362,
+      "size": 33,
+      "end": 21395,
+      "bank": 0,
+      "cpu_addr": 54114
+    },
+    {
+      "offset": 21419,
+      "size": 9,
+      "end": 21428,
+      "bank": 0,
+      "cpu_addr": 54171
+    },
+    {
+      "offset": 21459,
+      "size": 15,
+      "end": 21474,
+      "bank": 0,
+      "cpu_addr": 54211
+    },
+    {
+      "offset": 21534,
+      "size": 25,
+      "end": 21559,
+      "bank": 0,
+      "cpu_addr": 54286
+    },
+    {
+      "offset": 21594,
+      "size": 7,
+      "end": 21601,
+      "bank": 0,
+      "cpu_addr": 54346
+    },
+    {
+      "offset": 21821,
+      "size": 142,
+      "end": 21963,
+      "bank": 0,
+      "cpu_addr": 54573
+    },
+    {
+      "offset": 22039,
+      "size": 57,
+      "end": 22096,
+      "bank": 0,
+      "cpu_addr": 54791
+    },
+    {
+      "offset": 22114,
+      "size": 369,
+      "end": 22483,
+      "bank": 0,
+      "cpu_addr": 54866
+    },
+    {
+      "offset": 22526,
+      "size": 29,
+      "end": 22555,
+      "bank": 0,
+      "cpu_addr": 55278
+    },
+    {
+      "offset": 22605,
+      "size": 19,
+      "end": 22624,
+      "bank": 0,
+      "cpu_addr": 55357
+    },
+    {
+      "offset": 22707,
+      "size": 320,
+      "end": 23027,
+      "bank": 0,
+      "cpu_addr": 55459
+    },
+    {
+      "offset": 23080,
+      "size": 52,
+      "end": 23132,
+      "bank": 0,
+      "cpu_addr": 55832
+    },
+    {
+      "offset": 23337,
+      "size": 799,
+      "end": 24136,
+      "bank": 0,
+      "cpu_addr": 56089
+    },
+    {
+      "offset": 24147,
+      "size": 757,
+      "end": 24904,
+      "bank": 0,
+      "cpu_addr": 56899
+    },
+    {
+      "offset": 25061,
+      "size": 84,
+      "end": 25145,
+      "bank": 0,
+      "cpu_addr": 57813
+    },
+    {
+      "offset": 26105,
+      "size": 3072,
+      "end": 29177,
+      "bank": 0,
+      "cpu_addr": 58857
+    },
+    {
+      "offset": 29315,
+      "size": 6,
+      "end": 29321,
+      "bank": 0,
+      "cpu_addr": 62067
+    },
+    {
+      "offset": 29372,
+      "size": 4,
+      "end": 29376,
+      "bank": 0,
+      "cpu_addr": 62124
+    },
+    {
+      "offset": 29492,
+      "size": 80,
+      "end": 29572,
+      "bank": 0,
+      "cpu_addr": 62244
+    },
+    {
+      "offset": 29619,
+      "size": 106,
+      "end": 29725,
+      "bank": 0,
+      "cpu_addr": 62371
+    },
+    {
+      "offset": 29811,
+      "size": 811,
+      "end": 30622,
+      "bank": 0,
+      "cpu_addr": 62563
+    },
+    {
+      "offset": 30659,
+      "size": 154,
       "end": 30813,
       "bank": 0,
-      "cpu_addr": 62545
+      "cpu_addr": 63411
     },
     {
       "offset": 32877,
-      "size": 32491,
-      "end": 65368,
+      "size": 451,
+      "end": 33328,
       "bank": 1,
       "cpu_addr": 32861
     },
     {
-      "offset": 65621,
-      "size": 31365,
+      "offset": 34453,
+      "size": 467,
+      "end": 34920,
+      "bank": 1,
+      "cpu_addr": 34437
+    },
+    {
+      "offset": 35272,
+      "size": 4,
+      "end": 35276,
+      "bank": 1,
+      "cpu_addr": 35256
+    },
+    {
+      "offset": 35593,
+      "size": 24,
+      "end": 35617,
+      "bank": 1,
+      "cpu_addr": 35577
+    },
+    {
+      "offset": 36911,
+      "size": 4,
+      "end": 36915,
+      "bank": 1,
+      "cpu_addr": 36895
+    },
+    {
+      "offset": 37009,
+      "size": 16,
+      "end": 37025,
+      "bank": 1,
+      "cpu_addr": 36993
+    },
+    {
+      "offset": 37039,
+      "size": 18,
+      "end": 37057,
+      "bank": 1,
+      "cpu_addr": 37023
+    },
+    {
+      "offset": 37915,
+      "size": 36,
+      "end": 37951,
+      "bank": 1,
+      "cpu_addr": 37899
+    },
+    {
+      "offset": 38314,
+      "size": 304,
+      "end": 38618,
+      "bank": 1,
+      "cpu_addr": 38298
+    },
+    {
+      "offset": 38663,
+      "size": 32,
+      "end": 38695,
+      "bank": 1,
+      "cpu_addr": 38647
+    },
+    {
+      "offset": 38755,
+      "size": 10,
+      "end": 38765,
+      "bank": 1,
+      "cpu_addr": 38739
+    },
+    {
+      "offset": 39153,
+      "size": 16,
+      "end": 39169,
+      "bank": 1,
+      "cpu_addr": 39137
+    },
+    {
+      "offset": 40066,
+      "size": 2186,
+      "end": 42252,
+      "bank": 1,
+      "cpu_addr": 40050
+    },
+    {
+      "offset": 42332,
+      "size": 9024,
+      "end": 51356,
+      "bank": 1,
+      "cpu_addr": 42316
+    },
+    {
+      "offset": 51600,
+      "size": 11511,
+      "end": 63111,
+      "bank": 1,
+      "cpu_addr": 51584
+    },
+    {
+      "offset": 63166,
+      "size": 2084,
+      "end": 65250,
+      "bank": 1,
+      "cpu_addr": 63150
+    },
+    {
+      "offset": 65332,
+      "size": 36,
+      "end": 65368,
+      "bank": 1,
+      "cpu_addr": 65316
+    },
+    {
+      "offset": 66026,
+      "size": 12,
+      "end": 66038,
+      "bank": 2,
+      "cpu_addr": 33242
+    },
+    {
+      "offset": 66092,
+      "size": 172,
+      "end": 66264,
+      "bank": 2,
+      "cpu_addr": 33308
+    },
+    {
+      "offset": 66545,
+      "size": 3,
+      "end": 66548,
+      "bank": 2,
+      "cpu_addr": 33761
+    },
+    {
+      "offset": 67265,
+      "size": 56,
+      "end": 67321,
+      "bank": 2,
+      "cpu_addr": 34481
+    },
+    {
+      "offset": 69614,
+      "size": 16,
+      "end": 69630,
+      "bank": 2,
+      "cpu_addr": 36830
+    },
+    {
+      "offset": 69733,
+      "size": 8,
+      "end": 69741,
+      "bank": 2,
+      "cpu_addr": 36949
+    },
+    {
+      "offset": 70364,
+      "size": 24,
+      "end": 70388,
+      "bank": 2,
+      "cpu_addr": 37580
+    },
+    {
+      "offset": 70398,
+      "size": 362,
+      "end": 70760,
+      "bank": 2,
+      "cpu_addr": 37614
+    },
+    {
+      "offset": 70900,
+      "size": 28,
+      "end": 70928,
+      "bank": 2,
+      "cpu_addr": 38116
+    },
+    {
+      "offset": 71031,
+      "size": 2931,
+      "end": 73962,
+      "bank": 2,
+      "cpu_addr": 38247
+    },
+    {
+      "offset": 74254,
+      "size": 8,
+      "end": 74262,
+      "bank": 2,
+      "cpu_addr": 41470
+    },
+    {
+      "offset": 74478,
+      "size": 2525,
+      "end": 77003,
+      "bank": 2,
+      "cpu_addr": 41694
+    },
+    {
+      "offset": 77177,
+      "size": 18172,
+      "end": 95349,
+      "bank": 2,
+      "cpu_addr": 44393
+    },
+    {
+      "offset": 95930,
+      "size": 1056,
       "end": 96986,
       "bank": 2,
-      "cpu_addr": 32837
+      "cpu_addr": 63146
     },
     {
-      "offset": 98332,
-      "size": 32622,
+      "offset": 99748,
+      "size": 90,
+      "end": 99838,
+      "bank": 3,
+      "cpu_addr": 34196
+    },
+    {
+      "offset": 100123,
+      "size": 30831,
       "end": 130954,
       "bank": 3,
-      "cpu_addr": 32780
+      "cpu_addr": 34571
     },
     {
-      "offset": 131124,
-      "size": 32296,
+      "offset": 131174,
+      "size": 1,
+      "end": 131175,
+      "bank": 4,
+      "cpu_addr": 32854
+    },
+    {
+      "offset": 131331,
+      "size": 210,
+      "end": 131541,
+      "bank": 4,
+      "cpu_addr": 33011
+    },
+    {
+      "offset": 132135,
+      "size": 4272,
+      "end": 136407,
+      "bank": 4,
+      "cpu_addr": 33815
+    },
+    {
+      "offset": 136608,
+      "size": 3506,
+      "end": 140114,
+      "bank": 4,
+      "cpu_addr": 38288
+    },
+    {
+      "offset": 141399,
+      "size": 22021,
       "end": 163420,
       "bank": 4,
-      "cpu_addr": 32804
+      "cpu_addr": 43079
     },
     {
-      "offset": 163428,
-      "size": 1,
-      "end": 163429,
-      "bank": 4,
-      "cpu_addr": 65108
+      "offset": 164141,
+      "size": 140,
+      "end": 164281,
+      "bank": 5,
+      "cpu_addr": 33053
     },
     {
-      "offset": 163871,
-      "size": 31250,
+      "offset": 164320,
+      "size": 25,
+      "end": 164345,
+      "bank": 5,
+      "cpu_addr": 33232
+    },
+    {
+      "offset": 164506,
+      "size": 30615,
       "end": 195121,
       "bank": 5,
-      "cpu_addr": 32783
-    },
-    {
-      "offset": 195129,
-      "size": 1,
-      "end": 195130,
-      "bank": 5,
-      "cpu_addr": 64041
+      "cpu_addr": 33418
     },
     {
       "offset": 196669,
-      "size": 30950,
-      "end": 227619,
+      "size": 449,
+      "end": 197118,
       "bank": 6,
       "cpu_addr": 32813
     },
     {
-      "offset": 227627,
-      "size": 1,
-      "end": 227628,
+      "offset": 197589,
+      "size": 16,
+      "end": 197605,
       "bank": 6,
-      "cpu_addr": 63771
+      "cpu_addr": 33733
+    },
+    {
+      "offset": 197840,
+      "size": 4,
+      "end": 197844,
+      "bank": 6,
+      "cpu_addr": 33984
+    },
+    {
+      "offset": 198271,
+      "size": 14,
+      "end": 198285,
+      "bank": 6,
+      "cpu_addr": 34415
+    },
+    {
+      "offset": 198902,
+      "size": 8,
+      "end": 198910,
+      "bank": 6,
+      "cpu_addr": 35046
+    },
+    {
+      "offset": 198974,
+      "size": 10,
+      "end": 198984,
+      "bank": 6,
+      "cpu_addr": 35118
+    },
+    {
+      "offset": 199043,
+      "size": 8687,
+      "end": 207730,
+      "bank": 6,
+      "cpu_addr": 35187
+    },
+    {
+      "offset": 208486,
+      "size": 12804,
+      "end": 221290,
+      "bank": 6,
+      "cpu_addr": 44630
+    },
+    {
+      "offset": 221529,
+      "size": 2434,
+      "end": 223963,
+      "bank": 6,
+      "cpu_addr": 57673
+    },
+    {
+      "offset": 224083,
+      "size": 3536,
+      "end": 227619,
+      "bank": 6,
+      "cpu_addr": 60227
     },
     {
       "offset": 229443,
-      "size": 32581,
-      "end": 262024,
+      "size": 200,
+      "end": 229643,
       "bank": 7,
       "cpu_addr": 32819
+    },
+    {
+      "offset": 230055,
+      "size": 19,
+      "end": 230074,
+      "bank": 7,
+      "cpu_addr": 33431
+    },
+    {
+      "offset": 230202,
+      "size": 28,
+      "end": 230230,
+      "bank": 7,
+      "cpu_addr": 33578
+    },
+    {
+      "offset": 230435,
+      "size": 30,
+      "end": 230465,
+      "bank": 7,
+      "cpu_addr": 33811
+    },
+    {
+      "offset": 230491,
+      "size": 8,
+      "end": 230499,
+      "bank": 7,
+      "cpu_addr": 33867
+    },
+    {
+      "offset": 231526,
+      "size": 48,
+      "end": 231574,
+      "bank": 7,
+      "cpu_addr": 34902
+    },
+    {
+      "offset": 232224,
+      "size": 152,
+      "end": 232376,
+      "bank": 7,
+      "cpu_addr": 35600
+    },
+    {
+      "offset": 232580,
+      "size": 648,
+      "end": 233228,
+      "bank": 7,
+      "cpu_addr": 35956
+    },
+    {
+      "offset": 233550,
+      "size": 6671,
+      "end": 240221,
+      "bank": 7,
+      "cpu_addr": 36926
+    },
+    {
+      "offset": 240301,
+      "size": 199,
+      "end": 240500,
+      "bank": 7,
+      "cpu_addr": 43677
+    },
+    {
+      "offset": 240641,
+      "size": 501,
+      "end": 241142,
+      "bank": 7,
+      "cpu_addr": 44017
+    },
+    {
+      "offset": 241735,
+      "size": 16,
+      "end": 241751,
+      "bank": 7,
+      "cpu_addr": 45111
+    },
+    {
+      "offset": 241838,
+      "size": 1807,
+      "end": 243645,
+      "bank": 7,
+      "cpu_addr": 45214
+    },
+    {
+      "offset": 243758,
+      "size": 14,
+      "end": 243772,
+      "bank": 7,
+      "cpu_addr": 47134
+    },
+    {
+      "offset": 243786,
+      "size": 12,
+      "end": 243798,
+      "bank": 7,
+      "cpu_addr": 47162
+    },
+    {
+      "offset": 244458,
+      "size": 12,
+      "end": 244470,
+      "bank": 7,
+      "cpu_addr": 47834
+    },
+    {
+      "offset": 244648,
+      "size": 270,
+      "end": 244918,
+      "bank": 7,
+      "cpu_addr": 48024
+    },
+    {
+      "offset": 245137,
+      "size": 4,
+      "end": 245141,
+      "bank": 7,
+      "cpu_addr": 48513
+    },
+    {
+      "offset": 245530,
+      "size": 33,
+      "end": 245563,
+      "bank": 7,
+      "cpu_addr": 48906
+    },
+    {
+      "offset": 245708,
+      "size": 574,
+      "end": 246282,
+      "bank": 7,
+      "cpu_addr": 49084
+    },
+    {
+      "offset": 246425,
+      "size": 4,
+      "end": 246429,
+      "bank": 7,
+      "cpu_addr": 49801
+    },
+    {
+      "offset": 246712,
+      "size": 20,
+      "end": 246732,
+      "bank": 7,
+      "cpu_addr": 50088
+    },
+    {
+      "offset": 246766,
+      "size": 7,
+      "end": 246773,
+      "bank": 7,
+      "cpu_addr": 50142
+    },
+    {
+      "offset": 246938,
+      "size": 94,
+      "end": 247032,
+      "bank": 7,
+      "cpu_addr": 50314
+    },
+    {
+      "offset": 247231,
+      "size": 724,
+      "end": 247955,
+      "bank": 7,
+      "cpu_addr": 50607
+    },
+    {
+      "offset": 247982,
+      "size": 25,
+      "end": 248007,
+      "bank": 7,
+      "cpu_addr": 51358
+    },
+    {
+      "offset": 248096,
+      "size": 7,
+      "end": 248103,
+      "bank": 7,
+      "cpu_addr": 51472
+    },
+    {
+      "offset": 248360,
+      "size": 496,
+      "end": 248856,
+      "bank": 7,
+      "cpu_addr": 51736
+    },
+    {
+      "offset": 248890,
+      "size": 256,
+      "end": 249146,
+      "bank": 7,
+      "cpu_addr": 52266
+    },
+    {
+      "offset": 249205,
+      "size": 74,
+      "end": 249279,
+      "bank": 7,
+      "cpu_addr": 52581
+    },
+    {
+      "offset": 249628,
+      "size": 465,
+      "end": 250093,
+      "bank": 7,
+      "cpu_addr": 53004
+    },
+    {
+      "offset": 250107,
+      "size": 483,
+      "end": 250590,
+      "bank": 7,
+      "cpu_addr": 53483
+    },
+    {
+      "offset": 250606,
+      "size": 34,
+      "end": 250640,
+      "bank": 7,
+      "cpu_addr": 53982
+    },
+    {
+      "offset": 250761,
+      "size": 7634,
+      "end": 258395,
+      "bank": 7,
+      "cpu_addr": 54137
+    },
+    {
+      "offset": 258415,
+      "size": 3609,
+      "end": 262024,
+      "bank": 7,
+      "cpu_addr": 61791
     }
   ]
 }

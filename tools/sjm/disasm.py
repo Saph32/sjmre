@@ -57,7 +57,7 @@ LEGAL = {
 }
 
 # Anything that ends a straight-line run of instructions.
-TERMINATORS = {"RTS", "RTI", "JMP", "BRK", "KIL"}
+TERMINATORS = {"RTS", "RTI", "JMP", "BRK", "KIL", "TRUNC"}
 BRANCHES = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ"}
 
 HARDWARE = {
@@ -115,6 +115,10 @@ def decode(mem: bytes, index: int, addr: int) -> Insn:
     mnemonic, mode = OPCODES[op]
     n = MODES[mode][0]
     raw = mem[index : index + 1 + n]
+    if len(raw) < 1 + n:
+        # The last bytes of a bank can hold an instruction that runs off the end. That
+        # cannot be real code, so report it as truncated rather than reading past.
+        return Insn(addr, len(raw), "TRUNC", "imp", None, raw)
     operand = None
     if n == 1:
         operand = raw[1]

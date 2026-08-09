@@ -41,6 +41,7 @@ class RomMap:
     regions: list[dict]
     gaps: list[dict] = field(default_factory=list)
     symbols: list[dict] = field(default_factory=list)
+    dispatch: list[dict] = field(default_factory=list)
 
     @property
     def covered(self) -> int:
@@ -51,7 +52,10 @@ def _sha1(data: bytes) -> str:
     return hashlib.sha1(data).hexdigest()
 
 
-def load(root: Path) -> RomMap:
+def load(root: Path, exclude: set[str] | None = None) -> RomMap:
+    """Load the annotations. ``exclude`` skips region files by name, which is how the
+    generators avoid seeing their own previous output as already-claimed ground."""
+    exclude = exclude or set()
     meta = json.loads((root / "annotations" / "rom.json").read_text(encoding="utf-8"))
     rom = (root / meta["file"]).read_bytes()
 
@@ -62,6 +66,8 @@ def load(root: Path) -> RomMap:
 
     regions: list[dict] = []
     for path in sorted((root / "annotations" / "regions").glob("*.json")):
+        if path.name in exclude:
+            continue
         doc = json.loads(path.read_text(encoding="utf-8"))
         for region in doc["regions"]:
             region["source"] = path.name
@@ -74,13 +80,38 @@ def load(root: Path) -> RomMap:
     symbols = json.loads(sym_path.read_text(encoding="utf-8"))["symbols"] if sym_path.exists() else []
     symbols.sort(key=lambda s: s["addr"])
 
+    disp_path = root / "annotations" / "dispatch.json"
+    dispatch = json.loads(disp_path.read_text(encoding="utf-8"))["tables"] if disp_path.exists() else []
+
     return RomMap(
         meta=meta,
         rom=rom,
         regions=regions,
         gaps=_find_gaps(regions, meta),
         symbols=symbols,
+        dispatch=dispatch,
     )
+
+
+def read_dispatch(bank, table: dict) -> list[int]:
+    """Resolve a hand-recorded jump table to its target addresses.
+
+    Split tables (``stride`` 1) keep low and high bytes in separate arrays; interleaved
+    ones (``stride`` 2) store whole pointers. Every target must land inside the bank and
+    decode as a legal instruction, which is what stops a mis-read table from quietly
+    poisoning the trace with nonsense entry points.
+    """
+    targets = []
+    for i in range(table["first"], table["first"] + table["count"]):
+        lo = bank.data[table["lo"] - 0x8000 + i * table["stride"]]
+        hi = bank.data[table["hi"] - 0x8000 + i * table["stride"]]
+        addr = lo | (hi << 8)
+        if addr < 0x8000 or bank.at(addr).illegal:
+            raise AnnotationError(
+                f"{table['id']}: entry {i} is ${addr:04X}, which is not valid code in this bank"
+            )
+        targets.append(addr)
+    return targets
 
 
 def _check_region(region: dict, rom: bytes, meta: dict) -> dict:

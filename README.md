@@ -56,9 +56,14 @@ game's public entry points: 116 of them across the 8 banks (9, 31, 23, 4, 12, 5,
 annotations/
   rom.json            ROM identity, mapper/bank geometry, memory map
   regions/*.json      the annotations — one file per topic, hand-authored
+                      (except 06- and 07-, written by tools/trace-code.py)
   symbols.json        RAM locations whose purpose is established
+  dispatch.json       jump tables resolved by hand, fed back into the trace
 tools/
   build.py            validates annotations against the ROM, emits docs/
+  inventory.py        traces control flow; code/data split per bank
+  trace-code.py       regenerates the traced-code annotations
+  find-text.py        shift-agnostic text search
   sjm/model.py        load + validate + derive
   sjm/disasm.py       6502 disassembler and recursive-descent code tracer
   sjm/render.py       HTML output
@@ -106,6 +111,53 @@ Each file in `annotations/regions/` is `{"regions": [ ... ]}`. A region is:
 region. `kind` is one of: `header`, `vectors`, `code`, `data`, `pointer_table`, `graphics`, `palette`,
 `music`, `sfx`, `level`, `text`, `padding`, `unknown`.
 
+## Bank inventory
+
+Every entry point is known, so control flow can be followed from all of them to find out which bytes the
+CPU can actually execute. `tools/inventory.py` does the trace and profiles what is left over;
+`tools/trace-code.py` turns the result into annotations.
+
+```bash
+python tools/inventory.py          # summary
+python tools/inventory.py --bank 3 # detail, including unresolved indirect jumps
+```
+
+| Bank | Code | Rest | Entropy of the rest |
+| --- | --- | --- | --- |
+| 0 | 10,620 B (32.4%) | 22,148 B | 6.42 |
+| 1 | 6,338 B (19.3%) | 26,430 B | 6.45 |
+| 2 | 6,076 B (18.5%) | 26,692 B | 6.88 |
+| 3 | 1,782 B (5.4%) | 30,986 B | 5.72 |
+| 4 | 2,332 B (7.1%) | 30,436 B | 6.20 |
+| 5 | 559 B (1.7%) | 32,209 B | 6.68 |
+| 6 | 3,080 B (9.4%) | 29,688 B | 6.63 |
+| 7 | 7,407 B (22.6%) | 25,361 B | 6.72 |
+
+**38,194 bytes — 14.6% of PRG — are executable**, in 147 contiguous runs. Solar Jetman is overwhelmingly
+a data cartridge. Bank 5 is the extreme case: 559 bytes of code guarding 32 KB of something else. The
+entropy figures sit well below 8, so the bulk is tables and tile data rather than a compressed stream —
+bank 3 (5.72, 27% `$00`/`$FF`) is the most obviously tabular, matching the tile-map-looking runs found
+there.
+
+Two things make the trace trustworthy rather than merely plausible:
+
+- **Not one illegal opcode** appears anywhere in those 38 KB. A trace that had wandered into data would be
+  littered with them.
+- A run is only annotated as code if it decodes end to end, so a bad trace drops the run rather than
+  mislabelling it. Zero runs are currently dropped.
+
+### Jump tables
+
+The blocker on tracing further is `JMP ($0010)` — the game dispatches through a **split pointer table**,
+one array of low bytes followed by one of high bytes, indexed by a state or object byte. Static tracing
+cannot follow that, so resolved tables are recorded in `annotations/dispatch.json` and fed back in. Five
+are resolved (118 handlers, and finding them added 7,715 bytes of code); one remains open, recorded under
+`unresolved` rather than guessed at.
+
+Resolving bank 0's `$95F0` table turned up the kind of detail this project exists to catch: the table base
+is the *last byte of the `JMP ($0010)` instruction itself*. The dispatcher is indexed from 1, and slot 0
+would read back part of an opcode.
+
 ## Text encoding
 
 A NES font is normally a run of consecutive CHR tiles, so `A`-`Z` are consecutive codes starting at some
@@ -136,7 +188,7 @@ into it anywhere in the ROM, so messages must be reached by walking. Other text:
 1. **Container** — iNES header and the 8 vector triples. *(done)*
 2. **Entry points** — RESET / NMI / IRQ handlers, the `$8000` jump table each bank opens with, and the
    bank-switching trampoline. *(done)*
-3. **Bank inventory** — for each bank, classify the broad stretches: code vs. data.
+3. **Bank inventory** — for each bank, classify the broad stretches: code vs. data. *(done)*
 4. **Graphics** — CHR RAM upload routines, tile blobs, nametable/attribute data, palettes.
 5. **Text** — the character set mapping and every string. *(encoding solved, extraction pending)*
 6. **Audio** — the sound engine and its music/SFX data.
