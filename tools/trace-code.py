@@ -49,6 +49,13 @@ def main() -> int:
         claimed.update(range(r["offset"], r["offset"] + r["size"]))
 
     irqs = {r["bank"]: r["cpu_addr"] for r in rm.regions if r["id"].endswith(".irq_handler")}
+
+    # Routines whose purpose is documented, grouped by bank.
+    named: dict[int, list[dict]] = {}
+    rpath = ROOT / "annotations" / "routines.json"
+    if rpath.exists():
+        for r in json.loads(rpath.read_text(encoding="utf-8"))["routines"]:
+            named.setdefault(r["bank"], []).append(r)
     code, skipped = [], []
 
     for meta in rm.meta["banks"]:
@@ -76,15 +83,28 @@ def main() -> int:
             if not _decodes_cleanly(bank, addr, size):
                 skipped.append((b, addr, size))
                 continue
-            code.append({
-                "id": "bank%d.code_%04X" % (b, addr), "offset": off, "size": size,
-                "kind": "code", "name": "Bank %d code at $%04X" % (b, addr),
-                "bank": b, "cpu_addr": addr, "sha1": sha(off, size),
-                "description":
-                    "%d bytes of instructions, reached by following control flow from bank %d's "
-                    "documented entry points. The run decodes end to end with no illegal opcode, so "
-                    "every byte in it is executable. What it does is not established yet." % (size, b),
-            })
+            # A run is split wherever a named routine starts inside it, so each named
+            # routine gets its own region rather than being buried in a longer one.
+            cuts = sorted({addr} | {r["addr"] for r in named.get(b, [])
+                                    if addr < r["addr"] < addr + size})
+            for start, stop in zip(cuts, cuts[1:] + [addr + size]):
+                info = next((r for r in named.get(b, []) if r["addr"] == start), None)
+                code.append({
+                    "id": "bank%d.code_%04X" % (b, start),
+                    "offset": off + start - addr, "size": stop - start,
+                    "kind": "code",
+                    "name": info["name"] if info else "Bank %d code at $%04X" % (b, start),
+                    "bank": b, "cpu_addr": start, "sha1": sha(off + start - addr, stop - start),
+                    "description": (info["description"] + (
+                        f" The region runs to ${stop - 1:04X}: it is the contiguous traced run "
+                        f"beginning at this routine, so bytes later in it may belong to routines "
+                        f"that follow and are not yet named."
+                    ) if info else
+                        "%d bytes of instructions, reached by following control flow from bank %d's "
+                        "documented entry points. The run decodes end to end with no illegal opcode, "
+                        "so every byte in it is executable. What it does is not established yet."
+                        % (stop - start, b)),
+                })
 
     _write("06-dispatch-tables.json", tables)
     _write("07-traced-code.json", code)

@@ -1,0 +1,21 @@
+{
+  "comment": "Named routines. Each entry splits the traced-code run it falls inside, so the routine gets its own region with a real name instead of a bare address. Only routines whose purpose is supported by the instructions themselves are listed - a routine whose job is merely guessed at does not belong here.",
+  "routines": [
+    { "bank": 0, "addr": 32796, "name": "Cold start",
+      "description": "Bank 0's entry 0, reached from RESET by way of $8000. Sets up the stack, blanks PPUMASK and PPUCTRL, waits for two vertical blanks so the PPU is warm, then silences the APU by writing $10 to all of $4000-$4017, sets the DMC and frame counter registers, and enables the four main channels. Along the way it stores $80 into $73, the high byte every far call depends on." },
+    { "bank": 0, "addr": 54253, "name": "Clear object slot",
+      "description": "Writes zero to the same index X of ten parallel per-object arrays: $0197, $023E, $029B, $02BA, $02D9, $02F8, $0336, $0355, $0393 and $03B2. Those arrays are spaced $1F apart in pairs, so the object table holds 31 slots. This is how a slot is freed." },
+    { "bank": 0, "addr": 47847, "name": "Object motion step",
+      "description": "Bank 0's entry 4. For object X, subtracts the 16-bit velocity in $02D9/$02F8 from the 16-bit position in $023E/$025D with a borrow through $027C, having first checked bit 0 of the object's flags in $0355. The per-frame physics update for one object." },
+    { "bank": 0, "addr": 54431, "name": "Build sprite entries",
+      "description": "Bank 0's entry 6. Reads the flag byte $5C, then writes X and Y positions derived from $4C/$4D into $0200,X - the OAM staging buffer that gets DMA'd to the PPU each frame. This is what turns object state into hardware sprites." },
+    { "bank": 0, "addr": 57800, "name": "Look up screen data pointer",
+      "description": "Bank 0's entry 8, called by bank 3's screen loader immediately after it has assembled its own three pointers. Indexes the split table at $E1D5/$E1FF by the screen selector $3B and leaves the result in $32/$33, so each screen gets a fourth data block to go with its layout, metatiles and map." },
+    { "bank": 0, "addr": 63374, "name": "Indexed record lookup",
+      "description": "Bank 0's entry 5. Uses $04 to index a table of 16-bit pointers at $F71E into $10/$11, and the same index into two byte tables at $F756 and $F772. Three parallel arrays read with one index - the shape the ROM uses everywhere for record lookup." },
+    { "bank": 0, "addr": 38382, "name": "Mode dispatch",
+      "description": "Loads the handler for the current mode from the split table at $95F1/$95F8 and enters it with JMP ($0010). The table is indexed from 1 rather than 0, because the byte its code names as the base is the last byte of this instruction." },
+    { "bank": 0, "addr": 43031, "name": "Screen dispatch",
+      "description": "The 42-way jump table entry point, indexed by the screen selector $3B. The largest dispatch in the ROM and the counterpart to bank 3's 42-entry layout table." }
+  ]
+}

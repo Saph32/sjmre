@@ -1,6 +1,575 @@
 {
   "regions": [
     {
+      "id": "bank0.screen_data_table",
+      "offset": 25061,
+      "size": 84,
+      "kind": "pointer_table",
+      "name": "Screen data pointers (bank 0)",
+      "bank": 0,
+      "cpu_addr": 57813,
+      "sha1": "751aa99f838ba053f57a03da401be774aa49a149",
+      "description": "42 pointers held as split low and high arrays at $E1D5 and $E1FF, read by bank 0's entry 8 into $32/$33 and indexed by the screen selector $3B. The fourth and last pointer each screen gets, alongside bank 3's layout, metatiles and map. Only 20 distinct targets: the 13 planet entries all differ, while 23 of the remaining entries share $F1DD. Role not established - what is established is which bytes belong to which screen.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "95",
+          "description": "-> $F195"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "-> $EA07"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "7b",
+          "description": "-> $EC7B"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "-> $E5F5"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "b5",
+          "description": "-> $E7B5"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "87",
+          "description": "-> $E887"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "95",
+          "description": "-> $E695"
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "f3",
+          "description": "-> $ECF3"
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "71",
+          "description": "-> $EB71"
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "-> $EAC7"
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "af",
+          "description": "-> $EDAF"
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "9f",
+          "description": "-> $EE9F"
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "-> $F0F5"
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "a5",
+          "description": "-> $F1A5"
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_17",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_18",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_19",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_20",
+          "kind": "pointer",
+          "bytes": "b1",
+          "description": "-> $F1B1"
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "entry_21",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "entry_22",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "-> $F1C7"
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "entry_23",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "-> $F1BD"
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "entry_24",
+          "kind": "pointer",
+          "bytes": "d3",
+          "description": "-> $F1D3"
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "entry_25",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "entry_26",
+          "kind": "pointer",
+          "bytes": "e1",
+          "description": "-> $EFE1"
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "entry_27",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "entry_28",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "entry_29",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "entry_30",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "entry_31",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "entry_32",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "entry_33",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "entry_34",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "entry_35",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "entry_36",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "entry_37",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "entry_38",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "entry_39",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "entry_40",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "entry_41",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD"
+        }
+      ]
+    },
+    {
+      "id": "bank0.screendata_E5F5",
+      "offset": 26117,
+      "size": 160,
+      "kind": "data",
+      "name": "Screen data $E5F5",
+      "bank": 0,
+      "cpu_addr": 58869,
+      "sha1": "50633a54a6d4b4178a046d01bc17f7cc90ecab5e",
+      "description": "160 bytes for screen 3, reached through the table at $E1D5. Bounded by the next block at $E695; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_E695",
+      "offset": 26277,
+      "size": 288,
+      "kind": "data",
+      "name": "Screen data $E695",
+      "bank": 0,
+      "cpu_addr": 59029,
+      "sha1": "0092dc5c9051135caa21db443e617831977bf8e7",
+      "description": "288 bytes for screen 6, reached through the table at $E1D5. Bounded by the next block at $E7B5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_E7B5",
+      "offset": 26565,
+      "size": 210,
+      "kind": "data",
+      "name": "Screen data $E7B5",
+      "bank": 0,
+      "cpu_addr": 59317,
+      "sha1": "4dffc342de5fea9eac5886e716ee08ecffd19d36",
+      "description": "210 bytes for screen 4, reached through the table at $E1D5. Bounded by the next block at $E887; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_E887",
+      "offset": 26775,
+      "size": 384,
+      "kind": "data",
+      "name": "Screen data $E887",
+      "bank": 0,
+      "cpu_addr": 59527,
+      "sha1": "c5b1370a091adf3af36d24d73060555a8d3b304c",
+      "description": "384 bytes for screen 5, reached through the table at $E1D5. Bounded by the next block at $EA07; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EA07",
+      "offset": 27159,
+      "size": 192,
+      "kind": "data",
+      "name": "Screen data $EA07",
+      "bank": 0,
+      "cpu_addr": 59911,
+      "sha1": "39d72521ec1d14216865cb016aa14e6b3e15cb43",
+      "description": "192 bytes for screen 1, reached through the table at $E1D5. Bounded by the next block at $EAC7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EAC7",
+      "offset": 27351,
+      "size": 170,
+      "kind": "data",
+      "name": "Screen data $EAC7",
+      "bank": 0,
+      "cpu_addr": 60103,
+      "sha1": "bfc7fa7b1c042ad533e14a53d456500be7984174",
+      "description": "170 bytes for screen 9, reached through the table at $E1D5. Bounded by the next block at $EB71; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EB71",
+      "offset": 27521,
+      "size": 266,
+      "kind": "data",
+      "name": "Screen data $EB71",
+      "bank": 0,
+      "cpu_addr": 60273,
+      "sha1": "d5cd5594a87af4a795511102a68eda29b3e30bdf",
+      "description": "266 bytes for screen 8, reached through the table at $E1D5. Bounded by the next block at $EC7B; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EC7B",
+      "offset": 27787,
+      "size": 120,
+      "kind": "data",
+      "name": "Screen data $EC7B",
+      "bank": 0,
+      "cpu_addr": 60539,
+      "sha1": "b625e3d769c4c8ebcfbe4cde714f93c1e157c265",
+      "description": "120 bytes for screen 2, reached through the table at $E1D5. Bounded by the next block at $ECF3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_ECF3",
+      "offset": 27907,
+      "size": 188,
+      "kind": "data",
+      "name": "Screen data $ECF3",
+      "bank": 0,
+      "cpu_addr": 60659,
+      "sha1": "d9423fabfbabea2035deb33dad5efff549b8eab2",
+      "description": "188 bytes for screen 7, reached through the table at $E1D5. Bounded by the next block at $EDAF; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EDAF",
+      "offset": 28095,
+      "size": 240,
+      "kind": "data",
+      "name": "Screen data $EDAF",
+      "bank": 0,
+      "cpu_addr": 60847,
+      "sha1": "c984b87ff6b13f582dc784197262ec10bbed8116",
+      "description": "240 bytes for screen 10, reached through the table at $E1D5. Bounded by the next block at $EE9F; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EE9F",
+      "offset": 28335,
+      "size": 322,
+      "kind": "data",
+      "name": "Screen data $EE9F",
+      "bank": 0,
+      "cpu_addr": 61087,
+      "sha1": "51d39492d6d24ce6bd3918f5b14184c94aa61cd5",
+      "description": "322 bytes for screen 11, reached through the table at $E1D5. Bounded by the next block at $EFE1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_EFE1",
+      "offset": 28657,
+      "size": 276,
+      "kind": "data",
+      "name": "Screen data $EFE1",
+      "bank": 0,
+      "cpu_addr": 61409,
+      "sha1": "e38c7232367ba2ef1cf7e5890ade840e673ba887",
+      "description": "276 bytes for screen 26, reached through the table at $E1D5. Bounded by the next block at $F0F5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F0F5",
+      "offset": 28933,
+      "size": 160,
+      "kind": "data",
+      "name": "Screen data $F0F5",
+      "bank": 0,
+      "cpu_addr": 61685,
+      "sha1": "284e23c0c862b58baaa2ea347b11f4c0a1ce2794",
+      "description": "160 bytes for screen 12, reached through the table at $E1D5. Bounded by the next block at $F195; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F195",
+      "offset": 29093,
+      "size": 16,
+      "kind": "data",
+      "name": "Screen data $F195",
+      "bank": 0,
+      "cpu_addr": 61845,
+      "sha1": "e725f8229c5a4137c216e1f53445e5e27eb1730f",
+      "description": "16 bytes for screen 0, reached through the table at $E1D5. Bounded by the next block at $F1A5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F1A5",
+      "offset": 29109,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1A5",
+      "bank": 0,
+      "cpu_addr": 61861,
+      "sha1": "ab7d31a84ca1305d7f1a4d807dd4262a61290859",
+      "description": "12 bytes for screen 15, reached through the table at $E1D5. Bounded by the next block at $F1B1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F1B1",
+      "offset": 29121,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1B1",
+      "bank": 0,
+      "cpu_addr": 61873,
+      "sha1": "01e9fee3fda8e4b5c613a2dcb56fe1ca27920bca",
+      "description": "12 bytes for screen 20, reached through the table at $E1D5. Bounded by the next block at $F1BD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F1BD",
+      "offset": 29133,
+      "size": 10,
+      "kind": "data",
+      "name": "Screen data $F1BD",
+      "bank": 0,
+      "cpu_addr": 61885,
+      "sha1": "ed198213e08d8656e7a6bd087a0b26ff235781f2",
+      "description": "10 bytes for screen 23, reached through the table at $E1D5. Bounded by the next block at $F1C7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F1C7",
+      "offset": 29143,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1C7",
+      "bank": 0,
+      "cpu_addr": 61895,
+      "sha1": "f8bc12efd12066caba9d1b368ebd46bcf306f0fd",
+      "description": "12 bytes for screen 22, reached through the table at $E1D5. Bounded by the next block at $F1D3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F1D3",
+      "offset": 29155,
+      "size": 10,
+      "kind": "data",
+      "name": "Screen data $F1D3",
+      "bank": 0,
+      "cpu_addr": 61907,
+      "sha1": "1c00004b08a0309dad5039ba16f2168d4d585f33",
+      "description": "10 bytes for screen 24, reached through the table at $E1D5. Bounded by the next block at $F1DD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+    },
+    {
+      "id": "bank0.screendata_F1DD",
+      "offset": 29165,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1DD",
+      "bank": 0,
+      "cpu_addr": 61917,
+      "sha1": "a4a22152faab8db4a63de422ae0d5852fd35b04a",
+      "description": "12 bytes for screens 13, 14, 16, 17, 18, 19, 21, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the table at $E1D5. Bounded by the next block at $F1E9; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded. Shared by 23 of the 42 entries."
+    },
+    {
       "id": "bank3.metatile_set_table",
       "offset": 99748,
       "size": 6,

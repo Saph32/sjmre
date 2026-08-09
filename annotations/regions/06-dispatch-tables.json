@@ -118,7 +118,7 @@
       "bank": 0,
       "cpu_addr": 43034,
       "sha1": "aaac9f02cf9d2e56cff80d5cbdcd064c5f8afd5c",
-      "description": "The 42-way object behaviour dispatch, indexed by the object type in $3B and entered from $A817. The largest jump table in the ROM. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "description": "A 42-way dispatch indexed by $3B and entered from $A817 - the largest jump table in the ROM. This was first described here as an object behaviour dispatch indexed by an object type; that was a guess and it now looks wrong. $3B is written as a whole-screen selector: $8BBD cycles it through 10-12, $93DF sets it to 26 outright, and $A36F swaps 7 for 12. Bank 3 keeps a 42-entry table of screen layouts indexed by the same variable, and bank 0 keeps a second 42-entry table at $E1D5. So this is far more likely a per-screen handler dispatch. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
       "fields": [
         {
           "offset": 0,

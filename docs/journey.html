@@ -73,8 +73,8 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>57.4%</b><span>documented</span></div>
-  <div><b>377</b><span>regions</span></div>
+  <div><b>58.6%</b><span>documented</span></div>
+  <div><b>404</b><span>regions</span></div>
   <div><b>37 KB</b><span>identified as code</span></div>
   <div><b>71 KB</b><span>identified as graphics</span></div>
 </div>
@@ -476,16 +476,67 @@ all share a single 36-byte layout, so the game stores it once.</p>
 &ldquo;wormhole&rdquo;. The 13/13/3/13 split was not predictable from the bytes, and equally, no amount
 of playing the game predicts that the shared cyberzone layout is 36 bytes long. The two kinds of
 knowledge check each other, and the annotations record which half each claim came from.</p></div>
-<h2><span class='num'>09</span>Where it stands</h2>
-<p class='sub'>150,352 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>12,632</td><td><div class='bar'><i style='width:38.5%;background:var(--good)'></i></div></td><td class='n'>38.5%</td></tr><tr><td class='n'>1</td><td class='n'>6,985</td><td><div class='bar'><i style='width:21.3%;background:var(--good)'></i></div></td><td class='n'>21.3%</td></tr><tr><td class='n'>2</td><td class='n'>14,813</td><td><div class='bar'><i style='width:45.2%;background:var(--good)'></i></div></td><td class='n'>45.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
+<h2><span class='num'>09</span>Naming the machine</h2>
+<p class='sub'>Bank 0, the engine</p>
+<p>Bank 0 has the most code of any bank and had the least said about it: 10 KB proved executable and
+every region described as &ldquo;what it does is not established yet&rdquo;. Proving a byte is code is
+cheap; saying what it is for is not. The way in is the same as everywhere else &mdash; the bank's own
+front door. Its nine entry points are the things other banks ask it to do, so reading the first dozen
+instructions of each says what the bank is <em>for</em>.</p>
+<p>One of them gives up its purpose immediately:</p>
+<pre><code><span class='a'>$D3ED</span>  <span class='h'>A9 00   </span>  LDA #$00
+<span class='a'>$D3EF</span>  <span class='h'>9D 55 03</span>  STA $0355,X
+<span class='a'>$D3F2</span>  <span class='h'>9D 36 03</span>  STA $0336,X
+<span class='a'>$D3F5</span>  <span class='h'>9D B2 03</span>  STA $03B2,X
+<span class='a'>$D3F8</span>  <span class='h'>9D 97 01</span>  STA $0197,X
+<span class='a'>$D3FB</span>  <span class='h'>9D 3E 02</span>  STA $023E,X
+<span class='a'>$D3FE</span>  <span class='h'>9D 93 03</span>  STA $0393,X
+<span class='a'>$D401</span>  <span class='h'>9D 9B 02</span>  STA $029B,X
+<span class='a'>$D404</span>  <span class='h'>9D BA 02</span>  STA $02BA,X
+<span class='a'>$D407</span>  <span class='h'>9D D9 02</span>  STA $02D9,X
+<span class='a'>$D40A</span>  <span class='h'>9D F8 02</span>  STA $02F8,X
+<span class='a'>$D40D</span>  <span class='h'>60      </span>  RTS</code></pre>
+<p class='cap'>Bank 0's entry 3, in full.</p>
+<p>Ten stores, ten different addresses, one index. That is a slot being freed in ten parallel arrays
+&mdash; and the addresses are the interesting part. Sorted, several of them sit exactly
+<code>$1F</code> apart: <code>$023E</code>, <code>$025D</code>, <code>$027C</code>,
+<code>$029B</code>, <code>$02BA</code>, <code>$02D9</code>, <code>$02F8</code>. A stride of 31 means
+<b>31 object slots</b>, stored as a structure of arrays rather than an array of structures &mdash; the
+usual choice on a 6502, because indexing one array with <code>X</code> costs nothing.</p>
+<div class='finding'><b>Confirmed from the other end</b><p>Bank 7 contains the loop
+<code>INX / CPX #$1F / BNE</code>, iterating exactly 31 times over a table. That was disassembled two
+steps earlier, when it meant nothing. The stride and the loop bound agree, and neither was derived
+from the other.</p></div>
+<p>Another entry turns out to be the physics: for object <code>X</code> it subtracts a 16-bit value in
+<code>$02D9/$02F8</code> from one in <code>$023E/$025D</code>, borrow and all, after testing bit 0 of
+that object's flag byte. Position minus velocity, once per frame, per object. A third writes into
+<code>$0200,X</code> &mdash; the OAM staging buffer &mdash; so it is the routine that turns object
+state into hardware sprites.</p>
+<h3>The fourth pointer</h3>
+<p>Bank 0's entry 8 is thirteen bytes long and closes a loop opened in the previous step. Bank 3's
+screen loader assembles three pointers and then far-calls it; all it does is index a split table by
+the same screen selector and leave a fourth pointer in <code>$32/$33</code>. So every screen in the
+game is four blocks: a layout, a metatile set and a map in bank 3, plus one more block in bank 0. Its
+20 distinct targets tile a 3 KB stretch that had been sitting unexplained.</p>
+<div class='finding'><b>The build caught a bad boundary</b><p>Those blocks are bounded by wherever the
+next one starts, and the last one needs an outer limit. The first limit chosen was too generous, and
+the region promptly collided with traced code at <code>$F1E9</code>. The overlap check refused the
+build rather than accepting a block that swallowed real instructions &mdash; the same check that found
+the deliberate nametable overlap in bank 5, doing the opposite job.</p></div>
+<p>Named routines now live in their own annotation file, and the tracer splits a run wherever one
+begins, so a name attaches to a region instead of a comment. Eight are named so far. The rest of bank
+0 is still 10 KB of anonymous but proven-executable code, and that distinction is the honest one to
+keep.</p>
+<h2><span class='num'>10</span>Where it stands</h2>
+<p class='sub'>153,496 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>6,985</td><td><div class='bar'><i style='width:21.3%;background:var(--good)'></i></div></td><td class='n'>21.3%</td></tr><tr><td class='n'>2</td><td class='n'>14,813</td><td><div class='bar'><i style='width:45.2%;background:var(--good)'></i></div></td><td class='n'>45.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are now complete. What is left is concentrated in banks 0, 1 and 4, and it is mostly
-not graphics &mdash; those have been swept. Bank 4 still holds a 22 KB stretch, and bank 0, the
-busiest code bank, is only a third accounted for. The message table in bank 1 still has no pointer
-table, so the code that walks it is the next thing worth finding.</p>
+<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1 and 4, and it
+is mostly not graphics &mdash; those have been swept. The message table in bank 1 still has no pointer
+table, so the code that walks it is the next thing worth finding, and bank 4 still holds one large
+unexplained stretch.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

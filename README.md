@@ -76,6 +76,8 @@ annotations/
                       (except 06- and 07-, written by tools/trace-code.py)
   symbols.json        RAM locations whose purpose is established
   dispatch.json       jump tables resolved by hand, fed back into the trace
+  routines.json       named routines; the tracer splits runs so names attach to regions
+  level.json          screen layout tables and the blocks they point at
   graphics.json       graphics loaders and the tables that drive them
   text.json           text blocks located but not yet annotated as regions
 tools/

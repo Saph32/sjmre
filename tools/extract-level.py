@@ -41,6 +41,7 @@ def main() -> int:
         return boff[bank] + addr - 0x8000
 
     screen_targets: list[int] = []
+    extra: list = []
     for t in spec["pointer_tables"]:
         bank = t["bank"]
         data = rom[boff[bank] : boff[bank] + 32768]
@@ -69,6 +70,8 @@ def main() -> int:
         if t["id"].endswith("screen_table"):
             screen_targets = targets
             screen_bank = bank
+        if "emit_blocks" in t:
+            extra.append((t, bank, targets))
 
     # Metatile sets, packed end to end, and the boundary the screen blocks stop at.
     ms = spec["metatile_sets"]
@@ -118,6 +121,31 @@ def main() -> int:
                             f"with no gaps and no overlaps, which is what makes bounding them this way "
                             f"safe. The internal format is not decoded yet.{shared}"),
         })
+
+    # Other pointer tables that also carve out a run of blocks bounded by the next target.
+    for t, bank, targets in extra:
+        limit = t["emit_blocks"]["limit"]
+        uniq = sorted(set(targets))
+        if uniq[-1] >= limit:
+            raise AnnotationError("%s: a pointer reaches past its limit" % t["id"])
+        who: dict[int, list[int]] = {}
+        for i, tg in enumerate(targets):
+            who.setdefault(tg, []).append(i)
+        for start, end in zip(uniq, uniq[1:] + [limit]):
+            idx = who[start]
+            shared = (f" Shared by {len(idx)} of the 42 entries." if len(idx) > 1 else "")
+            regions.append({
+                "id": "bank%d.screendata_%04X" % (bank, start), "offset": foff(bank, start),
+                "size": end - start, "kind": "data",
+                "name": "%s $%04X" % (t["emit_blocks"]["label"], start), "bank": bank,
+                "cpu_addr": start, "sha1": sha(foff(bank, start), end - start),
+                "description": (f"{end - start} bytes for screen{'s' if len(idx) > 1 else ''} "
+                                + ", ".join(str(i) for i in idx)
+                                + f", reached through the table at ${t['addr']:04X}. Bounded by the "
+                                f"next block at ${end:04X}; the {len(uniq)} distinct blocks tile "
+                                f"${uniq[0]:04X}-${limit - 1:04X} with no gaps. Format not "
+                                f"decoded.{shared}"),
+            })
 
     md = spec.get("map_data")
     if md:

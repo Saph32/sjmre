@@ -503,7 +503,49 @@ all share a single 36-byte layout, so the game stores it once.</p>
 of playing the game predicts that the shared cyberzone layout is 36 bytes long. The two kinds of
 knowledge check each other, and the annotations record which half each claim came from.</p></div>""")
 
-    # --- 9. where it stands ----------------------------------------------------------
+    # --- 9. bank 0 -------------------------------------------------------------------
+    A(f"""<h2><span class='num'>09</span>Naming the machine</h2>
+<p class='sub'>Bank 0, the engine</p>
+<p>Bank 0 has the most code of any bank and had the least said about it: 10 KB proved executable and
+every region described as &ldquo;what it does is not established yet&rdquo;. Proving a byte is code is
+cheap; saying what it is for is not. The way in is the same as everywhere else &mdash; the bank's own
+front door. Its nine entry points are the things other banks ask it to do, so reading the first dozen
+instructions of each says what the bank is <em>for</em>.</p>
+<p>One of them gives up its purpose immediately:</p>
+{listing(banks[0], 0xD3ED, 0xD40E, SYMBOLS)}
+<p class='cap'>Bank 0's entry 3, in full.</p>
+<p>Ten stores, ten different addresses, one index. That is a slot being freed in ten parallel arrays
+&mdash; and the addresses are the interesting part. Sorted, several of them sit exactly
+<code>$1F</code> apart: <code>$023E</code>, <code>$025D</code>, <code>$027C</code>,
+<code>$029B</code>, <code>$02BA</code>, <code>$02D9</code>, <code>$02F8</code>. A stride of 31 means
+<b>31 object slots</b>, stored as a structure of arrays rather than an array of structures &mdash; the
+usual choice on a 6502, because indexing one array with <code>X</code> costs nothing.</p>
+<div class='finding'><b>Confirmed from the other end</b><p>Bank 7 contains the loop
+<code>INX / CPX #$1F / BNE</code>, iterating exactly 31 times over a table. That was disassembled two
+steps earlier, when it meant nothing. The stride and the loop bound agree, and neither was derived
+from the other.</p></div>
+<p>Another entry turns out to be the physics: for object <code>X</code> it subtracts a 16-bit value in
+<code>$02D9/$02F8</code> from one in <code>$023E/$025D</code>, borrow and all, after testing bit 0 of
+that object's flag byte. Position minus velocity, once per frame, per object. A third writes into
+<code>$0200,X</code> &mdash; the OAM staging buffer &mdash; so it is the routine that turns object
+state into hardware sprites.</p>
+<h3>The fourth pointer</h3>
+<p>Bank 0's entry 8 is thirteen bytes long and closes a loop opened in the previous step. Bank 3's
+screen loader assembles three pointers and then far-calls it; all it does is index a split table by
+the same screen selector and leave a fourth pointer in <code>$32/$33</code>. So every screen in the
+game is four blocks: a layout, a metatile set and a map in bank 3, plus one more block in bank 0. Its
+20 distinct targets tile a 3 KB stretch that had been sitting unexplained.</p>
+<div class='finding'><b>The build caught a bad boundary</b><p>Those blocks are bounded by wherever the
+next one starts, and the last one needs an outer limit. The first limit chosen was too generous, and
+the region promptly collided with traced code at <code>$F1E9</code>. The overlap check refused the
+build rather than accepting a block that swallowed real instructions &mdash; the same check that found
+the deliberate nametable overlap in bank 5, doing the opposite job.</p></div>
+<p>Named routines now live in their own annotation file, and the tracer splits a run wherever one
+begins, so a name attaches to a region instead of a comment. Eight are named so far. The rest of bank
+0 is still 10 KB of anonymous but proven-executable code, and that distinction is the honest one to
+keep.</p>""")
+
+    # --- 10. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -513,16 +555,16 @@ knowledge check each other, and the annotations record which half each claim cam
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>09</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>10</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are now complete. What is left is concentrated in banks 0, 1 and 4, and it is mostly
-not graphics &mdash; those have been swept. Bank 4 still holds a 22 KB stretch, and bank 0, the
-busiest code bank, is only a third accounted for. The message table in bank 1 still has no pointer
-table, so the code that walks it is the next thing worth finding.</p>
+<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1 and 4, and it
+is mostly not graphics &mdash; those have been swept. The message table in bank 1 still has no pointer
+table, so the code that walks it is the next thing worth finding, and bank 4 still holds one large
+unexplained stretch.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

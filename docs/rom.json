@@ -102,11 +102,41 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 150352,
-    "undocumented": 111808,
-    "fraction": 0.573512
+    "documented": 153496,
+    "undocumented": 108664,
+    "fraction": 0.585505
   },
   "symbols": [
+    {
+      "addr": 44,
+      "size": 2,
+      "name": "screenLayoutPtr",
+      "description": "Points at the current screen's layout block in bank 3, set by that bank's loader at $855A from the 42-entry table at $859A."
+    },
+    {
+      "addr": 46,
+      "size": 2,
+      "name": "mapDataPtr",
+      "description": "Points at bank 3's map data, fixed at $C1FA. Bank 0 reads through it with LDA ($2E),Y from eight separate sites."
+    },
+    {
+      "addr": 48,
+      "size": 2,
+      "name": "metatileSetPtr",
+      "description": "Points at one of the three 680-byte metatile sets in bank 3, chosen by graphicsSet & 3."
+    },
+    {
+      "addr": 50,
+      "size": 2,
+      "name": "screenDataPtr",
+      "description": "The fourth pointer for the current screen, filled in by bank 0's entry 8 from the split table at $E1D5/$E1FF."
+    },
+    {
+      "addr": 59,
+      "size": 1,
+      "name": "screenSelector",
+      "description": "Selects which of the 42 screens is active. Bank 3 indexes its layout table with it, bank 0 indexes both its 42-way jump table at $A81A and its data table at $E1D5. Written as a whole-screen change: $8BBD cycles it through 10-12, $93DF sets 26, $A36F swaps 7 for 12."
+    },
     {
       "addr": 93,
       "size": 1,
@@ -138,10 +168,58 @@
       "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
     },
     {
+      "addr": 258,
+      "size": 32,
+      "name": "screenRowBuffer",
+      "description": "A 32-byte buffer holding one row of nametable tiles. Bank 5's $80D5 copies a row of the planet nametable into it, and bank 7's status-row animation writes here too."
+    },
+    {
+      "addr": 512,
+      "size": 256,
+      "name": "oamBuffer",
+      "description": "The sprite staging buffer that OAM DMA copies to the PPU each frame. Bank 0's sprite builder at $D49F writes X and Y positions into $0200,X."
+    },
+    {
+      "addr": 574,
+      "size": 31,
+      "name": "objectPosLo",
+      "description": "Low byte of a 16-bit per-object quantity, one byte per slot. Bank 0's motion step subtracts objectDeltaLo/Hi from it with a borrow, and reads $027C immediately afterwards, so the quantity may be wider than two bytes. Position is the natural reading but is not proven. The arrays are spaced $1F apart, giving 31 object slots - the same count as the CPX #$1F loop in bank 7."
+    },
+    {
+      "addr": 605,
+      "size": 31,
+      "name": "objectPosHi",
+      "description": "High byte of the quantity beginning at objectPosLo, 31 slots."
+    },
+    {
+      "addr": 729,
+      "size": 31,
+      "name": "objectDeltaLo",
+      "description": "Low byte of the 16-bit amount the motion step subtracts from objectPosLo each frame. Velocity is the natural reading."
+    },
+    {
+      "addr": 760,
+      "size": 31,
+      "name": "objectDeltaHi",
+      "description": "High byte of the amount subtracted from objectPosHi."
+    },
+    {
+      "addr": 853,
+      "size": 31,
+      "name": "objectFlags",
+      "description": "Per-object flag byte. Bit 0 is tested by the motion step at $BAED to decide whether the object moves at all, and the slot-clearing routine zeroes it."
+    },
+    {
       "addr": 1290,
       "size": 2,
       "name": "nmiVector",
       "description": "RAM pointer the NMI entry stub at $FFE3 jumps through. Bank 0 installs $FF91 here at $D7DE; changing it swaps the whole per-frame handler."
+    },
+    {
+      "addr": 1535,
+      "size": 1,
+      "name": "graphicsSet",
+      "description": "Selects the tile set. Bank 5's planet loader uses it to pick every block it uploads, and bank 3 masks it with 3 to choose a metatile set. Fewer sets exist than planets, so this is not a planet number."
     }
   ],
   "regions": [
@@ -359,11 +437,11 @@
       "offset": 44,
       "size": 1060,
       "kind": "code",
-      "name": "Bank 0 code at $801C",
+      "name": "Cold start",
       "bank": 0,
       "cpu_addr": 32796,
       "sha1": "5b2afa00026f99277490b777c13661bbc8e4885a",
-      "description": "1060 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Bank 0's entry 0, reached from RESET by way of $8000. Sets up the stack, blanks PPUMASK and PPUCTRL, waits for two vertical blanks so the PPU is warm, then silences the APU by writing $10 to all of $4000-$4017, sets the DMC and frame counter registers, and enables the four main channels. Along the way it stores $80 into $73, the high byte every far call depends on. The region runs to $843F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 1104,
       "fields": []
     },
@@ -448,13 +526,26 @@
     {
       "id": "bank0.code_95C6",
       "offset": 5590,
-      "size": 43,
+      "size": 40,
       "kind": "code",
       "name": "Bank 0 code at $95C6",
       "bank": 0,
       "cpu_addr": 38342,
-      "sha1": "d5da01132e4f0088a5938ba2e7b5ec73f64f1aba",
-      "description": "43 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "44551137d27fa3817c3357e0bb6b985fe5ba227b",
+      "description": "40 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 5630,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_95EE",
+      "offset": 5630,
+      "size": 3,
+      "kind": "code",
+      "name": "Mode dispatch",
+      "bank": 0,
+      "cpu_addr": 38382,
+      "sha1": "0a57909de0c5a13a72a601786a7f5619f2e8abda",
+      "description": "Loads the handler for the current mode from the split table at $95F1/$95F8 and enters it with JMP ($0010). The table is indexed from 1 rather than 0, because the byte its code names as the base is the last byte of this instruction. The region runs to $95F0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 5633,
       "fields": []
     },
@@ -712,13 +803,26 @@
     {
       "id": "bank0.code_A635",
       "offset": 9797,
-      "size": 485,
+      "size": 482,
       "kind": "code",
       "name": "Bank 0 code at $A635",
       "bank": 0,
       "cpu_addr": 42549,
-      "sha1": "8cb043d96b4ecabda41a0337a43c906ee40042da",
-      "description": "485 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "a2276ecf636f8c4bfa4d69e59bec178041e99b4e",
+      "description": "482 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 10279,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_A817",
+      "offset": 10279,
+      "size": 3,
+      "kind": "code",
+      "name": "Screen dispatch",
+      "bank": 0,
+      "cpu_addr": 43031,
+      "sha1": "0a57909de0c5a13a72a601786a7f5619f2e8abda",
+      "description": "The 42-way jump table entry point, indexed by the screen selector $3B. The largest dispatch in the ROM and the counterpart to bank 3's 42-entry layout table. The region runs to $A819: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 10282,
       "fields": []
     },
@@ -731,7 +835,7 @@
       "bank": 0,
       "cpu_addr": 43034,
       "sha1": "aaac9f02cf9d2e56cff80d5cbdcd064c5f8afd5c",
-      "description": "The 42-way object behaviour dispatch, indexed by the object type in $3B and entered from $A817. The largest jump table in the ROM. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "description": "A 42-way dispatch indexed by $3B and entered from $A817 - the largest jump table in the ROM. This was first described here as an object behaviour dispatch indexed by an object type; that was a guess and it now looks wrong. $3B is written as a whole-screen selector: $8BBD cycles it through 10-12, $93DF sets it to 26 outright, and $A36F swaps 7 for 12. Bank 3 keeps a 42-entry table of screen layouts indexed by the same variable, and bank 0 keeps a second 42-entry table at $E1D5. So this is far more likely a per-screen handler dispatch. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
       "fields": [
         {
           "offset": 0,
@@ -1709,13 +1813,26 @@
     {
       "id": "bank0.code_BAC9",
       "offset": 15065,
-      "size": 173,
+      "size": 30,
       "kind": "code",
       "name": "Bank 0 code at $BAC9",
       "bank": 0,
       "cpu_addr": 47817,
-      "sha1": "56311b776ede3848a65ff8d806ac7b526d19e306",
-      "description": "173 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "4fd75f39b2f34fbab18d5d482c167e8123b79287",
+      "description": "30 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 15095,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BAE7",
+      "offset": 15095,
+      "size": 143,
+      "kind": "code",
+      "name": "Object motion step",
+      "bank": 0,
+      "cpu_addr": 47847,
+      "sha1": "a087ec39752173cdad4e89de8f264d63bace4761",
+      "description": "Bank 0's entry 4. For object X, subtracts the 16-bit velocity in $02D9/$02F8 from the 16-bit position in $023E/$025D with a borrow through $027C, having first checked bit 0 of the object's flags in $0355. The per-frame physics update for one object. The region runs to $BB75: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 15238,
       "fields": []
     },
@@ -1878,13 +1995,26 @@
     {
       "id": "bank0.code_D3D2",
       "offset": 21474,
-      "size": 60,
+      "size": 27,
       "kind": "code",
       "name": "Bank 0 code at $D3D2",
       "bank": 0,
       "cpu_addr": 54226,
-      "sha1": "8eea9dbcc08e9bb1514578098193d890aa6e29a9",
-      "description": "60 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "e99db015fee3ec3b1a6b902e0ae8fd72559517c2",
+      "description": "27 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21501,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D3ED",
+      "offset": 21501,
+      "size": 33,
+      "kind": "code",
+      "name": "Clear object slot",
+      "bank": 0,
+      "cpu_addr": 54253,
+      "sha1": "2adf53182a498e4d21569af90bc43063c3f6d9e3",
+      "description": "Writes zero to the same index X of ten parallel per-object arrays: $0197, $023E, $029B, $02BA, $02D9, $02F8, $0336, $0355, $0393 and $03B2. Those arrays are spaced $1F apart in pairs, so the object table holds 31 slots. This is how a slot is freed. The region runs to $D40D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 21534,
       "fields": []
     },
@@ -1904,13 +2034,26 @@
     {
       "id": "bank0.code_D451",
       "offset": 21601,
-      "size": 220,
+      "size": 78,
       "kind": "code",
       "name": "Bank 0 code at $D451",
       "bank": 0,
       "cpu_addr": 54353,
-      "sha1": "64901f849233f0d22572c7072b577a9d425667d0",
-      "description": "220 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "ac72001f9c4922037a21fbd9a4e3b55a5c6c9c8a",
+      "description": "78 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 21679,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_D49F",
+      "offset": 21679,
+      "size": 142,
+      "kind": "code",
+      "name": "Build sprite entries",
+      "bank": 0,
+      "cpu_addr": 54431,
+      "sha1": "d2087bbc14bc76c7c702525925530e2e39c67597",
+      "description": "Bank 0's entry 6. Reads the flag byte $5C, then writes X and Y positions derived from $4C/$4D into $0200,X - the OAM staging buffer that gets DMA'd to the PPU each frame. This is what turns object state into hardware sprites. The region runs to $D52C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 21821,
       "fields": []
     },
@@ -2021,15 +2164,462 @@
     {
       "id": "bank0.code_E138",
       "offset": 24904,
-      "size": 157,
+      "size": 144,
       "kind": "code",
       "name": "Bank 0 code at $E138",
       "bank": 0,
       "cpu_addr": 57656,
-      "sha1": "590279b290e4b139784deff6715976fdd80024f0",
-      "description": "157 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "b673a6679bac4dfe1882c3bd67ff8e10e9817d3a",
+      "description": "144 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 25048,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_E1C8",
+      "offset": 25048,
+      "size": 13,
+      "kind": "code",
+      "name": "Look up screen data pointer",
+      "bank": 0,
+      "cpu_addr": 57800,
+      "sha1": "9a8d080cee8095da1dfd8368a06cbe764f96ad64",
+      "description": "Bank 0's entry 8, called by bank 3's screen loader immediately after it has assembled its own three pointers. Indexes the split table at $E1D5/$E1FF by the screen selector $3B and leaves the result in $32/$33, so each screen gets a fourth data block to go with its layout, metatiles and map. The region runs to $E1D4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 25061,
       "fields": []
+    },
+    {
+      "id": "bank0.screen_data_table",
+      "offset": 25061,
+      "size": 84,
+      "kind": "pointer_table",
+      "name": "Screen data pointers (bank 0)",
+      "bank": 0,
+      "cpu_addr": 57813,
+      "sha1": "751aa99f838ba053f57a03da401be774aa49a149",
+      "description": "42 pointers held as split low and high arrays at $E1D5 and $E1FF, read by bank 0's entry 8 into $32/$33 and indexed by the screen selector $3B. The fourth and last pointer each screen gets, alongside bank 3's layout, metatiles and map. Only 20 distinct targets: the 13 planet entries all differ, while 23 of the remaining entries share $F1DD. Role not established - what is established is which bytes belong to which screen.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "95",
+          "description": "-> $F195",
+          "file_offset": 25061,
+          "cpu_addr": 57813
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "-> $EA07",
+          "file_offset": 25062,
+          "cpu_addr": 57814
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "7b",
+          "description": "-> $EC7B",
+          "file_offset": 25063,
+          "cpu_addr": 57815
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "-> $E5F5",
+          "file_offset": 25064,
+          "cpu_addr": 57816
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "b5",
+          "description": "-> $E7B5",
+          "file_offset": 25065,
+          "cpu_addr": 57817
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "87",
+          "description": "-> $E887",
+          "file_offset": 25066,
+          "cpu_addr": 57818
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "95",
+          "description": "-> $E695",
+          "file_offset": 25067,
+          "cpu_addr": 57819
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "f3",
+          "description": "-> $ECF3",
+          "file_offset": 25068,
+          "cpu_addr": 57820
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "71",
+          "description": "-> $EB71",
+          "file_offset": 25069,
+          "cpu_addr": 57821
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "-> $EAC7",
+          "file_offset": 25070,
+          "cpu_addr": 57822
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "af",
+          "description": "-> $EDAF",
+          "file_offset": 25071,
+          "cpu_addr": 57823
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "9f",
+          "description": "-> $EE9F",
+          "file_offset": 25072,
+          "cpu_addr": 57824
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "-> $F0F5",
+          "file_offset": 25073,
+          "cpu_addr": 57825
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25074,
+          "cpu_addr": 57826
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25075,
+          "cpu_addr": 57827
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "a5",
+          "description": "-> $F1A5",
+          "file_offset": 25076,
+          "cpu_addr": 57828
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25077,
+          "cpu_addr": 57829
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_17",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25078,
+          "cpu_addr": 57830
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_18",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25079,
+          "cpu_addr": 57831
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_19",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25080,
+          "cpu_addr": 57832
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_20",
+          "kind": "pointer",
+          "bytes": "b1",
+          "description": "-> $F1B1",
+          "file_offset": 25081,
+          "cpu_addr": 57833
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "entry_21",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25082,
+          "cpu_addr": 57834
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "entry_22",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "-> $F1C7",
+          "file_offset": 25083,
+          "cpu_addr": 57835
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "entry_23",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "-> $F1BD",
+          "file_offset": 25084,
+          "cpu_addr": 57836
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "entry_24",
+          "kind": "pointer",
+          "bytes": "d3",
+          "description": "-> $F1D3",
+          "file_offset": 25085,
+          "cpu_addr": 57837
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "entry_25",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25086,
+          "cpu_addr": 57838
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "entry_26",
+          "kind": "pointer",
+          "bytes": "e1",
+          "description": "-> $EFE1",
+          "file_offset": 25087,
+          "cpu_addr": 57839
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "entry_27",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25088,
+          "cpu_addr": 57840
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "entry_28",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25089,
+          "cpu_addr": 57841
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "entry_29",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25090,
+          "cpu_addr": 57842
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "entry_30",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25091,
+          "cpu_addr": 57843
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "entry_31",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25092,
+          "cpu_addr": 57844
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "entry_32",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25093,
+          "cpu_addr": 57845
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "entry_33",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25094,
+          "cpu_addr": 57846
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "entry_34",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25095,
+          "cpu_addr": 57847
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "entry_35",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25096,
+          "cpu_addr": 57848
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "entry_36",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25097,
+          "cpu_addr": 57849
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "entry_37",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25098,
+          "cpu_addr": 57850
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "entry_38",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25099,
+          "cpu_addr": 57851
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "entry_39",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25100,
+          "cpu_addr": 57852
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "entry_40",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25101,
+          "cpu_addr": 57853
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "entry_41",
+          "kind": "pointer",
+          "bytes": "dd",
+          "description": "-> $F1DD",
+          "file_offset": 25102,
+          "cpu_addr": 57854
+        }
+      ],
+      "end": 25145
     },
     {
       "id": "bank0.code_E229",
@@ -2042,6 +2632,266 @@
       "sha1": "6d87054e37acf0d865e0da96f73a52e8797463c2",
       "description": "960 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 26105,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_E5F5",
+      "offset": 26117,
+      "size": 160,
+      "kind": "data",
+      "name": "Screen data $E5F5",
+      "bank": 0,
+      "cpu_addr": 58869,
+      "sha1": "50633a54a6d4b4178a046d01bc17f7cc90ecab5e",
+      "description": "160 bytes for screen 3, reached through the table at $E1D5. Bounded by the next block at $E695; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 26277,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_E695",
+      "offset": 26277,
+      "size": 288,
+      "kind": "data",
+      "name": "Screen data $E695",
+      "bank": 0,
+      "cpu_addr": 59029,
+      "sha1": "0092dc5c9051135caa21db443e617831977bf8e7",
+      "description": "288 bytes for screen 6, reached through the table at $E1D5. Bounded by the next block at $E7B5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 26565,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_E7B5",
+      "offset": 26565,
+      "size": 210,
+      "kind": "data",
+      "name": "Screen data $E7B5",
+      "bank": 0,
+      "cpu_addr": 59317,
+      "sha1": "4dffc342de5fea9eac5886e716ee08ecffd19d36",
+      "description": "210 bytes for screen 4, reached through the table at $E1D5. Bounded by the next block at $E887; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 26775,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_E887",
+      "offset": 26775,
+      "size": 384,
+      "kind": "data",
+      "name": "Screen data $E887",
+      "bank": 0,
+      "cpu_addr": 59527,
+      "sha1": "c5b1370a091adf3af36d24d73060555a8d3b304c",
+      "description": "384 bytes for screen 5, reached through the table at $E1D5. Bounded by the next block at $EA07; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 27159,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EA07",
+      "offset": 27159,
+      "size": 192,
+      "kind": "data",
+      "name": "Screen data $EA07",
+      "bank": 0,
+      "cpu_addr": 59911,
+      "sha1": "39d72521ec1d14216865cb016aa14e6b3e15cb43",
+      "description": "192 bytes for screen 1, reached through the table at $E1D5. Bounded by the next block at $EAC7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 27351,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EAC7",
+      "offset": 27351,
+      "size": 170,
+      "kind": "data",
+      "name": "Screen data $EAC7",
+      "bank": 0,
+      "cpu_addr": 60103,
+      "sha1": "bfc7fa7b1c042ad533e14a53d456500be7984174",
+      "description": "170 bytes for screen 9, reached through the table at $E1D5. Bounded by the next block at $EB71; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 27521,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EB71",
+      "offset": 27521,
+      "size": 266,
+      "kind": "data",
+      "name": "Screen data $EB71",
+      "bank": 0,
+      "cpu_addr": 60273,
+      "sha1": "d5cd5594a87af4a795511102a68eda29b3e30bdf",
+      "description": "266 bytes for screen 8, reached through the table at $E1D5. Bounded by the next block at $EC7B; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 27787,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EC7B",
+      "offset": 27787,
+      "size": 120,
+      "kind": "data",
+      "name": "Screen data $EC7B",
+      "bank": 0,
+      "cpu_addr": 60539,
+      "sha1": "b625e3d769c4c8ebcfbe4cde714f93c1e157c265",
+      "description": "120 bytes for screen 2, reached through the table at $E1D5. Bounded by the next block at $ECF3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 27907,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_ECF3",
+      "offset": 27907,
+      "size": 188,
+      "kind": "data",
+      "name": "Screen data $ECF3",
+      "bank": 0,
+      "cpu_addr": 60659,
+      "sha1": "d9423fabfbabea2035deb33dad5efff549b8eab2",
+      "description": "188 bytes for screen 7, reached through the table at $E1D5. Bounded by the next block at $EDAF; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 28095,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EDAF",
+      "offset": 28095,
+      "size": 240,
+      "kind": "data",
+      "name": "Screen data $EDAF",
+      "bank": 0,
+      "cpu_addr": 60847,
+      "sha1": "c984b87ff6b13f582dc784197262ec10bbed8116",
+      "description": "240 bytes for screen 10, reached through the table at $E1D5. Bounded by the next block at $EE9F; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 28335,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EE9F",
+      "offset": 28335,
+      "size": 322,
+      "kind": "data",
+      "name": "Screen data $EE9F",
+      "bank": 0,
+      "cpu_addr": 61087,
+      "sha1": "51d39492d6d24ce6bd3918f5b14184c94aa61cd5",
+      "description": "322 bytes for screen 11, reached through the table at $E1D5. Bounded by the next block at $EFE1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 28657,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_EFE1",
+      "offset": 28657,
+      "size": 276,
+      "kind": "data",
+      "name": "Screen data $EFE1",
+      "bank": 0,
+      "cpu_addr": 61409,
+      "sha1": "e38c7232367ba2ef1cf7e5890ade840e673ba887",
+      "description": "276 bytes for screen 26, reached through the table at $E1D5. Bounded by the next block at $F0F5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 28933,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F0F5",
+      "offset": 28933,
+      "size": 160,
+      "kind": "data",
+      "name": "Screen data $F0F5",
+      "bank": 0,
+      "cpu_addr": 61685,
+      "sha1": "284e23c0c862b58baaa2ea347b11f4c0a1ce2794",
+      "description": "160 bytes for screen 12, reached through the table at $E1D5. Bounded by the next block at $F195; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29093,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F195",
+      "offset": 29093,
+      "size": 16,
+      "kind": "data",
+      "name": "Screen data $F195",
+      "bank": 0,
+      "cpu_addr": 61845,
+      "sha1": "e725f8229c5a4137c216e1f53445e5e27eb1730f",
+      "description": "16 bytes for screen 0, reached through the table at $E1D5. Bounded by the next block at $F1A5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29109,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F1A5",
+      "offset": 29109,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1A5",
+      "bank": 0,
+      "cpu_addr": 61861,
+      "sha1": "ab7d31a84ca1305d7f1a4d807dd4262a61290859",
+      "description": "12 bytes for screen 15, reached through the table at $E1D5. Bounded by the next block at $F1B1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29121,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F1B1",
+      "offset": 29121,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1B1",
+      "bank": 0,
+      "cpu_addr": 61873,
+      "sha1": "01e9fee3fda8e4b5c613a2dcb56fe1ca27920bca",
+      "description": "12 bytes for screen 20, reached through the table at $E1D5. Bounded by the next block at $F1BD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29133,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F1BD",
+      "offset": 29133,
+      "size": 10,
+      "kind": "data",
+      "name": "Screen data $F1BD",
+      "bank": 0,
+      "cpu_addr": 61885,
+      "sha1": "ed198213e08d8656e7a6bd087a0b26ff235781f2",
+      "description": "10 bytes for screen 23, reached through the table at $E1D5. Bounded by the next block at $F1C7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29143,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F1C7",
+      "offset": 29143,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1C7",
+      "bank": 0,
+      "cpu_addr": 61895,
+      "sha1": "f8bc12efd12066caba9d1b368ebd46bcf306f0fd",
+      "description": "12 bytes for screen 22, reached through the table at $E1D5. Bounded by the next block at $F1D3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29155,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F1D3",
+      "offset": 29155,
+      "size": 10,
+      "kind": "data",
+      "name": "Screen data $F1D3",
+      "bank": 0,
+      "cpu_addr": 61907,
+      "sha1": "1c00004b08a0309dad5039ba16f2168d4d585f33",
+      "description": "10 bytes for screen 24, reached through the table at $E1D5. Bounded by the next block at $F1DD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.",
+      "end": 29165,
+      "fields": []
+    },
+    {
+      "id": "bank0.screendata_F1DD",
+      "offset": 29165,
+      "size": 12,
+      "kind": "data",
+      "name": "Screen data $F1DD",
+      "bank": 0,
+      "cpu_addr": 61917,
+      "sha1": "a4a22152faab8db4a63de422ae0d5852fd35b04a",
+      "description": "12 bytes for screens 13, 14, 16, 17, 18, 19, 21, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the table at $E1D5. Bounded by the next block at $F1E9; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded. Shared by 23 of the 42 entries.",
+      "end": 29177,
       "fields": []
     },
     {
@@ -2140,11 +2990,11 @@
       "offset": 30622,
       "size": 37,
       "kind": "code",
-      "name": "Bank 0 code at $F78E",
+      "name": "Indexed record lookup",
       "bank": 0,
       "cpu_addr": 63374,
       "sha1": "e3704f4811b6026a883dfd7773021c0d38b53a27",
-      "description": "37 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Bank 0's entry 5. Uses $04 to index a table of 16-bit pointers at $F71E into $10/$11, and the same index into two byte tables at $F756 and $F772. Three parallel arrays read with one index - the shape the ROM uses everywhere for record lookup. The region runs to $F7B2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 30659,
       "fields": []
     },
@@ -9925,16 +10775,9 @@
       "cpu_addr": 56899
     },
     {
-      "offset": 25061,
-      "size": 84,
-      "end": 25145,
-      "bank": 0,
-      "cpu_addr": 57813
-    },
-    {
       "offset": 26105,
-      "size": 3072,
-      "end": 29177,
+      "size": 12,
+      "end": 26117,
       "bank": 0,
       "cpu_addr": 58857
     },
