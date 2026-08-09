@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Turn annotations/level.json into region annotations.
+
+Follows bank 3's screen-layout pointer table, works out each block's extent from where
+the next block begins, and writes annotations/regions/10-level.json.
+
+The blocks tile their range exactly, which is what justifies bounding each one by the
+next: 30 distinct pointers cover $870B to $BA01 with no gaps and no overlaps. If that
+ever stops holding, this tool says so rather than guessing.
+
+    python tools/extract-level.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from sjm.model import AnnotationError, load
+
+GENERATED = {"06-dispatch-tables.json", "07-traced-code.json", "08-graphics.json",
+             "10-level.json"}
+
+
+def main() -> int:
+    rm = load(ROOT, exclude=GENERATED)
+    spec = json.loads((ROOT / "annotations" / "level.json").read_text(encoding="utf-8"))
+    rom = rm.rom
+    boff = [b["offset"] for b in rm.meta["banks"]]
+    regions: list[dict] = []
+
+    def sha(o: int, n: int) -> str:
+        return hashlib.sha1(rom[o : o + n]).hexdigest()
+
+    def foff(bank: int, addr: int) -> int:
+        return boff[bank] + addr - 0x8000
+
+    screen_targets: list[int] = []
+    for t in spec["pointer_tables"]:
+        bank = t["bank"]
+        data = rom[boff[bank] : boff[bank] + 32768]
+        count = t["count"]
+
+        if t.get("split"):
+            size = count * 2
+            targets = [data[t["addr"] - 0x8000 + i] | (data[t["addr"] - 0x8000 + count + i] << 8)
+                       for i in range(count)]
+        else:
+            size = count * t["stride"]
+            targets = [data[t["addr"] - 0x8000 + 2 * i] | (data[t["addr"] - 0x8000 + 2 * i + 1] << 8)
+                       for i in range(count)]
+
+        fields = [{"offset": (2 * i if not t.get("split") else i), "size": 1,
+                   "name": "entry_%d" % i, "kind": "pointer",
+                   "bytes": "%02x" % data[t["addr"] - 0x8000 + (2 * i if not t.get("split") else i)],
+                   "description": "-> $%04X" % targets[i]} for i in range(count)]
+
+        regions.append({
+            "id": t["id"], "offset": foff(bank, t["addr"]), "size": size,
+            "kind": "pointer_table", "name": t["name"], "bank": bank, "cpu_addr": t["addr"],
+            "sha1": sha(foff(bank, t["addr"]), size), "description": t["description"],
+            "fields": fields,
+        })
+        if t["id"].endswith("screen_table"):
+            screen_targets = targets
+            screen_bank = bank
+
+    # Metatile sets, packed end to end, and the boundary the screen blocks stop at.
+    ms = spec["metatile_sets"]
+    for i in range(ms["count"]):
+        addr = ms["addr"] + i * ms["size"]
+        regions.append({
+            "id": "bank3.metatiles_%04X" % addr, "offset": foff(3, addr), "size": ms["size"],
+            "kind": "level", "name": "Metatile set %d ($%04X)" % (i, addr), "bank": 3,
+            "cpu_addr": addr, "sha1": sha(foff(3, addr), ms["size"]),
+            "description": "Set %d of %d. %s" % (i, ms["count"], ms["description"]),
+        })
+    limit = ms["addr"]
+
+    # Each screen block runs to wherever the next one starts.
+    unique = sorted(set(screen_targets))
+    if unique[-1] >= limit:
+        raise AnnotationError("a screen pointer reaches past the metatile sets")
+    bounds = unique + [limit]
+    users: dict[int, list[int]] = {}
+    for i, target in enumerate(screen_targets):
+        users.setdefault(target, []).append(i)
+
+    for start, end in zip(bounds, bounds[1:]):
+        idx = users[start]
+        who = ("screens " + ", ".join(str(i) for i in idx)) if len(idx) > 1 else f"screen {idx[0]}"
+        shared = (f" Shared by {len(idx)} entries in the table, so these screens use one layout."
+                  if len(idx) > 1 else "")
+        regions.append({
+            "id": "bank3.screen_%04X" % start, "offset": foff(screen_bank, start),
+            "size": end - start, "kind": "level",
+            "name": "Screen layout $%04X (bank 3)" % start, "bank": screen_bank,
+            "cpu_addr": start, "sha1": sha(foff(screen_bank, start), end - start),
+            "description": (f"{end - start} bytes of layout data for {who}, reached through the "
+                            f"pointer table at $859A. Its extent is fixed by the next block starting "
+                            f"at ${end:04X}: the 30 distinct blocks tile $870B-$BA01 exactly, with no "
+                            f"gaps and no overlaps, which is what makes bounding them this way safe. "
+                            f"The internal format is not decoded yet.{shared}"),
+        })
+
+    md = spec.get("map_data")
+    if md:
+        regions.append({
+            "id": "bank%d.map_data" % md["bank"], "offset": foff(md["bank"], md["addr"]),
+            "size": md["size"], "kind": "level",
+            "name": "Map data ($%04X, bank %d)" % (md["addr"], md["bank"]),
+            "bank": md["bank"], "cpu_addr": md["addr"],
+            "sha1": sha(foff(md["bank"], md["addr"]), md["size"]),
+            "description": md["description"],
+        })
+
+    regions.sort(key=lambda r: r["offset"])
+    (ROOT / "annotations" / "regions" / "10-level.json").write_text(
+        json.dumps({"regions": regions}, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(unique)} screen layouts, {ms['count']} metatile sets, "
+          f"{sum(r['size'] for r in regions):,} bytes")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

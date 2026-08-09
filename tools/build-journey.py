@@ -438,7 +438,49 @@ the call at <code>$9A16</code> reads from <code>$FA6E</code>. Both call sites ar
 read twice, the second time starting six bytes in. The nested range is not annotated separately &mdash;
 it is the same bytes, and the containing block says so.</p></div>""")
 
-    # --- 8. where it stands ----------------------------------------------------------
+    # --- 8. bank 3 -------------------------------------------------------------------
+    A(f"""<h2><span class='num'>08</span>The bank that was not graphics</h2>
+<p class='sub'>Bank 3, from 5.6% to complete</p>
+<p>Ruling something out is worth as much as finding it. Bank 3 held the single largest unknown
+stretch in the ROM &mdash; 30 KB &mdash; and knowing it contained no tile data meant looking at how
+it was <em>read</em> rather than what it looked like.</p>
+<p>Bank 3 exports only four entry points. The second assembles pointers and hands them straight to
+another bank:</p>
+{listing(banks[3], 0x8556, 0x8583, SYMBOLS)}
+<p class='cap'>Four pointers gathered and passed to bank 0. Three come from tables, one is a
+constant.</p>
+<p>That is the whole structure of the bank in eleven instructions. <code>$2C/$2D</code> comes from a
+table indexed by <code>$3B</code>, <code>$30/$31</code> from a table indexed by
+<code>$05FF &amp; 3</code> &mdash; the same graphics-set index bank 5 uses &mdash; and
+<code>$2E/$2F</code> is fixed at <code>$C1FA</code>.</p>
+<div class='finding'><b>A guess corrected</b><p>An earlier step here labelled bank 0's 42-way jump
+table an <em>object behaviour</em> dispatch indexed by an object type in <code>$3B</code>. Looking at
+what actually writes <code>$3B</code> shows that was wrong: <code>$8BBD</code> cycles it through
+10&ndash;12, <code>$93DF</code> sets it to 26 outright, <code>$A36F</code> swaps 7 for 12. Those are
+screen transitions, not object assignments. <code>$3B</code> selects a <em>screen</em>, and both
+42-entry tables are per-screen. The annotation now says so, and says it was changed.</p></div>
+<h3>Bounding the blocks</h3>
+<p>The table at <code>$859A</code> holds 42 pointers but only <b>30 distinct</b> targets &mdash;
+entries 29 to 41 all point at the same address, evidently a default. Nothing in the table records how
+long each block is, so each was bounded by wherever the next one starts. That is only safe because
+the result comes out exact: the 30 blocks tile <code>$870B</code> to <code>$BA01</code> with no gaps
+and no overlaps at all. Data bounded wrongly would leave holes.</p>
+<p>Immediately after them sit three 680-byte blocks, packed end to end, finishing at exactly
+<code>$C1FA</code> &mdash; the constant the loader puts in <code>$2E/$2F</code>. Their bytes are small
+values falling into groups of four, which reads like two-by-two metatile definitions, though that
+grouping is inferred from the data rather than confirmed against the code, and the annotation says
+which of the two it is.</p>
+<p>The remaining 15 KB is what <code>$2E/$2F</code> points at, read through
+<code>LDA ($2E),Y</code> from eight sites in bank 0. It profiles as one uniform structure &mdash; 165
+distinct values, none above <code>$A9</code>, an even mix across all eight kilobytes &mdash; so it is
+annotated as a single block of map data whose start is proven by the code and whose end is the bank's
+own IRQ handler. What it is is established; how it is encoded is not, and the description says
+exactly that.</p>
+<div class='finding'><b>Second bank finished</b><p>Bank 3 went from 5.6% to <b>100%</b> without its
+internal formats being decoded at all. Accounting for every byte and understanding every byte are
+different jobs, and the map only claims the first.</p></div>""")
+
+    # --- 9. where it stands ----------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -448,16 +490,16 @@ it is the same bytes, and the containing block says so.</p></div>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>08</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>09</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>What is left is mostly large and mostly untouched: a single 30,831-byte stretch in bank 3, a
-22,021-byte one in bank 4. Bank 3's low entropy and its tile-map-shaped runs point at level data.
-The other banks' upload routines are the next question &mdash; whether they reuse bank 5's codec or
-carry their own.</p>
+<p>Two banks are now complete. What is left is concentrated in banks 0, 1 and 4, and it is mostly
+not graphics &mdash; those have been swept. Bank 4 still holds a 22 KB stretch, and bank 0, the
+busiest code bank, is only a third accounted for. The message table in bank 1 still has no pointer
+table, so the code that walks it is the next thing worth finding.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

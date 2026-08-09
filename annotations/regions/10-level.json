@@ -1,0 +1,764 @@
+{
+  "regions": [
+    {
+      "id": "bank3.metatile_set_table",
+      "offset": 99748,
+      "size": 6,
+      "kind": "pointer_table",
+      "name": "Metatile set pointers",
+      "bank": 3,
+      "cpu_addr": 34196,
+      "sha1": "e10a5da784de73f37a3d47fb8e4f16960a668824",
+      "description": "Three pointers held as split low and high arrays at $8594 and $8597, read at $856A into $30/$31 and selected by $05FF & 3 - the graphics set index, the same variable that drives bank 5's planet loader. Note the mask allows an index of 3 while only three entries exist; index 3 would read the byte at $8597 as a low byte and the start of the screen table as a high byte.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "02",
+          "description": "-> $BA02"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "52",
+          "description": "-> $BF52"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "aa",
+          "description": "-> $BCAA"
+        }
+      ]
+    },
+    {
+      "id": "bank3.screen_table",
+      "offset": 99754,
+      "size": 84,
+      "kind": "pointer_table",
+      "name": "Screen layout pointers",
+      "bank": 3,
+      "cpu_addr": 34202,
+      "sha1": "9c61436d0f3c0a210dcf568a53d66675ff1e5255",
+      "description": "42 little-endian pointers, indexed by $3B doubled. Only 30 distinct targets: entries 29 to 41 all point at $B9DE, which is presumably an empty or default layout. Read at $855A into $2C/$2D. The count matches the 42-way jump table at bank 0 $A81A, which is indexed by the same variable.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "0b",
+          "description": "-> $870B"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "32",
+          "description": "-> $9032"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "-> $9F00"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4b",
+          "description": "-> $874B"
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "f4",
+          "description": "-> $9BF4"
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "a3",
+          "description": "-> $89A3"
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "74",
+          "description": "-> $9774"
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "e0",
+          "description": "-> $A0E0"
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "72",
+          "description": "-> $9372"
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "0a",
+          "description": "-> $A40A"
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "f6",
+          "description": "-> $A6F6"
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "66",
+          "description": "-> $AA66"
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "34",
+          "description": "-> $B334"
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "b4",
+          "description": "-> $B5B4"
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "0a",
+          "description": "-> $B60A"
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "3e",
+          "description": "-> $B63E"
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "ba",
+          "description": "-> $B5BA"
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "entry_17",
+          "kind": "pointer",
+          "bytes": "e2",
+          "description": "-> $B5E2"
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "entry_18",
+          "kind": "pointer",
+          "bytes": "fa",
+          "description": "-> $B5FA"
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "entry_19",
+          "kind": "pointer",
+          "bytes": "d2",
+          "description": "-> $B5D2"
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "entry_20",
+          "kind": "pointer",
+          "bytes": "62",
+          "description": "-> $B662"
+        },
+        {
+          "offset": 42,
+          "size": 1,
+          "name": "entry_21",
+          "kind": "pointer",
+          "bytes": "1a",
+          "description": "-> $B61A"
+        },
+        {
+          "offset": 44,
+          "size": 1,
+          "name": "entry_22",
+          "kind": "pointer",
+          "bytes": "86",
+          "description": "-> $B686"
+        },
+        {
+          "offset": 46,
+          "size": 1,
+          "name": "entry_23",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "-> $B6B6"
+        },
+        {
+          "offset": 48,
+          "size": 1,
+          "name": "entry_24",
+          "kind": "pointer",
+          "bytes": "ca",
+          "description": "-> $B6CA"
+        },
+        {
+          "offset": 50,
+          "size": 1,
+          "name": "entry_25",
+          "kind": "pointer",
+          "bytes": "f2",
+          "description": "-> $B6F2"
+        },
+        {
+          "offset": 52,
+          "size": 1,
+          "name": "entry_26",
+          "kind": "pointer",
+          "bytes": "16",
+          "description": "-> $B716"
+        },
+        {
+          "offset": 54,
+          "size": 1,
+          "name": "entry_27",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "-> $B9B6"
+        },
+        {
+          "offset": 56,
+          "size": 1,
+          "name": "entry_28",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "-> $B9C6"
+        },
+        {
+          "offset": 58,
+          "size": 1,
+          "name": "entry_29",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 60,
+          "size": 1,
+          "name": "entry_30",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 62,
+          "size": 1,
+          "name": "entry_31",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 64,
+          "size": 1,
+          "name": "entry_32",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 66,
+          "size": 1,
+          "name": "entry_33",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 68,
+          "size": 1,
+          "name": "entry_34",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 70,
+          "size": 1,
+          "name": "entry_35",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 72,
+          "size": 1,
+          "name": "entry_36",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 74,
+          "size": 1,
+          "name": "entry_37",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 76,
+          "size": 1,
+          "name": "entry_38",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 78,
+          "size": 1,
+          "name": "entry_39",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 80,
+          "size": 1,
+          "name": "entry_40",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        },
+        {
+          "offset": 82,
+          "size": 1,
+          "name": "entry_41",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "-> $B9DE"
+        }
+      ]
+    },
+    {
+      "id": "bank3.screen_870B",
+      "offset": 100123,
+      "size": 64,
+      "kind": "level",
+      "name": "Screen layout $870B (bank 3)",
+      "bank": 3,
+      "cpu_addr": 34571,
+      "sha1": "81bd25c5f74416532e640a572097ec8ae8471208",
+      "description": "64 bytes of layout data for screen 0, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $874B: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_874B",
+      "offset": 100187,
+      "size": 600,
+      "kind": "level",
+      "name": "Screen layout $874B (bank 3)",
+      "bank": 3,
+      "cpu_addr": 34635,
+      "sha1": "0fbc84e77bb511b03ff22755997bd5b6f019366c",
+      "description": "600 bytes of layout data for screen 3, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $89A3: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_89A3",
+      "offset": 100787,
+      "size": 1679,
+      "kind": "level",
+      "name": "Screen layout $89A3 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 35235,
+      "sha1": "634a6356e58bf9f3eeda102af8b9fc91e1e321ee",
+      "description": "1679 bytes of layout data for screen 5, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $9032: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_9032",
+      "offset": 102466,
+      "size": 832,
+      "kind": "level",
+      "name": "Screen layout $9032 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 36914,
+      "sha1": "c9229bed6d763a7b5d179515f3cc32c1953522f9",
+      "description": "832 bytes of layout data for screen 1, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $9372: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_9372",
+      "offset": 103298,
+      "size": 1026,
+      "kind": "level",
+      "name": "Screen layout $9372 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 37746,
+      "sha1": "5d4b7fd961afa292baad6f2c42287e2261b02c10",
+      "description": "1026 bytes of layout data for screen 8, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $9774: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_9774",
+      "offset": 104324,
+      "size": 1152,
+      "kind": "level",
+      "name": "Screen layout $9774 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 38772,
+      "sha1": "ef123913ac42deb768b9e068ee61a483c8a735d8",
+      "description": "1152 bytes of layout data for screen 6, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $9BF4: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_9BF4",
+      "offset": 105476,
+      "size": 780,
+      "kind": "level",
+      "name": "Screen layout $9BF4 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 39924,
+      "sha1": "3298962979ea96b545e4c469f158d33c3b87f94c",
+      "description": "780 bytes of layout data for screen 4, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $9F00: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_9F00",
+      "offset": 106256,
+      "size": 480,
+      "kind": "level",
+      "name": "Screen layout $9F00 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 40704,
+      "sha1": "1ace821d34102918d50a644886eaee6c6dc1f15f",
+      "description": "480 bytes of layout data for screen 2, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $A0E0: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_A0E0",
+      "offset": 106736,
+      "size": 810,
+      "kind": "level",
+      "name": "Screen layout $A0E0 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 41184,
+      "sha1": "45fcd4cab1716353f2473b32985906d3cb4f1e57",
+      "description": "810 bytes of layout data for screen 7, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $A40A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_A40A",
+      "offset": 107546,
+      "size": 748,
+      "kind": "level",
+      "name": "Screen layout $A40A (bank 3)",
+      "bank": 3,
+      "cpu_addr": 41994,
+      "sha1": "a895f6581fb7a6b6daaf8823960a93a438d87f70",
+      "description": "748 bytes of layout data for screen 9, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $A6F6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_A6F6",
+      "offset": 108294,
+      "size": 880,
+      "kind": "level",
+      "name": "Screen layout $A6F6 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 42742,
+      "sha1": "57494483e3cc6e03bd0344166f9ae1643fccc25c",
+      "description": "880 bytes of layout data for screen 10, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $AA66: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_AA66",
+      "offset": 109174,
+      "size": 2254,
+      "kind": "level",
+      "name": "Screen layout $AA66 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 43622,
+      "sha1": "d93afbffa456779568ff45554d7070e37e1b3800",
+      "description": "2254 bytes of layout data for screen 11, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B334: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B334",
+      "offset": 111428,
+      "size": 640,
+      "kind": "level",
+      "name": "Screen layout $B334 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 45876,
+      "sha1": "09cdd8535e1cb01f463b1f5e424597861efa44ba",
+      "description": "640 bytes of layout data for screen 12, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B5B4: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B5B4",
+      "offset": 112068,
+      "size": 6,
+      "kind": "level",
+      "name": "Screen layout $B5B4 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46516,
+      "sha1": "e184fd9662f42842593cec5754ab74f5a7f8cca2",
+      "description": "6 bytes of layout data for screen 13, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B5BA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B5BA",
+      "offset": 112074,
+      "size": 24,
+      "kind": "level",
+      "name": "Screen layout $B5BA (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46522,
+      "sha1": "518be1a7a8a4d2ac3dfedac995e29daffd7eb358",
+      "description": "24 bytes of layout data for screen 16, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B5D2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B5D2",
+      "offset": 112098,
+      "size": 16,
+      "kind": "level",
+      "name": "Screen layout $B5D2 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46546,
+      "sha1": "9a7a9f34650d6b2b93e61d93cba5a93f5084f43b",
+      "description": "16 bytes of layout data for screen 19, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B5E2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B5E2",
+      "offset": 112114,
+      "size": 24,
+      "kind": "level",
+      "name": "Screen layout $B5E2 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46562,
+      "sha1": "d90420152227520a3534de1bc98716d99b4abbba",
+      "description": "24 bytes of layout data for screen 17, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B5FA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B5FA",
+      "offset": 112138,
+      "size": 16,
+      "kind": "level",
+      "name": "Screen layout $B5FA (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46586,
+      "sha1": "a56e5d2f7065aed05b921ea9afb4dbefc11ded3e",
+      "description": "16 bytes of layout data for screen 18, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B60A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B60A",
+      "offset": 112154,
+      "size": 16,
+      "kind": "level",
+      "name": "Screen layout $B60A (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46602,
+      "sha1": "cec3f738d491c2c28d8ac84b4f63ebb7e0da2fb8",
+      "description": "16 bytes of layout data for screen 14, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B61A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B61A",
+      "offset": 112170,
+      "size": 36,
+      "kind": "level",
+      "name": "Screen layout $B61A (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46618,
+      "sha1": "fbe68f2a281b77c7cf6f7886978551a8ea7a9ecf",
+      "description": "36 bytes of layout data for screen 21, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B63E: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B63E",
+      "offset": 112206,
+      "size": 36,
+      "kind": "level",
+      "name": "Screen layout $B63E (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46654,
+      "sha1": "31396b640459b536d9c3f0cb0d22137f45056989",
+      "description": "36 bytes of layout data for screen 15, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B662: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B662",
+      "offset": 112242,
+      "size": 36,
+      "kind": "level",
+      "name": "Screen layout $B662 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46690,
+      "sha1": "15c6e86be70a42e53b705db616a043305c07658a",
+      "description": "36 bytes of layout data for screen 20, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B686: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B686",
+      "offset": 112278,
+      "size": 48,
+      "kind": "level",
+      "name": "Screen layout $B686 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46726,
+      "sha1": "facb1fad422a8e17d1464ef5ad0ecf766f65d470",
+      "description": "48 bytes of layout data for screen 22, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B6B6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B6B6",
+      "offset": 112326,
+      "size": 20,
+      "kind": "level",
+      "name": "Screen layout $B6B6 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46774,
+      "sha1": "28c058f6be1edd12b2bb619ce8e04d9e1a2e2554",
+      "description": "20 bytes of layout data for screen 23, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B6CA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B6CA",
+      "offset": 112346,
+      "size": 40,
+      "kind": "level",
+      "name": "Screen layout $B6CA (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46794,
+      "sha1": "3aab371060a7569e91e2d0d7bf08dda4717db581",
+      "description": "40 bytes of layout data for screen 24, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B6F2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B6F2",
+      "offset": 112386,
+      "size": 36,
+      "kind": "level",
+      "name": "Screen layout $B6F2 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46834,
+      "sha1": "b3880fcf228cbb4c643de49e05104f35ce7b1c35",
+      "description": "36 bytes of layout data for screen 25, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B716: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B716",
+      "offset": 112422,
+      "size": 672,
+      "kind": "level",
+      "name": "Screen layout $B716 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 46870,
+      "sha1": "3b0b64bf98242732cbb2c6e970cf70f8eb332ab1",
+      "description": "672 bytes of layout data for screen 26, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B9B6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B9B6",
+      "offset": 113094,
+      "size": 16,
+      "kind": "level",
+      "name": "Screen layout $B9B6 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 47542,
+      "sha1": "556214addb18450ab21da2f526fd13ba02600e59",
+      "description": "16 bytes of layout data for screen 27, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B9C6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B9C6",
+      "offset": 113110,
+      "size": 24,
+      "kind": "level",
+      "name": "Screen layout $B9C6 (bank 3)",
+      "bank": 3,
+      "cpu_addr": 47558,
+      "sha1": "0fd1084fc2e484daeb64945e76236cdb3be13e37",
+      "description": "24 bytes of layout data for screen 28, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $B9DE: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet."
+    },
+    {
+      "id": "bank3.screen_B9DE",
+      "offset": 113134,
+      "size": 36,
+      "kind": "level",
+      "name": "Screen layout $B9DE (bank 3)",
+      "bank": 3,
+      "cpu_addr": 47582,
+      "sha1": "c7943b7674032a29a0aac08c41e4c71f257f819b",
+      "description": "36 bytes of layout data for screens 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the pointer table at $859A. Its extent is fixed by the next block starting at $BA02: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet. Shared by 13 entries in the table, so these screens use one layout."
+    },
+    {
+      "id": "bank3.metatiles_BA02",
+      "offset": 113170,
+      "size": 680,
+      "kind": "level",
+      "name": "Metatile set 0 ($BA02)",
+      "bank": 3,
+      "cpu_addr": 47618,
+      "sha1": "c95850be799e2cc5e511951a2e4c70b6543b9830",
+      "description": "Set 0 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. The bytes are small values, mostly $00-$0F, falling into groups of four - consistent with 170 two-by-two metatile definitions per set, though that grouping is inferred from the data and has not been confirmed against the code that reads it."
+    },
+    {
+      "id": "bank3.metatiles_BCAA",
+      "offset": 113850,
+      "size": 680,
+      "kind": "level",
+      "name": "Metatile set 1 ($BCAA)",
+      "bank": 3,
+      "cpu_addr": 48298,
+      "sha1": "824d8840130dd6178d4ca265700575dbe6fb32d9",
+      "description": "Set 1 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. The bytes are small values, mostly $00-$0F, falling into groups of four - consistent with 170 two-by-two metatile definitions per set, though that grouping is inferred from the data and has not been confirmed against the code that reads it."
+    },
+    {
+      "id": "bank3.metatiles_BF52",
+      "offset": 114530,
+      "size": 680,
+      "kind": "level",
+      "name": "Metatile set 2 ($BF52)",
+      "bank": 3,
+      "cpu_addr": 48978,
+      "sha1": "0bfb0a9ae03684080dbf686e26202bb122da674e",
+      "description": "Set 2 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. The bytes are small values, mostly $00-$0F, falling into groups of four - consistent with 170 two-by-two metatile definitions per set, though that grouping is inferred from the data and has not been confirmed against the code that reads it."
+    },
+    {
+      "id": "bank3.map_data",
+      "offset": 115210,
+      "size": 15744,
+      "kind": "level",
+      "name": "Map data ($C1FA, bank 3)",
+      "bank": 3,
+      "cpu_addr": 49658,
+      "sha1": "02fde5ebfc3412bae9e443058469ae6797fb0b6c",
+      "description": "The rest of bank 3, reached through $2E/$2F - the one pointer the loader at $8556 sets to a fixed address rather than looking up. Bank 0 reads it through LDA ($2E),Y from eight separate sites, so it is consulted constantly rather than uploaded once. The bytes are tile-index-shaped throughout: 165 distinct values, none above $A9, a third of them zero, and the mix stays even across all eight kilobytes, so this is one uniform structure rather than several. Its start is proven by the code that loads the pointer and its end by the bank's own IRQ handler at $FF7A. The internal format is not decoded - what is established is that these bytes are map data belonging to this pointer."
+    }
+  ]
+}

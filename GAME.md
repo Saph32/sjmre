@@ -107,8 +107,8 @@ follows the system grouping is still open.
 tile upload at all:
 
 - **Bank 3** writes to `PPUDATA` only from a per-tile drawing routine at `$84CC` and an 8-byte loop at
-  `$853D` that pushes a tile assembled in RAM. Its 30 KB is therefore **not graphics** — the tile-map-shaped
-  runs found there point at level data instead.
+  `$853D` that pushes a tile assembled in RAM. Its 30 KB is **not graphics** — it is screen layout data,
+  now documented (see §8).
 - **Bank 0** writes only small fixed runs: a pair of 10-byte tables at `$9693` and `$969D`, the system names
   at `$97EA`, and screen row buffers at `$0102` and `$06EE`. Interface and text, not tile sheets.
 
@@ -240,6 +240,32 @@ the object type in `$3B`. If a per-type score table exists, 42 entries is a good
 **Expect:** an alphabet table, a checksum routine, and the pack/unpack code near the password entry screen
 in bank 1.
 
+## 8. Screens and layouts
+
+*Status: **Confirmed** (structure), format undecoded.* Bank 3 holds the screen data, and its loader at
+`$8556` reveals the shape of the whole thing. For whatever screen `$3B` selects it assembles:
+
+| Pointer | Source | Indexed by |
+| --- | --- | --- |
+| `$2C/$2D` | 42-entry table at `$859A` | `$3B` — the screen selector |
+| `$30/$31` | 3-entry table at `$8594` | `$05FF & 3` — the graphics set |
+| `$2E/$2F` | fixed `$C1FA` | — |
+
+then far-calls bank 0 entry 8, which adds `$32/$33` from a second 42-entry table at `$E1D5`.
+
+**`$3B` is a screen selector, not an object type.** `$8BBD` cycles it through 10–12, `$93DF` sets it to 26,
+`$A36F` swaps 7 for 12 — screen transitions, not object assignments. **42 screens** is therefore the number
+to keep in mind, against 13 planets: enough for the planets plus cyberzones, warpzones, the shop, the map
+and the title screens.
+
+Of the 42 pointers only **30 are distinct**; entries 29–41 all share one address, evidently a default. The
+30 blocks tile `$870B`–`$BA01` exactly. Three 680-byte blocks follow at `$BA02`, `$BCAA` and `$BF52`, packed
+to exactly `$C1FA`; their bytes fall into groups of four, which reads like 2×2 metatile definitions, though
+that is inferred from the data rather than confirmed from the code. The remaining 15 KB from `$C1FA` is one
+uniform block of map data.
+
+**Still open:** how a planet number becomes a `$3B` screen number, and the byte-level format of the layouts.
+
 ## 7. Open questions this document does not answer
 
 1. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
@@ -255,7 +281,7 @@ in bank 1.
    than through any text engine. Bank 7 entry 2 at `$82AA` builds a screen out of **meter segments and
    shaded planet globes**, which looks like the star map, but the two have not been connected: no traced
    path runs from that screen to bank 0's drawing code. *Status: **Lead**.*
-5. **What maps a planet to a graphics set?** Only 6 tile sets exist for 13 planets, selected by `$05FF`.
+5. **What maps a planet to a screen, or to a graphics set?** Only 6 tile sets exist for 13 planets, selected by `$05FF`.
    The table that turns a planet number into that index has not been found.
 
 ### Answered since first writing

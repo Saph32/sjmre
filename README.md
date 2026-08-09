@@ -294,5 +294,5 @@ into it anywhere in the ROM, so messages must be reached by walking. Other text:
    *(done for banks 1, 2, 4, 5, 6, 7; banks 0 and 3 have none)*
 5. **Text** — the character set mapping and every string. *(encoding solved, extraction pending)*
 6. **Audio** — the sound engine and its music/SFX data.
-7. **Levels** — planet/level geometry, object placement, physics tables.
+7. **Levels** — planet/level geometry, object placement, physics tables. *(bank 3 done — 100%)*
 8. **Closure** — drive unannotated bytes to zero.
