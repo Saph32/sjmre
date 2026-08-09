@@ -36,21 +36,21 @@ into the Jetman series.
 **13 planets**, one of which is hidden. The manual says "twelve menacing alien worlds", and there are 12
 Warpship pieces, so the 13th (Urownd) is the secret one, reached by a warpzone.
 
-| # | Name | Gravity | Diameter | Blue crystals | Orange crystals | Money on planet |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Preludon | 08 | 07 | 1 | 0 | $2,500 |
-| 2 | Mexomorf | 24 | 31 | 0 | 2 | $10,429 |
-| 3 | Omebru | 16 | 23 | 1 | 1 | $5,605 |
-| 4 | Corso Qwero | 08 | 39 | 1 | 1 | $8,659 |
-| 5 | Bokky | 32 | 29 | 1 | 1 | $4,993 |
-| 6 | Lemonte | 40 | 47 | 3 | 1 | $10,295 |
-| 7 | Chorlton | 32 | 35 | 5 | 1 | $5,366 |
-| 8 | Shishkebab | **-24** | 29 | 3 | 1 | $4,444 |
-| 9 | Zlaz Tordus | 24 | 37 | 3 | 1 | $6,170 |
-| 10 | Shammy Gen | 24 | 33 | 4 | 1 | $3,999 |
-| 11 | Shankoo | 56 | 39 | 5 | 1 | $6,101 |
-| 12 | Miplezur | 72 | 45 | 5 | 1 | $3,608 |
-| 13 | Urownd (hidden) | 32 | 31 | 3 | 1 | $4,802 |
+| # | System | Name | Gravity | Diameter | Blue crystals | Orange crystals | Money on planet |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ZANDOR | Preludon | 08 | 07 | 1 | 0 | $2,500 |
+| 2 | ZANDOR | Mexomorf | 24 | 31 | 0 | 2 | $10,429 |
+| 3 | ZANDOR | Omebru | 16 | 23 | 1 | 1 | $5,605 |
+| 4 | FROBOF | Corso Qwero | 08 | 39 | 1 | 1 | $8,659 |
+| 5 | FROBOF | Bokky | 32 | 29 | 1 | 1 | $4,993 |
+| 6 | FROBOF | Lemonte | 40 | 47 | 3 | 1 | $10,295 |
+| 7 | MUGRIM | Chorlton | 32 | 35 | 5 | 1 | $5,366 |
+| 8 | MUGRIM | Shishkebab | **-24** | 29 | 3 | 1 | $4,444 |
+| 9 | MUGRIM | Zlaz Tordus | 24 | 37 | 3 | 1 | $6,170 |
+| 10 | SHOBAS | Shammy Gen | 24 | 33 | 4 | 1 | $3,999 |
+| 11 | SHOBAS | Shankoo | 56 | 39 | 5 | 1 | $6,101 |
+| 12 | SHOBAS | Miplezur | 72 | 45 | 5 | 1 | $3,608 |
+| 13 | XEXORM | Urownd (hidden) | 32 | 31 | 3 | 1 | $4,802 |
 
 *Status: **Lead**.* Gravity and diameter are the numbers the game itself prints on its approach screen —
 the ROM has the labels for it at bank 1 `$A4B3`: `APPROACHING PLANET` / `GRAVITY` / `DIAMETER` /
@@ -65,12 +65,56 @@ gameplay guides confirm as a feature. That suggests a signed byte, possibly pre-
 > numbers are either derived, stored per-planet next to that planet's other data, or scaled by something
 > other than 1 or 8. Finding the code behind the approach screen is the way in.
 
+### Star systems
+
+The planets are grouped into **five systems of three consecutive planets each**, except the last, which
+contains only the hidden planet 13:
+
+| System | Planets |
+| --- | --- |
+| ZANDOR | 1–3 |
+| FROBOF | 4–6 |
+| MUGRIM | 7–9 |
+| SHOBAS | 10–12 |
+| XEXORM | 13 |
+
+*Status: **Confirmed** (storage), grouping supplied by the project owner.* The names are in bank 0 at
+`$97F1`, immediately after the word `SYSTEM` at `$97EA`. The grouping settles how they are stored: the
+30 bytes are **five fixed-width 6-character records with no separators** — `ZANDOR`, `FROBOF`, `MUGRIM`,
+`SHOBAS`, `XEXORM` — not the uneven `ZANDORF` / `ROBOF` split that was equally readable from the bytes
+alone. A single `$20` follows at `$980F`.
+
+That makes the lookup trivial to recognise in code: the system for a planet is index `(planet - 1) / 3`,
+and the name is at `$97F1 + 6 * index`. **Expect** a multiply-by-6 or a shift-and-add near wherever the
+system name is drawn, and note that a `/3` on a 6502 is usually a table or a repeated subtraction — that
+table is worth looking for too.
+
 ### What the ROM already says about planets
 
 *Status: **Confirmed**.* Bank 5 is a per-planet graphics bank whose loader selects everything by an index in
 `$05FF`, and its tables have **7 slots** — one of them empty, one of them `$FF` meaning "not in this bank,
 far-call bank 7". Seven slots cannot cover thirteen planets, so **planet data is split across at least two
 banks**, with bank 7 holding some of it. Expect a similar table structure there.
+
+### Graphics are re-used between planets
+
+*Status: **Confirmed**, and supplied by the project owner as a general rule.* Do not assume one planet means
+one private set of tiles — the loader tables are free to point several planets at the same block, and they
+do. Already observed in bank 5:
+
+- In the `$1A80` tile table, **four of the seven slots point at the same block** at `$9A7E`. Only two of the
+  seven blocks in that set are unique.
+- Two nametables **deliberately overlap by 96 bytes**: one runs to `$8F63` while the next starts at
+  `$8F03`, sharing three blank rows.
+
+The practical consequence for annotation: a graphics block must be described by *every* slot that
+references it, not by the first one found, and identical pointers across slots are meaningful data rather
+than a mistake. `tools/extract-gfx.py` already emits shared blocks once and names every referring slot.
+
+This also reframes the counting. Thirteen planets do not require thirteen tile sets, so bank 5's seven slots
+may cover more than seven planets' worth of screens, and the split with bank 7 need not be a clean 7/6.
+Whether re-use follows the system grouping — three planets in a system sharing a look — is an obvious thing
+to check once bank 7's tables are read.
 
 ## 2. The trading post
 
@@ -180,16 +224,20 @@ in bank 1.
 
 ## 7. Open questions this document does not answer
 
-1. **What are ZANDORF / ROBOF / MUGRIM / SHOBAS / XEXORM?** *Confirmed* in bank 0 at `$97EA`, preceded by
-   the word `SYSTEM`. Thirty characters, which splits evenly as five 6-letter names (ZANDOR, FROBOF, MUGRIM,
-   SHOBAS, XEXORM) or unevenly as ZANDORF, ROBOF, MUGRIM, SHOBAS, XEXORM. They are **not** planet names.
-   Star systems grouping the planets is the obvious guess and no source I found mentions them at all.
-2. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
+1. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
    pointer table in the ROM. Something must delimit them; finding it unlocks three text blocks at once.
-3. **How are planets numbered internally?** Bank 5's index runs 0–6 with a hole. The play order in the table
+   The system names show the game is willing to use fixed-width records with no separators at all, so a
+   width constant is as likely as a table.
+2. **How are planets numbered internally?** Bank 5's index runs 0–6 with a hole. The play order in the table
    above may not be the ROM's order — do not assume planet 1 is index 0.
-4. **Where is planet data for the other planets?** Bank 5 covers at most 6; bank 7 is named by the loader as
-   the fallback.
+3. **Where is planet data for the remaining planets?** Bank 7 is named by bank 5's loader as the fallback.
+   Reading its tables would also settle whether tile re-use follows the system grouping.
+4. **Is there a system-level screen?** The systems must be displayed somewhere for their names to be worth
+   storing — probably the star map. That screen's code is the likely home of the planet-to-system lookup.
+
+### Answered since first writing
+
+- *What are ZANDOR / FROBOF / MUGRIM / SHOBAS / XEXORM?* Star system names, three planets each. See §1.
 
 ## Sources
 
