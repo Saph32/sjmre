@@ -254,12 +254,32 @@ in bank 1.
 then far-calls bank 0 entry 8, which adds `$32/$33` from a second 42-entry table at `$E1D5`.
 
 **`$3B` is a screen selector, not an object type.** `$8BBD` cycles it through 10–12, `$93DF` sets it to 26,
-`$A36F` swaps 7 for 12 — screen transitions, not object assignments. **42 screens** is therefore the number
-to keep in mind, against 13 planets: enough for the planets plus cyberzones, warpzones, the shop, the map
-and the title screens.
+`$A36F` swaps 7 for 12 — screen transitions, not object assignments.
 
-Of the 42 pointers only **30 are distinct**; entries 29–41 all share one address, evidently a default. The
-30 blocks tile `$870B`–`$BA01` exactly. Three 680-byte blocks follow at `$BA02`, `$BCAA` and `$BF52`, packed
+### What the 42 screens are
+
+*Status: **Confirmed** (structure); the division supplied by the project owner from play testing with
+passwords and Game Genie codes.* The table splits **13 + 13 + 3 + 13**, and the ROM corroborates each
+group independently by the shape of its data:
+
+| Entries | What | Distinct targets | Block sizes |
+| --- | --- | --- | --- |
+| 0–12 | the 13 planets | 13 | 64–2,254 B |
+| 13–25 | the 13 wormhole mini-worlds holding the Warpship pieces | 13 | 6–48 B |
+| 26–28 | three further screens — bonus/warp zones and the final stage are the candidates | 3 | 672, 16, 24 B |
+| 29–41 | the 13 cyberzones | **1** | 36 B |
+
+The corroboration is what makes this more than a plausible story. Planet layouts are large and all
+different; wormhole chambers are tiny and all different, which is what one small room holding one item
+should cost; and the last 13 entries are **literally the same address repeated** — one cyberzone per planet,
+all sharing a single layout, stored once. Nothing about that pattern was predictable from the bytes alone,
+and nothing about the play-testing account predicted 36 bytes.
+
+The remaining question is the mapping: screen 0 is *assumed* to be planet 1, but the planet-to-screen
+lookup has not been read out of the code, so the numbering in the annotations is a convention, not a
+finding.
+
+The 30 distinct blocks tile `$870B`–`$BA01` exactly. Three 680-byte blocks follow at `$BA02`, `$BCAA` and `$BF52`, packed
 to exactly `$C1FA`; their bytes fall into groups of four, which reads like 2×2 metatile definitions, though
 that is inferred from the data rather than confirmed from the code. The remaining 15 KB from `$C1FA` is one
 uniform block of map data.

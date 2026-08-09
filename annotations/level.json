@@ -1,10 +1,20 @@
 {
   "comment": "Bank 3's screen-layout data. Its entry 1 at $8556 assembles four pointers for whatever screen $3B selects and hands them to bank 0 entry 8 ($E1C8): $2C/$2D from the 42-entry table at $859A indexed by $3B, $30/$31 from a 3-entry table at $8594 indexed by $05FF & 3, and $2E/$2F fixed at $C1FA. $3B is a screen selector rather than an object type - $8BBD cycles it through 10-12, $93DF sets it to 26, $A36F swaps 7 for 12. The internal format of the layout blocks has NOT been decoded; what is established here is which bytes belong to which screen.",
+  "screen_classes": [
+    { "first": 0, "count": 13, "label": "Planet %d",
+      "note": "One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet." },
+    { "first": 13, "count": 13, "label": "Wormhole %d",
+      "note": "One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost." },
+    { "first": 26, "count": 3, "label": "Special screen %d",
+      "note": "One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates." },
+    { "first": 29, "count": 13, "label": "Cyberzone",
+      "note": "All 13 remaining table entries point at this one 36-byte layout. There is one cyberzone per planet and they all share a single layout, so the game stores it once and points every planet's entry at it." }
+  ],
   "pointer_tables": [
     {
       "id": "bank3.screen_table", "bank": 3, "addr": 34202, "count": 42, "stride": 2,
       "name": "Screen layout pointers",
-      "description": "42 little-endian pointers, indexed by $3B doubled. Only 30 distinct targets: entries 29 to 41 all point at $B9DE, which is presumably an empty or default layout. Read at $855A into $2C/$2D. The count matches the 42-way jump table at bank 0 $A81A, which is indexed by the same variable."
+      "description": "42 little-endian pointers, indexed by $3B doubled, read at $855A into $2C/$2D. The 42 entries divide 13 + 13 + 3 + 13: the 13 planets, the 13 wormhole mini-worlds that hold the pieces of the Golden Warpship, three further screens, and 13 cyberzone entries that all point at one shared 36-byte layout. That division was supplied from play testing with passwords and Game Genie codes, and the table corroborates it independently - the first 13 targets are large and all different (64 to 2254 bytes), the next 13 are tiny and all different (6 to 48), and the last 13 are literally the same address repeated. The count also matches the 42-way jump table at bank 0 $A81A, indexed by the same variable."
     },
     {
       "id": "bank3.metatile_set_table", "bank": 3, "addr": 34196, "count": 3, "split": true,

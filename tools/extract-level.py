@@ -91,21 +91,32 @@ def main() -> int:
     for i, target in enumerate(screen_targets):
         users.setdefault(target, []).append(i)
 
+    classes = spec.get("screen_classes", [])
+
+    def classify(index: int):
+        for c in classes:
+            if c["first"] <= index < c["first"] + c["count"]:
+                label = c["label"]
+                name = label % (index - c["first"] + 1) if "%d" in label else label
+                return name, c["note"]
+        return "Screen %d" % index, ""
+
     for start, end in zip(bounds, bounds[1:]):
         idx = users[start]
+        name, note = classify(idx[0])
         who = ("screens " + ", ".join(str(i) for i in idx)) if len(idx) > 1 else f"screen {idx[0]}"
-        shared = (f" Shared by {len(idx)} entries in the table, so these screens use one layout."
-                  if len(idx) > 1 else "")
+        shared = (f" All {len(idx)} of table entries {idx[0]}-{idx[-1]} point here, so they share one "
+                  "layout between them." if len(idx) > 1 else "")
         regions.append({
             "id": "bank3.screen_%04X" % start, "offset": foff(screen_bank, start),
             "size": end - start, "kind": "level",
-            "name": "Screen layout $%04X (bank 3)" % start, "bank": screen_bank,
+            "name": "%s layout ($%04X)" % (name, start), "bank": screen_bank,
             "cpu_addr": start, "sha1": sha(foff(screen_bank, start), end - start),
             "description": (f"{end - start} bytes of layout data for {who}, reached through the "
-                            f"pointer table at $859A. Its extent is fixed by the next block starting "
-                            f"at ${end:04X}: the 30 distinct blocks tile $870B-$BA01 exactly, with no "
-                            f"gaps and no overlaps, which is what makes bounding them this way safe. "
-                            f"The internal format is not decoded yet.{shared}"),
+                            f"pointer table at $859A. {note} Its extent is fixed by the next block "
+                            f"starting at ${end:04X}: the 30 distinct blocks tile $870B-$BA01 exactly, "
+                            f"with no gaps and no overlaps, which is what makes bounding them this way "
+                            f"safe. The internal format is not decoded yet.{shared}"),
         })
 
     md = spec.get("map_data")

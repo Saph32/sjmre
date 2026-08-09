@@ -478,7 +478,30 @@ own IRQ handler. What it is is established; how it is encoded is not, and the de
 exactly that.</p>
 <div class='finding'><b>Second bank finished</b><p>Bank 3 went from 5.6% to <b>100%</b> without its
 internal formats being decoded at all. Accounting for every byte and understanding every byte are
-different jobs, and the map only claims the first.</p></div>""")
+different jobs, and the map only claims the first.</p></div>
+<h3>What the 42 screens turned out to be</h3>
+<p>The table's shape had one more thing to give, but reading it needed knowledge that is not in the
+ROM at all. Play testing with passwords and Game Genie codes says the 13 planets are followed by 13
+wormhole mini-worlds &mdash; one per Warpship piece &mdash; with cyberzones, bonus areas and a final
+stage making up the rest. Checked against the table, it lands exactly:</p>
+<table><tr><th>Entries</th><th>What</th><th>Distinct</th><th>Sizes</th></tr>
+<tr><td class='n'>0&ndash;12</td><td>the 13 planets</td><td class='n'>13</td>
+<td class='n'>64&ndash;2,254 B</td></tr>
+<tr><td class='n'>13&ndash;25</td><td>the 13 wormhole chambers</td><td class='n'>13</td>
+<td class='n'>6&ndash;48 B</td></tr>
+<tr><td class='n'>26&ndash;28</td><td>three further screens</td><td class='n'>3</td>
+<td class='n'>672, 16, 24 B</td></tr>
+<tr><td class='n'>29&ndash;41</td><td>the 13 cyberzones</td><td class='n'>1</td>
+<td class='n'>36 B</td></tr></table>
+<p>Each group is corroborated by the shape of its own data, which is what lifts this above a plausible
+story. Planet layouts are large and all different. Wormhole chambers are tiny and all different &mdash;
+about what one small room holding one item should cost. And those 13 identical pointers, which had been
+sitting there looking like a default or a padding value, are one cyberzone per planet: they genuinely
+all share a single 36-byte layout, so the game stores it once.</p>
+<div class='finding'><b>Where knowledge has to come from outside</b><p>Nothing in the ROM says
+&ldquo;wormhole&rdquo;. The 13/13/3/13 split was not predictable from the bytes, and equally, no amount
+of playing the game predicts that the shared cyberzone layout is 36 bytes long. The two kinds of
+knowledge check each other, and the annotations record which half each claim came from.</p></div>""")
 
     # --- 9. where it stands ----------------------------------------------------------
     rows = []
