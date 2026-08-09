@@ -100,6 +100,20 @@ between them hold **6 usable tile sets, not 13** — which only works because gr
 `$05FF` is a *graphics set* index rather than a planet number. Whether the mapping from planet to set
 follows the system grouping is still open.
 
+### Which banks hold graphics
+
+*Status: **Confirmed**.* **Six of the eight banks carry their own copy of the RLE decompressor** — 1, 2, 4,
+5, 6 and 7 — rather than far-calling one shared routine. Banks 0 and 3 have none, and neither has any bulk
+tile upload at all:
+
+- **Bank 3** writes to `PPUDATA` only from a per-tile drawing routine at `$84CC` and an 8-byte loop at
+  `$853D` that pushes a tile assembled in RAM. Its 30 KB is therefore **not graphics** — the tile-map-shaped
+  runs found there point at level data instead.
+- **Bank 0** writes only small fixed runs: a pair of 10-byte tables at `$9693` and `$969D`, the system names
+  at `$97EA`, and screen row buffers at `$0102` and `$06EE`. Interface and text, not tile sheets.
+
+So when looking for the remaining large unknowns, do not expect graphics in banks 0 or 3.
+
 ### Graphics are re-used between planets
 
 *Status: **Confirmed**, and supplied by the project owner as a general rule.* Do not assume one planet means
@@ -236,10 +250,11 @@ in bank 1.
    above may not be the ROM's order — do not assume planet 1 is index 0.
 3. **Where is planet data for the remaining planets?** Bank 7 is named by bank 5's loader as the fallback.
    Reading its tables would also settle whether tile re-use follows the system grouping.
-4. **Is there a system-level screen?** The systems must be displayed somewhere for their names to be worth
-   storing — probably the star map. Bank 7 entry 2 at `$82AA` builds a screen whose tiles are **meter
-   segments and shaded planet globes**, which looks very much like it, but nothing has yet been traced from
-   that screen to the system names in bank 0. *Status: **Lead**.*
+4. **Is there a system-level screen?** Partly answered. The system names *are* drawn — bank 0 `$981B` reads
+   `LDA $97EA,Y` straight into `PPUDATA`, so the block at `$97EA` is written to the screen directly rather
+   than through any text engine. Bank 7 entry 2 at `$82AA` builds a screen out of **meter segments and
+   shaded planet globes**, which looks like the star map, but the two have not been connected: no traced
+   path runs from that screen to bank 0's drawing code. *Status: **Lead**.*
 5. **What maps a planet to a graphics set?** Only 6 tile sets exist for 13 planets, selected by `$05FF`.
    The table that turns a planet number into that index has not been found.
 

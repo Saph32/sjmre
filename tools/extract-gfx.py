@@ -81,6 +81,16 @@ def main() -> int:
     ordered = sorted(blocks.items())
     for i, ((bank, src, length), info) in enumerate(ordered):
         info["extent"] = length
+        for (nbank, nsrc, nlen), ninfo in ordered:
+            # A block wholly inside another is a second upload reading part of the same
+            # data, not a separate region. Drop it and say so on the container.
+            if nbank == bank and (nsrc, nlen) != (src, length) \
+                    and nsrc <= src and src + length <= nsrc + nlen:
+                info["inside"] = nsrc
+                ninfo.setdefault("contains", []).append((src, length))
+                break
+        if "inside" in info:
+            continue
         for (nbank, nsrc, _), _ in ordered[i + 1 :]:
             if nbank == bank and nsrc < src + length:
                 info["extent"] = nsrc - src
@@ -88,6 +98,8 @@ def main() -> int:
                 break
 
     for (bank, src, length), info in ordered:
+        if "inside" in info:
+            continue
         data = rom[boff[bank] : boff[bank] + 32768]
         off = boff[bank] + src - 0x8000
         if src < 0x8000 or src + length > 0x10000:
@@ -109,6 +121,10 @@ def main() -> int:
             desc += (f" That is {tiles} tiles"
                      + (f" plus {spare} spare byte{'s' if spare > 1 else ''}, an overrun the next upload "
                         "covers." if spare else " exactly."))
+        if "contains" in info:
+            desc += (" A second upload reads part of this same block: "
+                     + ", ".join("$%04X+%d" % (a, n) for a, n in info["contains"])
+                     + ". That range is not annotated separately - it is these bytes, read again.")
         if "shares" in info:
             at, n = info["shares"]
             desc += (f" Its last {n} bytes are the first {n} of the block at ${at:04X}: both are blank "

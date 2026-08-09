@@ -226,6 +226,19 @@ the codec was confirmed: wrong variants produce noise, the right one produces re
 terrain. Output sizes corroborate it independently — four of seven blocks land exactly on a 16-byte tile
 boundary, and the other three overrun by exactly one byte into tiles the next upload overwrites.
 
+### Every bank that has graphics
+
+**Six of the eight banks carry their own copy of the RLE decompressor** — 1, 2, 4, 5, 6 and 7 — rather than
+far-calling a shared one. Bank 1's copy even omits the output bias, making it two instructions shorter per
+emit path. Banks 0 and 3 have no copy and no bulk upload at all, so **bank 3's 30 KB is not graphics**.
+
+Most call sites outside bank 5 pass constants rather than reading tables, so the blocks were recovered by
+interpreting them: walk back from each call to an instruction stream that lands exactly on it, then simulate
+A, X, Y, the stack and the store into `$04`. Anything that does not resolve to a constant is left alone.
+That produced 44 blocks across five banks, corroborated by tile-boundary alignment and by the way they
+chain — six consecutive blocks in bank 7 run from `$D379` to `$F14A` with no gaps, ending exactly at that
+bank's IRQ handler.
+
 ### Two things worth recording
 
 The 38 blocks tile `$828A-$FA20` **with no gaps at all**, which is what closed the bank out.
@@ -278,7 +291,7 @@ into it anywhere in the ROM, so messages must be reached by walking. Other text:
    bank-switching trampoline. *(done)*
 3. **Bank inventory** — for each bank, classify the broad stretches: code vs. data. *(done)*
 4. **Graphics** — CHR RAM upload routines, tile blobs, nametable/attribute data, palettes.
-   *(bank 5 done — 100% of that bank; other banks' loaders pending)*
+   *(done for banks 1, 2, 4, 5, 6, 7; banks 0 and 3 have none)*
 5. **Text** — the character set mapping and every string. *(encoding solved, extraction pending)*
 6. **Audio** — the sound engine and its music/SFX data.
 7. **Levels** — planet/level geometry, object placement, physics tables.

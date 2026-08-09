@@ -160,6 +160,11 @@ def main() -> int:
     ships = b"".join(trim(block(s, n)) for s, n in
                      [(0xF328, 492), (0xF514, 404), (0xF6A8, 487), (0xF88F, 402)])
 
+    # Tiles from three other banks, each decoded with that bank's own copy of the codec.
+    others = b"".join(
+        trim(decompress(prg[bk * 32768 : (bk + 1) * 32768], src - 0x8000, n))
+        for bk, src, n in [(6, 0x8973, 3781), (6, 0xC4A4, 3209), (2, 0xA2DE, 2235), (4, 0x998E, 1390)])
+
     nav = "".join(
         f"<a href='{href}' class='{'on' if href == 'journey.html' else ''}'>{h(label)}</a>"
         for href, label in NAV)
@@ -391,7 +396,49 @@ table, an economy. Worth 96 bytes to someone in 1990.</p></div>
 table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
 32,768 of 32,768 bytes.</p>""")
 
-    # --- 7. where it stands ----------------------------------------------------------
+    # --- 7. the other banks ----------------------------------------------------------
+    A(f"""<h2><span class='num'>07</span>The same trick, seven more times</h2>
+<p class='sub'>Six banks, one codec, {gfx_bytes // 1024} KB of graphics</p>
+<p>Bank 5 was solved by reading one loader. The obvious question was whether the other banks worked
+the same way, and the cheapest test was to look for the decompressor's own shape &mdash;
+<code>LDA ($04),Y / TAX / BMI</code>, the three instructions that fetch a control byte and branch on
+its top bit.</p>
+<p>It appears in <b>six of the eight banks</b>: 1, 2, 4, 5, 6 and 7. Not one shared routine far-called
+from everywhere, but six separate copies of the same ninety bytes, each assembled at its own address.
+Bank 1's copy is even subtly different &mdash; it omits the output bias at <code>$08</code>, making it
+two instructions shorter in each emit path. Duplicating the codec costs space but saves a cross-bank
+call on every single tile upload.</p>
+<div class='finding'><b>And two banks that do not</b><p>Banks 0 and 3 have no copy, and no bulk upload
+of any kind. Bank 3 writes to the PPU only through a per-tile drawing routine; bank 0 only pushes small
+fixed runs and screen row buffers. Which means bank 3's 30 KB &mdash; the single largest unknown left in
+the ROM &mdash; <em>is not graphics</em>. That is a useful thing to know before spending a day looking
+for tile sheets in it.</p></div>
+<h3>Reading the call sites instead of the tables</h3>
+<p>Bank 5 handed over its data through neat parallel tables. Most of the other call sites do not use
+tables at all &mdash; they just load constants:</p>
+{listing(banks[6], 0x85EB, 0x85FE, SYMBOLS)}
+<p class='cap'>A typical call in bank 6: source low into $04, source high in A, length in X and Y.</p>
+<p>So rather than read forty of these by hand, the addresses were recovered by interpreting them: walk
+backwards from each call to find an instruction stream that lands exactly on it, then run a tiny
+simulator over that stream tracking A, X, Y, the stack and the store into <code>$04</code>. Where every
+value resolves to a constant, the call yields a concrete source, length and destination. Where anything
+came from a table or from RAM, it yields nothing and is left alone.</p>
+<p>That produced <b>44 blocks</b> across five banks. Two independent checks say they are right: almost
+all of them decode to a whole number of 16-byte tiles, and &mdash; far more telling &mdash; they
+<em>chain</em>. In bank 7, six consecutive blocks run from <code>$D379</code> to <code>$F14A</code> with
+no gaps at all, and the last one ends at <code>$FF78</code>, which is exactly where that bank's IRQ
+handler sits. Bank 6 has two runs of five and four abutting blocks. Data that had been resolved
+incorrectly would not tile its bank end to end by accident.</p>
+<figure><img alt='Tiles decoded from banks 2, 4 and 6' src='{png_uri(others, 32, 2)}'>
+<figcaption>778 tiles from banks 6, 2 and 4, decoded with each bank's own copy of the codec.</figcaption>
+</figure>
+<div class='finding'><b>One overlap that was not a mistake</b><p>Two blocks in bank 1 collided: the call
+at <code>$9ADF</code> reads 134 bytes from <code>$FA74</code>, which sits entirely inside the 212 bytes
+the call at <code>$9A16</code> reads from <code>$FA6E</code>. Both call sites are real. It is one block,
+read twice, the second time starting six bytes in. The nested range is not annotated separately &mdash;
+it is the same bytes, and the containing block says so.</p></div>""")
+
+    # --- 8. where it stands ----------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -401,7 +448,7 @@ table, left over from an earlier version &mdash; bank 5 became the first bank do
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>07</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>08</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that

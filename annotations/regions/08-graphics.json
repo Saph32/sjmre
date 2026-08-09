@@ -1,6 +1,215 @@
 {
   "regions": [
     {
+      "id": "bank1.gfx_F4C5",
+      "offset": 62677,
+      "size": 434,
+      "kind": "graphics",
+      "name": "Graphics block $F4C5 (bank 1)",
+      "bank": 1,
+      "cpu_addr": 62661,
+      "sha1": "155f55c9f73bd645d950249f34017e297fb8d4c5",
+      "description": "434 bytes decoding to 449, uploaded to PPU $0000 from $9A30. That is 28 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank1.gfx_FA6E",
+      "offset": 64126,
+      "size": 6,
+      "kind": "graphics",
+      "name": "Graphics block $FA6E (bank 1)",
+      "bank": 1,
+      "cpu_addr": 64110,
+      "sha1": "ad60b86dcd717c6d74cdd65a2eebe781771de9ff",
+      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. That is 27 tiles exactly. Resolved by interpreting the constants the call site loads. That is 27 tiles exactly. A second upload reads part of this same block: $FA74+134. That range is not annotated separately - it is these bytes, read again. Its last 206 bytes are the first 206 of the block at $FA74: both are blank rows, so the two deliberately overlap to save the space. Only the 6 bytes it owns outright are counted here."
+    },
+    {
+      "id": "bank2.gfx_92EE",
+      "offset": 70398,
+      "size": 33,
+      "kind": "attributes",
+      "name": "Graphics block $92EE (bank 2)",
+      "bank": 2,
+      "cpu_addr": 37614,
+      "sha1": "b9011a0e643acdc1eb44637eef6386b022f036fa",
+      "description": "33 bytes decoding to 64, uploaded to PPU $23C0 from $9137. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank2.gfx_930F",
+      "offset": 70431,
+      "size": 31,
+      "kind": "attributes",
+      "name": "Graphics block $930F (bank 2)",
+      "bank": 2,
+      "cpu_addr": 37647,
+      "sha1": "d8cd9d4c8b51c5aa7c363755bd03e5d448b7a123",
+      "description": "31 bytes decoding to 64, uploaded to PPU $23C0 from $9151. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank2.gfx_934C",
+      "offset": 70492,
+      "size": 268,
+      "kind": "nametable",
+      "name": "Graphics block $934C (bank 2)",
+      "bank": 2,
+      "cpu_addr": 37708,
+      "sha1": "581e1576bac684e28adb18d8983c35a0a4fef318",
+      "description": "268 bytes decoding to 832, uploaded to PPU $2000 from $9174. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank2.gfx_A2DE",
+      "offset": 74478,
+      "size": 2235,
+      "kind": "graphics",
+      "name": "Graphics block $A2DE (bank 2)",
+      "bank": 2,
+      "cpu_addr": 41694,
+      "sha1": "af12b92f125d2d54b445487e8174ac50614537c9",
+      "description": "2235 bytes decoding to 2496, uploaded to PPU $1640 from $A29A. That is 156 tiles exactly. Resolved by interpreting the constants the call site loads. That is 156 tiles exactly."
+    },
+    {
+      "id": "bank2.gfx_ACAB",
+      "offset": 76987,
+      "size": 16,
+      "kind": "attributes",
+      "name": "Graphics block $ACAB (bank 2)",
+      "bank": 2,
+      "cpu_addr": 44203,
+      "sha1": "6498a1ff4a00eb22b8c3006edf58657aa6b383fc",
+      "description": "16 bytes decoding to 32, uploaded to PPU $23C0 from $A2C6. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank2.gfx_ADA5",
+      "offset": 77237,
+      "size": 578,
+      "kind": "graphics",
+      "name": "Graphics block $ADA5 (bank 2)",
+      "bank": 2,
+      "cpu_addr": 44453,
+      "sha1": "5268e2097c80395ff29b7f78bbcb6f38ae3e92c2",
+      "description": "578 bytes decoding to 609, uploaded to PPU $1800 from $ACE8. That is 38 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 38 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank2.gfx_AFFD",
+      "offset": 77837,
+      "size": 882,
+      "kind": "graphics",
+      "name": "Graphics block $AFFD (bank 2)",
+      "bank": 2,
+      "cpu_addr": 45053,
+      "sha1": "4d2570c9dbbb8c5d9465317ea802f6ab7abd9934",
+      "description": "882 bytes decoding to 1009, uploaded to PPU $1000 from $A2DB. That is 63 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 63 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank2.gfx_CCA3",
+      "offset": 85171,
+      "size": 491,
+      "kind": "graphics",
+      "name": "Graphics block $CCA3 (bank 2)",
+      "bank": 2,
+      "cpu_addr": 52387,
+      "sha1": "be1a0e8cafe59d539b1e58db19d84d8fab92ad79",
+      "description": "491 bytes decoding to 513, uploaded to PPU $12A0 from $87EE. That is 32 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 32 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank2.gfx_CE8E",
+      "offset": 85662,
+      "size": 287,
+      "kind": "graphics",
+      "name": "Graphics block $CE8E (bank 2)",
+      "bank": 2,
+      "cpu_addr": 52878,
+      "sha1": "107d769257dc47052076a4c868bd25db2cf0fe1c",
+      "description": "287 bytes decoding to 288, uploaded to PPU $1820 from $8802. That is 18 tiles exactly. Resolved by interpreting the constants the call site loads. That is 18 tiles exactly."
+    },
+    {
+      "id": "bank2.gfx_D1CD",
+      "offset": 86493,
+      "size": 889,
+      "kind": "graphics",
+      "name": "Graphics block $D1CD (bank 2)",
+      "bank": 2,
+      "cpu_addr": 53709,
+      "sha1": "81d2ce97e5576f2a7c06d9c68ea0486fd5378fa6",
+      "description": "889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 56 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank2.gfx_D5EA",
+      "offset": 87546,
+      "size": 598,
+      "kind": "graphics",
+      "name": "Graphics block $D5EA (bank 2)",
+      "bank": 2,
+      "cpu_addr": 54762,
+      "sha1": "894ab005f811b55f2e59d6317bc4aa594f42c7d2",
+      "description": "598 bytes decoding to 1065, uploaded to a PPU address the caller sets from $80F0. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank2.gfx_DA02",
+      "offset": 88594,
+      "size": 436,
+      "kind": "graphics",
+      "name": "Graphics block $DA02 (bank 2)",
+      "bank": 2,
+      "cpu_addr": 55810,
+      "sha1": "436980a1c39b805ee108b81f312c6798932cdde4",
+      "description": "436 bytes decoding to 512, uploaded to PPU $0000 and PPU $1000 from $90EC and $9111. That is 32 tiles exactly. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank2.gfx_DCEA",
+      "offset": 89338,
+      "size": 86,
+      "kind": "graphics",
+      "name": "Graphics block $DCEA (bank 2)",
+      "bank": 2,
+      "cpu_addr": 56554,
+      "sha1": "36a853030f410afb30f80f5a6838fb8682a0efde",
+      "description": "86 bytes decoding to 96, uploaded to PPU $0B10 from $80E3. That is 6 tiles exactly. Resolved by interpreting the constants the call site loads. That is 6 tiles exactly."
+    },
+    {
+      "id": "bank2.gfx_F159",
+      "offset": 94569,
+      "size": 588,
+      "kind": "graphics",
+      "name": "Graphics block $F159 (bank 2)",
+      "bank": 2,
+      "cpu_addr": 61785,
+      "sha1": "c400464c8b4c470ad3efe0aa3646abcde950d820",
+      "description": "588 bytes decoding to 816, uploaded to PPU $1CC0 from $9483. That is 51 tiles exactly. Resolved by interpreting the constants the call site loads. That is 51 tiles exactly."
+    },
+    {
+      "id": "bank4.gfx_998E",
+      "offset": 137630,
+      "size": 1390,
+      "kind": "graphics",
+      "name": "Graphics block $998E (bank 4)",
+      "bank": 4,
+      "cpu_addr": 39310,
+      "sha1": "516ba6702b7a4a3b7582829936281c65f1e5b3ff",
+      "description": "1390 bytes decoding to 1937, uploaded to PPU $0000 from $955E. That is 121 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank4.gfx_9EFC",
+      "offset": 139020,
+      "size": 35,
+      "kind": "attributes",
+      "name": "Graphics block $9EFC (bank 4)",
+      "bank": 4,
+      "cpu_addr": 40700,
+      "sha1": "69dd2d32f535e7cefae3c6e8d0d4f2d0f672a331",
+      "description": "35 bytes decoding to 64, uploaded to PPU $23C0 from $958D. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank4.gfx_9F1F",
+      "offset": 139055,
+      "size": 831,
+      "kind": "nametable",
+      "name": "Graphics block $9F1F (bank 4)",
+      "bank": 4,
+      "cpu_addr": 40735,
+      "sha1": "6265d7a2ccb6c6710b6bf29ce1ee07e0aef5499a",
+      "description": "831 bytes decoding to 960, uploaded to PPU $2000 from $9579. Resolved by interpreting the constants the call site loads."
+    },
+    {
       "id": "bank5.gfx_table_pattern1",
       "offset": 164141,
       "size": 28,
@@ -721,6 +930,171 @@
       "description": "402 bytes of RLE data expanding to 417 bytes at PPU $1810. Referenced by gfx_table_1810 slot 3. That is 26 tiles plus 1 spare byte, an overrun the next upload covers."
     },
     {
+      "id": "bank6.gfx_8973",
+      "offset": 199043,
+      "size": 3781,
+      "kind": "graphics",
+      "name": "Graphics block $8973 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 35187,
+      "sha1": "db748339b9c91cdd6c74d978e0e3dcb1c1f3455b",
+      "description": "3781 bytes decoding to 4096, uploaded to PPU $1000 from $85FB. That is 256 tiles exactly. Resolved by interpreting the constants the call site loads. That is 256 tiles exactly."
+    },
+    {
+      "id": "bank6.gfx_9838",
+      "offset": 202824,
+      "size": 2834,
+      "kind": "graphics",
+      "name": "Graphics block $9838 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 38968,
+      "sha1": "f4a6b177bf23be2fdc263998af4d24b1af05fc44",
+      "description": "2834 bytes decoding to 3072, uploaded to PPU $0000 from $860F. That is 192 tiles exactly. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_C296",
+      "offset": 213670,
+      "size": 526,
+      "kind": "nametable",
+      "name": "Graphics block $C296 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 49814,
+      "sha1": "699c59f545306737db02a106fd40a014d11ad89c",
+      "description": "526 bytes decoding to 1024, uploaded to PPU $2000 from $85E7. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_C4A4",
+      "offset": 214196,
+      "size": 3209,
+      "kind": "graphics",
+      "name": "Graphics block $C4A4 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 50340,
+      "sha1": "c70641e03a04e9d7e0b869eee1509b3cc89063ee",
+      "description": "3209 bytes decoding to 3920, uploaded to PPU $1000 from $85D3. That is 245 tiles exactly. Resolved by interpreting the constants the call site loads. That is 245 tiles exactly."
+    },
+    {
+      "id": "bank6.gfx_D12D",
+      "offset": 217405,
+      "size": 464,
+      "kind": "graphics",
+      "name": "Graphics block $D12D (bank 6)",
+      "bank": 6,
+      "cpu_addr": 53549,
+      "sha1": "f8f4af58998a16777266275b28e21f84f9f7904e",
+      "description": "464 bytes decoding to 481, uploaded to PPU $0000 from $85BF. That is 30 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_D394",
+      "offset": 218020,
+      "size": 1071,
+      "kind": "graphics",
+      "name": "Graphics block $D394 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 54164,
+      "sha1": "f34e3936b7f719436b692e95b2593f8006f4f209",
+      "description": "1071 bytes decoding to 1281, uploaded to PPU $0800 from $84D8. That is 80 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 80 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank6.gfx_D7C3",
+      "offset": 219091,
+      "size": 786,
+      "kind": "graphics",
+      "name": "Graphics block $D7C3 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 55235,
+      "sha1": "8203d3b0ef9e2f31d3b73c6acca339d3a911e244",
+      "description": "786 bytes decoding to 993, uploaded to PPU $0C00 from $85AB. That is 62 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 62 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank6.gfx_DAD5",
+      "offset": 219877,
+      "size": 196,
+      "kind": "nametable",
+      "name": "Graphics block $DAD5 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 56021,
+      "sha1": "12773fa8958ffb3ce83ccb3d94f2d3f3c07b0479",
+      "description": "196 bytes decoding to 751, uploaded to PPU $2000 from $86BE. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_DF3C",
+      "offset": 221004,
+      "size": 286,
+      "kind": "graphics",
+      "name": "Graphics block $DF3C (bank 6)",
+      "bank": 6,
+      "cpu_addr": 57148,
+      "sha1": "00e001a865b2adf733bbd3a0437dacf0dc316ebe",
+      "description": "286 bytes decoding to 305, uploaded to PPU $0010 from $86A6. That is 19 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 19 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank6.gfx_E2F2",
+      "offset": 221954,
+      "size": 36,
+      "kind": "attributes",
+      "name": "Graphics block $E2F2 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 58098,
+      "sha1": "7fcfba90c8935598c7ba34f7d6a56301d1e0ee21",
+      "description": "36 bytes decoding to 48, uploaded to PPU $23C0 from $E0B3. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_E316",
+      "offset": 221990,
+      "size": 554,
+      "kind": "nametable",
+      "name": "Graphics block $E316 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 58134,
+      "sha1": "654497b2df7075f2c760305291b6b3ffacabc7f0",
+      "description": "554 bytes decoding to 768, uploaded to PPU $2000 from $E0F5. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_E540",
+      "offset": 222544,
+      "size": 488,
+      "kind": "nametable",
+      "name": "Graphics block $E540 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 58688,
+      "sha1": "3ad33a643b2a1c0adabad06937822f7238b5757a",
+      "description": "488 bytes decoding to 768, uploaded to PPU $2000 from $E129. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_E788",
+      "offset": 223128,
+      "size": 177,
+      "kind": "nametable",
+      "name": "Graphics block $E788 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 59272,
+      "sha1": "137211217a4e1c5e99fd5b53df85ad16a8bd15f9",
+      "description": "177 bytes decoding to 576, uploaded to PPU $2080 from $E0CA. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_E839",
+      "offset": 223305,
+      "size": 22,
+      "kind": "attributes",
+      "name": "Graphics block $E839 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 59449,
+      "sha1": "7bbaeaec9ec73f144073e23a86b83449b0799b9d",
+      "description": "22 bytes decoding to 40, uploaded to PPU $23C8 from $E0DE. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_E84F",
+      "offset": 223327,
+      "size": 636,
+      "kind": "graphics",
+      "name": "Graphics block $E84F (bank 6)",
+      "bank": 6,
+      "cpu_addr": 59471,
+      "sha1": "a5b5a8df6a5700ac9900df6518d59e3854e70d88",
+      "description": "636 bytes decoding to 1025, uploaded to PPU $0000 from $E06B. That is 64 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads."
+    },
+    {
       "id": "bank7.gfx_table_844B",
       "offset": 230491,
       "size": 8,
@@ -803,6 +1177,83 @@
       "cpu_addr": 43149,
       "sha1": "0beca0b1c9d5e8752df1fdb6ac08fbefe36ec73f",
       "description": "28 tiles copied straight to CHR $0800 by entry 2 at $82AA, sixteen bytes at a time, uncompressed. Drawn out they are shaded spheres - planet globes - which together with the meter tiles at $A430 makes entry 2 very likely the star map or planet select screen. That it is the map screen is a lead, not established: no code has yet been traced from these tiles to the system names at bank 0 $97F1. The block ends at $AA4D, exactly where the jump table for $BD7E begins. That is 28 tiles exactly."
+    },
+    {
+      "id": "bank7.gfx_D379",
+      "offset": 250761,
+      "size": 746,
+      "kind": "nametable",
+      "name": "Graphics block $D379 (bank 7)",
+      "bank": 7,
+      "cpu_addr": 54137,
+      "sha1": "cc09ad94b3ce6029f1ea26433f1873fa825b119a",
+      "description": "746 bytes decoding to 961, uploaded to PPU $2000 from $D311. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank7.gfx_D663",
+      "offset": 251507,
+      "size": 2908,
+      "kind": "graphics",
+      "name": "Graphics block $D663 (bank 7)",
+      "bank": 7,
+      "cpu_addr": 54883,
+      "sha1": "cd26fbb7cebf4079d2a683c52da2bfaa0ba9b23d",
+      "description": "2908 bytes decoding to 3489, uploaded to PPU $1000 from $D325. That is 218 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 218 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank7.gfx_E1BF",
+      "offset": 254415,
+      "size": 527,
+      "kind": "graphics",
+      "name": "Graphics block $E1BF (bank 7)",
+      "bank": 7,
+      "cpu_addr": 57791,
+      "sha1": "d909f8f1e003ad889d0ea95b2e40fda78ebbc296",
+      "description": "527 bytes decoding to 577, uploaded to PPU $1DC0 from $D339. That is 36 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 36 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank7.gfx_E3CE",
+      "offset": 254942,
+      "size": 2826,
+      "kind": "graphics",
+      "name": "Graphics block $E3CE (bank 7)",
+      "bank": 7,
+      "cpu_addr": 58318,
+      "sha1": "231a412336bb99b0a83e731c646491b6031641a5",
+      "description": "2826 bytes decoding to 3408, uploaded to PPU $0000 from $D34D. That is 213 tiles exactly. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank7.gfx_EED8",
+      "offset": 257768,
+      "size": 581,
+      "kind": "graphics",
+      "name": "Graphics block $EED8 (bank 7)",
+      "bank": 7,
+      "cpu_addr": 61144,
+      "sha1": "3b7b42560a0500a87816da94010fd66f89509f1f",
+      "description": "581 bytes decoding to 672, uploaded to PPU $0D60 from $D361. That is 42 tiles exactly. Resolved by interpreting the constants the call site loads. That is 42 tiles exactly."
+    },
+    {
+      "id": "bank7.gfx_F11D",
+      "offset": 258349,
+      "size": 46,
+      "kind": "attributes",
+      "name": "Graphics block $F11D (bank 7)",
+      "bank": 7,
+      "cpu_addr": 61725,
+      "sha1": "c17ec98146e825cf80bc0991ec78724002ddfb76",
+      "description": "46 bytes decoding to 64, uploaded to PPU $23C0 from $D375. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank7.gfx_F15F",
+      "offset": 258415,
+      "size": 3609,
+      "kind": "graphics",
+      "name": "Graphics block $F15F (bank 7)",
+      "bank": 7,
+      "cpu_addr": 61791,
+      "sha1": "b078539a44db9ee825a342ebc213e946ba4c1de4",
+      "description": "3609 bytes decoding to 4033, uploaded to PPU $1000 from $F15C. That is 252 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 252 tiles plus 1 spare byte, an overrun the next upload covers."
     }
   ]
 }
