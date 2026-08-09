@@ -92,9 +92,13 @@ table is worth looking for too.
 ### What the ROM already says about planets
 
 *Status: **Confirmed**.* Bank 5 is a per-planet graphics bank whose loader selects everything by an index in
-`$05FF`, and its tables have **7 slots** — one of them empty, one of them `$FF` meaning "not in this bank,
-far-call bank 7". Seven slots cannot cover thirteen planets, so **planet data is split across at least two
-banks**, with bank 7 holding some of it. Expect a similar table structure there.
+`$05FF`, and its tables have **7 slots** — one empty, one `$FF` meaning "not in this bank, far-call bank 7".
+
+Bank 7's side of that has now been read, and it is smaller than expected: a **2-entry** table at `$844B`
+supplying the two pattern tables for that one slot, and nothing else planet-related. So bank 5 and bank 7
+between them hold **6 usable tile sets, not 13** — which only works because graphics are re-used, and means
+`$05FF` is a *graphics set* index rather than a planet number. Whether the mapping from planet to set
+follows the system grouping is still open.
 
 ### Graphics are re-used between planets
 
@@ -233,7 +237,11 @@ in bank 1.
 3. **Where is planet data for the remaining planets?** Bank 7 is named by bank 5's loader as the fallback.
    Reading its tables would also settle whether tile re-use follows the system grouping.
 4. **Is there a system-level screen?** The systems must be displayed somewhere for their names to be worth
-   storing — probably the star map. That screen's code is the likely home of the planet-to-system lookup.
+   storing — probably the star map. Bank 7 entry 2 at `$82AA` builds a screen whose tiles are **meter
+   segments and shaded planet globes**, which looks very much like it, but nothing has yet been traced from
+   that screen to the system names in bank 0. *Status: **Lead**.*
+5. **What maps a planet to a graphics set?** Only 6 tile sets exist for 13 planets, selected by `$05FF`.
+   The table that turns a planet number into that index has not been found.
 
 ### Answered since first writing
 

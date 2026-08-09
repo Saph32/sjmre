@@ -25,8 +25,13 @@ from sjm.model import AnnotationError, load
 
 GENERATED = {"06-dispatch-tables.json", "07-traced-code.json", "08-graphics.json"}
 
-# Where a block ends up in PPU memory decides what it is.
-def kind_for(dest: int, codec: str) -> str:
+# Where a block ends up in PPU memory decides what it is, unless the spec overrides it -
+# some blocks never reach the PPU directly and are read into RAM instead.
+def kind_for(dest: int | None, override: str | None = None) -> str:
+    if override:
+        return override
+    if dest is None:
+        return "data"
     if dest >= 0x23C0:
         return "attributes"
     if dest >= 0x2000:
@@ -61,13 +66,14 @@ def main() -> int:
             if length == 0:
                 continue
             key = (bank, src, length)
-            blocks.setdefault(key, {"codec": ts["codec"], "dest": ts["dest"], "users": []})
+            dest = ts["dest_per_slot"][slot] if "dest_per_slot" in ts else ts["dest"]
+            blocks.setdefault(key, {"codec": ts["codec"], "dest": dest, "users": []})
             blocks[key]["users"].append((ts["id"], slot))
 
     for b in spec.get("blocks", []):
         blocks.setdefault((b["bank"], b["src"], b["len"]),
-                          {"codec": b["codec"], "dest": b["dest"], "users": [],
-                           "description": b["description"], "id": b["id"]})
+                          {"codec": b["codec"], "dest": b.get("dest"), "users": [],
+                           "kind": b.get("kind"), "description": b["description"], "id": b["id"]})
 
     # Blocks may deliberately overlap: two of the nametables share three blank rows. A
     # region has to own its bytes outright, so a block that runs into the next one is
@@ -87,8 +93,8 @@ def main() -> int:
         if src < 0x8000 or src + length > 0x10000:
             raise AnnotationError(f"block ${src:04X}+{length} falls outside bank {bank}")
 
-        out = decompress(data, src - 0x8000, length) if info["codec"] == "rle" else data[
-            src - 0x8000 : src - 0x8000 + length]
+        out = (decompress(data, src - 0x8000, length) if info["codec"].startswith("rle")
+               else data[src - 0x8000 : src - 0x8000 + length])
         tiles, spare = divmod(len(out), 16)
 
         if "description" in info:
@@ -96,9 +102,10 @@ def main() -> int:
         else:
             users = ", ".join(f"{tid.split('.')[-1]} slot {s}" for tid, s in info["users"])
             shared = " Shared by several planets." if len(info["users"]) > 1 else ""
+            where = f"PPU ${info['dest']:04X}" if info.get("dest") is not None else "RAM"
             desc = (f"{length} bytes of {info['codec'].upper()} data expanding to {len(out)} bytes at "
-                    f"PPU ${info['dest']:04X}. Referenced by {users}.{shared}")
-        if info["dest"] < 0x2000:
+                    f"{where}. Referenced by {users}.{shared}")
+        if (info.get("dest") or 0x9999) < 0x2000:
             desc += (f" That is {tiles} tiles"
                      + (f" plus {spare} spare byte{'s' if spare > 1 else ''}, an overrun the next upload "
                         "covers." if spare else " exactly."))
@@ -110,14 +117,14 @@ def main() -> int:
 
         regions.append({
             "id": info.get("id", "bank%d.gfx_%04X" % (bank, src)),
-            "offset": off, "size": info["extent"], "kind": kind_for(info["dest"], info["codec"]),
+            "offset": off, "size": info["extent"], "kind": kind_for(info.get("dest"), info.get("kind")),
             "name": "Graphics block $%04X (bank %d)" % (src, bank),
             "bank": bank, "cpu_addr": src,
             "sha1": hashlib.sha1(rom[off : off + info["extent"]]).hexdigest(),
             "description": desc,
         })
 
-        if args.png and info["dest"] < 0x2000:
+        if args.png and (info.get("dest") or 0x9999) < 0x2000:
             out_dir = Path(args.png)
             out_dir.mkdir(parents=True, exist_ok=True)
             write_png(out_dir / ("bank%d_%04X.png" % (bank, src)), out[: tiles * 16])
