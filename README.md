@@ -106,6 +106,31 @@ Each file in `annotations/regions/` is `{"regions": [ ... ]}`. A region is:
 region. `kind` is one of: `header`, `vectors`, `code`, `data`, `pointer_table`, `graphics`, `palette`,
 `music`, `sfx`, `level`, `text`, `padding`, `unknown`.
 
+## Text encoding
+
+A NES font is normally a run of consecutive CHR tiles, so `A`-`Z` are consecutive codes starting at some
+unknown base — not necessarily 65. `tools/find-text.py bases` tries all 256 bases and scores each against
+an English word list rather than assuming ASCII:
+
+```bash
+python tools/find-text.py bases
+```
+
+Base `$41` wins by a wide margin (93 word hits, 35 distinct, against 39/3 for the runner-up), so **the game
+stores plain ASCII**. Control codes established from the message block:
+
+| Code | Meaning |
+| --- | --- |
+| `$FE col row` | start a line at that screen position |
+| `$FF` | end of message |
+| `$00` | word separator inside a message |
+| `$FB`, `$FC` | seen terminating value and heading lines; purpose not yet established |
+
+The main message table is bank 1 `$9CDA-$A4FC` — 38 `$FF`-terminated messages. There is no pointer table
+into it anywhere in the ROM, so messages must be reached by walking. Other text: the credits at bank 0
+`$D1A2`, the title menu at bank 0 `$F821`, star-system names at bank 0 `$97EA`, cargo names at bank 0
+`$9F34`, and equipment names at bank 1 `$959A`.
+
 ## Roadmap
 
 1. **Container** — iNES header and the 8 vector triples. *(done)*
@@ -113,7 +138,7 @@ region. `kind` is one of: `header`, `vectors`, `code`, `data`, `pointer_table`, 
    bank-switching trampoline. *(done)*
 3. **Bank inventory** — for each bank, classify the broad stretches: code vs. data.
 4. **Graphics** — CHR RAM upload routines, tile blobs, nametable/attribute data, palettes.
-5. **Text** — the character set mapping and every string.
+5. **Text** — the character set mapping and every string. *(encoding solved, extraction pending)*
 6. **Audio** — the sound engine and its music/SFX data.
 7. **Levels** — planet/level geometry, object placement, physics tables.
 8. **Closure** — drive unannotated bytes to zero.
