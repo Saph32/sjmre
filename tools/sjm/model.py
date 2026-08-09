@@ -20,6 +20,8 @@ KINDS = [
     "data",
     "pointer_table",
     "graphics",
+    "nametable",
+    "attributes",
     "palette",
     "music",
     "sfx",

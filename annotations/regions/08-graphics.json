@@ -1,0 +1,724 @@
+{
+  "regions": [
+    {
+      "id": "bank5.gfx_table_pattern1",
+      "offset": 164141,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Graphics table at $811D (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33053,
+      "sha1": "cfe45ba2394b34d6efb3fd04d43fb1d63ef30dd8",
+      "description": "Per-planet tile data for pattern table 1 ($1000), the background/terrain set. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8027 and decoded with the rle routine.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "29",
+          "description": "$9D29, 2243 bytes"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "c9",
+          "description": "$BDC9, 1331 bytes"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "ec",
+          "description": "$B1EC, 1994 bytes"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "empty: an unused planet slot"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "slot_4.src_lo",
+          "kind": "pointer",
+          "bytes": "7c",
+          "description": "$D07C, 2068 bytes"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "slot_5.src_lo",
+          "kind": "pointer",
+          "bytes": "f1",
+          "description": "$E1F1, 1696 bytes"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "slot_6.src_lo",
+          "kind": "pointer",
+          "bytes": "ff",
+          "description": "not in this bank - the loader far-calls bank 7 for this planet"
+        }
+      ]
+    },
+    {
+      "id": "bank5.gfx_table_pattern0",
+      "offset": 164169,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Graphics table at $8139 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33081,
+      "sha1": "c9ef7a7a747c8389d44f53dbac61ac53d1187230",
+      "description": "Per-planet tile data for pattern table 0 ($0000), the sprite set. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8056 and decoded with the rle routine.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "ec",
+          "description": "$A5EC, 3072 bytes"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "fc",
+          "description": "$C2FC, 3456 bytes"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "$B9B6, 1043 bytes"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "empty: an unused planet slot"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "slot_4.src_lo",
+          "kind": "pointer",
+          "bytes": "90",
+          "description": "$D890, 2401 bytes"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "slot_5.src_lo",
+          "kind": "pointer",
+          "bytes": "91",
+          "description": "$E891, 2711 bytes"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "slot_6.src_lo",
+          "kind": "pointer",
+          "bytes": "ff",
+          "description": "not in this bank - the loader far-calls bank 7 for this planet"
+        }
+      ]
+    },
+    {
+      "id": "bank5.nametable_table",
+      "offset": 164197,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Graphics table at $8155 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33109,
+      "sha1": "eaffce15c194334f3af8069be77df2acb6fb2bab",
+      "description": "Per-planet nametable, 960 bytes each - a full 32x30 screen. Also read piecemeal by $80D5, which copies one 32-byte row at a time into $0102 using the offset in $08/$09. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8099 and decoded with the raw routine.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "e3",
+          "description": "$87E3, 960 bytes"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "03",
+          "description": "$8F03, 960 bytes"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "a3",
+          "description": "$8BA3, 960 bytes"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "empty: an unused planet slot"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "slot_4.src_lo",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "$92C3, 960 bytes"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "slot_5.src_lo",
+          "kind": "pointer",
+          "bytes": "23",
+          "description": "$8423, 960 bytes"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "slot_6.src_lo",
+          "kind": "pointer",
+          "bytes": "83",
+          "description": "$9683, 960 bytes"
+        }
+      ]
+    },
+    {
+      "id": "bank5.attribute_table",
+      "offset": 164225,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Graphics table at $8171 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33137,
+      "sha1": "d8e15f2a18105e2ac7242a311aeb5f7616bdd40e",
+      "description": "Per-planet attribute table, 64 bytes each. Also read 8 bytes at a time by $80FE into $0122. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $80B7 and decoded with the raw routine.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "8a",
+          "description": "$828A, 64 bytes"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "ca",
+          "description": "$82CA, 64 bytes"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "0a",
+          "description": "$830A, 64 bytes"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "empty: an unused planet slot"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "slot_4.src_lo",
+          "kind": "pointer",
+          "bytes": "4a",
+          "description": "$834A, 64 bytes"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "slot_5.src_lo",
+          "kind": "pointer",
+          "bytes": "8a",
+          "description": "$838A, 64 bytes"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "slot_6.src_lo",
+          "kind": "pointer",
+          "bytes": "ca",
+          "description": "$83CA, 64 bytes"
+        }
+      ]
+    },
+    {
+      "id": "bank5.gfx_table_1A80",
+      "offset": 164253,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Graphics table at $818D (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33165,
+      "sha1": "3dbc416b6190172fa8aa4333a7164903f4ad6318",
+      "description": "Per-planet tile group uploaded to CHR $1A80. Four of the seven planets share one block, so this is a small set of variant tiles rather than a full sheet. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8085 and decoded with the rle routine.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "$9A7E, 569 bytes"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "$9CB7, 114 bytes"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "$9A7E, 569 bytes"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "empty: an unused planet slot"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "slot_4.src_lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "$9A7E, 569 bytes"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "slot_5.src_lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "$9A7E, 569 bytes"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "slot_6.src_lo",
+          "kind": "pointer",
+          "bytes": "43",
+          "description": "$9A43, 59 bytes"
+        }
+      ]
+    },
+    {
+      "id": "bank5.gfx_table_1810",
+      "offset": 164320,
+      "size": 24,
+      "kind": "pointer_table",
+      "name": "Graphics table at $81D0 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33232,
+      "sha1": "35a6cb9053650b34f51b528b3699767fe7d41318",
+      "description": "Four tile blocks uploaded to CHR $1810 by entry 1 at $81A9. Unlike the other sets this one is indirected: the byte at $04 indexes an 8-entry table at $81E0 which selects one of the four blocks, and $FF there means nothing is loaded. Four parallel 4-byte arrays - source low, source high, length low, length high - read by the loader at $81A9 and decoded with the rle routine.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "14",
+          "description": "$F514, 404 bytes"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "a8",
+          "description": "$F6A8, 487 bytes"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "28",
+          "description": "$F328, 492 bytes"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "8f",
+          "description": "$F88F, 402 bytes"
+        }
+      ]
+    },
+    {
+      "id": "bank5.gfx_828A",
+      "offset": 164506,
+      "size": 64,
+      "kind": "attributes",
+      "name": "Graphics block $828A (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33418,
+      "sha1": "535a757dcde8053760dc38853e00a0d085921faf",
+      "description": "64 bytes of RAW data expanding to 64 bytes at PPU $23C0. Referenced by attribute_table slot 0."
+    },
+    {
+      "id": "bank5.gfx_82CA",
+      "offset": 164570,
+      "size": 64,
+      "kind": "attributes",
+      "name": "Graphics block $82CA (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33482,
+      "sha1": "7511b0ba62f86b10ced56929edfe5e696cefab14",
+      "description": "64 bytes of RAW data expanding to 64 bytes at PPU $23C0. Referenced by attribute_table slot 1."
+    },
+    {
+      "id": "bank5.gfx_830A",
+      "offset": 164634,
+      "size": 64,
+      "kind": "attributes",
+      "name": "Graphics block $830A (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33546,
+      "sha1": "a3071d2fd2c17b8f6a8185899e3549ffa4ee57ec",
+      "description": "64 bytes of RAW data expanding to 64 bytes at PPU $23C0. Referenced by attribute_table slot 2."
+    },
+    {
+      "id": "bank5.gfx_834A",
+      "offset": 164698,
+      "size": 64,
+      "kind": "attributes",
+      "name": "Graphics block $834A (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33610,
+      "sha1": "6064fb6a7b96a31d480ee3ee19fa7aecbb3709e2",
+      "description": "64 bytes of RAW data expanding to 64 bytes at PPU $23C0. Referenced by attribute_table slot 4."
+    },
+    {
+      "id": "bank5.gfx_838A",
+      "offset": 164762,
+      "size": 64,
+      "kind": "attributes",
+      "name": "Graphics block $838A (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33674,
+      "sha1": "f0841c9d608dc479ca77ff2e7c5101aef37c55a3",
+      "description": "64 bytes of RAW data expanding to 64 bytes at PPU $23C0. Referenced by attribute_table slot 5."
+    },
+    {
+      "id": "bank5.gfx_83CA",
+      "offset": 164826,
+      "size": 64,
+      "kind": "attributes",
+      "name": "Graphics block $83CA (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33738,
+      "sha1": "35e5f2f6349fe4fbbae80b238b7d249681577967",
+      "description": "64 bytes of RAW data expanding to 64 bytes at PPU $23C0. Referenced by attribute_table slot 6."
+    },
+    {
+      "id": "bank5.gfx_840A",
+      "offset": 164890,
+      "size": 25,
+      "kind": "graphics",
+      "name": "Graphics block $840A (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33802,
+      "sha1": "91d93a108aad707405609a582062e78092fb0df8",
+      "description": "A fixed 25-byte block uploaded to CHR $1A30 at the very start of the planet load, before any of the table-driven blocks. The same tiles for every planet. That is 6 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_8423",
+      "offset": 164915,
+      "size": 960,
+      "kind": "nametable",
+      "name": "Graphics block $8423 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33827,
+      "sha1": "49ce8da434a769ba39542776880b3dbc01a38abd",
+      "description": "960 bytes of RAW data expanding to 960 bytes at PPU $2000. Referenced by nametable_table slot 5."
+    },
+    {
+      "id": "bank5.gfx_87E3",
+      "offset": 165875,
+      "size": 960,
+      "kind": "nametable",
+      "name": "Graphics block $87E3 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 34787,
+      "sha1": "84884f4be4137622ca5b1621e598bfe4a596317a",
+      "description": "960 bytes of RAW data expanding to 960 bytes at PPU $2000. Referenced by nametable_table slot 0."
+    },
+    {
+      "id": "bank5.gfx_8BA3",
+      "offset": 166835,
+      "size": 864,
+      "kind": "nametable",
+      "name": "Graphics block $8BA3 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 35747,
+      "sha1": "890977c472832a76808753c943c1cf23a6c302ee",
+      "description": "960 bytes of RAW data expanding to 960 bytes at PPU $2000. Referenced by nametable_table slot 2. Its last 96 bytes are the first 96 of the block at $8F03: both are blank rows, so the two deliberately overlap to save the space. Only the 864 bytes it owns outright are counted here."
+    },
+    {
+      "id": "bank5.gfx_8F03",
+      "offset": 167699,
+      "size": 960,
+      "kind": "nametable",
+      "name": "Graphics block $8F03 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 36611,
+      "sha1": "f2147b0e92a4838167013801f6a0e349975df1a7",
+      "description": "960 bytes of RAW data expanding to 960 bytes at PPU $2000. Referenced by nametable_table slot 1."
+    },
+    {
+      "id": "bank5.gfx_92C3",
+      "offset": 168659,
+      "size": 960,
+      "kind": "nametable",
+      "name": "Graphics block $92C3 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 37571,
+      "sha1": "e344b8fcc9679749f018ab3c601d254b84d5899d",
+      "description": "960 bytes of RAW data expanding to 960 bytes at PPU $2000. Referenced by nametable_table slot 4."
+    },
+    {
+      "id": "bank5.gfx_9683",
+      "offset": 169619,
+      "size": 960,
+      "kind": "nametable",
+      "name": "Graphics block $9683 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 38531,
+      "sha1": "6c5d02e76bae1a0bb73b27d71c70aecf4d610138",
+      "description": "960 bytes of RAW data expanding to 960 bytes at PPU $2000. Referenced by nametable_table slot 6."
+    },
+    {
+      "id": "bank5.gfx_9A43",
+      "offset": 170579,
+      "size": 59,
+      "kind": "graphics",
+      "name": "Graphics block $9A43 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 39491,
+      "sha1": "31a902f84d3a6b1ba66096d97d943abf025af70e",
+      "description": "59 bytes of RLE data expanding to 64 bytes at PPU $1A80. Referenced by gfx_table_1A80 slot 6. That is 4 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_9A7E",
+      "offset": 170638,
+      "size": 569,
+      "kind": "graphics",
+      "name": "Graphics block $9A7E (bank 5)",
+      "bank": 5,
+      "cpu_addr": 39550,
+      "sha1": "ffe74c5b9b3571c98dc449d7ef02b7f7f8574d3b",
+      "description": "569 bytes of RLE data expanding to 641 bytes at PPU $1A80. Referenced by gfx_table_1A80 slot 0, gfx_table_1A80 slot 2, gfx_table_1A80 slot 4, gfx_table_1A80 slot 5. Shared by several planets. That is 40 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_9CB7",
+      "offset": 171207,
+      "size": 114,
+      "kind": "graphics",
+      "name": "Graphics block $9CB7 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 40119,
+      "sha1": "1b8f1b0e30ea0d6eb03934091091f681dde86047",
+      "description": "114 bytes of RLE data expanding to 144 bytes at PPU $1A80. Referenced by gfx_table_1A80 slot 1. That is 9 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_9D29",
+      "offset": 171321,
+      "size": 2243,
+      "kind": "graphics",
+      "name": "Graphics block $9D29 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 40233,
+      "sha1": "3d34cb47f452868c53c2225d9b11af85980cbab1",
+      "description": "2243 bytes of RLE data expanding to 2641 bytes at PPU $1000. Referenced by gfx_table_pattern1 slot 0. That is 165 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_A5EC",
+      "offset": 173564,
+      "size": 3072,
+      "kind": "graphics",
+      "name": "Graphics block $A5EC (bank 5)",
+      "bank": 5,
+      "cpu_addr": 42476,
+      "sha1": "16165a1e6ba9e3984a0c5b97d425410ac88e1087",
+      "description": "3072 bytes of RLE data expanding to 3361 bytes at PPU $0000. Referenced by gfx_table_pattern0 slot 0. That is 210 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_B1EC",
+      "offset": 176636,
+      "size": 1994,
+      "kind": "graphics",
+      "name": "Graphics block $B1EC (bank 5)",
+      "bank": 5,
+      "cpu_addr": 45548,
+      "sha1": "f8e17d195f238145430fc5fa749b9e3c4faa5e0a",
+      "description": "1994 bytes of RLE data expanding to 2305 bytes at PPU $1000. Referenced by gfx_table_pattern1 slot 2. That is 144 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_B9B6",
+      "offset": 178630,
+      "size": 1043,
+      "kind": "graphics",
+      "name": "Graphics block $B9B6 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 47542,
+      "sha1": "92c7d8bfbf78a409bf4b1e5297baeaa0a75ad2a5",
+      "description": "1043 bytes of RLE data expanding to 1137 bytes at PPU $0000. Referenced by gfx_table_pattern0 slot 2. That is 71 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_BDC9",
+      "offset": 179673,
+      "size": 1331,
+      "kind": "graphics",
+      "name": "Graphics block $BDC9 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 48585,
+      "sha1": "1e02362a8193b8e01b0c470eb4070ea225e9f36d",
+      "description": "1331 bytes of RLE data expanding to 1728 bytes at PPU $1000. Referenced by gfx_table_pattern1 slot 1. That is 108 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_C2FC",
+      "offset": 181004,
+      "size": 3456,
+      "kind": "graphics",
+      "name": "Graphics block $C2FC (bank 5)",
+      "bank": 5,
+      "cpu_addr": 49916,
+      "sha1": "5562c312daa006c196a422e75e0a4990ef2693af",
+      "description": "3456 bytes of RLE data expanding to 3824 bytes at PPU $0000. Referenced by gfx_table_pattern0 slot 1. That is 239 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_D07C",
+      "offset": 184460,
+      "size": 2068,
+      "kind": "graphics",
+      "name": "Graphics block $D07C (bank 5)",
+      "bank": 5,
+      "cpu_addr": 53372,
+      "sha1": "ae1cf96dee26fbe954e73e51a0b7622ef6734d4d",
+      "description": "2068 bytes of RLE data expanding to 2336 bytes at PPU $1000. Referenced by gfx_table_pattern1 slot 4. That is 146 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_D890",
+      "offset": 186528,
+      "size": 2401,
+      "kind": "graphics",
+      "name": "Graphics block $D890 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 55440,
+      "sha1": "212888dd03a26316536f46a0cec8b288a513bab9",
+      "description": "2401 bytes of RLE data expanding to 2752 bytes at PPU $0000. Referenced by gfx_table_pattern0 slot 4. That is 172 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_E1F1",
+      "offset": 188929,
+      "size": 1696,
+      "kind": "graphics",
+      "name": "Graphics block $E1F1 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 57841,
+      "sha1": "d01f7b6988c6499d18739ab8786a5cd185f7401c",
+      "description": "1696 bytes of RLE data expanding to 1824 bytes at PPU $1000. Referenced by gfx_table_pattern1 slot 5. That is 114 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_E891",
+      "offset": 190625,
+      "size": 2711,
+      "kind": "graphics",
+      "name": "Graphics block $E891 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 59537,
+      "sha1": "2660810cc1f2847da93928991628397d1c909a5b",
+      "description": "2711 bytes of RLE data expanding to 2881 bytes at PPU $0000. Referenced by gfx_table_pattern0 slot 5. That is 180 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_F328",
+      "offset": 193336,
+      "size": 492,
+      "kind": "graphics",
+      "name": "Graphics block $F328 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 62248,
+      "sha1": "6b405d29db27accc77c0f4e54c67fcd7b0bc2e84",
+      "description": "492 bytes of RLE data expanding to 544 bytes at PPU $1810. Referenced by gfx_table_1810 slot 2. That is 34 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_F514",
+      "offset": 193828,
+      "size": 404,
+      "kind": "graphics",
+      "name": "Graphics block $F514 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 62740,
+      "sha1": "741ed5a8c19a547cfc9c13e5399c3d24ecc253db",
+      "description": "404 bytes of RLE data expanding to 448 bytes at PPU $1810. Referenced by gfx_table_1810 slot 0. That is 28 tiles exactly."
+    },
+    {
+      "id": "bank5.gfx_F6A8",
+      "offset": 194232,
+      "size": 487,
+      "kind": "graphics",
+      "name": "Graphics block $F6A8 (bank 5)",
+      "bank": 5,
+      "cpu_addr": 63144,
+      "sha1": "d13ddd288106ea3f1870dc99bbc69dbb14203dce",
+      "description": "487 bytes of RLE data expanding to 513 bytes at PPU $1810. Referenced by gfx_table_1810 slot 1. That is 32 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank5.gfx_F88F",
+      "offset": 194719,
+      "size": 402,
+      "kind": "graphics",
+      "name": "Graphics block $F88F (bank 5)",
+      "bank": 5,
+      "cpu_addr": 63631,
+      "sha1": "acf99af65c5768ba0d7d4c52282543073d9c79cf",
+      "description": "402 bytes of RLE data expanding to 417 bytes at PPU $1810. Referenced by gfx_table_1810 slot 3. That is 26 tiles plus 1 spare byte, an overrun the next upload covers."
+    }
+  ]
+}

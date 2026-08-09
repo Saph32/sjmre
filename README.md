@@ -158,6 +158,54 @@ Resolving bank 0's `$95F0` table turned up the kind of detail this project exist
 is the *last byte of the `JMP ($0010)` instruction itself*. The dispatcher is indexed from 1, and slot 0
 would read back part of an opcode.
 
+## Graphics
+
+The cartridge has no CHR ROM, so every tile is uploaded from PRG to CHR RAM at runtime. **Bank 5 is the
+per-planet graphics bank** and is now documented to the byte — 32,768 of 32,768.
+
+Its entry 0 at `$800F` loads one complete planet, choosing every block by the planet index in `$05FF`:
+
+| Destination | What | Codec |
+| --- | --- | --- |
+| CHR `$1A30` | fixed 25-byte block, same for every planet | RLE |
+| CHR `$1000` | background/terrain tiles | RLE |
+| CHR `$0000` | sprite tiles | RLE |
+| CHR `$1A80` | small variant tile group | RLE |
+| PPU `$2000` | nametable, 960 bytes — a full 32×30 screen | raw |
+| PPU `$23C0` | attribute table, 64 bytes | raw |
+
+Each is driven by four parallel 7-byte arrays — source low, source high, length low, length high — packed
+contiguously at `$811D-$81A8`. A source high byte of `$FF` means the block lives elsewhere and the loader
+far-calls bank 7 instead. Slot 3 is empty throughout: an unused planet.
+
+### The codec
+
+`$8217`, a byte-oriented RLE:
+
+```
+c < $80    the next c+1 bytes are literals
+c >= $80   the next byte is repeated 257-c times
+```
+
+Every output byte has the bias at `$08` added; every known caller sets it to zero. The loop is bounded by
+the **source** length, not the output length, so a block can and does stop mid-run. `$81FA` is the raw
+variant, used for nametable and attribute data.
+
+`tools/extract-gfx.py --png DIR` decompresses every block and writes it out as a tile sheet, which is how
+the codec was confirmed: wrong variants produce noise, the right one produces recognisable ships and
+terrain. Output sizes corroborate it independently — four of seven blocks land exactly on a 16-byte tile
+boundary, and the other three overrun by exactly one byte into tiles the next upload overwrites.
+
+### Two things worth recording
+
+The 38 blocks tile `$828A-$FA20` **with no gaps at all**, which is what closed the bank out.
+
+Two nametables deliberately **overlap by 96 bytes**. Planet 2's block runs to `$8F63` but planet 1's starts
+at `$8F03`; the shared 96 bytes are all `$00` — three blank rows that both screens happen to begin and end
+with. That is a deliberate saving, not a mistake, and the overlap check in `tools/build.py` is what
+surfaced it. Regions must own their bytes outright, so the earlier block is annotated with the extent it
+owns and its description states the true extent.
+
 ## Text encoding
 
 A NES font is normally a run of consecutive CHR tiles, so `A`-`Z` are consecutive codes starting at some
@@ -190,6 +238,7 @@ into it anywhere in the ROM, so messages must be reached by walking. Other text:
    bank-switching trampoline. *(done)*
 3. **Bank inventory** — for each bank, classify the broad stretches: code vs. data. *(done)*
 4. **Graphics** — CHR RAM upload routines, tile blobs, nametable/attribute data, palettes.
+   *(bank 5 done — 100% of that bank; other banks' loaders pending)*
 5. **Text** — the character set mapping and every string. *(encoding solved, extraction pending)*
 6. **Audio** — the sound engine and its music/SFX data.
 7. **Levels** — planet/level geometry, object placement, physics tables.

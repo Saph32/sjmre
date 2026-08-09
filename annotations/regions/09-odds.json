@@ -1,0 +1,15 @@
+{
+  "regions": [
+    {
+      "id": "bank5.index_spare",
+      "offset": 164344,
+      "size": 1,
+      "kind": "padding",
+      "name": "Unused index slot (bank 5)",
+      "bank": 5,
+      "cpu_addr": 33256,
+      "sha1": "9842926af7ca0a8cca12604f945414f07b01e13d",
+      "description": "A ninth byte sitting immediately after the 8-entry index table at $81E0, holding $03. The loader at $81B0 rejects any index of 8 or more (CPX #$08 / BCS), so this byte is unreachable - a leftover from a version of the table with more slots."
+    }
+  ]
+}

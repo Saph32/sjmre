@@ -1,0 +1,38 @@
+{
+  "comment": "Graphics loaders and the tables that drive them. Bank 5 is the per-planet graphics bank: its entry 0 at $800F loads a complete planet - two pattern tables, two extra tile groups, a nametable and an attribute table - selecting every block by the planet index in $05FF. Each table set is four parallel arrays: source low, source high, length low, length high. A source high byte of $FF means the block is not in this bank and the loader far-calls bank 7 instead.",
+  "codecs": {
+    "rle": {
+      "routine": 33303,
+      "description": "Bank 5 $8217. A control byte below $80 introduces c+1 literal bytes; $80 or above repeats the next byte 257-c times. Every output byte has the bias at $08 added, which every known caller sets to zero. The loop is bounded by the source length, not the output length, so a block can stop mid-run."
+    },
+    "raw": {
+      "routine": 33274,
+      "description": "Bank 5 $81FA. A straight copy of length bytes to PPUDATA, used for nametable and attribute data, which does not compress well enough to be worth it."
+    }
+  },
+  "table_sets": [
+    { "id": "bank5.gfx_table_pattern1", "bank": 5, "count": 7, "codec": "rle", "dest": 4096,
+      "lo": 33053, "hi": 33060, "len_lo": 33067, "len_hi": 33074, "loader": 32807,
+      "description": "Per-planet tile data for pattern table 1 ($1000), the background/terrain set." },
+    { "id": "bank5.gfx_table_pattern0", "bank": 5, "count": 7, "codec": "rle", "dest": 0,
+      "lo": 33081, "hi": 33088, "len_lo": 33095, "len_hi": 33102, "loader": 32854,
+      "description": "Per-planet tile data for pattern table 0 ($0000), the sprite set." },
+    { "id": "bank5.nametable_table", "bank": 5, "count": 7, "codec": "raw", "dest": 8192,
+      "lo": 33109, "hi": 33116, "len_lo": 33123, "len_hi": 33130, "loader": 32921,
+      "description": "Per-planet nametable, 960 bytes each - a full 32x30 screen. Also read piecemeal by $80D5, which copies one 32-byte row at a time into $0102 using the offset in $08/$09." },
+    { "id": "bank5.attribute_table", "bank": 5, "count": 7, "codec": "raw", "dest": 9152,
+      "lo": 33137, "hi": 33144, "len_lo": 33151, "len_hi": 33158, "loader": 32951,
+      "description": "Per-planet attribute table, 64 bytes each. Also read 8 bytes at a time by $80FE into $0122." },
+    { "id": "bank5.gfx_table_1A80", "bank": 5, "count": 7, "codec": "rle", "dest": 6784,
+      "lo": 33165, "hi": 33172, "len_lo": 33179, "len_hi": 33186, "loader": 32901,
+      "description": "Per-planet tile group uploaded to CHR $1A80. Four of the seven planets share one block, so this is a small set of variant tiles rather than a full sheet." },
+    { "id": "bank5.gfx_table_1810", "bank": 5, "count": 4, "codec": "rle", "dest": 6160,
+      "lo": 33232, "hi": 33236, "len_lo": 33240, "len_hi": 33244, "loader": 33193,
+      "index": 33248, "index_count": 8,
+      "description": "Four tile blocks uploaded to CHR $1810 by entry 1 at $81A9. Unlike the other sets this one is indirected: the byte at $04 indexes an 8-entry table at $81E0 which selects one of the four blocks, and $FF there means nothing is loaded." }
+  ],
+  "blocks": [
+    { "id": "bank5.gfx_840A", "bank": 5, "src": 33802, "len": 25, "codec": "rle", "dest": 6704,
+      "description": "A fixed 25-byte block uploaded to CHR $1A30 at the very start of the planet load, before any of the table-driven blocks. The same tiles for every planet." }
+  ]
+}

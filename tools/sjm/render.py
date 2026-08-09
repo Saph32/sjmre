@@ -14,6 +14,8 @@ KIND_COLORS = {
     "data": "#14b8a6",
     "pointer_table": "#06b6d4",
     "graphics": "#22c55e",
+    "nametable": "#10b981",
+    "attributes": "#4ade80",
     "palette": "#84cc16",
     "music": "#f59e0b",
     "sfx": "#fb923c",
