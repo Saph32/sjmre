@@ -1,0 +1,1044 @@
+{
+  "regions": [
+    {
+      "id": "bank0.entry_table",
+      "offset": 16,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Bank 0 entry table",
+      "bank": 0,
+      "cpu_addr": 32768,
+      "sha1": "f6052d0625d19f0bc485e6253e55d8977eabf4c6",
+      "description": "Bank 0's entry table: 9 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. Entry 0 points at $801C, immediately past the table, which is where this bank's own code begins.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "SEI",
+          "kind": "code",
+          "bytes": "78",
+          "description": "Bank 0 is the bank RESET lands in, and $8000 is also the address RESET jumps to. The SEI masks interrupts before the boot path continues, so it runs on the way into entry 0 and is skipped by every far call, which targets $8001 and beyond."
+        },
+        {
+          "offset": 1,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4c1c80",
+          "description": "JMP $801C. Far calls reach it with LDY #$01."
+        },
+        {
+          "offset": 4,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4c6ada",
+          "description": "JMP $DA6A. Far calls reach it with LDY #$04."
+        },
+        {
+          "offset": 7,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4c62da",
+          "description": "JMP $DA62. Far calls reach it with LDY #$07."
+        },
+        {
+          "offset": 10,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4cedd3",
+          "description": "JMP $D3ED. Far calls reach it with LDY #$0A."
+        },
+        {
+          "offset": 13,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4ce7ba",
+          "description": "JMP $BAE7. Far calls reach it with LDY #$0D."
+        },
+        {
+          "offset": 16,
+          "size": 3,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "4c8ef7",
+          "description": "JMP $F78E. Far calls reach it with LDY #$10."
+        },
+        {
+          "offset": 19,
+          "size": 3,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "4c9fd4",
+          "description": "JMP $D49F. Far calls reach it with LDY #$13."
+        },
+        {
+          "offset": 22,
+          "size": 3,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "4c29e2",
+          "description": "JMP $E229. Far calls reach it with LDY #$16."
+        },
+        {
+          "offset": 25,
+          "size": 3,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "4cc8e1",
+          "description": "JMP $E1C8. Far calls reach it with LDY #$19."
+        }
+      ]
+    },
+    {
+      "id": "bank1.entry_table",
+      "offset": 32784,
+      "size": 93,
+      "kind": "pointer_table",
+      "name": "Bank 1 entry table",
+      "bank": 1,
+      "cpu_addr": 32768,
+      "sha1": "c043d92a6aea05b8d786b035e2cbb358a438c2a0",
+      "description": "Bank 1's entry table: 31 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. The bank's own code begins at $805D, immediately past the table.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4cf88b",
+          "description": "JMP $8BF8. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4c258d",
+          "description": "JMP $8D25. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4cb190",
+          "description": "JMP $90B1. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4ce8fe",
+          "description": "JMP $FEE8. Far calls reach it with LDY #$09."
+        },
+        {
+          "offset": 12,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4cd2fe",
+          "description": "JMP $FED2. Far calls reach it with LDY #$0C."
+        },
+        {
+          "offset": 15,
+          "size": 3,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "4c1b8d",
+          "description": "JMP $8D1B. Far calls reach it with LDY #$0F."
+        },
+        {
+          "offset": 18,
+          "size": 3,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "4c0f8d",
+          "description": "JMP $8D0F. Far calls reach it with LDY #$12."
+        },
+        {
+          "offset": 21,
+          "size": 3,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "4c6991",
+          "description": "JMP $9169. Far calls reach it with LDY #$15."
+        },
+        {
+          "offset": 24,
+          "size": 3,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "4c539b",
+          "description": "JMP $9B53. Far calls reach it with LDY #$18."
+        },
+        {
+          "offset": 27,
+          "size": 3,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "4c129b",
+          "description": "JMP $9B12. Far calls reach it with LDY #$1B."
+        },
+        {
+          "offset": 30,
+          "size": 3,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "4c2f92",
+          "description": "JMP $922F. Far calls reach it with LDY #$1E."
+        },
+        {
+          "offset": 33,
+          "size": 3,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "4c9190",
+          "description": "JMP $9091. Far calls reach it with LDY #$21."
+        },
+        {
+          "offset": 36,
+          "size": 3,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "4cf198",
+          "description": "JMP $98F1. Far calls reach it with LDY #$24."
+        },
+        {
+          "offset": 39,
+          "size": 3,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "4c9bc8",
+          "description": "JMP $C89B. Far calls reach it with LDY #$27."
+        },
+        {
+          "offset": 42,
+          "size": 3,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "4c2f94",
+          "description": "JMP $942F. Far calls reach it with LDY #$2A."
+        },
+        {
+          "offset": 45,
+          "size": 3,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "4cd19a",
+          "description": "JMP $9AD1. Far calls reach it with LDY #$2D."
+        },
+        {
+          "offset": 48,
+          "size": 3,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "4c9697",
+          "description": "JMP $9796. Far calls reach it with LDY #$30."
+        },
+        {
+          "offset": 51,
+          "size": 3,
+          "name": "entry_17",
+          "kind": "pointer",
+          "bytes": "4c7282",
+          "description": "JMP $8272. Far calls reach it with LDY #$33."
+        },
+        {
+          "offset": 54,
+          "size": 3,
+          "name": "entry_18",
+          "kind": "pointer",
+          "bytes": "4c118b",
+          "description": "JMP $8B11. Far calls reach it with LDY #$36."
+        },
+        {
+          "offset": 57,
+          "size": 3,
+          "name": "entry_19",
+          "kind": "pointer",
+          "bytes": "4c218b",
+          "description": "JMP $8B21. Far calls reach it with LDY #$39."
+        },
+        {
+          "offset": 60,
+          "size": 3,
+          "name": "entry_20",
+          "kind": "pointer",
+          "bytes": "4c2289",
+          "description": "JMP $8922. Far calls reach it with LDY #$3C."
+        },
+        {
+          "offset": 63,
+          "size": 3,
+          "name": "entry_21",
+          "kind": "pointer",
+          "bytes": "4c848b",
+          "description": "JMP $8B84. Far calls reach it with LDY #$3F."
+        },
+        {
+          "offset": 66,
+          "size": 3,
+          "name": "entry_22",
+          "kind": "pointer",
+          "bytes": "4c6e9a",
+          "description": "JMP $9A6E. Far calls reach it with LDY #$42."
+        },
+        {
+          "offset": 69,
+          "size": 3,
+          "name": "entry_23",
+          "kind": "pointer",
+          "bytes": "4cfa99",
+          "description": "JMP $99FA. Far calls reach it with LDY #$45."
+        },
+        {
+          "offset": 72,
+          "size": 3,
+          "name": "entry_24",
+          "kind": "pointer",
+          "bytes": "4c0a92",
+          "description": "JMP $920A. Far calls reach it with LDY #$48."
+        },
+        {
+          "offset": 75,
+          "size": 3,
+          "name": "entry_25",
+          "kind": "pointer",
+          "bytes": "4ccf97",
+          "description": "JMP $97CF. Far calls reach it with LDY #$4B."
+        },
+        {
+          "offset": 78,
+          "size": 3,
+          "name": "entry_26",
+          "kind": "pointer",
+          "bytes": "4c4298",
+          "description": "JMP $9842. Far calls reach it with LDY #$4E."
+        },
+        {
+          "offset": 81,
+          "size": 3,
+          "name": "entry_27",
+          "kind": "pointer",
+          "bytes": "4c77f6",
+          "description": "JMP $F677. Far calls reach it with LDY #$51."
+        },
+        {
+          "offset": 84,
+          "size": 3,
+          "name": "entry_28",
+          "kind": "pointer",
+          "bytes": "4c829a",
+          "description": "JMP $9A82. Far calls reach it with LDY #$54."
+        },
+        {
+          "offset": 87,
+          "size": 3,
+          "name": "entry_29",
+          "kind": "pointer",
+          "bytes": "4cd291",
+          "description": "JMP $91D2. Far calls reach it with LDY #$57."
+        },
+        {
+          "offset": 90,
+          "size": 3,
+          "name": "entry_30",
+          "kind": "pointer",
+          "bytes": "4cca96",
+          "description": "JMP $96CA. Far calls reach it with LDY #$5A."
+        }
+      ]
+    },
+    {
+      "id": "bank2.entry_table",
+      "offset": 65552,
+      "size": 69,
+      "kind": "pointer_table",
+      "name": "Bank 2 entry table",
+      "bank": 2,
+      "cpu_addr": 32768,
+      "sha1": "410a669a7cc73c5fcf2dfa43b4a572121675d5ef",
+      "description": "Bank 2's entry table: 23 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. Entry 4 points at $8045, immediately past the table, which is where this bank's own code begins.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4c5894",
+          "description": "JMP $9458. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4ccd90",
+          "description": "JMP $90CD. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4cc080",
+          "description": "JMP $80C0. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4c5780",
+          "description": "JMP $8057. Far calls reach it with LDY #$09."
+        },
+        {
+          "offset": 12,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4c4580",
+          "description": "JMP $8045. Far calls reach it with LDY #$0C."
+        },
+        {
+          "offset": 15,
+          "size": 3,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "4c8e80",
+          "description": "JMP $808E. Far calls reach it with LDY #$0F."
+        },
+        {
+          "offset": 18,
+          "size": 3,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "4c5d90",
+          "description": "JMP $905D. Far calls reach it with LDY #$12."
+        },
+        {
+          "offset": 21,
+          "size": 3,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "4cb784",
+          "description": "JMP $84B7. Far calls reach it with LDY #$15."
+        },
+        {
+          "offset": 24,
+          "size": 3,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "4ca185",
+          "description": "JMP $85A1. Far calls reach it with LDY #$18."
+        },
+        {
+          "offset": 27,
+          "size": 3,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "4cf183",
+          "description": "JMP $83F1. Far calls reach it with LDY #$1B."
+        },
+        {
+          "offset": 30,
+          "size": 3,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "4c5a88",
+          "description": "JMP $885A. Far calls reach it with LDY #$1E."
+        },
+        {
+          "offset": 33,
+          "size": 3,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "4c3390",
+          "description": "JMP $9033. Far calls reach it with LDY #$21."
+        },
+        {
+          "offset": 36,
+          "size": 3,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "4cad85",
+          "description": "JMP $85AD. Far calls reach it with LDY #$24."
+        },
+        {
+          "offset": 39,
+          "size": 3,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "4ce986",
+          "description": "JMP $86E9. Far calls reach it with LDY #$27."
+        },
+        {
+          "offset": 42,
+          "size": 3,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "4c86a2",
+          "description": "JMP $A286. Far calls reach it with LDY #$2A."
+        },
+        {
+          "offset": 45,
+          "size": 3,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "4c85a2",
+          "description": "JMP $A285. Far calls reach it with LDY #$2D."
+        },
+        {
+          "offset": 48,
+          "size": 3,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "4c4da2",
+          "description": "JMP $A24D. Far calls reach it with LDY #$30."
+        },
+        {
+          "offset": 51,
+          "size": 3,
+          "name": "entry_17",
+          "kind": "pointer",
+          "bytes": "4ccaa2",
+          "description": "JMP $A2CA. Far calls reach it with LDY #$33."
+        },
+        {
+          "offset": 54,
+          "size": 3,
+          "name": "entry_18",
+          "kind": "pointer",
+          "bytes": "4cbbac",
+          "description": "JMP $ACBB. Far calls reach it with LDY #$36."
+        },
+        {
+          "offset": 57,
+          "size": 3,
+          "name": "entry_19",
+          "kind": "pointer",
+          "bytes": "4ce681",
+          "description": "JMP $81E6. Far calls reach it with LDY #$39."
+        },
+        {
+          "offset": 60,
+          "size": 3,
+          "name": "entry_20",
+          "kind": "pointer",
+          "bytes": "4c2781",
+          "description": "JMP $8127. Far calls reach it with LDY #$3C."
+        },
+        {
+          "offset": 63,
+          "size": 3,
+          "name": "entry_21",
+          "kind": "pointer",
+          "bytes": "4c1581",
+          "description": "JMP $8115. Far calls reach it with LDY #$3F."
+        },
+        {
+          "offset": 66,
+          "size": 3,
+          "name": "entry_22",
+          "kind": "pointer",
+          "bytes": "4ce680",
+          "description": "JMP $80E6. Far calls reach it with LDY #$42."
+        }
+      ]
+    },
+    {
+      "id": "bank3.entry_table",
+      "offset": 98320,
+      "size": 12,
+      "kind": "pointer_table",
+      "name": "Bank 3 entry table",
+      "bank": 3,
+      "cpu_addr": 32768,
+      "sha1": "ce835bc890bbb224ea0778c3942cd981b722b049",
+      "description": "Bank 3's entry table: 4 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. Entry 3 points at $800C, immediately past the table, which is where this bank's own code begins.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4c2684",
+          "description": "JMP $8426. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4c5685",
+          "description": "JMP $8556. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4cee85",
+          "description": "JMP $85EE. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4c0c80",
+          "description": "JMP $800C. Far calls reach it with LDY #$09."
+        }
+      ]
+    },
+    {
+      "id": "bank4.entry_table",
+      "offset": 131088,
+      "size": 36,
+      "kind": "pointer_table",
+      "name": "Bank 4 entry table",
+      "bank": 4,
+      "cpu_addr": 32768,
+      "sha1": "b36e3000db228c28e1198a832e3eed9d78fdaf33",
+      "description": "Bank 4's entry table: 12 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. Entry 2 points at $8024, immediately past the table, which is where this bank's own code begins.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4cc581",
+          "description": "JMP $81C5. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4cd881",
+          "description": "JMP $81D8. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4c2480",
+          "description": "JMP $8024. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4c5780",
+          "description": "JMP $8057. Far calls reach it with LDY #$09."
+        },
+        {
+          "offset": 12,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4ccf80",
+          "description": "JMP $80CF. Far calls reach it with LDY #$0C."
+        },
+        {
+          "offset": 15,
+          "size": 3,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "4c83a3",
+          "description": "JMP $A383. Far calls reach it with LDY #$0F."
+        },
+        {
+          "offset": 18,
+          "size": 3,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "4c42a3",
+          "description": "JMP $A342. Far calls reach it with LDY #$12."
+        },
+        {
+          "offset": 21,
+          "size": 3,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "4c78a5",
+          "description": "JMP $A578. Far calls reach it with LDY #$15."
+        },
+        {
+          "offset": 24,
+          "size": 3,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "4c7ea5",
+          "description": "JMP $A57E. Far calls reach it with LDY #$18."
+        },
+        {
+          "offset": 27,
+          "size": 3,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "4c84a5",
+          "description": "JMP $A584. Far calls reach it with LDY #$1B."
+        },
+        {
+          "offset": 30,
+          "size": 3,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "4c8aa5",
+          "description": "JMP $A58A. Far calls reach it with LDY #$1E."
+        },
+        {
+          "offset": 33,
+          "size": 3,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "4c2e95",
+          "description": "JMP $952E. Far calls reach it with LDY #$21."
+        }
+      ]
+    },
+    {
+      "id": "bank5.entry_table",
+      "offset": 163856,
+      "size": 15,
+      "kind": "pointer_table",
+      "name": "Bank 5 entry table",
+      "bank": 5,
+      "cpu_addr": 32768,
+      "sha1": "3b93a83c8206bc0b279c0cefdda2cba9a136eccf",
+      "description": "Bank 5's entry table: 5 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. Entry 0 points at $800F, immediately past the table, which is where this bank's own code begins.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4c0f80",
+          "description": "JMP $800F. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4ca981",
+          "description": "JMP $81A9. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4cd580",
+          "description": "JMP $80D5. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4cfe80",
+          "description": "JMP $80FE. Far calls reach it with LDY #$09."
+        },
+        {
+          "offset": 12,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4c6d82",
+          "description": "JMP $826D. Far calls reach it with LDY #$0C."
+        }
+      ]
+    },
+    {
+      "id": "bank6.entry_table",
+      "offset": 196624,
+      "size": 45,
+      "kind": "pointer_table",
+      "name": "Bank 6 entry table",
+      "bank": 6,
+      "cpu_addr": 32768,
+      "sha1": "172f4320ac9a60bd33ec6f20ab2d1f4be79eec9e",
+      "description": "Bank 6's entry table: 15 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. The bank's own code begins at $802D, immediately past the table.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4cc484",
+          "description": "JMP $84C4. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4c9a85",
+          "description": "JMP $859A. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4c6ee0",
+          "description": "JMP $E06E. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4cb6e0",
+          "description": "JMP $E0B6. Far calls reach it with LDY #$09."
+        },
+        {
+          "offset": 12,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4c15e1",
+          "description": "JMP $E115. Far calls reach it with LDY #$0C."
+        },
+        {
+          "offset": 15,
+          "size": 3,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "4ce1e0",
+          "description": "JMP $E0E1. Far calls reach it with LDY #$0F."
+        },
+        {
+          "offset": 18,
+          "size": 3,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "4cae85",
+          "description": "JMP $85AE. Far calls reach it with LDY #$12."
+        },
+        {
+          "offset": 21,
+          "size": 3,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "4cea85",
+          "description": "JMP $85EA. Far calls reach it with LDY #$15."
+        },
+        {
+          "offset": 24,
+          "size": 3,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "4c1286",
+          "description": "JMP $8612. Far calls reach it with LDY #$18."
+        },
+        {
+          "offset": 27,
+          "size": 3,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "4cee81",
+          "description": "JMP $81EE. Far calls reach it with LDY #$1B."
+        },
+        {
+          "offset": 30,
+          "size": 3,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "4c3889",
+          "description": "JMP $8938. Far calls reach it with LDY #$1E."
+        },
+        {
+          "offset": 33,
+          "size": 3,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "4c6f87",
+          "description": "JMP $876F. Far calls reach it with LDY #$21."
+        },
+        {
+          "offset": 36,
+          "size": 3,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "4c62ab",
+          "description": "JMP $AB62. Far calls reach it with LDY #$24."
+        },
+        {
+          "offset": 39,
+          "size": 3,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "4c7d86",
+          "description": "JMP $867D. Far calls reach it with LDY #$27."
+        },
+        {
+          "offset": 42,
+          "size": 3,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "4ccbea",
+          "description": "JMP $EACB. Far calls reach it with LDY #$2A."
+        }
+      ]
+    },
+    {
+      "id": "bank7.entry_table",
+      "offset": 229392,
+      "size": 51,
+      "kind": "pointer_table",
+      "name": "Bank 7 entry table",
+      "bank": 7,
+      "cpu_addr": 32768,
+      "sha1": "29974efd6d457fe08de82738c1dd3e75c01c0d8b",
+      "description": "Bank 7's entry table: 17 JMP instructions, and the only addresses other banks are allowed to call into. A far call is LDA #bank / LDY #offset-into-this-table / JSR $FFAC; the trampoline switches banks and jumps to $8000+Y, so this table is the bank's entire public interface. The bank's own code begins at $8033, immediately past the table.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 3,
+          "name": "entry_0",
+          "kind": "pointer",
+          "bytes": "4c3184",
+          "description": "JMP $8431. Far calls reach it with LDY #$00."
+        },
+        {
+          "offset": 3,
+          "size": 3,
+          "name": "entry_1",
+          "kind": "pointer",
+          "bytes": "4c3584",
+          "description": "JMP $8435. Far calls reach it with LDY #$03."
+        },
+        {
+          "offset": 6,
+          "size": 3,
+          "name": "entry_2",
+          "kind": "pointer",
+          "bytes": "4caa82",
+          "description": "JMP $82AA. Far calls reach it with LDY #$06."
+        },
+        {
+          "offset": 9,
+          "size": 3,
+          "name": "entry_3",
+          "kind": "pointer",
+          "bytes": "4c4683",
+          "description": "JMP $8346. Far calls reach it with LDY #$09."
+        },
+        {
+          "offset": 12,
+          "size": 3,
+          "name": "entry_4",
+          "kind": "pointer",
+          "bytes": "4cfb80",
+          "description": "JMP $80FB. Far calls reach it with LDY #$0C."
+        },
+        {
+          "offset": 15,
+          "size": 3,
+          "name": "entry_5",
+          "kind": "pointer",
+          "bytes": "4c1fbd",
+          "description": "JMP $BD1F. Far calls reach it with LDY #$0F."
+        },
+        {
+          "offset": 18,
+          "size": 3,
+          "name": "entry_6",
+          "kind": "pointer",
+          "bytes": "4cadb7",
+          "description": "JMP $B7AD. Far calls reach it with LDY #$12."
+        },
+        {
+          "offset": 21,
+          "size": 3,
+          "name": "entry_7",
+          "kind": "pointer",
+          "bytes": "4ca6bc",
+          "description": "JMP $BCA6. Far calls reach it with LDY #$15."
+        },
+        {
+          "offset": 24,
+          "size": 3,
+          "name": "entry_8",
+          "kind": "pointer",
+          "bytes": "4cf58b",
+          "description": "JMP $8BF5. Far calls reach it with LDY #$18."
+        },
+        {
+          "offset": 27,
+          "size": 3,
+          "name": "entry_9",
+          "kind": "pointer",
+          "bytes": "4c588a",
+          "description": "JMP $8A58. Far calls reach it with LDY #$1B."
+        },
+        {
+          "offset": 30,
+          "size": 3,
+          "name": "entry_10",
+          "kind": "pointer",
+          "bytes": "4cba84",
+          "description": "JMP $84BA. Far calls reach it with LDY #$1E."
+        },
+        {
+          "offset": 33,
+          "size": 3,
+          "name": "entry_11",
+          "kind": "pointer",
+          "bytes": "4c6b86",
+          "description": "JMP $866B. Far calls reach it with LDY #$21."
+        },
+        {
+          "offset": 36,
+          "size": 3,
+          "name": "entry_12",
+          "kind": "pointer",
+          "bytes": "4c8688",
+          "description": "JMP $8886. Far calls reach it with LDY #$24."
+        },
+        {
+          "offset": 39,
+          "size": 3,
+          "name": "entry_13",
+          "kind": "pointer",
+          "bytes": "4cac89",
+          "description": "JMP $89AC. Far calls reach it with LDY #$27."
+        },
+        {
+          "offset": 42,
+          "size": 3,
+          "name": "entry_14",
+          "kind": "pointer",
+          "bytes": "4ca88b",
+          "description": "JMP $8BA8. Far calls reach it with LDY #$2A."
+        },
+        {
+          "offset": 45,
+          "size": 3,
+          "name": "entry_15",
+          "kind": "pointer",
+          "bytes": "4c00d3",
+          "description": "JMP $D300. Far calls reach it with LDY #$2D."
+        },
+        {
+          "offset": 48,
+          "size": 3,
+          "name": "entry_16",
+          "kind": "pointer",
+          "bytes": "4c4bf1",
+          "description": "JMP $F14B. Far calls reach it with LDY #$30."
+        }
+      ]
+    }
+  ]
+}

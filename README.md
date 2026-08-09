@@ -28,15 +28,40 @@ Both are **generated** from the hand-authored annotations in `annotations/`. Nev
 Because AxROM swaps the *entire* `$8000-$FFFF` window, each of the 8 banks ends with its own copy of the
 NMI/RESET/IRQ vector triple at `$FFFA-$FFFF`.
 
+## How the game is put together
+
+Two conventions fall out of the mapper, and between them they explain the shape of the whole ROM.
+
+**Every bank carries the same 128-byte tail.** `$FF88-$FFE8` plus `$FFEC-$FFFD` are byte-identical in all
+8 banks, so the boot stub, the NMI stub, the far-call trampoline and the bank-number table stay mapped no
+matter which bank is selected. Bank switching is always `STA $FFCB,Y` with `Y` = the bank number, because
+the table at `$FFCB` holds `$00-$07` — AxROM has bus conflicts, so the byte written has to match the byte
+already at that address.
+
+**Every bank opens with a jump table at `$8000`,** and those `JMP`s are the only addresses other banks may
+call. A cross-bank call is:
+
+```asm
+LDA #bank          ; destination bank number
+LDY #offset        ; byte offset into that bank's $8000 table
+JSR $FFAC          ; trampoline: switch, JMP ($0072), switch back
+```
+
+All 139 call sites in the ROM resolve to a real table slot, so the tables are a complete inventory of the
+game's public entry points: 116 of them across the 8 banks (9, 31, 23, 4, 12, 5, 15 and 17 per bank).
+
 ## Repository layout
 
 ```
 annotations/
   rom.json            ROM identity, mapper/bank geometry, memory map
   regions/*.json      the annotations — one file per topic, hand-authored
+  symbols.json        RAM locations whose purpose is established
 tools/
   build.py            validates annotations against the ROM, emits docs/
-  sjm/                the build library
+  sjm/model.py        load + validate + derive
+  sjm/disasm.py       6502 disassembler and recursive-descent code tracer
+  sjm/render.py       HTML output
 docs/                 GENERATED output (rom.json + index.html)
 ```
 
@@ -85,7 +110,7 @@ region. `kind` is one of: `header`, `vectors`, `code`, `data`, `pointer_table`, 
 
 1. **Container** — iNES header and the 8 vector triples. *(done)*
 2. **Entry points** — RESET / NMI / IRQ handlers, the `$8000` jump table each bank opens with, and the
-   bank-switching trampoline.
+   bank-switching trampoline. *(done)*
 3. **Bank inventory** — for each bank, classify the broad stretches: code vs. data.
 4. **Graphics** — CHR RAM upload routines, tile blobs, nametable/attribute data, palettes.
 5. **Text** — the character set mapping and every string.

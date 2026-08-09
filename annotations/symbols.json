@@ -1,0 +1,17 @@
+{
+  "comment": "RAM locations whose purpose has been established from the code that uses them. Grows as the disassembly does.",
+  "symbols": [
+    { "addr": 93,   "size": 1, "name": "frameCounter",
+      "description": "Incremented once per NMI by the sound-tick handler at $FF91. Code elsewhere polls it to wait for a frame." },
+    { "addr": 114,  "size": 2, "name": "farCallTarget",
+      "description": "The far-call trampoline's target pointer. $FFAC writes the low byte from Y; the high byte is $80, set once during init at $8055, so far calls always land in the destination bank's entry table at $80xx." },
+    { "addr": 116,  "size": 1, "name": "farCallBank",
+      "description": "Scratch: the destination bank number, saved by the trampoline so it can be merged with the caller's mirroring bits." },
+    { "addr": 117,  "size": 1, "name": "bankLatchShadow",
+      "description": "Mirror of the write-only AxROM latch: bits 0-2 the PRG bank, bit 4 the one-screen nametable select. Every routine that switches banks reads this to know what to restore, and writes it to keep it in step." },
+    { "addr": 185,  "size": 1, "name": "irqSaveA",
+      "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack." },
+    { "addr": 1290, "size": 2, "name": "nmiVector",
+      "description": "RAM pointer the NMI entry stub at $FFE3 jumps through. Bank 0 installs $FF91 here at $D7DE; changing it swaps the whole per-frame handler." }
+  ]
+}

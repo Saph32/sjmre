@@ -1,0 +1,92 @@
+{
+  "regions": [
+    {
+      "id": "bank0.pad_tail",
+      "offset": 30813,
+      "size": 1851,
+      "kind": "padding",
+      "name": "Bank 0 tail filler",
+      "bank": 0,
+      "cpu_addr": 63565,
+      "sha1": "b8ef6173040503dfe07a02c2089e8e6dd591695f",
+      "description": "1851 bytes of $FF between the end of bank 0's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank1.pad_tail",
+      "offset": 65369,
+      "size": 63,
+      "kind": "padding",
+      "name": "Bank 1 tail filler",
+      "bank": 1,
+      "cpu_addr": 65353,
+      "sha1": "b5419e99e3ea50f812d56149e29b6d7db7bfc70e",
+      "description": "63 bytes of $FF between the end of bank 1's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank2.pad_tail",
+      "offset": 96987,
+      "size": 1213,
+      "kind": "padding",
+      "name": "Bank 2 tail filler",
+      "bank": 2,
+      "cpu_addr": 64203,
+      "sha1": "dc9a2e27e372c0e1341e8a6203a842ded3373ada",
+      "description": "1213 bytes of $FF between the end of bank 2's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank3.pad_tail",
+      "offset": 130955,
+      "size": 13,
+      "kind": "padding",
+      "name": "Bank 3 tail filler",
+      "bank": 3,
+      "cpu_addr": 65403,
+      "sha1": "7e42704a4bca52b5c6fc3cdde86ae9c245eaf9f6",
+      "description": "13 bytes of $FF between the end of bank 3's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank4.pad_tail",
+      "offset": 163429,
+      "size": 307,
+      "kind": "padding",
+      "name": "Bank 4 tail filler",
+      "bank": 4,
+      "cpu_addr": 65109,
+      "sha1": "199cfe54de6aece7a431cf7e5505bf6b6d5b6253",
+      "description": "307 bytes of $FF between the end of bank 4's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank5.pad_tail",
+      "offset": 195130,
+      "size": 1374,
+      "kind": "padding",
+      "name": "Bank 5 tail filler",
+      "bank": 5,
+      "cpu_addr": 64042,
+      "sha1": "5bf0d3a0cc60a766f25394f92a0d7253421c62fb",
+      "description": "1374 bytes of $FF between the end of bank 5's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank6.pad_tail",
+      "offset": 227628,
+      "size": 1644,
+      "kind": "padding",
+      "name": "Bank 6 tail filler",
+      "bank": 6,
+      "cpu_addr": 63772,
+      "sha1": "378c3a96ecb3703970a478d25d04b0534a3aa686",
+      "description": "1644 bytes of $FF between the end of bank 6's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    },
+    {
+      "id": "bank7.pad_tail",
+      "offset": 262025,
+      "size": 15,
+      "kind": "padding",
+      "name": "Bank 7 tail filler",
+      "bank": 7,
+      "cpu_addr": 65401,
+      "sha1": "9f39fdfeaf3d34181b346e2eec26abe9d9cdde3a",
+      "description": "15 bytes of $FF between the end of bank 7's content and the shared RESET stub at $FF88. Unused ROM left in its erased state - the slack between how much of the bank the game needed and the fixed layout of the shared tail."
+    }
+  ]
+}

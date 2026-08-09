@@ -1,0 +1,92 @@
+{
+  "regions": [
+    {
+      "id": "bank0.irq_handler",
+      "offset": 29785,
+      "size": 8,
+      "kind": "code",
+      "name": "Bank 0 IRQ/BRK handler",
+      "bank": 0,
+      "cpu_addr": 62537,
+      "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
+      "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI."
+    },
+    {
+      "id": "bank1.irq_handler",
+      "offset": 65368,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 1 IRQ/BRK handler",
+      "bank": 1,
+      "cpu_addr": 65352,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "A bare RTI. AxROM generates no IRQ of its own and the APU frame IRQ is left disabled, so this bank only needs its vector to point somewhere harmless. A stray BRK would return here and resume, minus the byte BRK skips."
+    },
+    {
+      "id": "bank2.irq_handler",
+      "offset": 96986,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 2 IRQ/BRK handler",
+      "bank": 2,
+      "cpu_addr": 64202,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "A bare RTI. AxROM generates no IRQ of its own and the APU frame IRQ is left disabled, so this bank only needs its vector to point somewhere harmless. A stray BRK would return here and resume, minus the byte BRK skips."
+    },
+    {
+      "id": "bank3.irq_handler",
+      "offset": 130954,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 3 IRQ/BRK handler",
+      "bank": 3,
+      "cpu_addr": 65402,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "A bare RTI. AxROM generates no IRQ of its own and the APU frame IRQ is left disabled, so this bank only needs its vector to point somewhere harmless. A stray BRK would return here and resume, minus the byte BRK skips."
+    },
+    {
+      "id": "bank4.irq_handler",
+      "offset": 163420,
+      "size": 8,
+      "kind": "code",
+      "name": "Bank 4 IRQ/BRK handler",
+      "bank": 4,
+      "cpu_addr": 65100,
+      "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
+      "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI."
+    },
+    {
+      "id": "bank5.irq_handler",
+      "offset": 195121,
+      "size": 8,
+      "kind": "code",
+      "name": "Bank 5 IRQ/BRK handler",
+      "bank": 5,
+      "cpu_addr": 64033,
+      "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
+      "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI."
+    },
+    {
+      "id": "bank6.irq_handler",
+      "offset": 227619,
+      "size": 8,
+      "kind": "code",
+      "name": "Bank 6 IRQ/BRK handler",
+      "bank": 6,
+      "cpu_addr": 63763,
+      "sha1": "d71d36a2125648562ebc1516bf414dc62a3c5bdb",
+      "description": "STA $B9 / PLA / ORA #$04 / PHA / LDA $B9 / RTI. It stashes A in $B9, rewrites the status byte already on the stack to set the I flag, restores A and returns, so the interrupted code resumes with interrupts masked and whatever raised the IRQ - the APU frame counter, or a DMC sample finishing - cannot immediately raise it again. Four banks carry this version; the other four make do with a bare RTI."
+    },
+    {
+      "id": "bank7.irq_handler",
+      "offset": 262024,
+      "size": 1,
+      "kind": "code",
+      "name": "Bank 7 IRQ/BRK handler",
+      "bank": 7,
+      "cpu_addr": 65400,
+      "sha1": "9a78211436f6d425ec38f5c4e02270801f3524f8",
+      "description": "A bare RTI. AxROM generates no IRQ of its own and the APU frame IRQ is left disabled, so this bank only needs its vector to point somewhere harmless. A stray BRK would return here and resume, minus the byte BRK skips."
+    }
+  ]
+}

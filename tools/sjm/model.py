@@ -40,6 +40,7 @@ class RomMap:
     rom: bytes
     regions: list[dict]
     gaps: list[dict] = field(default_factory=list)
+    symbols: list[dict] = field(default_factory=list)
 
     @property
     def covered(self) -> int:
@@ -69,7 +70,17 @@ def load(root: Path) -> RomMap:
     regions.sort(key=lambda r: r["offset"])
     _check_disjoint(regions)
 
-    return RomMap(meta=meta, rom=rom, regions=regions, gaps=_find_gaps(regions, meta))
+    sym_path = root / "annotations" / "symbols.json"
+    symbols = json.loads(sym_path.read_text(encoding="utf-8"))["symbols"] if sym_path.exists() else []
+    symbols.sort(key=lambda s: s["addr"])
+
+    return RomMap(
+        meta=meta,
+        rom=rom,
+        regions=regions,
+        gaps=_find_gaps(regions, meta),
+        symbols=symbols,
+    )
 
 
 def _check_region(region: dict, rom: bytes, meta: dict) -> dict:
