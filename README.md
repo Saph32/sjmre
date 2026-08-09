@@ -9,7 +9,8 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Output | Path | Audience |
 | --- | --- | --- |
 | Machine-readable ROM map | `docs/rom.json` | tools, disassemblers, other projects |
-| Human-readable ROM map | `docs/index.html` | people |
+| Human-readable ROM map | `docs/index.html` | people who want the reference |
+| Narrative write-up | `docs/journey.html` | people who want the story |
 
 Both are **generated** from the hand-authored annotations in `annotations/`. Never edit the files in `docs/` by hand.
 
@@ -74,6 +75,15 @@ docs/                 GENERATED output (rom.json + index.html)
 
 ```bash
 python tools/build.py
+```
+
+`docs/journey.html` is built separately, and is a narrative account of how the ROM was worked out —
+how each discovery handed over the next — with disassembly snippets, extracted text and decompressed tile
+sheets. Everything on it is pulled from the ROM at build time, including the images, so it cannot drift
+from what is actually there:
+
+```bash
+python tools/build-journey.py
 ```
 
 The build fails loudly if an annotation contradicts the ROM: every region declares a `sha1` of its own

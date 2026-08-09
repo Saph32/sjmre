@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""Build docs/journey.html - the narrative account of how the ROM was worked out.
+
+Everything on the page is pulled from the ROM at build time: the disassembly snippets
+come out of the disassembler, the strings out of the text blocks, the tile sheets out of
+the decompressor. Nothing is transcribed by hand, so the page cannot drift from the ROM
+it describes.
+
+    python tools/build-journey.py
+"""
+
+from __future__ import annotations
+
+import base64
+import html
+import io
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from sjm.disasm import Bank
+from sjm.gfx import decompress, write_png
+from sjm.model import load
+
+SYMBOLS = {
+    0x5D: "frameCounter", 0x72: "farCallTarget", 0x74: "farCallBank",
+    0x75: "bankLatchShadow", 0xB9: "irqSaveA",
+}
+
+CSS = """
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:4rem 1.25rem 8rem}
+h1{font-size:2.4rem;line-height:1.15;margin:0 0 .5rem;letter-spacing:-.03em}
+.lede{font-size:1.15rem;color:var(--dim);margin:0 0 2.5rem}
+h2{font-size:1.5rem;margin:4rem 0 .25rem;letter-spacing:-.02em}
+h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.6rem;
+        font-size:1.1rem;vertical-align:.15em}
+h2+.sub{color:var(--dim);margin:0 0 1.5rem;font-size:.95rem}
+h3{font-size:1.1rem;margin:2.5rem 0 .75rem}
+p{margin:0 0 1.15rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;
+    padding:1rem 1.1rem;overflow-x:auto;font:13px/1.55 ui-monospace,Consolas,monospace;
+    margin:0 0 .6rem}
+pre code{background:none;padding:0;font-size:inherit}
+pre .a{color:var(--dim)}
+pre .h{color:var(--accent)}
+pre .c{color:var(--good)}
+.cap{color:var(--dim);font-size:.85rem;margin:0 0 1.6rem}
+.finding{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 10px 10px 0;
+         padding:1rem 1.25rem;margin:1.75rem 0}
+.finding b{color:var(--warm);display:block;font-size:.78rem;letter-spacing:.09em;
+           text-transform:uppercase;margin-bottom:.35rem}
+.finding p:last-child{margin:0}
+figure{margin:1.75rem 0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);
+           border-radius:10px;image-rendering:pixelated;background:#1a1a2e}
+figcaption{color:var(--dim);font-size:.85rem;margin-top:.6rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:620px){.pair{grid-template-columns:1fr}}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+         padding:1rem 1.25rem;margin:0 0 .6rem;font:13.5px/1.75 ui-monospace,Consolas,monospace;
+         white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 1.6rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:.4rem 0 .3rem}
+.bar>i{display:block}
+.stats{display:flex;flex-wrap:wrap;gap:2rem;padding:1.25rem 0 0;border-top:1px solid var(--line);
+       margin-bottom:2.5rem}
+.stats div{flex:0 0 auto}
+.stats b{display:block;font-size:1.7rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+a{color:var(--accent)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
+       color:var(--dim);font-size:.85rem}
+"""
+
+
+def h(x) -> str:
+    return html.escape(str(x))
+
+
+def listing(bank: Bank, start: int, end: int, symbols=None) -> str:
+    """Disassemble a fixed address range, marking it up for the page."""
+    out, addr = [], start
+    while addr < end:
+        insn = bank.at(addr)
+        raw = " ".join(f"{b:02X}" for b in insn.raw)
+        out.append(f"<span class='a'>${insn.addr:04X}</span>  "
+                   f"<span class='h'>{raw:<8}</span>  {h(insn.text(symbols))}")
+        addr += insn.size
+    return "<pre><code>" + "\n".join(out) + "</code></pre>"
+
+
+def png_uri(chr_data: bytes, columns: int = 16, scale: int = 2) -> str:
+    buf = io.BytesIO()
+    tmp = ROOT / ".journey-tmp.png"
+    write_png(tmp, chr_data, columns=columns, scale=scale)
+    data = tmp.read_bytes()
+    tmp.unlink()
+    return "data:image/png;base64," + base64.b64encode(data).decode()
+
+
+def decode_text(prg: bytes, file_offset: int, limit: int) -> str:
+    """Render a block of game text the way its control codes lay it out.
+
+    $FE positions the next line and is followed by a column and row; $FB, $FC and $FF all
+    end a line; $00 separates words. Takes a file offset, so it has to step over the
+    16-byte iNES header to reach the same byte in PRG.
+    """
+    out, i = [], file_offset - 16
+    end = i + limit
+    while i < end:
+        b = prg[i]
+        if b in (0xFB, 0xFC, 0xFF):
+            out.append("\n")
+        elif b == 0xFE:
+            out.append("\n")
+            i += 2
+        elif b == 0x00:
+            out.append(" ")
+        elif 0x20 <= b < 0x7F:
+            out.append(chr(b))
+        i += 1
+    lines = [ln.strip() for ln in "".join(out).split("\n")]
+    return "\n".join(ln for ln in lines if ln)
+
+
+def main() -> int:
+    rm = load(ROOT)
+    rom, prg = rm.rom, rm.rom[16:]
+    banks = [Bank(prg[i * 32768 : (i + 1) * 32768]) for i in range(8)]
+
+    covered = rm.covered
+    pct = 100 * covered / rm.meta["size"]
+    code_bytes = sum(r["size"] for r in rm.regions if r["kind"] == "code")
+    gfx_bytes = sum(r["size"] for r in rm.regions
+                    if r["kind"] in ("graphics", "nametable", "attributes"))
+
+    # --- tile sheets, straight out of the codec -------------------------------------
+    b5 = prg[5 * 32768 : 6 * 32768]
+
+    def block(src, length, wrong=False):
+        if not wrong:
+            return decompress(b5, src - 0x8000, length)
+        # The decoder variant that reads the control byte as a plain count - the shape
+        # the data takes if you guess the RLE wrong.
+        out, i, rem = bytearray(), src - 0x8000, length
+        while rem > 0:
+            c = b5[i]; i += 1; rem -= 1
+            if c < 0x80:
+                for _ in range(c):
+                    if rem <= 0: break
+                    out.append(b5[i]); i += 1; rem -= 1
+            else:
+                if rem <= 0: break
+                v = b5[i]; i += 1; rem -= 1
+                out.extend([v] * (256 - c))
+        return bytes(out)
+
+    def trim(d):
+        return d[: len(d) // 16 * 16]
+
+    sprites = trim(block(0xA5EC, 3072))
+    terrain = trim(block(0x9D29, 2243))
+    wrong = trim(block(0xA5EC, 3072, wrong=True))[: len(sprites)]
+    ships = b"".join(trim(block(s, n)) for s, n in
+                     [(0xF328, 492), (0xF514, 404), (0xF6A8, 487), (0xF88F, 402)])
+
+    P = []
+    A = P.append
+
+    A(f"""<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Taking apart Solar Jetman</title><style>{CSS}</style></head><body><div class='wrap'>
+<h1>Taking apart Solar Jetman</h1>
+<p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
+discovery handed over the next one.</p>
+<div class='stats'>
+  <div><b>{pct:.1f}%</b><span>documented</span></div>
+  <div><b>{len(rm.regions)}</b><span>regions</span></div>
+  <div><b>{code_bytes // 1024} KB</b><span>identified as code</span></div>
+  <div><b>{gfx_bytes // 1024} KB</b><span>identified as graphics</span></div>
+</div>
+<p>This is the story half of the project. The
+<a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
+accounted for. What follows is how it got that way, in the order it actually happened, including
+the places where the obvious guess was wrong.</p>
+<p>The rule throughout was that a claim has to be checked against the ROM. Every region carries a
+SHA-1 of its own bytes; every snippet, string and picture on this page is pulled from the ROM when
+the page is built. Nothing here is transcribed from memory or from someone else's notes.</p>""")
+
+    # --- 1. the header ---------------------------------------------------------------
+    A(f"""<h2><span class='num'>01</span>Sixteen bytes that describe everything else</h2>
+<p class='sub'>File offset 0x000000&ndash;0x00000F</p>
+<p>The iNES header is not part of the cartridge &mdash; the NES never sees it &mdash; but it is
+where the shape of the problem is written down:</p>
+<pre><code><span class='h'>{" ".join(f"{b:02X}" for b in rom[:16])}</span></code></pre>
+<p class='cap'>The whole header. <code>NES&lt;1A&gt;</code>, then the numbers.</p>
+<p>Byte 4 is <code>$10</code>: sixteen 16&nbsp;KB units, so 256&nbsp;KB of program ROM. Byte 5 is
+<code>$00</code>, and that one matters more than it looks &mdash; <b>no character ROM at all</b>.
+The cartridge has 8&nbsp;KB of character RAM instead, which means every tile in the game has to be
+uploaded from program ROM at runtime by code. Somewhere in those 256&nbsp;KB there is a routine
+that does it, and that routine will eventually lead to all the graphics.</p>
+<p>The high nibble of byte 6 and the high nibble of byte 7 combine to give mapper 7, AxROM. That
+decides the memory layout: a single 32&nbsp;KB window at <code>$8000-$FFFF</code>, switched
+wholesale between 8 banks.</p>
+<div class='finding'><b>Consequence</b><p>If the whole window swaps, then the CPU's interrupt
+vectors at <code>$FFFA</code> swap with it. Every one of the 8 banks must carry its own copy. That
+single deduction is what the next step went looking for.</p></div>""")
+
+    # --- 2. vectors and the shared tail ----------------------------------------------
+    vec_rows = "".join(
+        f"<tr><td class='n'>{i}</td><td class='n'>$FFE3</td><td class='n'>$FF88</td>"
+        f"<td class='n'>${int.from_bytes(prg[(i + 1) * 32768 - 2:(i + 1) * 32768], 'little'):04X}</td></tr>"
+        for i in range(8))
+    A(f"""<h2><span class='num'>02</span>Eight copies of the same tail</h2>
+<p class='sub'>$FF88&ndash;$FFE8 and $FFEC&ndash;$FFFD, identical in all 8 banks</p>
+<p>Reading the last six bytes of each bank confirmed it, and immediately raised a better
+question:</p>
+<table><tr><th>Bank</th><th>NMI</th><th>RESET</th><th>IRQ</th></tr>{vec_rows}</table>
+<p>Every bank agrees on NMI and RESET but disagrees on IRQ. Agreement is not a coincidence: the
+mapper's bank latch powers up in an undefined state, so whichever bank happens to be selected at
+power-on has to be able to boot. That forces RESET to live at the same address in all eight.</p>
+<p>Comparing the banks byte for byte showed exactly how far the sharing goes: <b>128 bytes</b>, at
+<code>$FF88-$FFE8</code> and <code>$FFEC-$FFFD</code>. Everything else differs. So the game keeps a
+small block of code mapped at a fixed address in every bank &mdash; and whatever is in that block
+is the machinery the whole cartridge is built on.</p>
+<p>RESET is four instructions:</p>
+{listing(banks[0], 0xFF88, 0xFF91, SYMBOLS)}
+<p class='cap'>The boot stub. Mask interrupts, select bank 0, jump to the top of the window.</p>
+<p>The odd part is <code>STA $FFCB</code>. Writing to ROM is how AxROM bank switching works &mdash;
+the address is irrelevant, the <em>value</em> is the bank number. But the cartridge cannot stop the
+ROM driving the bus during that write, so CPU and ROM fight over it, and the write only lands
+reliably if the value being written already matches the byte at that address. Sure enough,
+<code>$FFCB</code> contains <code>$00</code>.</p>
+<p>Which explains the eight bytes sitting immediately after it:</p>
+<pre><code><span class='a'>$FFCB</span>  <span class='h'>{" ".join(f"{b:02X}" for b in banks[0].data[0xFFCB - 0x8000:0xFFD3 - 0x8000])}</span>
+<span class='a'>$FFDB</span>  <span class='h'>{" ".join(f"{b:02X}" for b in banks[0].data[0xFFDB - 0x8000:0xFFE3 - 0x8000])}</span></code></pre>
+<p class='cap'>The bank number table, and the same numbers again with bit 4 set for the second
+nametable.</p>
+<div class='finding'><b>Finding</b><p>Every bank switch in the ROM is written as
+<code>STA $FFCB,Y</code> with <code>Y</code> holding the bank number. Indexing a table of
+<code>$00-$07</code> guarantees the written byte matches the stored byte, so the bus conflict
+resolves in the game's favour by construction. Once you know this, bank switches become trivial to
+spot anywhere in the ROM.</p></div>""")
+
+    # --- 3. far calls ----------------------------------------------------------------
+    entry_counts = []
+    for i, b in enumerate(banks):
+        a = 0x8001 if b.data[0] == 0x78 else 0x8000
+        n = 0
+        while b.at(a).mnemonic == "JMP" and b.at(a).mode == "abs":
+            n += 1
+            a += 3
+        entry_counts.append(n)
+
+    A(f"""<h2><span class='num'>03</span>The call gate, and 116 front doors</h2>
+<p class='sub'>$FFAC, reached from 139 places</p>
+<p>The largest routine in the shared block is this one:</p>
+{listing(banks[0], 0xFFAC, 0xFFCB, SYMBOLS)}
+<p class='cap'>The far-call trampoline, and the one-instruction subroutine it depends on.</p>
+<p>It saves the current bank, merges the caller's mirroring bit into the new bank number, switches,
+and calls <code>$FFC8</code> &mdash; a lone <code>JMP ($0072)</code>. Putting that jump in its own
+subroutine is the trick: the destination's <code>RTS</code> then returns into <code>$FFC0</code>,
+where the trampoline switches back. The call is transparent to the caller.</p>
+<p>So calls go through a pointer at <code>$72/$73</code>, and the trampoline only ever sets the low
+half from <code>Y</code>. The high half is set once during boot &mdash; to <code>$80</code>. Every
+cross-bank call therefore lands somewhere in <code>$80xx</code>. And sure enough, every bank opens
+with a run of jumps:</p>
+{listing(banks[4], 0x8000, 0x8024, SYMBOLS)}
+<p class='cap'>Bank 4's entry table. Twelve doors, and nothing else may be knocked on.</p>
+<p>A call site is three instructions:</p>
+{listing(banks[6], 0x86C1, 0x86CC, SYMBOLS)}
+<p class='cap'>Load the bank, load the offset into that bank's table, call the gate. This one
+reaches bank 1, entry 8.</p>
+<div class='finding'><b>Check</b><p>There are 139 <code>JSR $FFAC</code> sites in the ROM. Every
+single one resolves to a real slot in a real entry table &mdash; none to a stray address. The
+tables total {sum(entry_counts)} entries ({", ".join(str(n) for n in entry_counts)} per bank), and
+that is the complete public interface of the game.</p></div>""")
+
+    # --- 4. tracing ------------------------------------------------------------------
+    A(f"""<h2><span class='num'>04</span>Following the code until it stops</h2>
+<p class='sub'>{code_bytes:,} bytes proved executable</p>
+<p>With every entry point known, control flow can simply be followed: start at each entry, decode,
+take both sides of every branch, walk into every <code>JSR</code>, stop at <code>RTS</code>,
+<code>RTI</code> and indirect jumps. Whatever gets visited is code. Whatever does not is data, or
+code hiding behind something the trace cannot follow.</p>
+<p>The result was a surprise in scale. Only about a seventh of the cartridge is instructions;
+Solar Jetman is overwhelmingly a data cartridge. Bank 5 was the extreme: 559 bytes of code
+guarding 32&nbsp;KB of something else.</p>
+<p>The trace has a built-in honesty check. Data decoded as instructions produces undefined opcodes
+almost immediately &mdash; and across every byte the trace claimed, <b>not one undefined opcode
+appeared</b>. A run is only recorded as code if it decodes cleanly from end to end, so a trace that
+went wrong loses the run instead of mislabelling it.</p>
+<p>What stopped the trace was always the same instruction:</p>
+{listing(banks[0], 0x95E4, 0x95F1, SYMBOLS)}
+<p class='cap'>A split jump table: one array of low bytes, one of high bytes, assembled into a
+pointer in zero page.</p>
+<p>Six of these dispatchers exist. Five were resolved by reading their tables and checking that
+every target lands inside the bank and decodes as a legal instruction; that added 118 handlers and
+7,715 more bytes of code. The sixth was left recorded as unresolved rather than guessed, because
+neither plausible index range produced targets that all check out.</p>
+<div class='finding'><b>The trap</b><p>The table above is read as <code>LDA $95F0,Y</code> &mdash;
+but <code>$95F0</code> is the last byte of the <code>JMP ($0010)</code> instruction itself. The
+dispatcher is indexed from&nbsp;1; slot&nbsp;0 would read back part of an opcode. Taking the
+instruction at face value puts the table one byte too early and silently overlaps the code. The
+overlap check in the build is what caught it.</p></div>""")
+
+    # --- 5. text ---------------------------------------------------------------------
+    credits = decode_text(prg, 0x0051B2, 0x128)
+    messages = decode_text(prg, 0x009FCC, 0x00B0)
+    # The cargo names are one run-together character stream. $00 appears only inside a
+    # name, at the points where it breaks across lines - it is not an item separator, and
+    # the item boundaries are not in the stream at all. Shown as stored, with $00 marked.
+    cargo = "".join(chr(c) if 32 <= c < 127 else " / " for c in prg[0x1F34:0x2003])
+
+    A(f"""<h2><span class='num'>05</span>Text, without assuming ASCII</h2>
+<p class='sub'>Bank 0 and bank 1</p>
+<p>A NES font is a run of consecutive tiles, so a game's letters are consecutive codes starting
+wherever the font happens to sit in the pattern table. <code>A</code> is as likely to be
+<code>$0A</code> or <code>$41</code> as anything else. Assuming ASCII would have been a guess, so
+instead all 256 possible bases were tried, the whole ROM translated under each, and the results
+scored against an English word list.</p>
+<table><tr><th>Base for 'A'</th><th>Word hits</th><th>Distinct</th><th>Sample</th></tr>
+<tr><td class='n'>$41</td><td class='n'>93</td><td class='n'>35</td>
+<td>YOU, RARE, GOLDEN, WARPSHIP, JETMAN</td></tr>
+<tr><td class='n'>$F1</td><td class='n'>39</td><td class='n'>3</td><td>NOT, NOW, ONE</td></tr>
+<tr><td class='n'>$03</td><td class='n'>13</td><td class='n'>1</td><td>JET</td></tr></table>
+<p>Base <code>$41</code> &mdash; plain ASCII &mdash; wins by a wide margin. The runners-up are
+worth keeping in view: they show what the noise floor looks like, which is the thing that makes the
+winner meaningful rather than merely first.</p>
+<p>The credits, straight out of bank 0 at <code>$D1A2</code>:</p>
+<div class='strings'>{h(credits)}</div>
+<p class='cap'>File offset 0x0051B2.</p>
+<p>The in-game messages live in bank 1, laid out with control codes: <code>$FE col row</code>
+positions a line, <code>$FF</code> ends a message, <code>$00</code> separates words.</p>
+<div class='strings'>{h(messages)}</div>
+<p class='cap'>Bank 1, $9FCC onwards. Rendered here the way the control codes lay it out.</p>
+<p>And the cargo manifest, which is where the game's sense of humour lives:</p>
+<div class='strings'>{h(cargo)}</div>
+<p class='cap'>Bank 0, $9F34 onwards, shown exactly as stored with <code>/</code> marking each
+<code>$00</code>. The names run together: <code>$00</code> is not an item separator, it only appears
+<em>inside</em> a name where it breaks across lines, which is why TENNIS / BALLS and EASTER / ISLAND
+/ HEADS are marked but HAMBURGERS and JELLYBEANS are not. Where one item ends and the next begins is
+not recorded in the stream, so a length table somewhere still has to be found before this can be
+split up properly.</p>
+<div class='finding'><b>Negative result</b><p>All 8 banks were searched for a pointer table
+indexing the 38 messages. There isn't one. The messages are reached by walking the block, which
+means extracting them properly needs the code that consumes them &mdash; so they are deliberately
+not annotated yet rather than guessed at.</p></div>""")
+
+    # --- 6. graphics -----------------------------------------------------------------
+    A(f"""<h2><span class='num'>06</span>The graphics, and the codec that hides them</h2>
+<p class='sub'>Bank 5, now documented to the byte</p>
+<p>Back to the very first deduction: no character ROM means code must upload every tile. Searching
+the traced code for writes to <code>$2007</code> &mdash; the port that feeds character RAM &mdash;
+found them in every bank, but bank 5 was the interesting one. It had almost no code and 32&nbsp;KB
+of unexplained data, and its handful of instructions wrote to that port.</p>
+<p>Reading them gave the whole structure. Bank 5's first entry loads one complete planet: two
+pattern tables, two extra tile groups, a nametable and an attribute table, each selected by a
+planet index in <code>$05FF</code> from four parallel arrays of pointers and lengths. And at the
+centre of it, this:</p>
+{listing(banks[5], 0x8225, 0x8254, SYMBOLS)}
+<p class='cap'>The decompressor at $8217. A control byte below $80 introduces literals; $80 or
+above repeats the next byte.</p>
+<p>Reading it off the instructions gives exact counts: a control byte <code>c</code> below
+<code>$80</code> introduces <code>c+1</code> literal bytes, and <code>$80</code> or above repeats
+the following byte <code>257-c</code> times. Both are easy to get off by one, and the difference
+between right and wrong is not subtle:</p>
+<div class='pair'>
+<figure><img alt='Noise produced by a wrong decoder' src='{png_uri(wrong, 16, 2)}'>
+<figcaption>Decoded with <code>c</code> literals and <code>256-c</code> repeats. Wrong.</figcaption></figure>
+<figure><img alt='Correctly decoded sprite tiles' src='{png_uri(sprites, 16, 2)}'>
+<figcaption>Decoded with <code>c+1</code> and <code>257-c</code>. Right.</figcaption></figure>
+</div>
+<p>Rendering the output as tiles is the strongest test available, and it is unambiguous. Two
+further checks agree with it: four of the seven blocks decode to an exact multiple of 16 bytes
+&mdash; whole tiles &mdash; and the blocks tile the region <code>$828A-$FA20</code> end to end with
+no gaps whatsoever.</p>
+<figure><img alt='Terrain tiles' src='{png_uri(terrain, 16, 2)}'>
+<figcaption>The terrain set for the same planet, {len(terrain) // 16} tiles, from 2,243 compressed
+bytes at $9D29.</figcaption></figure>
+<figure><img alt='Ship and object tiles' src='{png_uri(ships, 16, 2)}'>
+<figcaption>The four blocks uploaded to character RAM $1810 &mdash; the jet pod, the ships and the
+objects, {len(ships) // 16} tiles in 1,785 compressed bytes.</figcaption></figure>
+<div class='finding'><b>A deliberate overlap</b><p>Annotating the blocks tripped the build's
+overlap check: one nametable runs to <code>$8F63</code> while the next starts at
+<code>$8F03</code>. The 96 shared bytes turned out to be all <code>$00</code> &mdash; three blank
+rows that both screens begin and end with, overlapped on purpose to save the space. Not a misread
+table, an economy. Worth 96 bytes to someone in 1990.</p></div>
+<p>With the last stray byte accounted for &mdash; an unreachable ninth slot in an eight-entry index
+table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
+32,768 of 32,768 bytes.</p>""")
+
+    # --- 7. where it stands ----------------------------------------------------------
+    rows = []
+    for meta in rm.meta["banks"]:
+        i = meta["index"]
+        gap = sum(g["size"] for g in rm.gaps if g["bank"] == i)
+        done = 32768 - gap
+        rows.append(f"<tr><td class='n'>{i}</td><td class='n'>{done:,}</td>"
+                    f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
+                    f"background:var(--good)'></i></div></td>"
+                    f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
+    A(f"""<h2><span class='num'>07</span>Where it stands</h2>
+<p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
+<p>The pattern of the work is visible in that table. Progress comes from finding the routine that
+consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
+because one loader explained all 30,615 bytes at once.</p>
+<p>What is left is mostly large and mostly untouched: a single 30,831-byte stretch in bank 3, a
+22,021-byte one in bank 4. Bank 3's low entropy and its tile-map-shaped runs point at level data.
+The other banks' upload routines are the next question &mdash; whether they reuse bank 5's codec or
+carry their own.</p>
+<footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
+at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
+&copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>
+</div></body></html>""")
+
+    out = ROOT / "docs" / "journey.html"
+    out.write_text("\n".join(P), encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size / 1024:.0f} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

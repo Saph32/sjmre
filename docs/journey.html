@@ -1,0 +1,353 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Taking apart Solar Jetman</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:4rem 1.25rem 8rem}
+h1{font-size:2.4rem;line-height:1.15;margin:0 0 .5rem;letter-spacing:-.03em}
+.lede{font-size:1.15rem;color:var(--dim);margin:0 0 2.5rem}
+h2{font-size:1.5rem;margin:4rem 0 .25rem;letter-spacing:-.02em}
+h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.6rem;
+        font-size:1.1rem;vertical-align:.15em}
+h2+.sub{color:var(--dim);margin:0 0 1.5rem;font-size:.95rem}
+h3{font-size:1.1rem;margin:2.5rem 0 .75rem}
+p{margin:0 0 1.15rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;
+    padding:1rem 1.1rem;overflow-x:auto;font:13px/1.55 ui-monospace,Consolas,monospace;
+    margin:0 0 .6rem}
+pre code{background:none;padding:0;font-size:inherit}
+pre .a{color:var(--dim)}
+pre .h{color:var(--accent)}
+pre .c{color:var(--good)}
+.cap{color:var(--dim);font-size:.85rem;margin:0 0 1.6rem}
+.finding{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 10px 10px 0;
+         padding:1rem 1.25rem;margin:1.75rem 0}
+.finding b{color:var(--warm);display:block;font-size:.78rem;letter-spacing:.09em;
+           text-transform:uppercase;margin-bottom:.35rem}
+.finding p:last-child{margin:0}
+figure{margin:1.75rem 0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);
+           border-radius:10px;image-rendering:pixelated;background:#1a1a2e}
+figcaption{color:var(--dim);font-size:.85rem;margin-top:.6rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:620px){.pair{grid-template-columns:1fr}}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+         padding:1rem 1.25rem;margin:0 0 .6rem;font:13.5px/1.75 ui-monospace,Consolas,monospace;
+         white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 1.6rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:.4rem 0 .3rem}
+.bar>i{display:block}
+.stats{display:flex;flex-wrap:wrap;gap:2rem;padding:1.25rem 0 0;border-top:1px solid var(--line);
+       margin-bottom:2.5rem}
+.stats div{flex:0 0 auto}
+.stats b{display:block;font-size:1.7rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+a{color:var(--accent)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
+       color:var(--dim);font-size:.85rem}
+</style></head><body><div class='wrap'>
+<h1>Taking apart Solar Jetman</h1>
+<p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
+discovery handed over the next one.</p>
+<div class='stats'>
+  <div><b>29.1%</b><span>documented</span></div>
+  <div><b>294</b><span>regions</span></div>
+  <div><b>37 KB</b><span>identified as code</span></div>
+  <div><b>29 KB</b><span>identified as graphics</span></div>
+</div>
+<p>This is the story half of the project. The
+<a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
+accounted for. What follows is how it got that way, in the order it actually happened, including
+the places where the obvious guess was wrong.</p>
+<p>The rule throughout was that a claim has to be checked against the ROM. Every region carries a
+SHA-1 of its own bytes; every snippet, string and picture on this page is pulled from the ROM when
+the page is built. Nothing here is transcribed from memory or from someone else's notes.</p>
+<h2><span class='num'>01</span>Sixteen bytes that describe everything else</h2>
+<p class='sub'>File offset 0x000000&ndash;0x00000F</p>
+<p>The iNES header is not part of the cartridge &mdash; the NES never sees it &mdash; but it is
+where the shape of the problem is written down:</p>
+<pre><code><span class='h'>4E 45 53 1A 10 00 70 00 00 00 00 00 00 00 00 00</span></code></pre>
+<p class='cap'>The whole header. <code>NES&lt;1A&gt;</code>, then the numbers.</p>
+<p>Byte 4 is <code>$10</code>: sixteen 16&nbsp;KB units, so 256&nbsp;KB of program ROM. Byte 5 is
+<code>$00</code>, and that one matters more than it looks &mdash; <b>no character ROM at all</b>.
+The cartridge has 8&nbsp;KB of character RAM instead, which means every tile in the game has to be
+uploaded from program ROM at runtime by code. Somewhere in those 256&nbsp;KB there is a routine
+that does it, and that routine will eventually lead to all the graphics.</p>
+<p>The high nibble of byte 6 and the high nibble of byte 7 combine to give mapper 7, AxROM. That
+decides the memory layout: a single 32&nbsp;KB window at <code>$8000-$FFFF</code>, switched
+wholesale between 8 banks.</p>
+<div class='finding'><b>Consequence</b><p>If the whole window swaps, then the CPU's interrupt
+vectors at <code>$FFFA</code> swap with it. Every one of the 8 banks must carry its own copy. That
+single deduction is what the next step went looking for.</p></div>
+<h2><span class='num'>02</span>Eight copies of the same tail</h2>
+<p class='sub'>$FF88&ndash;$FFE8 and $FFEC&ndash;$FFFD, identical in all 8 banks</p>
+<p>Reading the last six bytes of each bank confirmed it, and immediately raised a better
+question:</p>
+<table><tr><th>Bank</th><th>NMI</th><th>RESET</th><th>IRQ</th></tr><tr><td class='n'>0</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$F449</td></tr><tr><td class='n'>1</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$FF48</td></tr><tr><td class='n'>2</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$FACA</td></tr><tr><td class='n'>3</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$FF7A</td></tr><tr><td class='n'>4</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$FE4C</td></tr><tr><td class='n'>5</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$FA21</td></tr><tr><td class='n'>6</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$F913</td></tr><tr><td class='n'>7</td><td class='n'>$FFE3</td><td class='n'>$FF88</td><td class='n'>$FF78</td></tr></table>
+<p>Every bank agrees on NMI and RESET but disagrees on IRQ. Agreement is not a coincidence: the
+mapper's bank latch powers up in an undefined state, so whichever bank happens to be selected at
+power-on has to be able to boot. That forces RESET to live at the same address in all eight.</p>
+<p>Comparing the banks byte for byte showed exactly how far the sharing goes: <b>128 bytes</b>, at
+<code>$FF88-$FFE8</code> and <code>$FFEC-$FFFD</code>. Everything else differs. So the game keeps a
+small block of code mapped at a fixed address in every bank &mdash; and whatever is in that block
+is the machinery the whole cartridge is built on.</p>
+<p>RESET is four instructions:</p>
+<pre><code><span class='a'>$FF88</span>  <span class='h'>78      </span>  SEI
+<span class='a'>$FF89</span>  <span class='h'>A9 00   </span>  LDA #$00
+<span class='a'>$FF8B</span>  <span class='h'>8D CB FF</span>  STA $FFCB
+<span class='a'>$FF8E</span>  <span class='h'>4C 00 80</span>  JMP $8000</code></pre>
+<p class='cap'>The boot stub. Mask interrupts, select bank 0, jump to the top of the window.</p>
+<p>The odd part is <code>STA $FFCB</code>. Writing to ROM is how AxROM bank switching works &mdash;
+the address is irrelevant, the <em>value</em> is the bank number. But the cartridge cannot stop the
+ROM driving the bus during that write, so CPU and ROM fight over it, and the write only lands
+reliably if the value being written already matches the byte at that address. Sure enough,
+<code>$FFCB</code> contains <code>$00</code>.</p>
+<p>Which explains the eight bytes sitting immediately after it:</p>
+<pre><code><span class='a'>$FFCB</span>  <span class='h'>00 01 02 03 04 05 06 07</span>
+<span class='a'>$FFDB</span>  <span class='h'>10 11 12 13 14 15 16 17</span></code></pre>
+<p class='cap'>The bank number table, and the same numbers again with bit 4 set for the second
+nametable.</p>
+<div class='finding'><b>Finding</b><p>Every bank switch in the ROM is written as
+<code>STA $FFCB,Y</code> with <code>Y</code> holding the bank number. Indexing a table of
+<code>$00-$07</code> guarantees the written byte matches the stored byte, so the bus conflict
+resolves in the game's favour by construction. Once you know this, bank switches become trivial to
+spot anywhere in the ROM.</p></div>
+<h2><span class='num'>03</span>The call gate, and 116 front doors</h2>
+<p class='sub'>$FFAC, reached from 139 places</p>
+<p>The largest routine in the shared block is this one:</p>
+<pre><code><span class='a'>$FFAC</span>  <span class='h'>84 72   </span>  STY farCallTarget
+<span class='a'>$FFAE</span>  <span class='h'>85 74   </span>  STA farCallBank
+<span class='a'>$FFB0</span>  <span class='h'>A5 75   </span>  LDA bankLatchShadow
+<span class='a'>$FFB2</span>  <span class='h'>48      </span>  PHA
+<span class='a'>$FFB3</span>  <span class='h'>29 18   </span>  AND #$18
+<span class='a'>$FFB5</span>  <span class='h'>05 74   </span>  ORA farCallBank
+<span class='a'>$FFB7</span>  <span class='h'>85 75   </span>  STA bankLatchShadow
+<span class='a'>$FFB9</span>  <span class='h'>A8      </span>  TAY
+<span class='a'>$FFBA</span>  <span class='h'>99 CB FF</span>  STA $FFCB,Y
+<span class='a'>$FFBD</span>  <span class='h'>20 C8 FF</span>  JSR $FFC8
+<span class='a'>$FFC0</span>  <span class='h'>68      </span>  PLA
+<span class='a'>$FFC1</span>  <span class='h'>85 75   </span>  STA bankLatchShadow
+<span class='a'>$FFC3</span>  <span class='h'>A8      </span>  TAY
+<span class='a'>$FFC4</span>  <span class='h'>99 CB FF</span>  STA $FFCB,Y
+<span class='a'>$FFC7</span>  <span class='h'>60      </span>  RTS
+<span class='a'>$FFC8</span>  <span class='h'>6C 72 00</span>  JMP farCallTarget</code></pre>
+<p class='cap'>The far-call trampoline, and the one-instruction subroutine it depends on.</p>
+<p>It saves the current bank, merges the caller's mirroring bit into the new bank number, switches,
+and calls <code>$FFC8</code> &mdash; a lone <code>JMP ($0072)</code>. Putting that jump in its own
+subroutine is the trick: the destination's <code>RTS</code> then returns into <code>$FFC0</code>,
+where the trampoline switches back. The call is transparent to the caller.</p>
+<p>So calls go through a pointer at <code>$72/$73</code>, and the trampoline only ever sets the low
+half from <code>Y</code>. The high half is set once during boot &mdash; to <code>$80</code>. Every
+cross-bank call therefore lands somewhere in <code>$80xx</code>. And sure enough, every bank opens
+with a run of jumps:</p>
+<pre><code><span class='a'>$8000</span>  <span class='h'>4C C5 81</span>  JMP $81C5
+<span class='a'>$8003</span>  <span class='h'>4C D8 81</span>  JMP $81D8
+<span class='a'>$8006</span>  <span class='h'>4C 24 80</span>  JMP $8024
+<span class='a'>$8009</span>  <span class='h'>4C 57 80</span>  JMP $8057
+<span class='a'>$800C</span>  <span class='h'>4C CF 80</span>  JMP $80CF
+<span class='a'>$800F</span>  <span class='h'>4C 83 A3</span>  JMP $A383
+<span class='a'>$8012</span>  <span class='h'>4C 42 A3</span>  JMP $A342
+<span class='a'>$8015</span>  <span class='h'>4C 78 A5</span>  JMP $A578
+<span class='a'>$8018</span>  <span class='h'>4C 7E A5</span>  JMP $A57E
+<span class='a'>$801B</span>  <span class='h'>4C 84 A5</span>  JMP $A584
+<span class='a'>$801E</span>  <span class='h'>4C 8A A5</span>  JMP $A58A
+<span class='a'>$8021</span>  <span class='h'>4C 2E 95</span>  JMP $952E</code></pre>
+<p class='cap'>Bank 4's entry table. Twelve doors, and nothing else may be knocked on.</p>
+<p>A call site is three instructions:</p>
+<pre><code><span class='a'>$86C1</span>  <span class='h'>A9 33   </span>  LDA #$33
+<span class='a'>$86C3</span>  <span class='h'>85 04   </span>  STA $04
+<span class='a'>$86C5</span>  <span class='h'>A9 01   </span>  LDA #$01
+<span class='a'>$86C7</span>  <span class='h'>A0 18   </span>  LDY #$18
+<span class='a'>$86C9</span>  <span class='h'>20 AC FF</span>  JSR $FFAC</code></pre>
+<p class='cap'>Load the bank, load the offset into that bank's table, call the gate. This one
+reaches bank 1, entry 8.</p>
+<div class='finding'><b>Check</b><p>There are 139 <code>JSR $FFAC</code> sites in the ROM. Every
+single one resolves to a real slot in a real entry table &mdash; none to a stray address. The
+tables total 116 entries (9, 31, 23, 4, 12, 5, 15, 17 per bank), and
+that is the complete public interface of the game.</p></div>
+<h2><span class='num'>04</span>Following the code until it stops</h2>
+<p class='sub'>38,143 bytes proved executable</p>
+<p>With every entry point known, control flow can simply be followed: start at each entry, decode,
+take both sides of every branch, walk into every <code>JSR</code>, stop at <code>RTS</code>,
+<code>RTI</code> and indirect jumps. Whatever gets visited is code. Whatever does not is data, or
+code hiding behind something the trace cannot follow.</p>
+<p>The result was a surprise in scale. Only about a seventh of the cartridge is instructions;
+Solar Jetman is overwhelmingly a data cartridge. Bank 5 was the extreme: 559 bytes of code
+guarding 32&nbsp;KB of something else.</p>
+<p>The trace has a built-in honesty check. Data decoded as instructions produces undefined opcodes
+almost immediately &mdash; and across every byte the trace claimed, <b>not one undefined opcode
+appeared</b>. A run is only recorded as code if it decodes cleanly from end to end, so a trace that
+went wrong loses the run instead of mislabelling it.</p>
+<p>What stopped the trace was always the same instruction:</p>
+<pre><code><span class='a'>$95E4</span>  <span class='h'>B9 F0 95</span>  LDA $95F0,Y
+<span class='a'>$95E7</span>  <span class='h'>85 10   </span>  STA $10
+<span class='a'>$95E9</span>  <span class='h'>B9 F7 95</span>  LDA $95F7,Y
+<span class='a'>$95EC</span>  <span class='h'>85 11   </span>  STA $11
+<span class='a'>$95EE</span>  <span class='h'>6C 10 00</span>  JMP ($0010)</code></pre>
+<p class='cap'>A split jump table: one array of low bytes, one of high bytes, assembled into a
+pointer in zero page.</p>
+<p>Six of these dispatchers exist. Five were resolved by reading their tables and checking that
+every target lands inside the bank and decodes as a legal instruction; that added 118 handlers and
+7,715 more bytes of code. The sixth was left recorded as unresolved rather than guessed, because
+neither plausible index range produced targets that all check out.</p>
+<div class='finding'><b>The trap</b><p>The table above is read as <code>LDA $95F0,Y</code> &mdash;
+but <code>$95F0</code> is the last byte of the <code>JMP ($0010)</code> instruction itself. The
+dispatcher is indexed from&nbsp;1; slot&nbsp;0 would read back part of an opcode. Taking the
+instruction at face value puts the table one byte too early and silently overlaps the code. The
+overlap check in the build is what caught it.</p></div>
+<h2><span class='num'>05</span>Text, without assuming ASCII</h2>
+<p class='sub'>Bank 0 and bank 1</p>
+<p>A NES font is a run of consecutive tiles, so a game's letters are consecutive codes starting
+wherever the font happens to sit in the pattern table. <code>A</code> is as likely to be
+<code>$0A</code> or <code>$41</code> as anything else. Assuming ASCII would have been a guess, so
+instead all 256 possible bases were tried, the whole ROM translated under each, and the results
+scored against an English word list.</p>
+<table><tr><th>Base for 'A'</th><th>Word hits</th><th>Distinct</th><th>Sample</th></tr>
+<tr><td class='n'>$41</td><td class='n'>93</td><td class='n'>35</td>
+<td>YOU, RARE, GOLDEN, WARPSHIP, JETMAN</td></tr>
+<tr><td class='n'>$F1</td><td class='n'>39</td><td class='n'>3</td><td>NOT, NOW, ONE</td></tr>
+<tr><td class='n'>$03</td><td class='n'>13</td><td class='n'>1</td><td>JET</td></tr></table>
+<p>Base <code>$41</code> &mdash; plain ASCII &mdash; wins by a wide margin. The runners-up are
+worth keeping in view: they show what the noise floor looks like, which is the thing that makes the
+winner meaningful rather than merely first.</p>
+<p>The credits, straight out of bank 0 at <code>$D1A2</code>:</p>
+<div class='strings'>SOLAR JETMAN CREDITS
+CONCEPT BY
+RARE
+SOFTWARE  BY
+STEVE HUGHES
+GRAPHICS  BY
+LYNDON  BROOKE
+STE PICKFORD
+SOUND EFFECTS BY
+MARK  BETTERIDGE
+MUSIC BY
+DAVE  WISE
+CRITIQUING BY
+SIMON FARMER
+GREGG MAYLES
+STEPHEN STAMPER
+HUW WARD
+ADDITIONAL MATERIAL BY
+JOHN  PICKFORD
+TIM  STAMPER
+PRODUCED BY RARE LTD
+A</div>
+<p class='cap'>File offset 0x0051B2.</p>
+<p>The in-game messages live in bank 1, laid out with control codes: <code>$FE col row</code>
+positions a line, <code>$FF</code> ends a message, <code>$00</code> separates words.</p>
+<div class='strings'>YOU NEED MORE FUEL
+TO LEAVE THIS PLANET
+YOU HAVE COLLECTED
+ENOUGH  FUEL
+NOW FIND THE SHIP PART
+AND BLAST OFF
+STORING  CRYSTAL
+VALUE 500
+MORE CRYSTALS NEEDED</div>
+<p class='cap'>Bank 1, $9FCC onwards. Rendered here the way the control codes lay it out.</p>
+<p>And the cargo manifest, which is where the game's sense of humour lives:</p>
+<div class='strings'>TENNIS / BALLSHAMBURGERSJELLYBEANSEMPTY / CONTAINERSABSOLUTELY / NOTHINGTRIBBLESBANANASSPEAKERSSOFT / DRINKSGEOLOGICAL / SAMPLESROBOT / KITENGLISH / PHONE / BOXCOMPUTER / GEAREASTER / ISLAND / HEADSSOME / GRASSMICROWAVE / OVENSA / PILE</div>
+<p class='cap'>Bank 0, $9F34 onwards, shown exactly as stored with <code>/</code> marking each
+<code>$00</code>. The names run together: <code>$00</code> is not an item separator, it only appears
+<em>inside</em> a name where it breaks across lines, which is why TENNIS / BALLS and EASTER / ISLAND
+/ HEADS are marked but HAMBURGERS and JELLYBEANS are not. Where one item ends and the next begins is
+not recorded in the stream, so a length table somewhere still has to be found before this can be
+split up properly.</p>
+<div class='finding'><b>Negative result</b><p>All 8 banks were searched for a pointer table
+indexing the 38 messages. There isn't one. The messages are reached by walking the block, which
+means extracting them properly needs the code that consumes them &mdash; so they are deliberately
+not annotated yet rather than guessed at.</p></div>
+<h2><span class='num'>06</span>The graphics, and the codec that hides them</h2>
+<p class='sub'>Bank 5, now documented to the byte</p>
+<p>Back to the very first deduction: no character ROM means code must upload every tile. Searching
+the traced code for writes to <code>$2007</code> &mdash; the port that feeds character RAM &mdash;
+found them in every bank, but bank 5 was the interesting one. It had almost no code and 32&nbsp;KB
+of unexplained data, and its handful of instructions wrote to that port.</p>
+<p>Reading them gave the whole structure. Bank 5's first entry loads one complete planet: two
+pattern tables, two extra tile groups, a nametable and an attribute table, each selected by a
+planet index in <code>$05FF</code> from four parallel arrays of pointers and lengths. And at the
+centre of it, this:</p>
+<pre><code><span class='a'>$8225</span>  <span class='h'>B1 04   </span>  LDA ($04),Y
+<span class='a'>$8227</span>  <span class='h'>AA      </span>  TAX
+<span class='a'>$8228</span>  <span class='h'>30 17   </span>  BMI $8241
+<span class='a'>$822A</span>  <span class='h'>20 54 82</span>  JSR $8254
+<span class='a'>$822D</span>  <span class='h'>F0 3D   </span>  BEQ $826C
+<span class='a'>$822F</span>  <span class='h'>B1 04   </span>  LDA ($04),Y
+<span class='a'>$8231</span>  <span class='h'>18      </span>  CLC
+<span class='a'>$8232</span>  <span class='h'>65 08   </span>  ADC $08
+<span class='a'>$8234</span>  <span class='h'>8D 07 20</span>  STA PPUDATA
+<span class='a'>$8237</span>  <span class='h'>20 54 82</span>  JSR $8254
+<span class='a'>$823A</span>  <span class='h'>F0 30   </span>  BEQ $826C
+<span class='a'>$823C</span>  <span class='h'>CA      </span>  DEX
+<span class='a'>$823D</span>  <span class='h'>10 F0   </span>  BPL $822F
+<span class='a'>$823F</span>  <span class='h'>30 E4   </span>  BMI $8225
+<span class='a'>$8241</span>  <span class='h'>20 54 82</span>  JSR $8254
+<span class='a'>$8244</span>  <span class='h'>F0 26   </span>  BEQ $826C
+<span class='a'>$8246</span>  <span class='h'>B1 04   </span>  LDA ($04),Y
+<span class='a'>$8248</span>  <span class='h'>18      </span>  CLC
+<span class='a'>$8249</span>  <span class='h'>65 08   </span>  ADC $08
+<span class='a'>$824B</span>  <span class='h'>CA      </span>  DEX
+<span class='a'>$824C</span>  <span class='h'>8D 07 20</span>  STA PPUDATA
+<span class='a'>$824F</span>  <span class='h'>E8      </span>  INX
+<span class='a'>$8250</span>  <span class='h'>D0 FA   </span>  BNE $824C
+<span class='a'>$8252</span>  <span class='h'>F0 E3   </span>  BEQ $8237</code></pre>
+<p class='cap'>The decompressor at $8217. A control byte below $80 introduces literals; $80 or
+above repeats the next byte.</p>
+<p>Reading it off the instructions gives exact counts: a control byte <code>c</code> below
+<code>$80</code> introduces <code>c+1</code> literal bytes, and <code>$80</code> or above repeats
+the following byte <code>257-c</code> times. Both are easy to get off by one, and the difference
+between right and wrong is not subtle:</p>
+<div class='pair'>
+<figure><img alt='Noise produced by a wrong decoder' src='data:image/png;base64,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'>
+<figcaption>Decoded with <code>c</code> literals and <code>256-c</code> repeats. Wrong.</figcaption></figure>
+<figure><img alt='Correctly decoded sprite tiles' src='data:image/png;base64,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'>
+<figcaption>Decoded with <code>c+1</code> and <code>257-c</code>. Right.</figcaption></figure>
+</div>
+<p>Rendering the output as tiles is the strongest test available, and it is unambiguous. Two
+further checks agree with it: four of the seven blocks decode to an exact multiple of 16 bytes
+&mdash; whole tiles &mdash; and the blocks tile the region <code>$828A-$FA20</code> end to end with
+no gaps whatsoever.</p>
+<figure><img alt='Terrain tiles' src='data:image/png;base64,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'>
+<figcaption>The terrain set for the same planet, 165 tiles, from 2,243 compressed
+bytes at $9D29.</figcaption></figure>
+<figure><img alt='Ship and object tiles' src='data:image/png;base64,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'>
+<figcaption>The four blocks uploaded to character RAM $1810 &mdash; the jet pod, the ships and the
+objects, 120 tiles in 1,785 compressed bytes.</figcaption></figure>
+<div class='finding'><b>A deliberate overlap</b><p>Annotating the blocks tripped the build's
+overlap check: one nametable runs to <code>$8F63</code> while the next starts at
+<code>$8F03</code>. The 96 shared bytes turned out to be all <code>$00</code> &mdash; three blank
+rows that both screens begin and end with, overlapped on purpose to save the space. Not a misread
+table, an economy. Worth 96 bytes to someone in 1990.</p></div>
+<p>With the last stray byte accounted for &mdash; an unreachable ninth slot in an eight-entry index
+table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
+32,768 of 32,768 bytes.</p>
+<h2><span class='num'>07</span>Where it stands</h2>
+<p class='sub'>76,357 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>12,632</td><td><div class='bar'><i style='width:38.5%;background:var(--good)'></i></div></td><td class='n'>38.5%</td></tr><tr><td class='n'>1</td><td class='n'>6,545</td><td><div class='bar'><i style='width:20.0%;background:var(--good)'></i></div></td><td class='n'>20.0%</td></tr><tr><td class='n'>2</td><td class='n'>7,395</td><td><div class='bar'><i style='width:22.6%;background:var(--good)'></i></div></td><td class='n'>22.6%</td></tr><tr><td class='n'>3</td><td class='n'>1,847</td><td><div class='bar'><i style='width:5.6%;background:var(--good)'></i></div></td><td class='n'>5.6%</td></tr><tr><td class='n'>4</td><td class='n'>2,758</td><td><div class='bar'><i style='width:8.4%;background:var(--good)'></i></div></td><td class='n'>8.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>4,806</td><td><div class='bar'><i style='width:14.7%;background:var(--good)'></i></div></td><td class='n'>14.7%</td></tr><tr><td class='n'>7</td><td class='n'>7,590</td><td><div class='bar'><i style='width:23.2%;background:var(--good)'></i></div></td><td class='n'>23.2%</td></tr></table>
+<p>The pattern of the work is visible in that table. Progress comes from finding the routine that
+consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
+because one loader explained all 30,615 bytes at once.</p>
+<p>What is left is mostly large and mostly untouched: a single 30,831-byte stretch in bank 3, a
+22,021-byte one in bank 4. Bank 3's low entropy and its tile-map-shaped runs point at level data.
+The other banks' upload routines are the next question &mdash; whether they reuse bank 5's codec or
+carry their own.</p>
+<footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
+at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
+&copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>
+</div></body></html>

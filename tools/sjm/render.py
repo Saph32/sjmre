@@ -81,7 +81,8 @@ def render(rm: RomMap) -> str:
         f"<title>{_h(meta['title'])} - ROM map</title><style>{CSS}</style></head><body><div class='wrap'>",
         f"<h1>{_h(meta['title'])}</h1>",
         "<p class='sub'>A byte-by-byte map of the NES ROM. "
-        f"<b>{pct:.2f}%</b> of {_size(total)} documented so far.</p>",
+        f"<b>{pct:.2f}%</b> of {_size(total)} documented so far. "
+        "For how it was worked out, read <a href='journey.html'>the journey</a>.</p>",
         _identity(meta, rm),
         _coverage(rm),
         _bank_map(rm),
