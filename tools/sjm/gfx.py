@@ -16,6 +16,8 @@ before entering, so the bias is only interesting if a caller turns up that does 
 
 from __future__ import annotations
 
+import base64
+import io
 import struct
 import zlib
 
@@ -73,8 +75,8 @@ def tiles_to_pixels(chr_data: bytes, columns: int = 16) -> tuple[int, int, list[
 PALETTE = [(0x1A, 0x1A, 0x2E), (0x55, 0x6C, 0x9E), (0xA8, 0xC0, 0xE0), (0xFF, 0xFF, 0xFF)]
 
 
-def write_png(path, chr_data: bytes, columns: int = 16, scale: int = 2) -> tuple[int, int]:
-    """Write a tile sheet as a PNG, with no third-party dependencies."""
+def png_bytes(chr_data: bytes, columns: int = 16, scale: int = 2) -> bytes:
+    """Encode a tile sheet as a PNG, with no third-party dependencies."""
     width, height, pixels = tiles_to_pixels(chr_data, columns)
 
     raw = bytearray()
@@ -89,8 +91,19 @@ def write_png(path, chr_data: bytes, columns: int = 16, scale: int = 2) -> tuple
                 + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
 
     header = struct.pack(">IIBBBBB", width * scale, height * scale, 8, 2, 0, 0, 0)
-    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
-           + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+
+
+def write_png(path, chr_data: bytes, columns: int = 16, scale: int = 2) -> tuple[int, int]:
+    """Write a tile sheet to disk. Returns the unscaled pixel dimensions."""
+    width, height, _ = tiles_to_pixels(chr_data, columns)
     with open(path, "wb") as fh:
-        fh.write(png)
+        fh.write(png_bytes(chr_data, columns, scale))
     return width, height
+
+
+def png_data_uri(chr_data: bytes, columns: int = 16, scale: int = 2) -> str:
+    """A tile sheet as a data: URI, so pages stay self-contained."""
+    return "data:image/png;base64," + base64.b64encode(
+        png_bytes(chr_data, columns, scale)).decode()

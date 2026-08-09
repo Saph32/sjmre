@@ -11,9 +11,7 @@ it describes.
 
 from __future__ import annotations
 
-import base64
 import html
-import io
 import sys
 from pathlib import Path
 
@@ -21,8 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sjm.disasm import Bank
-from sjm.gfx import decompress, write_png
+from sjm.gfx import decompress, png_data_uri
 from sjm.model import load
+from sjm.site import NAV
+from sjm.text import decode as decode_text
 
 SYMBOLS = {
     0x5D: "frameCounter", 0x72: "farCallTarget", 0x74: "farCallBank",
@@ -42,7 +42,7 @@ CSS = """
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
      font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:780px;margin:0 auto;padding:4rem 1.25rem 8rem}
+.wrap{max-width:780px;margin:0 auto;padding:2.5rem 1.25rem 8rem}
 h1{font-size:2.4rem;line-height:1.15;margin:0 0 .5rem;letter-spacing:-.03em}
 .lede{font-size:1.15rem;color:var(--dim);margin:0 0 2.5rem}
 h2{font-size:1.5rem;margin:4rem 0 .25rem;letter-spacing:-.02em}
@@ -87,6 +87,13 @@ td.n{font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
 .stats b{display:block;font-size:1.7rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .stats span{color:var(--dim);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
 a{color:var(--accent)}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .inner{max-width:780px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;flex-wrap:wrap}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;font-size:.9rem;
+      border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+.wrap{padding-top:2.5rem}
 footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
        color:var(--dim);font-size:.85rem}
 """
@@ -109,37 +116,7 @@ def listing(bank: Bank, start: int, end: int, symbols=None) -> str:
 
 
 def png_uri(chr_data: bytes, columns: int = 16, scale: int = 2) -> str:
-    buf = io.BytesIO()
-    tmp = ROOT / ".journey-tmp.png"
-    write_png(tmp, chr_data, columns=columns, scale=scale)
-    data = tmp.read_bytes()
-    tmp.unlink()
-    return "data:image/png;base64," + base64.b64encode(data).decode()
-
-
-def decode_text(prg: bytes, file_offset: int, limit: int) -> str:
-    """Render a block of game text the way its control codes lay it out.
-
-    $FE positions the next line and is followed by a column and row; $FB, $FC and $FF all
-    end a line; $00 separates words. Takes a file offset, so it has to step over the
-    16-byte iNES header to reach the same byte in PRG.
-    """
-    out, i = [], file_offset - 16
-    end = i + limit
-    while i < end:
-        b = prg[i]
-        if b in (0xFB, 0xFC, 0xFF):
-            out.append("\n")
-        elif b == 0xFE:
-            out.append("\n")
-            i += 2
-        elif b == 0x00:
-            out.append(" ")
-        elif 0x20 <= b < 0x7F:
-            out.append(chr(b))
-        i += 1
-    lines = [ln.strip() for ln in "".join(out).split("\n")]
-    return "\n".join(ln for ln in lines if ln)
+    return png_data_uri(chr_data, columns, scale)
 
 
 def main() -> int:
@@ -183,12 +160,17 @@ def main() -> int:
     ships = b"".join(trim(block(s, n)) for s, n in
                      [(0xF328, 492), (0xF514, 404), (0xF6A8, 487), (0xF88F, 402)])
 
+    nav = "".join(
+        f"<a href='{href}' class='{'on' if href == 'journey.html' else ''}'>{h(label)}</a>"
+        for href, label in NAV)
+
     P = []
     A = P.append
 
     A(f"""<!doctype html><html lang='en'><head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>Taking apart Solar Jetman</title><style>{CSS}</style></head><body><div class='wrap'>
+<title>Taking apart Solar Jetman</title><style>{CSS}</style></head><body>
+<nav><div class='inner'>{nav}</div></nav><div class='wrap'>
 <h1>Taking apart Solar Jetman</h1>
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
@@ -324,8 +306,8 @@ instruction at face value puts the table one byte too early and silently overlap
 overlap check in the build is what caught it.</p></div>""")
 
     # --- 5. text ---------------------------------------------------------------------
-    credits = decode_text(prg, 0x0051B2, 0x128)
-    messages = decode_text(prg, 0x009FCC, 0x00B0)
+    credits = decode_text(rom, 0x0051B2, 0x128)
+    messages = decode_text(rom, 0x009FCC, 0x00B0)
     # The cargo names are one run-together character stream. $00 appears only inside a
     # name, at the points where it breaks across lines - it is not an item separator, and
     # the item boundaries are not in the stream at all. Shown as stored, with $00 marked.

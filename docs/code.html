@@ -1,0 +1,112 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Code - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note b{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class='on'>Code</a><a href='text.html' class=''>Text</a><a href='graphics.html' class=''>Graphics</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+<h1>Code</h1>
+<p class='lede'>38,143 bytes proved executable by following control flow from every documented
+entry point.</p>
+<div class='stats'>
+  <div><b>14.6%</b><span>of PRG is code</span></div>
+  <div><b>195</b><span>contiguous runs</span></div>
+  <div><b>116</b><span>cross-bank entry points</span></div>
+  <div><b>0</b><span>illegal opcodes</span></div>
+</div>
+<h2>How it was established</h2>
+<p>Every bank opens with a jump table at <code>$8000</code>, and those entries plus the shared tail
+routines and the bank's own IRQ handler are the complete set of places the CPU can start executing.
+From each, the tracer decodes forward, takes both sides of every branch, walks into every
+<code>JSR</code>, and stops at <code>RTS</code>, <code>RTI</code> and indirect jumps.</p>
+<div class='note'><b>The honesty check</b>
+<p>Data decoded as instructions produces undefined opcodes almost immediately. Across every byte the
+trace claimed, not one appeared. A run is only recorded as code if it decodes cleanly from end to
+end, so a trace that went wrong loses the run rather than mislabelling it &mdash; and no run is
+currently dropped.</p></div>
+<h2>By bank</h2>
+<table><tr><th>Bank</th><th>Code</th><th></th><th></th><th>Runs</th><th>Entry points</th></tr>
+<tr><td class='n'><a href='bank0.html'>bank 0</a></td><td class='n'>10,612</td><td><div class='bar'><i style='width:32.4%;background:#3b82f6'></i></div></td><td class='n'>32.4%</td><td class='n'>67</td><td class='n'>10</td></tr><tr><td class='n'><a href='bank1.html'>bank 1</a></td><td class='n'>6,331</td><td><div class='bar'><i style='width:19.3%;background:#3b82f6'></i></div></td><td class='n'>19.3%</td><td class='n'>22</td><td class='n'>31</td></tr><tr><td class='n'><a href='bank2.html'>bank 2</a></td><td class='n'>6,069</td><td><div class='bar'><i style='width:18.5%;background:#3b82f6'></i></div></td><td class='n'>18.5%</td><td class='n'>20</td><td class='n'>23</td></tr><tr><td class='n'><a href='bank3.html'>bank 3</a></td><td class='n'>1,778</td><td><div class='bar'><i style='width:5.4%;background:#3b82f6'></i></div></td><td class='n'>5.4%</td><td class='n'>8</td><td class='n'>4</td></tr><tr><td class='n'><a href='bank4.html'>bank 4</a></td><td class='n'>2,325</td><td><div class='bar'><i style='width:7.1%;background:#3b82f6'></i></div></td><td class='n'>7.1%</td><td class='n'>13</td><td class='n'>12</td></tr><tr><td class='n'><a href='bank5.html'>bank 5</a></td><td class='n'>555</td><td><div class='bar'><i style='width:1.7%;background:#3b82f6'></i></div></td><td class='n'>1.7%</td><td class='n'>10</td><td class='n'>5</td></tr><tr><td class='n'><a href='bank6.html'>bank 6</a></td><td class='n'>3,073</td><td><div class='bar'><i style='width:9.4%;background:#3b82f6'></i></div></td><td class='n'>9.4%</td><td class='n'>16</td><td class='n'>15</td></tr><tr><td class='n'><a href='bank7.html'>bank 7</a></td><td class='n'>7,400</td><td><div class='bar'><i style='width:22.6%;background:#3b82f6'></i></div></td><td class='n'>22.6%</td><td class='n'>39</td><td class='n'>17</td></tr></table>
+<h2>Jump tables</h2>
+<p>The trace stops at <code>JMP ($0010)</code>. The game dispatches through split pointer tables
+&mdash; one array of low bytes, then one of high bytes &mdash; which no static trace can follow.
+Five were resolved by hand and fed back in; every target is checked to land inside the bank and
+decode as a legal instruction. One is recorded as unresolved rather than guessed.</p>
+<table><tr><th>Address</th><th>Bank</th><th>Entries</th><th></th></tr><tr><td class='n'><a href='bank0.html#bank0.dispatch_95F0'>$95F1</a></td><td class='n'>bank 0</td><td class='n'>12</td><td>Six handlers selected by the mode byte at $3F/$40, entered from $95EE. The table is indexed from 1, not 0: the code reads LDA $95F0,Y but $95F0 is the&hellip;</td></tr><tr><td class='n'><a href='bank0.html#bank0.dispatch_A81A'>$A81A</a></td><td class='n'>bank 0</td><td class='n'>84</td><td>The 42-way object behaviour dispatch, indexed by the object type in $3B and entered from $A817. The largest jump table in the ROM. Low bytes occupy th&hellip;</td></tr><tr><td class='n'><a href='bank1.html#bank1.dispatch_89BC'>$89BC</a></td><td class='n'>bank 1</td><td class='n'>14</td><td>Seven handlers selected by the low nibble of a status byte, entered from $88EF. Low bytes occupy the first half of the region, high bytes the second. &hellip;</td></tr><tr><td class='n'><a href='bank4.html#bank4.dispatch_A663'>$A663</a></td><td class='n'>bank 4</td><td class='n'>23</td><td>Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits&hellip;</td></tr><tr><td class='n'><a href='bank7.html#bank7.dispatch_AA4D'>$AA4D</a></td><td class='n'>bank 7</td><td class='n'>80</td><td>Forty handlers entered from $BD7E via the $BD6A path, taken when the selector is positive and non-zero. Low bytes occupy the first half of the region,&hellip;</td></tr></table>
+<h2>Largest runs</h2>
+<table><tr><th>Address</th><th>Bank</th><th>Bytes</th></tr><tr><td class='n'><a href='bank2.html#bank2.code_86E9'>$86E9</a></td><td class='n'>bank 2</td><td class='n'>2,293</td></tr><tr><td class='n'><a href='bank3.html#bank3.code_800C'>$800C</a></td><td class='n'>bank 3</td><td class='n'>1,416</td></tr><tr><td class='n'><a href='bank1.html#bank1.code_8B11'>$8B11</a></td><td class='n'>bank 1</td><td class='n'>1,294</td></tr><tr><td class='n'><a href='bank1.html#bank1.code_8220'>$8220</a></td><td class='n'>bank 1</td><td class='n'>1,125</td></tr><tr><td class='n'><a href='bank0.html#bank0.code_801C'>$801C</a></td><td class='n'>bank 0</td><td class='n'>1,060</td></tr><tr><td class='n'><a href='bank7.html#bank7.code_8453'>$8453</a></td><td class='n'>bank 7</td><td class='n'>1,027</td></tr><tr><td class='n'><a href='bank0.html#bank0.code_E229'>$E229</a></td><td class='n'>bank 0</td><td class='n'>960</td></tr><tr><td class='n'><a href='bank0.html#bank0.code_9A26'>$9A26</a></td><td class='n'>bank 0</td><td class='n'>916</td></tr><tr><td class='n'><a href='bank1.html#bank1.code_98F1'>$98F1</a></td><td class='n'>bank 1</td><td class='n'>897</td></tr><tr><td class='n'><a href='bank1.html#bank1.code_90B1'>$90B1</a></td><td class='n'>bank 1</td><td class='n'>858</td></tr><tr><td class='n'><a href='bank4.html#bank4.code_A342'>$A342</a></td><td class='n'>bank 4</td><td class='n'>801</td></tr><tr><td class='n'><a href='bank6.html#bank6.code_AB62'>$AB62</a></td><td class='n'>bank 6</td><td class='n'>756</td></tr></table><footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

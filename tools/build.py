@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sjm.model import AnnotationError, load
-from sjm.render import render, render_json
+from sjm.site import build_site
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -37,11 +37,9 @@ def main() -> int:
             print(f"  0x{gap['offset']:06X}-0x{gap['end'] - 1:06X}  {gap['size']:>7,} B  {where}")
 
     if not args.check:
-        out = ROOT / "docs"
-        out.mkdir(exist_ok=True)
-        (out / "rom.json").write_text(render_json(rm), encoding="utf-8")
-        (out / "index.html").write_text(render(rm), encoding="utf-8")
-        print(f"wrote {out / 'rom.json'}\nwrote {out / 'index.html'}")
+        written = build_site(rm, ROOT, ROOT / "docs")
+        print(f"wrote docs/: {', '.join(written)}")
+        print("note: docs/journey.html is built separately by tools/build-journey.py")
 
     return 0
 

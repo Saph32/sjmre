@@ -9,10 +9,15 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Output | Path | Audience |
 | --- | --- | --- |
 | Machine-readable ROM map | `docs/rom.json` | tools, disassemblers, other projects |
-| Human-readable ROM map | `docs/index.html` | people who want the reference |
-| Narrative write-up | `docs/journey.html` | people who want the story |
+| Overview and progress | `docs/index.html` | the way in |
+| Narrative write-up | `docs/journey.html` | how it was worked out |
+| Per-bank detail | `docs/bank0.html` … `bank7.html` | every documented byte of one bank |
+| Code | `docs/code.html` | what is executable, and how that was established |
+| Text | `docs/text.html` | the strings and their encoding |
+| Graphics | `docs/graphics.html` | the codec, and every tile block drawn |
 
-Both are **generated** from the hand-authored annotations in `annotations/`. Never edit the files in `docs/` by hand.
+All of them are **generated** from the hand-authored annotations in `annotations/`. Never edit the files
+in `docs/` by hand.
 
 ## The ROM
 
@@ -60,14 +65,18 @@ annotations/
                       (except 06- and 07-, written by tools/trace-code.py)
   symbols.json        RAM locations whose purpose is established
   dispatch.json       jump tables resolved by hand, fed back into the trace
+  graphics.json       graphics loaders and the tables that drive them
+  text.json           text blocks located but not yet annotated as regions
 tools/
   build.py            validates annotations against the ROM, emits docs/
+  sjm/site.py         the documentation site
+  sjm/text.py         the text encoding and its control codes
+  sjm/gfx.py          the RLE codec and NES tile rendering
   inventory.py        traces control flow; code/data split per bank
   trace-code.py       regenerates the traced-code annotations
   find-text.py        shift-agnostic text search
   sjm/model.py        load + validate + derive
   sjm/disasm.py       6502 disassembler and recursive-descent code tracer
-  sjm/render.py       HTML output
 docs/                 GENERATED output (rom.json + index.html)
 ```
 
@@ -232,9 +241,19 @@ stores plain ASCII**. Control codes established from the message block:
 | Code | Meaning |
 | --- | --- |
 | `$FE col row` | start a line at that screen position |
-| `$FF` | end of message |
-| `$00` | word separator inside a message |
-| `$FB`, `$FC` | seen terminating value and heading lines; purpose not yet established |
+| `$FB` `$FC` `$FF` | end a line |
+| `$00` | a word gap in a message; inside a name, the point where it breaks across lines |
+
+Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere — read off strings
+whose wording is not in doubt (`: 1990 RARE LTD]` is the copyright line, `TRADEWEST^INC]` is
+"TRADEWEST, INC."):
+
+| Stored | Shows as |
+| --- | --- |
+| `:` | © |
+| `]` | . |
+| `^` | , |
+| `;` and `\` | - |
 
 The main message table is bank 1 `$9CDA-$A4FC` — 38 `$FF`-terminated messages. There is no pointer table
 into it anywhere in the ROM, so messages must be reached by walking. Other text: the credits at bank 0

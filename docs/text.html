@@ -1,0 +1,258 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Text - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note b{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class='on'>Text</a><a href='graphics.html' class=''>Graphics</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+<h1>Text</h1>
+<p class='lede'>The game stores plain ASCII &mdash; which was established rather than assumed.</p>
+<h2>Finding the encoding</h2>
+<p>A NES font is a run of consecutive tiles, so a game's letters are consecutive codes starting
+wherever the font sits in the pattern table. <code>A</code> is as likely to be <code>$0A</code> as
+<code>$41</code>. So all 256 possible bases were tried, the whole ROM translated under each, and the
+results scored against an English word list.</p>
+<table><tr><th>Base for 'A'</th><th>Word hits</th><th>Distinct</th><th>Sample</th></tr>
+<tr><td class='n'>$41</td><td class='n'>93</td><td class='n'>35</td>
+<td>YOU, RARE, GOLDEN, WARPSHIP, JETMAN</td></tr>
+<tr><td class='n'>$F1</td><td class='n'>39</td><td class='n'>3</td><td>NOT, NOW, ONE</td></tr>
+<tr><td class='n'>$03</td><td class='n'>13</td><td class='n'>1</td><td>JET</td></tr>
+<tr><td class='n'>$EE</td><td class='n'>6</td><td class='n'>2</td><td>TWO, FOR</td></tr></table>
+<p>Base <code>$41</code> wins by a wide margin. The runners-up matter too: they show what the noise
+floor looks like, which is what makes the winner meaningful rather than merely first.</p>
+<h2>Control codes</h2>
+<table><tr><th>Code</th><th>Meaning</th></tr>
+<tr><td class='n'>$FE col row</td><td>start a line at that screen position</td></tr>
+<tr><td class='n'>$FB $FC $FF</td><td>end a line</td></tr>
+<tr><td class='n'>$00</td><td>a word gap in a message; inside a name, the point where it breaks
+across lines</td></tr></table>
+<h3>Remapped punctuation</h3>
+<p>Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere. Each of
+these is read off a string whose real wording is not in doubt &mdash; <code>: 1990 RARE LTD]</code>
+is the copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC. The text below is shown with
+these applied.</p>
+<table><tr><th>Stored</th><th>Shows as</th><th></th></tr><tr><td class='n'>:</td><td class='n'>©</td><td>copyright sign</td></tr><tr><td class='n'>]</td><td class='n'>.</td><td>full stop</td></tr><tr><td class='n'>^</td><td class='n'>,</td><td>comma</td></tr><tr><td class='n'>;</td><td class='n'>-</td><td>dash</td></tr><tr><td class='n'>\</td><td class='n'>-</td><td>dash, a second code for it</td></tr></table>
+<h2>The blocks</h2>
+<div class='note'><b>Not yet annotated</b>
+<p>None of these is recorded as a region yet. Several abut traced code at one end, which pins that
+edge exactly, but the other edge is still provisional and no pointer table indexes the messages
+&mdash; so the code that walks them has to be traced first. They are catalogued rather than
+claimed.</p></div>
+<h3>Star system names</h3><p class='meta mono'>bank 0 &middot; <b>$97EA</b> &middot; file 0x0017FA &middot; 37 bytes</p><p>SYSTEM followed by the system names, stored as fixed-width runs. The block ends exactly where traced code resumes at $980F, so that edge is certain.</p><div class='strings'>SYSTEM ZANDORFROBOFMUGRIMSHOBASXEXORM</div><h3>Cargo names</h3><p class='meta mono'>bank 0 &middot; <b>$9F34</b> &middot; file 0x001F44 &middot; 207 bytes</p><p>The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. A length table has still to be found before these can be split up properly.</p><div class='strings'>TENNIS / BALLSHAMBURGERSJELLYBEANSEMPTY / CONTAINERSABSOLUTELY / NOTHINGTRIBBLESBANANASSPEAKERSSOFT / DRINKSGEOLOGICAL / SAMPLESROBOT / KITENGLISH / PHONE / BOXCOMPUTER / GEAREASTER / ISLAND / HEADSSOME / GRASSMICROWAVE / OVENSA / PILE</div><h3>Credits</h3><p class='meta mono'>bank 0 &middot; <b>$D1A2</b> &middot; file 0x0051B2 &middot; 296 bytes</p><p>The credits roll, laid out with $FE position codes and $FC / $FF line breaks.</p><div class='strings'>SOLAR JETMAN CREDITS
+CONCEPT BY
+RARE
+SOFTWARE  BY
+STEVE HUGHES
+GRAPHICS  BY
+LYNDON  BROOKE
+STE PICKFORD
+SOUND EFFECTS BY
+MARK  BETTERIDGE
+MUSIC BY
+DAVE  WISE
+CRITIQUING BY
+SIMON FARMER
+GREGG MAYLES
+STEPHEN STAMPER
+HUW WARD
+ADDITIONAL MATERIAL BY
+JOHN  PICKFORD
+TIM  STAMPER
+PRODUCED BY RARE LTD
+A</div><h3>Title screen menu</h3><p class='meta mono'>bank 0 &middot; <b>$F821</b> &middot; file 0x007831 &middot; 44 bytes</p><p>START GAME, CONTINUE, and the copyright line.</p><div class='strings'>START GAMECONTINUE© COPYRIGHT 1990 RARE LTD.</div><h3>Equipment and upgrade names</h3><p class='meta mono'>bank 1 &middot; <b>$959A</b> &middot; file 0x0095AA &middot; 270 bytes</p><p>The shop inventory. The block starts exactly where traced code stops at $959A, so that edge is certain. Same run-together storage as the cargo names.</p><div class='strings'>HOMING / MISSILESANTI / GRAVITYSMART / BOMBSTIME / BOMBSSTAR / BULLETSMULTI / WARHEAD / MISSILESTITANIUM / BULLET / PACKMILITARY / BULLET / SYSTEMSUPER / SHIELDSMOMENTUM / KILLEREFFICIENT / ENGINESDOUBLE / STRENGTH / THRUSTERSMAPPING / DEVICESUPER / MAPPING / DEVICENIPPON / SPORTS / JETPODITALIAN / RACING / JETPOD</div><h3>In-game message table</h3><p class='meta mono'>bank 1 &middot; <b>$9CDA</b> &middot; file 0x009CEA &middot; 2,082 bytes</p><p>The main message table: 38 messages, each ended by $FF, each line positioned by $FE col row. The block ends exactly at $A4FB where traced code resumes, so that edge is certain. No pointer table anywhere in the ROM indexes these, so they must be reached by walking - which is why they are not annotated as regions yet.</p><div class='strings'>IN YOUR
+ACCOUNT
+YOU OWN
+OF THEM
+FIRE A
+TO SELECT
+FIRE B
+TO EXIT
+ENTER PASSWORD
+OR PRESS START TO PLAY
+TRADEWEST,INC.PRESENTS
+SOLAR JETMAN-
+HUNT FOR THE GOLDEN WARPSHIP
+© 1990 RARE LTD.
+LICENSED TO TRADEWEST,INC.
+BY RARE COIN-IT,INC.
+LICENSED BY
+NINTENDO OF AMERICA INC.
+YOUR LAST PASSWORD WAS
+YOUR PROBES ARE NOW
+EQUIPPED WITH SHIELDS
+-PRESS DOWN TO ACTIVATE
+YOU HAVE EQUIPPED YOUR
+PROBES WITH BOOSTERS
+-SELECT AND B TO THRUST
+YOU HAVE EQUIPPED YOUR
+PROBES WITH NAVIGATORS
+YOU NEED MORE FUEL
+TO LEAVE THIS PLANET
+YOU HAVE COLLECTED
+ENOUGH  FUEL
+NOW FIND THE SHIP PART
+AND BLAST OFF
+STORING  CRYSTAL
+VALUE 500
+MORE CRYSTALS NEEDED FOR
+A BONUS LIFE
+CONGRATULATIONS JETMAN
+YOU HAVE COMPLETED
+YOUR MISSION
+TIME TO PUT YOUR
+FEET UP  AND RELAX
+IN THE COMFORT OF YOUR
+LUXURY GOLDEN WARPSHIP
+ANALYSIS
+VALUE
+CARBON
+OXYGEN
+ZINC
+LEAD
+SILICON
+TARROGON
+OXYGEN
+HYDROGEN
+IRON
+PINEAPPLE
+WOOD
+MOUSE
+CALIFORNIUM
+GOLD
+NICKLE
+ALUMINIUM
+LITHIUM
+KRYPTON
+XENON
+ZIPPON
+FLUON
+UNOBTANIUM
+LINOLIUM
+LONGONE
+WATER
+SUGAR
+COLOURING
+STONE
+PAPER
+SCISSORS
+PRAWNS
+COCKLES
+MUSSLES
+CHEESE
+STODGE
+FRENCH FRIES
+RUBBER
+MOXXY
+VOOFORS
+DETERMINON
+PHENOMENON
+EXISTENON
+HEALTHY
+BONES
+TEETH
+NEW
+BIOLOGICAL
+OMO
+PLASTIC
+GLASS
+PEBBLES
+FANCY ALIEN ITEMS
+VERY RARE
+VALUE  1000
+RADIOACTIVES
+URANIUM 235
+PLEBIUM 232
+QUORUM  220
+VALUE 750
+YOU HAVE FOUND A PIECE
+OF THE GOLDEN WARPSHIP
+THE GOLDEN WARPSHIP
+IS NOW COMPLETE
+DESTINY SUMMONS
+!&quot;#$
+%&amp;&#x27;()*+,-./0
+123456789©-&lt;=&gt;
+YOU HAVE ENOUGH CRYSTALS
+YOU GAIN
+A BONUS LIFE
+AND 2000 CREDITS
+APPROACHING PLANET
+GRAVITY
+DIAMETER
+PASSWORD
+PRESS START TO LAND</div><footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

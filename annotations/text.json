@@ -1,0 +1,23 @@
+{
+  "comment": "Text blocks located in the ROM, addressed by bank and CPU address so no file offset has to be maintained by hand. These are NOT annotated as regions yet: the code that walks them has not been traced, so while several blocks abut traced code at one end - which pins that edge exactly - the other edge is still provisional.",
+  "blocks": [
+    { "id": "bank0.systems", "name": "Star system names", "bank": 0, "cpu_addr": 38890,
+      "length": 37, "raw_gaps": false,
+      "description": "SYSTEM followed by the system names, stored as fixed-width runs. The block ends exactly where traced code resumes at $980F, so that edge is certain." },
+    { "id": "bank0.cargo", "name": "Cargo names", "bank": 0, "cpu_addr": 40756, "length": 207,
+      "raw_gaps": true,
+      "description": "The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. A length table has still to be found before these can be split up properly." },
+    { "id": "bank0.credits", "name": "Credits", "bank": 0, "cpu_addr": 53666, "length": 296,
+      "raw_gaps": false,
+      "description": "The credits roll, laid out with $FE position codes and $FC / $FF line breaks." },
+    { "id": "bank0.title", "name": "Title screen menu", "bank": 0, "cpu_addr": 63521, "length": 44,
+      "raw_gaps": false,
+      "description": "START GAME, CONTINUE, and the copyright line." },
+    { "id": "bank1.equipment", "name": "Equipment and upgrade names", "bank": 1, "cpu_addr": 38298,
+      "length": 270, "raw_gaps": true,
+      "description": "The shop inventory. The block starts exactly where traced code stops at $959A, so that edge is certain. Same run-together storage as the cargo names." },
+    { "id": "bank1.messages", "name": "In-game message table", "bank": 1, "cpu_addr": 40154,
+      "length": 2082, "raw_gaps": false,
+      "description": "The main message table: 38 messages, each ended by $FF, each line positioned by $FE col row. The block ends exactly at $A4FB where traced code resumes, so that edge is certain. No pointer table anywhere in the ROM indexes these, so they must be reached by walking - which is why they are not annotated as regions yet." }
+  ]
+}

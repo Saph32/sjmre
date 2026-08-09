@@ -1,0 +1,542 @@
+"""Build the documentation site.
+
+The site is deliberately split by the question a reader arrives with:
+
+    index.html      what is this, and how far along is it
+    journey.html    how it was worked out (built separately)
+    bankN.html      every documented byte of one bank
+    code.html       what is executable, and how that was established
+    text.html       the strings, and the encoding they use
+    graphics.html   the tile data, decompressed and drawn
+
+Every page is self-contained: no external CSS, fonts or images.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+
+from .disasm import Bank
+from .gfx import decompress, png_data_uri
+from .model import KINDS, RomMap
+from . import text as textmod
+
+KIND_COLORS = {
+    "header": "#8b5cf6", "vectors": "#ec4899", "code": "#3b82f6", "data": "#14b8a6",
+    "pointer_table": "#06b6d4", "graphics": "#22c55e", "nametable": "#10b981",
+    "attributes": "#4ade80", "palette": "#84cc16", "music": "#f59e0b", "sfx": "#fb923c",
+    "level": "#ef4444", "text": "#eab308", "padding": "#64748b", "unknown": "#2a2f3a",
+}
+
+NAV = [
+    ("index.html", "Overview"),
+    ("journey.html", "The journey"),
+    ("code.html", "Code"),
+    ("text.html", "Text"),
+    ("graphics.html", "Graphics"),
+]
+
+CSS = """
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note b{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+"""
+
+
+def h(x) -> str:
+    return html.escape(str(x))
+
+
+def size(n: int) -> str:
+    return f"{n:,} B" if n < 1024 else f"{n / 1024:,.1f} KiB"
+
+
+def page(title: str, active: str, body: str) -> str:
+    nav = "".join(
+        f"<a href='{href}' class='{'on' if href == active else ''}'>{h(label)}</a>"
+        for href, label in NAV)
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>{h(title)}</title><style>{CSS}</style></head><body>"
+        f"<nav><div class='inner'>{nav}<span class='sep'></span>"
+        "<a href='rom.json'>rom.json</a></div></nav>"
+        f"<div class='wrap'>{body}"
+        "<footer>Generated by <code>tools/build.py</code> from the annotations in "
+        "<code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for "
+        "the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and "
+        "redistributes none of it.</footer></div></body></html>")
+
+
+def bank_progress(rm: RomMap) -> list[dict]:
+    out = []
+    for meta in rm.meta["banks"]:
+        i = meta["index"]
+        gap = sum(g["size"] for g in rm.gaps if g["bank"] == i)
+        out.append({"index": i, "done": 32768 - gap, "pct": 100 * (32768 - gap) / 32768})
+    return out
+
+
+# --------------------------------------------------------------------------- index
+
+def build_index(rm: RomMap) -> str:
+    pct = 100 * rm.covered / rm.meta["size"]
+    by_kind: dict[str, int] = {}
+    for r in rm.regions:
+        by_kind[r["kind"]] = by_kind.get(r["kind"], 0) + r["size"]
+    unknown = rm.meta["size"] - rm.covered
+
+    segs = "".join(
+        f"<i style='width:{100 * n / rm.meta['size']:.4f}%;background:{KIND_COLORS[k]}' "
+        f"title='{k}: {size(n)}'></i>"
+        for k, n in sorted(by_kind.items(), key=lambda kv: -kv[1]))
+    segs += f"<i style='width:{100 * unknown / rm.meta['size']:.4f}%;background:{KIND_COLORS['unknown']}'></i>"
+    legend = "".join(
+        f"<span style='--c:{KIND_COLORS[k]}'>{k.replace('_', ' ')} &mdash; {size(by_kind[k])}</span>"
+        for k in KINDS if k in by_kind)
+    legend += f"<span style='--c:{KIND_COLORS['unknown']}'>undocumented &mdash; {size(unknown)}</span>"
+
+    cards = "".join(
+        f"<a class='card' href='bank{b['index']}.html'>"
+        f"<b>Bank {b['index']} <span class='pc'>{b['pct']:.0f}%</span></b>"
+        f"<div class='bar'><i style='width:{b['pct']:.1f}%;background:var(--good)'></i></div>"
+        f"<span class='m'>{b['done']:,} of 32,768 bytes</span></a>"
+        for b in bank_progress(rm))
+
+    topics = "".join(
+        f"<a class='card' href='{href}'><b>{h(title)}</b><span class='m'>{h(blurb)}</span></a>"
+        for href, title, blurb in [
+            ("journey.html", "The journey",
+             "How the ROM was worked out, in the order it happened."),
+            ("code.html", "Code",
+             f"{size(by_kind.get('code', 0))} proved executable, and how."),
+            ("text.html", "Text",
+             "The strings, and the encoding that had to be established first."),
+            ("graphics.html", "Graphics",
+             "The RLE codec, and every tile block decompressed and drawn."),
+            ("rom.json", "rom.json",
+             "The whole map, machine-readable."),
+        ])
+
+    return page("Solar Jetman ROM map", "index.html", f"""
+<h1>{h(rm.meta['title'])}</h1>
+<p class='lede'>A byte-by-byte reverse engineering of the NES ROM. The goal is to account for every
+one of its {rm.meta['size']:,} bytes &mdash; what each is, where it lives, and what it does.</p>
+<div class='stats'>
+  <div><b>{pct:.1f}%</b><span>documented</span></div>
+  <div><b>{len(rm.regions)}</b><span>regions</span></div>
+  <div><b>{rm.covered:,}</b><span>bytes accounted for</span></div>
+  <div><b>{len(rm.gaps)}</b><span>stretches left</span></div>
+</div>
+<div class='bar'>{segs}</div>
+<div class='legend'>{legend}</div>
+
+<h2>The cartridge</h2>
+<table>
+<tr><th>File</th><td class='n'>{h(rm.meta['file'])}</td></tr>
+<tr><th>Size</th><td class='n'>{rm.meta['size']:,} bytes</td></tr>
+<tr><th>SHA-1</th><td class='n'>{h(rm.meta['sha1'])}</td></tr>
+<tr><th>Mapper</th><td>{rm.meta['mapper']['number']} &mdash; {h(rm.meta['mapper']['name'])}</td></tr>
+<tr><th>PRG ROM</th><td>{size(rm.meta['prg_size'])} in 8 switchable 32 KB banks at
+    <code>$8000-$FFFF</code></td></tr>
+<tr><th>CHR</th><td>none &mdash; {size(rm.meta['mapper']['chr_ram'])} of CHR RAM, so every tile is
+    uploaded from PRG at runtime</td></tr>
+</table>
+<div class='note'><b>Why the map looks the way it does</b>
+<p>AxROM swaps the entire <code>$8000-$FFFF</code> window, so each bank carries its own interrupt
+vectors and a shared 128-byte tail at <code>$FF88</code>, and each opens with a jump table at
+<code>$8000</code> that is the only way in from another bank. Those two conventions explain most of
+the structure you will see on the bank pages.</p></div>
+
+<h2>Read more</h2>
+<div class='cards'>{topics}</div>
+
+<h2>By bank</h2>
+<div class='cards'>{cards}</div>""")
+
+
+# ---------------------------------------------------------------------------- bank
+
+def build_bank(rm: RomMap, index: int) -> str:
+    meta = rm.meta["banks"][index]
+    regions = [r for r in rm.regions if r["bank"] == index]
+    gaps = [g for g in rm.gaps if g["bank"] == index]
+    done = 32768 - sum(g["size"] for g in gaps)
+
+    by_kind: dict[str, int] = {}
+    for r in regions:
+        by_kind[r["kind"]] = by_kind.get(r["kind"], 0) + r["size"]
+
+    strip = _strip(regions, meta["offset"], meta["size"])
+    rows = "".join(
+        f"<tr><td class='n'>${g['cpu_addr']:04X}-${g['cpu_addr'] + g['size'] - 1:04X}</td>"
+        f"<td class='n'>0x{g['offset']:06X}</td><td class='n'>{g['size']:,}</td></tr>"
+        for g in sorted(gaps, key=lambda g: -g["size"])[:12])
+    legend = "".join(
+        f"<span style='--c:{KIND_COLORS[k]}'>{k.replace('_', ' ')} &mdash; {size(by_kind[k])}</span>"
+        for k in KINDS if k in by_kind)
+
+    return page(f"Bank {index} - Solar Jetman ROM map", "", f"""
+<h1>Bank {index}</h1>
+<p class='lede'>File 0x{meta['offset']:06X}&ndash;0x{meta['offset'] + meta['size'] - 1:06X},
+mapped at <code>$8000-$FFFF</code> when selected.</p>
+<div class='stats'>
+  <div><b>{100 * done / 32768:.1f}%</b><span>documented</span></div>
+  <div><b>{done:,}</b><span>of 32,768 bytes</span></div>
+  <div><b>{len(regions)}</b><span>regions</span></div>
+  <div><b>{len(gaps)}</b><span>stretches left</span></div>
+</div>
+<div class='panel map'>{strip}</div>
+<div class='legend' style='margin-bottom:1rem'>{legend}</div>
+<p class='cap'>The bank drawn to scale, low addresses at the left. Click a slice to jump to it.</p>
+{"<h2>Largest undocumented stretches</h2><table><tr><th>CPU</th><th>File</th><th>Bytes</th></tr>"
+ + rows + "</table>" if gaps else "<div class='note'><b>Complete</b><p>Every byte of this bank is "
+ "documented.</p></div>"}
+<h2>Regions</h2>
+{_regions(regions)}
+<p style='margin-top:2rem'><a href='index.html'>&larr; Back to the overview</a></p>""")
+
+
+def _strip(regions, base: int, length: int) -> str:
+    w, hgt, lx = 940, 26, 0
+    svg = [f"<svg viewBox='0 0 {w} {hgt}' role='img'>",
+           f"<rect x='0' y='0' width='{w}' height='{hgt}' rx='3' fill='{KIND_COLORS['unknown']}'/>"]
+    for r in regions:
+        x = w * (r["offset"] - base) / length
+        rw = max(1.2, w * r["size"] / length)
+        x = min(x, w - rw)
+        svg.append(
+            f"<a href='#{h(r['id'])}'><rect x='{x:.2f}' y='0' width='{rw:.2f}' height='{hgt}' "
+            f"fill='{KIND_COLORS[r['kind']]}'><title>{h(r['name'])} ({size(r['size'])})</title>"
+            "</rect></a>")
+    svg.append("</svg>")
+    return "".join(svg)
+
+
+def _regions(regions) -> str:
+    out = []
+    for r in regions:
+        color = KIND_COLORS[r["kind"]]
+        loc = f"<b>0x{r['offset']:06X}</b>-0x{r['end'] - 1:06X}"
+        if r["cpu_addr"] is not None:
+            loc += f" &middot; CPU <b>${r['cpu_addr']:04X}</b>-${r['cpu_addr'] + r['size'] - 1:04X}"
+        out.append(
+            f"<section class='region' id='{h(r['id'])}' style='--c:{color}'>"
+            f"<h3>{h(r['name'])} <span class='tag'>{h(r['kind'].replace('_', ' '))}</span></h3>"
+            f"<div class='meta mono'>{loc} &middot; {size(r['size'])} &middot; "
+            f"<code>{h(r['id'])}</code></div><p>{h(r['description'])}</p>")
+        if r.get("fields"):
+            shown = r["fields"][:48]
+            body = "".join(
+                f"<tr><td class='n'>0x{f['file_offset']:06X}</td><td class='n'>{h(f['name'])}</td>"
+                f"<td class='n' style='color:var(--accent)'>{h(_bytes(f['bytes']))}</td>"
+                f"<td>{h(f['description'])}</td></tr>" for f in shown)
+            more = (f"<tr><td colspan='4' class='n' style='color:var(--dim)'>"
+                    f"&hellip; and {len(r['fields']) - len(shown)} more, all in "
+                    f"<a href='rom.json'>rom.json</a></td></tr>"
+                    if len(r["fields"]) > len(shown) else "")
+            out.append("<table><tr><th>Offset</th><th>Field</th><th>Bytes</th><th></th></tr>"
+                       + body + more + "</table>")
+        out.append("</section>")
+    return "".join(out)
+
+
+def _bytes(hexstr: str, limit: int = 16) -> str:
+    pairs = [hexstr[i : i + 2] for i in range(0, len(hexstr), 2)]
+    return " ".join(pairs[:limit]) + (" ..." if len(pairs) > limit else "")
+
+
+# ---------------------------------------------------------------------------- code
+
+def build_code(rm: RomMap) -> str:
+    code = [r for r in rm.regions if r["kind"] == "code"]
+    tables = [r for r in rm.regions if r["kind"] == "pointer_table"]
+    total = sum(r["size"] for r in code)
+
+    rows = []
+    for meta in rm.meta["banks"]:
+        i = meta["index"]
+        runs = [r for r in code if r["bank"] == i]
+        n = sum(r["size"] for r in runs)
+        entry = next((r for r in rm.regions if r["id"] == f"bank{i}.entry_table"), None)
+        entries = len(entry["fields"]) if entry else 0
+        rows.append(
+            f"<tr><td class='n'><a href='bank{i}.html'>bank {i}</a></td><td class='n'>{n:,}</td>"
+            f"<td><div class='bar'><i style='width:{100 * n / 32768:.1f}%;background:"
+            f"{KIND_COLORS['code']}'></i></div></td><td class='n'>{100 * n / 32768:.1f}%</td>"
+            f"<td class='n'>{len(runs)}</td><td class='n'>{entries}</td></tr>")
+
+    disp = "".join(
+        f"<tr><td class='n'><a href='bank{t['bank']}.html#{h(t['id'])}'>${t['cpu_addr']:04X}</a></td>"
+        f"<td class='n'>bank {t['bank']}</td><td class='n'>{len(t.get('fields', []))}</td>"
+        f"<td>{h(t['description'][:150])}&hellip;</td></tr>"
+        for t in tables if "dispatch" in t["id"])
+
+    biggest = sorted(code, key=lambda r: -r["size"])[:12]
+    big = "".join(
+        f"<tr><td class='n'><a href='bank{r['bank']}.html#{h(r['id'])}'>${r['cpu_addr']:04X}</a></td>"
+        f"<td class='n'>bank {r['bank']}</td><td class='n'>{r['size']:,}</td></tr>"
+        for r in biggest)
+
+    return page("Code - Solar Jetman ROM map", "code.html", f"""
+<h1>Code</h1>
+<p class='lede'>{total:,} bytes proved executable by following control flow from every documented
+entry point.</p>
+<div class='stats'>
+  <div><b>{100 * total / rm.meta['prg_size']:.1f}%</b><span>of PRG is code</span></div>
+  <div><b>{len(code)}</b><span>contiguous runs</span></div>
+  <div><b>116</b><span>cross-bank entry points</span></div>
+  <div><b>0</b><span>illegal opcodes</span></div>
+</div>
+<h2>How it was established</h2>
+<p>Every bank opens with a jump table at <code>$8000</code>, and those entries plus the shared tail
+routines and the bank's own IRQ handler are the complete set of places the CPU can start executing.
+From each, the tracer decodes forward, takes both sides of every branch, walks into every
+<code>JSR</code>, and stops at <code>RTS</code>, <code>RTI</code> and indirect jumps.</p>
+<div class='note'><b>The honesty check</b>
+<p>Data decoded as instructions produces undefined opcodes almost immediately. Across every byte the
+trace claimed, not one appeared. A run is only recorded as code if it decodes cleanly from end to
+end, so a trace that went wrong loses the run rather than mislabelling it &mdash; and no run is
+currently dropped.</p></div>
+<h2>By bank</h2>
+<table><tr><th>Bank</th><th>Code</th><th></th><th></th><th>Runs</th><th>Entry points</th></tr>
+{"".join(rows)}</table>
+<h2>Jump tables</h2>
+<p>The trace stops at <code>JMP ($0010)</code>. The game dispatches through split pointer tables
+&mdash; one array of low bytes, then one of high bytes &mdash; which no static trace can follow.
+Five were resolved by hand and fed back in; every target is checked to land inside the bank and
+decode as a legal instruction. One is recorded as unresolved rather than guessed.</p>
+<table><tr><th>Address</th><th>Bank</th><th>Entries</th><th></th></tr>{disp}</table>
+<h2>Largest runs</h2>
+<table><tr><th>Address</th><th>Bank</th><th>Bytes</th></tr>{big}</table>""")
+
+
+# ---------------------------------------------------------------------------- text
+
+def build_text(rm: RomMap, root) -> str:
+    blocks = textmod.load_blocks(root, rm.meta)
+    body = []
+    for b in blocks:
+        decoded = textmod.decode(rm.rom, b["offset"], b["length"], b.get("raw_gaps", False))
+        body.append(
+            f"<h3>{h(b['name'])}</h3>"
+            f"<p class='meta mono'>bank {b['bank']} &middot; <b>${b['cpu_addr']:04X}</b> &middot; "
+            f"file 0x{b['offset']:06X} &middot; {b['length']:,} bytes</p>"
+            f"<p>{h(b['description'])}</p>"
+            f"<div class='strings'>{h(decoded)}</div>")
+
+    punct = "".join(
+        f"<tr><td class='n'>{h(code)}</td><td class='n'>{h(glyph)}</td><td>{h(note)}</td></tr>"
+        for code, (glyph, note) in textmod.PUNCTUATION.items())
+
+    return page("Text - Solar Jetman ROM map", "text.html", f"""
+<h1>Text</h1>
+<p class='lede'>The game stores plain ASCII &mdash; which was established rather than assumed.</p>
+<h2>Finding the encoding</h2>
+<p>A NES font is a run of consecutive tiles, so a game's letters are consecutive codes starting
+wherever the font sits in the pattern table. <code>A</code> is as likely to be <code>$0A</code> as
+<code>$41</code>. So all 256 possible bases were tried, the whole ROM translated under each, and the
+results scored against an English word list.</p>
+<table><tr><th>Base for 'A'</th><th>Word hits</th><th>Distinct</th><th>Sample</th></tr>
+<tr><td class='n'>$41</td><td class='n'>93</td><td class='n'>35</td>
+<td>YOU, RARE, GOLDEN, WARPSHIP, JETMAN</td></tr>
+<tr><td class='n'>$F1</td><td class='n'>39</td><td class='n'>3</td><td>NOT, NOW, ONE</td></tr>
+<tr><td class='n'>$03</td><td class='n'>13</td><td class='n'>1</td><td>JET</td></tr>
+<tr><td class='n'>$EE</td><td class='n'>6</td><td class='n'>2</td><td>TWO, FOR</td></tr></table>
+<p>Base <code>$41</code> wins by a wide margin. The runners-up matter too: they show what the noise
+floor looks like, which is what makes the winner meaningful rather than merely first.</p>
+<h2>Control codes</h2>
+<table><tr><th>Code</th><th>Meaning</th></tr>
+<tr><td class='n'>$FE col row</td><td>start a line at that screen position</td></tr>
+<tr><td class='n'>$FB $FC $FF</td><td>end a line</td></tr>
+<tr><td class='n'>$00</td><td>a word gap in a message; inside a name, the point where it breaks
+across lines</td></tr></table>
+<h3>Remapped punctuation</h3>
+<p>Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere. Each of
+these is read off a string whose real wording is not in doubt &mdash; <code>: 1990 RARE LTD]</code>
+is the copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC. The text below is shown with
+these applied.</p>
+<table><tr><th>Stored</th><th>Shows as</th><th></th></tr>{punct}</table>
+<h2>The blocks</h2>
+<div class='note'><b>Not yet annotated</b>
+<p>None of these is recorded as a region yet. Several abut traced code at one end, which pins that
+edge exactly, but the other edge is still provisional and no pointer table indexes the messages
+&mdash; so the code that walks them has to be traced first. They are catalogued rather than
+claimed.</p></div>
+{"".join(body)}""")
+
+
+# ------------------------------------------------------------------------ graphics
+
+def build_graphics(rm: RomMap, root) -> str:
+    spec_path = root / "annotations" / "graphics.json"
+    spec = json.loads(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else {}
+    gfx = [r for r in rm.regions if r["kind"] in ("graphics", "nametable", "attributes")]
+    total = sum(r["size"] for r in gfx)
+
+    sheets = []
+    for r in sorted((x for x in gfx if x["kind"] == "graphics"), key=lambda r: -r["size"]):
+        bank = rm.rom[rm.meta["banks"][r["bank"]]["offset"] :][:32768]
+        out = decompress(bank, r["cpu_addr"] - 0x8000, r["size"])
+        tiles = len(out) // 16
+        if not tiles:
+            continue
+        sheets.append(
+            f"<figure><img alt='Tiles from ${r['cpu_addr']:04X}' "
+            f"src='{png_data_uri(out[: tiles * 16], 16, 2)}'>"
+            f"<figcaption><a href='bank{r['bank']}.html#{h(r['id'])}'>"
+            f"bank {r['bank']} ${r['cpu_addr']:04X}</a> &middot; {r['size']:,} B &rarr; "
+            f"{tiles} tiles</figcaption></figure>")
+
+    tsets = "".join(
+        f"<tr><td class='n'><a href='bank{t['bank']}.html#{h(t['id'])}'>${t['lo']:04X}</a></td>"
+        f"<td class='n'>PPU ${t['dest']:04X}</td><td class='n'>{t['codec']}</td>"
+        f"<td class='n'>{t['count']}</td><td>{h(t['description'][:120])}&hellip;</td></tr>"
+        for t in spec.get("table_sets", []))
+
+    codecs = "".join(
+        f"<h3>{h(name.upper())} &mdash; ${c['routine']:04X}</h3><p>{h(c['description'])}</p>"
+        for name, c in spec.get("codecs", {}).items())
+
+    return page("Graphics - Solar Jetman ROM map", "graphics.html", f"""
+<h1>Graphics</h1>
+<p class='lede'>The cartridge has no character ROM, so every tile is uploaded from program ROM at
+runtime. {total:,} bytes of it are documented.</p>
+<div class='stats'>
+  <div><b>{len(gfx)}</b><span>blocks</span></div>
+  <div><b>{size(total)}</b><span>documented</span></div>
+  <div><b>{len(sheets)}</b><span>tile sheets drawn</span></div>
+  <div><b>100%</b><span>of bank 5</span></div>
+</div>
+<h2>The codecs</h2>
+{codecs}
+<div class='note'><b>How the codec was confirmed</b>
+<p>Three ways, independently. Rendering the output as tiles is unambiguous: the wrong variants
+produce noise, this one produces recognisable ships and terrain. Four of the seven blocks decode to
+an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
+<code>$828A-$FA20</code> end to end with no gaps at all.</p></div>
+<h2>Loader tables</h2>
+<p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in
+<code>$05FF</code>. Each table set is four parallel arrays: source low, source high, length low,
+length high. A source high byte of <code>$FF</code> means the block is not in this bank and the
+loader far-calls bank 7 instead.</p>
+<table><tr><th>Table</th><th>Destination</th><th>Codec</th><th>Slots</th><th></th></tr>
+{tsets}</table>
+<h2>Every tile block, decompressed</h2>
+<p class='cap'>Drawn straight out of the ROM by this build. Colours are arbitrary &mdash; the NES
+palette is chosen at runtime and is not part of the tile data.</p>
+<div class='tiles'>{"".join(sheets)}</div>""")
+
+
+# ---------------------------------------------------------------------------- json
+
+def render_json(rm: RomMap) -> str:
+    doc = {
+        "$schema": "https://github.com/Saph32/sjmre/rom.schema.json",
+        "rom": rm.meta,
+        "coverage": {
+            "total": rm.meta["size"], "documented": rm.covered,
+            "undocumented": rm.meta["size"] - rm.covered,
+            "fraction": round(rm.covered / rm.meta["size"], 6),
+        },
+        "symbols": rm.symbols,
+        "regions": [{k: v for k, v in r.items() if k != "source"} for r in rm.regions],
+        "gaps": rm.gaps,
+    }
+    return json.dumps(doc, indent=2) + "\n"
+
+
+def build_site(rm: RomMap, root, out_dir) -> list:
+    out_dir.mkdir(exist_ok=True)
+    written = []
+
+    def emit(name: str, content: str) -> None:
+        (out_dir / name).write_text(content, encoding="utf-8")
+        written.append(name)
+
+    emit("index.html", build_index(rm))
+    emit("code.html", build_code(rm))
+    emit("text.html", build_text(rm, root))
+    emit("graphics.html", build_graphics(rm, root))
+    for meta in rm.meta["banks"]:
+        emit(f"bank{meta['index']}.html", build_bank(rm, meta["index"]))
+    emit("rom.json", render_json(rm))
+    return written
