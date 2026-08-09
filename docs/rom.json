@@ -1,0 +1,616 @@
+{
+  "$schema": "https://github.com/Saph32/sjmre/rom.schema.json",
+  "rom": {
+    "title": "Solar Jetman - Hunt for the Golden Warpship (USA)",
+    "file": "Solar Jetman - Hunt for the Golden Warpship (USA).nes",
+    "size": 262160,
+    "sha1": "872b91a2f7a2f635061ef43f79e7f7e9f59f5c50",
+    "md5": "61ea38ff91665cb82d8519d47b1678d9",
+    "sha256": "77a878028b7e11fadfb1f76899c8e64022783784092eb0e651f6369121741efe",
+    "format": "iNES",
+    "mapper": {
+      "number": 7,
+      "name": "AxROM (AOROM)",
+      "description": "A single 32 KB PRG window at $8000-$FFFF selected by writing the bank number to the low 3 bits of any address in $8000-$FFFF. Bit 4 of the same write selects one-screen mirroring (nametable A or B). Writes go through the cartridge's bus-conflict-prone 74HC161 latch, so the game writes bank numbers to a ROM location that already holds that value.",
+      "prg_bank_size": 32768,
+      "prg_bank_count": 8,
+      "chr_ram": 8192
+    },
+    "header_size": 16,
+    "prg_offset": 16,
+    "prg_size": 262144,
+    "banks": [
+      {
+        "index": 0,
+        "offset": 16,
+        "size": 32768
+      },
+      {
+        "index": 1,
+        "offset": 32784,
+        "size": 32768
+      },
+      {
+        "index": 2,
+        "offset": 65552,
+        "size": 32768
+      },
+      {
+        "index": 3,
+        "offset": 98320,
+        "size": 32768
+      },
+      {
+        "index": 4,
+        "offset": 131088,
+        "size": 32768
+      },
+      {
+        "index": 5,
+        "offset": 163856,
+        "size": 32768
+      },
+      {
+        "index": 6,
+        "offset": 196624,
+        "size": 32768
+      },
+      {
+        "index": 7,
+        "offset": 229392,
+        "size": 32768
+      }
+    ],
+    "cpu_memory_map": [
+      {
+        "start": 0,
+        "end": 2047,
+        "name": "Internal RAM",
+        "description": "2 KB of work RAM. Mirrored through $1FFF."
+      },
+      {
+        "start": 2048,
+        "end": 8191,
+        "name": "RAM mirrors",
+        "description": "Three further mirrors of $0000-$07FF."
+      },
+      {
+        "start": 8192,
+        "end": 16383,
+        "name": "PPU registers",
+        "description": "$2000-$2007, mirrored every 8 bytes."
+      },
+      {
+        "start": 16384,
+        "end": 16407,
+        "name": "APU / I/O registers",
+        "description": "$4000-$4017: sound channels, OAM DMA ($4014), controllers ($4016/$4017)."
+      },
+      {
+        "start": 16408,
+        "end": 32767,
+        "name": "Unmapped",
+        "description": "AxROM provides no PRG RAM, so $4020-$7FFF is open bus. Solar Jetman has no battery save."
+      },
+      {
+        "start": 32768,
+        "end": 65535,
+        "name": "PRG ROM window",
+        "description": "The currently selected 32 KB bank. Every bank therefore ends with its own copy of the interrupt vectors."
+      }
+    ]
+  },
+  "coverage": {
+    "total": 262160,
+    "documented": 64,
+    "undocumented": 262096,
+    "fraction": 0.000244
+  },
+  "regions": [
+    {
+      "id": "ines.header",
+      "offset": 0,
+      "size": 16,
+      "kind": "header",
+      "name": "iNES header",
+      "bank": null,
+      "cpu_addr": null,
+      "sha1": "62c6233d260652ac3861dbe2bfee3e5a10c2914a",
+      "description": "The 16-byte iNES container header. It is metadata added by the dumping tool and is not part of the cartridge: the NES itself never sees these bytes. It declares 256 KB of PRG ROM, no CHR ROM, and mapper 7 (AxROM). All of bytes 8-15 are zero, so this is a plain iNES 1.0 header with no NES 2.0 extensions.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 4,
+          "name": "magic",
+          "kind": "magic",
+          "bytes": "4e45531a",
+          "description": "The ASCII string \"NES\" followed by MS-DOS end-of-file (0x1A). Identifies the file as iNES.",
+          "file_offset": 0
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "prg_rom_banks",
+          "kind": "count",
+          "bytes": "10",
+          "description": "PRG ROM size in 16 KB units. 0x10 = 16 units = 262,144 bytes, which AxROM presents as 8 switchable 32 KB banks.",
+          "file_offset": 4
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "chr_rom_banks",
+          "kind": "count",
+          "bytes": "00",
+          "description": "CHR ROM size in 8 KB units. Zero means the cartridge has no character ROM; it carries 8 KB of CHR RAM instead, and the game uploads tile data to the PPU from PRG ROM at runtime.",
+          "file_offset": 5
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "flags6",
+          "kind": "flags",
+          "bytes": "70",
+          "description": "0x70. Bit 0 (nametable mirroring) = 0 and bit 3 (four-screen) = 0, but both are meaningless here: AxROM controls one-screen mirroring dynamically from its bank latch. Bit 1 (battery-backed PRG RAM) = 0 and bit 2 (512-byte trainer) = 0. Bits 4-7 hold the low nibble of the mapper number: 7.",
+          "file_offset": 6
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "flags7",
+          "kind": "flags",
+          "bytes": "00",
+          "description": "0x00. Bit 0 (VS Unisystem) = 0, bit 1 (PlayChoice-10) = 0. Bits 2-3 = 0, so this is iNES 1.0, not NES 2.0 (which would encode 2 there). Bits 4-7 hold the high nibble of the mapper number: 0. Combined with flags6 this gives mapper 7.",
+          "file_offset": 7
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "flags8",
+          "kind": "count",
+          "bytes": "00",
+          "description": "PRG RAM size in 8 KB units. Zero, which in iNES 1.0 conventionally means \"0 or 8 KB\"; AxROM boards have none.",
+          "file_offset": 8
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "flags9",
+          "kind": "flags",
+          "bytes": "00",
+          "description": "TV system. Bit 0 = 0 selects NTSC, consistent with this being the USA release.",
+          "file_offset": 9
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "flags10",
+          "kind": "flags",
+          "bytes": "00",
+          "description": "Unofficial extension byte (TV system / PRG RAM presence / bus conflicts). Zero, and ignored by essentially every emulator.",
+          "file_offset": 10
+        },
+        {
+          "offset": 11,
+          "size": 5,
+          "name": "padding",
+          "kind": "padding",
+          "bytes": "0000000000",
+          "description": "Reserved. Must be zero in iNES 1.0, and is. Some old dumping tools wrote a signature here; this dump is clean.",
+          "file_offset": 11
+        }
+      ],
+      "end": 16
+    },
+    {
+      "id": "bank0.vectors",
+      "offset": 32778,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 0 interrupt vectors",
+      "bank": 0,
+      "cpu_addr": 65530,
+      "sha1": "daca52407d9dcfadcc25b0d195ab1e9216f083cb",
+      "description": "The 6502 interrupt vector triple for bank 0. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($F449 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 32778,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 32780,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "49f4",
+          "description": "Little-endian address $F449. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 32782,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 32784
+    },
+    {
+      "id": "bank1.vectors",
+      "offset": 65546,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 1 interrupt vectors",
+      "bank": 1,
+      "cpu_addr": 65530,
+      "sha1": "d5524857e0224520caafd0de1b872a5542bb0a41",
+      "description": "The 6502 interrupt vector triple for bank 1. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FF48 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 65546,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 65548,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "48ff",
+          "description": "Little-endian address $FF48. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 65550,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 65552
+    },
+    {
+      "id": "bank2.vectors",
+      "offset": 98314,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 2 interrupt vectors",
+      "bank": 2,
+      "cpu_addr": 65530,
+      "sha1": "22e8236b7514d1062a0c9969aa93547245d3827c",
+      "description": "The 6502 interrupt vector triple for bank 2. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FACA here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 98314,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 98316,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "cafa",
+          "description": "Little-endian address $FACA. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 98318,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 98320
+    },
+    {
+      "id": "bank3.vectors",
+      "offset": 131082,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 3 interrupt vectors",
+      "bank": 3,
+      "cpu_addr": 65530,
+      "sha1": "5b42c45602b6a5b10c4a04337455b27e2f899d1f",
+      "description": "The 6502 interrupt vector triple for bank 3. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FF7A here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 131082,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 131084,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "7aff",
+          "description": "Little-endian address $FF7A. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 131086,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 131088
+    },
+    {
+      "id": "bank4.vectors",
+      "offset": 163850,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 4 interrupt vectors",
+      "bank": 4,
+      "cpu_addr": 65530,
+      "sha1": "6ec86065c38f8cf4b756c4291aeb1a4cb486b82e",
+      "description": "The 6502 interrupt vector triple for bank 4. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FE4C here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 163850,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 163852,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "4cfe",
+          "description": "Little-endian address $FE4C. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 163854,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 163856
+    },
+    {
+      "id": "bank5.vectors",
+      "offset": 196618,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 5 interrupt vectors",
+      "bank": 5,
+      "cpu_addr": 65530,
+      "sha1": "fb086e64c701544fe59a2c3265337574e64c0585",
+      "description": "The 6502 interrupt vector triple for bank 5. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FA21 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 196618,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 196620,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "21fa",
+          "description": "Little-endian address $FA21. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 196622,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 196624
+    },
+    {
+      "id": "bank6.vectors",
+      "offset": 229386,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 6 interrupt vectors",
+      "bank": 6,
+      "cpu_addr": 65530,
+      "sha1": "db95346093a464855f7d5aa59877b091cde59c2a",
+      "description": "The 6502 interrupt vector triple for bank 6. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($F913 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 229386,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 229388,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "13f9",
+          "description": "Little-endian address $F913. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 229390,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 229392
+    },
+    {
+      "id": "bank7.vectors",
+      "offset": 262154,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 7 interrupt vectors",
+      "bank": 7,
+      "cpu_addr": 65530,
+      "sha1": "315f9f794f724dadd0663adc11158564b0a0c4ea",
+      "description": "The 6502 interrupt vector triple for bank 7. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FF78 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run.",
+          "file_offset": 262154,
+          "cpu_addr": 65530
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot.",
+          "file_offset": 262156,
+          "cpu_addr": 65532
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "78ff",
+          "description": "Little-endian address $FF78. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler.",
+          "file_offset": 262158,
+          "cpu_addr": 65534
+        }
+      ],
+      "end": 262160
+    }
+  ],
+  "gaps": [
+    {
+      "offset": 16,
+      "size": 32762,
+      "end": 32778,
+      "bank": 0,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 32784,
+      "size": 32762,
+      "end": 65546,
+      "bank": 1,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 65552,
+      "size": 32762,
+      "end": 98314,
+      "bank": 2,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 98320,
+      "size": 32762,
+      "end": 131082,
+      "bank": 3,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 131088,
+      "size": 32762,
+      "end": 163850,
+      "bank": 4,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 163856,
+      "size": 32762,
+      "end": 196618,
+      "bank": 5,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 196624,
+      "size": 32762,
+      "end": 229386,
+      "bank": 6,
+      "cpu_addr": 32768
+    },
+    {
+      "offset": 229392,
+      "size": 32762,
+      "end": 262154,
+      "bank": 7,
+      "cpu_addr": 32768
+    }
+  ]
+}

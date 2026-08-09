@@ -1,0 +1,38 @@
+{
+  "title": "Solar Jetman - Hunt for the Golden Warpship (USA)",
+  "file": "Solar Jetman - Hunt for the Golden Warpship (USA).nes",
+  "size": 262160,
+  "sha1": "872b91a2f7a2f635061ef43f79e7f7e9f59f5c50",
+  "md5": "61ea38ff91665cb82d8519d47b1678d9",
+  "sha256": "77a878028b7e11fadfb1f76899c8e64022783784092eb0e651f6369121741efe",
+  "format": "iNES",
+  "mapper": {
+    "number": 7,
+    "name": "AxROM (AOROM)",
+    "description": "A single 32 KB PRG window at $8000-$FFFF selected by writing the bank number to the low 3 bits of any address in $8000-$FFFF. Bit 4 of the same write selects one-screen mirroring (nametable A or B). Writes go through the cartridge's bus-conflict-prone 74HC161 latch, so the game writes bank numbers to a ROM location that already holds that value.",
+    "prg_bank_size": 32768,
+    "prg_bank_count": 8,
+    "chr_ram": 8192
+  },
+  "header_size": 16,
+  "prg_offset": 16,
+  "prg_size": 262144,
+  "banks": [
+    { "index": 0, "offset": 16,     "size": 32768 },
+    { "index": 1, "offset": 32784,  "size": 32768 },
+    { "index": 2, "offset": 65552,  "size": 32768 },
+    { "index": 3, "offset": 98320,  "size": 32768 },
+    { "index": 4, "offset": 131088, "size": 32768 },
+    { "index": 5, "offset": 163856, "size": 32768 },
+    { "index": 6, "offset": 196624, "size": 32768 },
+    { "index": 7, "offset": 229392, "size": 32768 }
+  ],
+  "cpu_memory_map": [
+    { "start": 0,     "end": 2047,  "name": "Internal RAM",        "description": "2 KB of work RAM. Mirrored through $1FFF." },
+    { "start": 2048,  "end": 8191,  "name": "RAM mirrors",         "description": "Three further mirrors of $0000-$07FF." },
+    { "start": 8192,  "end": 16383, "name": "PPU registers",       "description": "$2000-$2007, mirrored every 8 bytes." },
+    { "start": 16384, "end": 16407, "name": "APU / I/O registers", "description": "$4000-$4017: sound channels, OAM DMA ($4014), controllers ($4016/$4017)." },
+    { "start": 16408, "end": 32767, "name": "Unmapped",            "description": "AxROM provides no PRG RAM, so $4020-$7FFF is open bus. Solar Jetman has no battery save." },
+    { "start": 32768, "end": 65535, "name": "PRG ROM window",      "description": "The currently selected 32 KB bank. Every bank therefore ends with its own copy of the interrupt vectors." }
+  ]
+}

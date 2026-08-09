@@ -1,0 +1,300 @@
+{
+  "regions": [
+    {
+      "id": "bank0.vectors",
+      "offset": 32778,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 0 interrupt vectors",
+      "bank": 0,
+      "cpu_addr": 65530,
+      "sha1": "daca52407d9dcfadcc25b0d195ab1e9216f083cb",
+      "description": "The 6502 interrupt vector triple for bank 0. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($F449 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "49f4",
+          "description": "Little-endian address $F449. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank1.vectors",
+      "offset": 65546,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 1 interrupt vectors",
+      "bank": 1,
+      "cpu_addr": 65530,
+      "sha1": "d5524857e0224520caafd0de1b872a5542bb0a41",
+      "description": "The 6502 interrupt vector triple for bank 1. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FF48 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "48ff",
+          "description": "Little-endian address $FF48. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank2.vectors",
+      "offset": 98314,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 2 interrupt vectors",
+      "bank": 2,
+      "cpu_addr": 65530,
+      "sha1": "22e8236b7514d1062a0c9969aa93547245d3827c",
+      "description": "The 6502 interrupt vector triple for bank 2. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FACA here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "cafa",
+          "description": "Little-endian address $FACA. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank3.vectors",
+      "offset": 131082,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 3 interrupt vectors",
+      "bank": 3,
+      "cpu_addr": 65530,
+      "sha1": "5b42c45602b6a5b10c4a04337455b27e2f899d1f",
+      "description": "The 6502 interrupt vector triple for bank 3. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FF7A here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "7aff",
+          "description": "Little-endian address $FF7A. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank4.vectors",
+      "offset": 163850,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 4 interrupt vectors",
+      "bank": 4,
+      "cpu_addr": 65530,
+      "sha1": "6ec86065c38f8cf4b756c4291aeb1a4cb486b82e",
+      "description": "The 6502 interrupt vector triple for bank 4. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FE4C here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "4cfe",
+          "description": "Little-endian address $FE4C. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank5.vectors",
+      "offset": 196618,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 5 interrupt vectors",
+      "bank": 5,
+      "cpu_addr": 65530,
+      "sha1": "fb086e64c701544fe59a2c3265337574e64c0585",
+      "description": "The 6502 interrupt vector triple for bank 5. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FA21 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "21fa",
+          "description": "Little-endian address $FA21. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank6.vectors",
+      "offset": 229386,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 6 interrupt vectors",
+      "bank": 6,
+      "cpu_addr": 65530,
+      "sha1": "db95346093a464855f7d5aa59877b091cde59c2a",
+      "description": "The 6502 interrupt vector triple for bank 6. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($F913 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "13f9",
+          "description": "Little-endian address $F913. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    },
+    {
+      "id": "bank7.vectors",
+      "offset": 262154,
+      "size": 6,
+      "kind": "vectors",
+      "name": "Bank 7 interrupt vectors",
+      "bank": 7,
+      "cpu_addr": 65530,
+      "sha1": "315f9f794f724dadd0663adc11158564b0a0c4ea",
+      "description": "The 6502 interrupt vector triple for bank 7. AxROM swaps the whole $8000-$FFFF window, so whichever bank is selected supplies the vectors the CPU fetches. Every bank points NMI at $FFE3 and RESET at $FF88, but the IRQ/BRK vector is bank-specific ($FF78 here) - each bank carries its own handler code at the top of the window.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "NMI",
+          "kind": "pointer",
+          "bytes": "e3ff",
+          "description": "Little-endian address $FFE3. Taken once per frame at the start of vertical blank when PPUCTRL bit 7 is set; this is where the per-frame PPU update and game tick run."
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "RESET",
+          "kind": "pointer",
+          "bytes": "88ff",
+          "description": "Little-endian address $FF88. Entered on power-on and on the reset button. Identical in all 8 banks, which it must be: the mapper latch powers up in an undefined state, so whichever bank happens to be selected has to be able to boot."
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "IRQ",
+          "kind": "pointer",
+          "bytes": "78ff",
+          "description": "Little-endian address $FF78. Serves both hardware IRQ and the BRK instruction. AxROM has no IRQ source of its own and the APU frame IRQ is normally disabled, so this vector most likely just lands on whatever code happens to sit at the top of this bank rather than a real handler."
+        }
+      ]
+    }
+  ]
+}
