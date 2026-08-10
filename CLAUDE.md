@@ -1,0 +1,101 @@
+# Working on this project
+
+A byte-by-byte reverse engineering of the Solar Jetman NES ROM. Read [README.md](README.md) for what it
+is, [GAME.md](GAME.md) for background on the game, [PASSWORD.md](PASSWORD.md) for the save format.
+
+## The one rule
+
+**A claim about the ROM must be checked against the ROM.** Outside sources describe the *game*; this
+project documents a *ROM image*. Where a claim has not been verified it says so, in the annotation
+itself, not just in conversation. `GAME.md` marks every entry *Confirmed*, *Lead*, or *Checked, absent*.
+
+Accounting for a byte and understanding it are different claims. Bank 3 reached 100% without a single
+layout byte being decoded, and every one of those descriptions says the format is not decoded. That is
+fine. Pretending otherwise is not.
+
+**Corrections are stated, not quietly edited.** Several published findings here turned out wrong. Each
+one is now recorded *as* a correction, in the annotation and in the journey page, with what the mistake
+was. That history is worth more than a clean-looking document.
+
+## Rebuilding
+
+Generators must run before the site, and in this order — later ones read earlier ones' output as
+already-claimed ground:
+
+```bash
+python tools/trace-code.py      # 06-dispatch-tables.json, 07-traced-code.json
+python tools/extract-gfx.py     # 08-graphics.json
+python tools/extract-level.py   # 10-level.json
+python tools/extract-sound.py   # 12-sound.json
+python tools/build.py           # validates everything, writes docs/
+python tools/build-journey.py   # docs/journey.html, built separately
+```
+
+`python tools/build.py --check` validates without writing. A full regeneration should produce **no git
+diff**; if it does, something is non-deterministic and that is a bug.
+
+Files under `annotations/regions/` numbered 06, 07, 08, 10 and 12 are **generated**. Everything else
+there is hand-authored. Each generator excludes its own output when loading, or it will see its
+previous run as already-claimed and emit nothing.
+
+## What the build enforces
+
+- Every region declares a **SHA-1 of its own bytes**. A wrong offset cannot survive.
+- Regions may not **overlap**, and this has caught real errors repeatedly — a data block swallowing
+  traced code, a table with a negative size, a mis-set outer limit.
+- Named fields may declare their literal bytes, checked the same way.
+
+When the build refuses something, the build is usually right.
+
+## Idioms this ROM uses
+
+Knowing these saves hours:
+
+- **Split pointer tables.** All the low bytes, then all the high bytes. This ROM almost never stores a
+  pointer as two adjacent bytes. A search for contiguous little-endian pairs will miss every one —
+  which is exactly how this project once reported "there is no pointer table for the messages" when it
+  was sitting immediately in front of the text. `tools/find-tables.py` looks for the right shape.
+- **Parallel arrays read with one index.** Sources, lengths, keys and values as separate arrays. The
+  order is not fixed: bank 2's graphics table puts its *lengths* first.
+- **Far calls.** `LDA #bank / LDY #offset / JSR $FFAC`, landing in the target bank's `$8000` jump table.
+- **Bank switching** is always `STA $FFCB,Y` with `Y` the bank number, because AxROM has bus conflicts.
+- **Six banks carry their own copy** of the RLE decompressor rather than sharing one.
+- **Blocks are bounded by the next pointer.** Nothing records lengths. This is only safe when the
+  result tiles exactly — check that it does, and say so in the description.
+
+## Verifying, in order of strength
+
+1. **It tiles.** Blocks that fill a range end to end with no gaps were bounded correctly.
+2. **It lands on a boundary.** Tile data decoding to an exact multiple of 16 bytes; a table ending
+   exactly where code begins.
+3. **Two sources agree that were not derived from each other.** The 31-slot object table came from an
+   array stride in bank 0 and a `CPX #$1F` in bank 7. The 34 songs came from three directions.
+4. **Draw it.** Rendering decompressed tiles as an image settled the codec in one look.
+5. **No illegal opcodes.** Traced code containing none is strong evidence the trace stayed on rails.
+
+## Where it stands
+
+73.6% documented, 640 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 78%, bank 2 74%,
+banks 0 and 6 62%, bank 1 28%.
+
+Good next targets:
+
+- **Bank 1**, the least documented, and its reader is already known — the message renderer at `$9B61`.
+- **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
+  GAME.md §6 has everything found so far.
+- **The screen layout format** in bank 3. Decoding it would also resolve the one jump table still
+  recorded as unresolved, in bank 7, which needs the set of object type bytes that actually occur.
+- **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so
+  names attach to real regions. Only routines whose purpose the instructions actually support belong
+  there.
+
+## Mistakes made here, and what they cost
+
+- Searched for contiguous pointer pairs, concluded a table did not exist, published it. It was split.
+- Called bank 0's 42-way dispatch an object-type table on a guess; it is per-screen. The real
+  per-object dispatch is in bank 7.
+- Recorded `$0200` as the OAM buffer because a routine wrote `STA $0200,X`. The DMA writes page `$07`.
+  `$0200` is an object array on the same `$1F` stride as the rest.
+- Assumed every graphics table stores sources before lengths. Bank 2's does not.
+
+The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.
