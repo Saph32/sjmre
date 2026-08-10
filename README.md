@@ -16,6 +16,7 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Text | `docs/text.html` | the strings and their encoding |
 | Graphics | `docs/graphics.html` | the codec, and every tile block drawn |
 | Sound | `docs/sound.html` | the engine, 34 songs and 35 effects |
+| Password | `docs/password.html` | the 12-letter save format |
 
 All of them are **generated** from the hand-authored annotations in `annotations/`. Never edit the files
 in `docs/` by hand.
@@ -67,6 +68,13 @@ Everything in it is a **lead, not a fact about the ROM**. External guides descri
 documents a ROM image, and the two only meet where a claim has been checked against the bytes. Each entry
 is marked *Confirmed*, *Lead*, or *Checked, absent*, and a lead must never be written into an annotation as
 though it were established.
+
+## The password format
+
+[PASSWORD.md](PASSWORD.md) documents the 12-letter password completely — the 16-letter alphabet, what
+each of the twelve nibbles carries, and the two check digits. The layout came from Shawn M. Crawford's
+password generator; the alphabet, the letter decoder and the unpacking of nibble 8 have since been
+confirmed against the ROM.
 
 ## Repository layout
 

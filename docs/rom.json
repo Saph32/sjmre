@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193035,
-    "undocumented": 69125,
-    "fraction": 0.736325
+    "documented": 193051,
+    "undocumented": 69109,
+    "fraction": 0.736386
   },
   "symbols": [
     {
@@ -5251,15 +5251,215 @@
     {
       "id": "bank1.code_975D",
       "offset": 38765,
-      "size": 388,
+      "size": 336,
       "kind": "code",
       "name": "Bank 1 code at $975D",
       "bank": 1,
       "cpu_addr": 38749,
-      "sha1": "8b4bca894abaf7b52f53c79349782557aabfe226",
-      "description": "388 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "cc0f4bfcf1ee3493e1b4552d5e5982b9615c88e3",
+      "description": "336 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 39101,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_98AD",
+      "offset": 39101,
+      "size": 40,
+      "kind": "code",
+      "name": "Unpack password nibble 8",
+      "bank": 1,
+      "cpu_addr": 39085,
+      "sha1": "342872f2e68642dd2ae8e026881ae45a507e9819",
+      "description": "One nibble of the password carries three separate things and this unpacks all of them. The low two bits are the map type: 3 is invalid and returns with X set to 1 for error, otherwise bit 0 becomes the Mapping Device flag at $060D and bit 1 the Super Mapping Device flag at $060C. The remaining two bits shift down into $3B, contributing the low half of the level number. The region runs to $98D4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 39141,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_98D5",
+      "offset": 39141,
+      "size": 12,
+      "kind": "code",
+      "name": "Password letter to value",
+      "bank": 1,
+      "cpu_addr": 39125,
+      "sha1": "e7e7d954c47ef98db818b4deeeef72f9414c74b7",
+      "description": "Walks the 16-letter alphabet at $98E1 backwards from index 15 comparing against A, and returns the index in A. If the letter is in none of the sixteen, Y falls to $FF and that is what comes back - the check that rejects a mistyped password. The region runs to $98E0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 39153,
       "fields": []
+    },
+    {
+      "id": "bank1.password_alphabet",
+      "offset": 39153,
+      "size": 16,
+      "kind": "data",
+      "name": "Password alphabet",
+      "bank": 1,
+      "cpu_addr": 39137,
+      "sha1": "ab857f3be149373ff0ff3bde8c07c307fb9cc92c",
+      "description": "The 16 letters a password is written in: B D G H K L M N P Q R T V W X Z, one per nibble value 0-15. Vowels are absent and so is every letter that reads like another or like a digit. The routine at $98D5 turns a letter into its value by walking this table backwards from 15 and leaving $FF if the letter is not found, which is how a mistyped password is rejected. $982B and $9836 read it the other way, turning a value back into a letter for display.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "value_0",
+          "kind": "data",
+          "bytes": "42",
+          "description": "nibble 0 is the letter B",
+          "file_offset": 39153,
+          "cpu_addr": 39137
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "value_1",
+          "kind": "data",
+          "bytes": "44",
+          "description": "nibble 1 is the letter D",
+          "file_offset": 39154,
+          "cpu_addr": 39138
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "value_2",
+          "kind": "data",
+          "bytes": "47",
+          "description": "nibble 2 is the letter G",
+          "file_offset": 39155,
+          "cpu_addr": 39139
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "value_3",
+          "kind": "data",
+          "bytes": "48",
+          "description": "nibble 3 is the letter H",
+          "file_offset": 39156,
+          "cpu_addr": 39140
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "value_4",
+          "kind": "data",
+          "bytes": "4b",
+          "description": "nibble 4 is the letter K",
+          "file_offset": 39157,
+          "cpu_addr": 39141
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "value_5",
+          "kind": "data",
+          "bytes": "4c",
+          "description": "nibble 5 is the letter L",
+          "file_offset": 39158,
+          "cpu_addr": 39142
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "value_6",
+          "kind": "data",
+          "bytes": "4d",
+          "description": "nibble 6 is the letter M",
+          "file_offset": 39159,
+          "cpu_addr": 39143
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "value_7",
+          "kind": "data",
+          "bytes": "4e",
+          "description": "nibble 7 is the letter N",
+          "file_offset": 39160,
+          "cpu_addr": 39144
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "value_8",
+          "kind": "data",
+          "bytes": "50",
+          "description": "nibble 8 is the letter P",
+          "file_offset": 39161,
+          "cpu_addr": 39145
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "value_9",
+          "kind": "data",
+          "bytes": "51",
+          "description": "nibble 9 is the letter Q",
+          "file_offset": 39162,
+          "cpu_addr": 39146
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "value_A",
+          "kind": "data",
+          "bytes": "52",
+          "description": "nibble 10 is the letter R",
+          "file_offset": 39163,
+          "cpu_addr": 39147
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "value_B",
+          "kind": "data",
+          "bytes": "54",
+          "description": "nibble 11 is the letter T",
+          "file_offset": 39164,
+          "cpu_addr": 39148
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "value_C",
+          "kind": "data",
+          "bytes": "56",
+          "description": "nibble 12 is the letter V",
+          "file_offset": 39165,
+          "cpu_addr": 39149
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "value_D",
+          "kind": "data",
+          "bytes": "57",
+          "description": "nibble 13 is the letter W",
+          "file_offset": 39166,
+          "cpu_addr": 39150
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "value_E",
+          "kind": "data",
+          "bytes": "58",
+          "description": "nibble 14 is the letter X",
+          "file_offset": 39167,
+          "cpu_addr": 39151
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "value_F",
+          "kind": "data",
+          "bytes": "5a",
+          "description": "nibble 15 is the letter Z",
+          "file_offset": 39168,
+          "cpu_addr": 39152
+        }
+      ],
+      "end": 39169
     },
     {
       "id": "bank1.code_98F1",
@@ -17438,13 +17638,6 @@
       "end": 38765,
       "bank": 1,
       "cpu_addr": 38739
-    },
-    {
-      "offset": 39153,
-      "size": 16,
-      "end": 39169,
-      "bank": 1,
-      "cpu_addr": 39137
     },
     {
       "offset": 42332,

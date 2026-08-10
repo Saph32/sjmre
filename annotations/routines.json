@@ -222,6 +222,18 @@
       "addr": 48864,
       "name": "Player behaviour dispatch",
       "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7."
+    },
+    {
+      "bank": 1,
+      "addr": 39125,
+      "name": "Password letter to value",
+      "description": "Walks the 16-letter alphabet at $98E1 backwards from index 15 comparing against A, and returns the index in A. If the letter is in none of the sixteen, Y falls to $FF and that is what comes back - the check that rejects a mistyped password."
+    },
+    {
+      "bank": 1,
+      "addr": 39085,
+      "name": "Unpack password nibble 8",
+      "description": "One nibble of the password carries three separate things and this unpacks all of them. The low two bits are the map type: 3 is invalid and returns with X set to 1 for error, otherwise bit 0 becomes the Mapping Device flag at $060D and bit 1 the Super Mapping Device flag at $060C. The remaining two bits shift down into $3B, contributing the low half of the level number."
     }
   ]
 }

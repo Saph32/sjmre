@@ -839,13 +839,35 @@
     {
       "id": "bank1.code_975D",
       "offset": 38765,
-      "size": 388,
+      "size": 336,
       "kind": "code",
       "name": "Bank 1 code at $975D",
       "bank": 1,
       "cpu_addr": 38749,
-      "sha1": "8b4bca894abaf7b52f53c79349782557aabfe226",
-      "description": "388 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "cc0f4bfcf1ee3493e1b4552d5e5982b9615c88e3",
+      "description": "336 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_98AD",
+      "offset": 39101,
+      "size": 40,
+      "kind": "code",
+      "name": "Unpack password nibble 8",
+      "bank": 1,
+      "cpu_addr": 39085,
+      "sha1": "342872f2e68642dd2ae8e026881ae45a507e9819",
+      "description": "One nibble of the password carries three separate things and this unpacks all of them. The low two bits are the map type: 3 is invalid and returns with X set to 1 for error, otherwise bit 0 becomes the Mapping Device flag at $060D and bit 1 the Super Mapping Device flag at $060C. The remaining two bits shift down into $3B, contributing the low half of the level number. The region runs to $98D4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_98D5",
+      "offset": 39141,
+      "size": 12,
+      "kind": "code",
+      "name": "Password letter to value",
+      "bank": 1,
+      "cpu_addr": 39125,
+      "sha1": "e7e7d954c47ef98db818b4deeeef72f9414c74b7",
+      "description": "Walks the 16-letter alphabet at $98E1 backwards from index 15 comparing against A, and returns the index in A. If the letter is in none of the sixteen, Y falls to $FF and that is what comes back - the check that rejects a mistyped password. The region runs to $98E0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_98F1",

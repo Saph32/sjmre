@@ -9,6 +9,7 @@ The site is deliberately split by the question a reader arrives with:
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
     sound.html      the sound engine, its songs and its effects
+    password.html   the 12-letter password format
 
 Every page is self-contained: no external CSS, fonts or images.
 """
@@ -37,6 +38,21 @@ NAV = [
     ("text.html", "Text"),
     ("graphics.html", "Graphics"),
     ("sound.html", "Sound"),
+    ("password.html", "Password"),
+]
+
+# The 16 letters a password is written in, one per nibble value. Verified against the
+# copy in the ROM at bank 1 $98E1 rather than trusted from the generator.
+PASSWORD_ALPHABET = "BDGHKLMNPQRTVWXZ"
+
+# What each of the twelve nibbles carries. From Shawn M. Crawford's generator.
+PASSWORD_FIELDS = [
+    ("lives", "0-15"), ("score", "units"), ("level", "high 4 bits"),
+    ("checksum A", ""), ("score", "hundreds"), ("score", "tens"),
+    ("score", "thousands"), ("score", "ten-thousands"),
+    ("level + map", "level low 2 bits &lt;&lt; 2, map type in bits 0-1"),
+    ("checksum B", ""), ("equipment", "pod bits 2-3, shields bit 1, thrusters bit 0"),
+    ("score", "hundred-thousands"),
 ]
 
 CSS = """
@@ -196,6 +212,8 @@ def build_index(rm: RomMap) -> str:
              "The RLE codec, and every tile block decompressed and drawn."),
             ("sound.html", "Sound",
              "34 songs, 35 effects, and the engine that plays them."),
+            ("password.html", "Password",
+             "Twelve letters, four bits each, and two check digits."),
             ("rom.json", "rom.json",
              "The whole map, machine-readable."),
         ])
@@ -610,6 +628,99 @@ total. Song 0 points all four channels at the same address, so it is silence.</p
 <table><tr><th>Effect</th><th>Track</th><th></th></tr>{sfx_rows}</table>""")
 
 
+# ------------------------------------------------------------------------ password
+
+def build_password(rm: RomMap) -> str:
+    """The password format. The alphabet is read back out of the ROM, not hardcoded."""
+    region = next((r for r in rm.regions if r["id"] == "bank1.password_alphabet"), None)
+    alphabet = (rm.rom[region["offset"] : region["end"]].decode("ascii") if region
+                else PASSWORD_ALPHABET)
+    matches = alphabet == PASSWORD_ALPHABET
+
+    letters = "".join(
+        f"<tr><td class='n'>{i}</td><td class='n' style='font-size:1.2em'>{h(c)}</td>"
+        f"<td class='n'>${0x98E1 + i:04X}</td></tr>"
+        for i, c in enumerate(alphabet))
+
+    fields = "".join(
+        f"<tr><td class='n'>{i}</td><td>{name}</td><td>{detail}</td></tr>"
+        for i, (name, detail) in enumerate(PASSWORD_FIELDS))
+
+    def decode(pw: str) -> str:
+        v = [alphabet.index(c) for c in pw]
+        score = int("".join(str(v[k]) for k in (11, 7, 6, 4, 5, 1)))
+        level = v[2] * 4 + (v[8] >> 2)
+        return (f"lives {v[0]}, score {score:,}, level {level + 1}, "
+                f"map {v[8] & 3}, pod {(v[10] >> 2) & 3}")
+
+    cheats = "".join(
+        f"<tr><td class='n'>{pw}</td><td>{h(decode(pw))}</td><td>{note}</td></tr>"
+        for pw, note in [("QQQQQQQQQQQQ", "cheat lists: start with $999,999"),
+                         ("NNNNNNNNNNNN", "cheat lists: start with 7 lives")])
+
+    link = ""
+    if region:
+        link = (f" <a href='bank1.html#{h(region['id'])}'>See it in the ROM.</a>")
+
+    return page("Password - Solar Jetman ROM map", "password.html", f"""
+<h1>The password system</h1>
+<p class='lede'>Twelve letters, four bits each: 48 bits of save state.</p>
+<div class='stats'>
+  <div><b>12</b><span>letters</span></div>
+  <div><b>16</b><span>letter alphabet</span></div>
+  <div><b>48</b><span>bits of state</span></div>
+  <div><b>2</b><span>check digits</span></div>
+</div>
+<div class='note'><b>Where this comes from</b>
+<p>The layout and checksum below were worked out by Shawn M. Crawford, whose Java password generator
+is the source for them. This page restates that algorithm and marks which parts have since been
+checked against the ROM itself &mdash; the alphabet, the letter decoder and the unpacking of nibble 8
+have; the field positions and the checksum formula have not.</p></div>
+<h2>The alphabet</h2>
+<p>Each letter is one nibble, 0 to 15. Vowels are absent, and so is every letter that reads like
+another or like a digit &mdash; no <code>I</code>, <code>O</code>, <code>S</code>, <code>U</code>,
+<code>C</code>.</p>
+<p><b>{'Confirmed in the ROM' if matches else 'MISMATCH against the ROM'}</b>: those sixteen bytes sit
+at bank 1 <code>$98E1</code>, and the routine at <code>$98D5</code> turns a letter into its value by
+walking the table backwards from 15, leaving <code>$FF</code> if the letter is in none of them. That is
+how a mistyped password is rejected.{link}</p>
+<table><tr><th>Value</th><th>Letter</th><th>In ROM at</th></tr>{letters}</table>
+<h2>What each position carries</h2>
+<table><tr><th>#</th><th>Field</th><th>Detail</th></tr>{fields}</table>
+<p>Two details are worth pulling out. The six score digits are stored <b>one decimal digit per
+nibble</b>, not in binary, and they are scattered across six non-adjacent positions rather than kept
+together &mdash; so the maximum score is 999,999. And the level number is six bits split across two
+nibbles, which allows 64 levels; this project has found 42 screens actually populated.</p>
+<div class='note'><b>Three things in one nibble</b>
+<p>Position 8 carries the low two bits of the level <em>and</em> the map type, and the ROM unpacks all
+of it in eleven instructions at <code>$98AD</code>: mask the low two bits, reject 3 as invalid,
+separate the remaining two into flags at <code>$060D</code> and <code>$060C</code>, then shift the
+level bits down. Map type 3 being rejected in the ROM matches the generator marking it invalid, which
+is a check neither source could pass alone.</p></div>
+<h2>The checksum</h2>
+<p>Two of the twelve nibbles are check digits, each covering one half of the password, with a carry
+passed between them:</p>
+<pre><code>p9 = (((p6 XOR p7) + p8) XOR p10) + p11
+p3 = ((((p0 XOR p1) + p2) XOR p4) + p5) + (p9 &gt;&gt; 4)
+if p3 &gt;= 16: p9 += 1
+p3 = p3 AND 15
+p9 = p9 AND 15</code></pre>
+<p>Alternating XOR with addition is what catches transpositions: a pure XOR would not notice two
+letters swapped, and a pure sum would not notice a bit flipped in two places. The order matters, since
+each check digit's overflow feeds the other.</p>
+<h2>Two well-known cheat passwords</h2>
+<p class='cap'>Decoded with the layout above, and compared against what cheat lists have claimed for
+decades. Neither side could match the other by accident.</p>
+<table><tr><th>Password</th><th>Decodes to</th><th></th></tr>{cheats}</table>
+<p>Neither has a deliberately valid checksum; they satisfy it because every nibble is equal, which
+makes the XOR terms cancel.</p>
+<h2>Still open</h2>
+<p>Where the ROM computes the checksum has not been found, though it must be near the password entry
+screen in bank 1. Nor is it established that the password's level number is the screen selector
+<code>$3B</code> directly &mdash; the ROM stores only the low two bits there, so something else has to
+supply the high four from position 2.</p>""")
+
+
 # ---------------------------------------------------------------------------- json
 
 def render_json(rm: RomMap) -> str:
@@ -641,6 +752,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("text.html", build_text(rm, root))
     emit("graphics.html", build_graphics(rm, root))
     emit("sound.html", build_sound(rm, root))
+    emit("password.html", build_password(rm))
     for meta in rm.meta["banks"]:
         emit(f"bank{meta['index']}.html", build_bank(rm, meta["index"]))
     emit("rom.json", render_json(rm))

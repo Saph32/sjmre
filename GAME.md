@@ -243,9 +243,12 @@ the object type in `$3B`. If a per-type score table exists, 42 entries is a good
   $999,999 (`QQQQQQQQQQQQ`) and lives to 7 (`NNNNNNNNNNNN`). Repeated-letter passwords producing clean
   values strongly suggests a positional encoding with a checksum rather than a lookup table.
   *Status: **Lead**.*
-- Community password generators exist, so the encoding is known to somebody, but I found no published
-  write-up of the algorithm — the search results were password *lists*, not analyses. Treat the algorithm
-  as **not yet documented** and expect to derive it from the ROM.
+- **The format is now documented in full** — see [PASSWORD.md](PASSWORD.md). Twelve letters from a
+  16-letter alphabet, one nibble each: lives, six scattered score digits stored one decimal digit per
+  nibble, a 6-bit level number split across two nibbles, pod/shields/thrusters/map flags, and two
+  check digits. The layout came from Shawn M. Crawford's generator; the alphabet at bank 1 `$98E1`,
+  the letter decoder at `$98D5` and the unpacking of nibble 8 at `$98AD` are confirmed in the ROM.
+  *Status: **Confirmed** in part, see PASSWORD.md for which parts.*
 
 **Expect:** an alphabet table, a checksum routine, and the pack/unpack code near the password entry screen
 in bank 1.
