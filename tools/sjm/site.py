@@ -437,10 +437,12 @@ these applied.</p>
 <table><tr><th>Stored</th><th>Shows as</th><th></th></tr>{punct}</table>
 <h2>The blocks</h2>
 <div class='note'><b>Not yet annotated</b>
-<p>None of these is recorded as a region yet. Several abut traced code at one end, which pins that
-edge exactly, but the other edge is still provisional and no pointer table indexes the messages
-&mdash; so the code that walks them has to be traced first. They are catalogued rather than
-claimed.</p></div>
+<p>None of the blocks below is recorded as a region yet: no pointer table has been found for any of
+them, so while several abut traced code at one end &mdash; which pins that edge exactly &mdash; the
+other edge is still provisional. They are catalogued rather than claimed. The bank 1 message table is
+no longer among them: its split pointer table at <code>$9C72</code>/<code>$9CA6</code> was found, so it
+is a proper region now, with all 52 entries listed on <a href='bank1.html'>the bank 1 page</a>.</p>
+</div>
 {"".join(body)}""")
 
 

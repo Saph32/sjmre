@@ -73,8 +73,8 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>58.6%</b><span>documented</span></div>
-  <div><b>404</b><span>regions</span></div>
+  <div><b>59.4%</b><span>documented</span></div>
+  <div><b>409</b><span>regions</span></div>
   <div><b>37 KB</b><span>identified as code</span></div>
   <div><b>71 KB</b><span>identified as graphics</span></div>
 </div>
@@ -277,10 +277,13 @@ MORE CRYSTALS NEEDED</div>
 / HEADS are marked but HAMBURGERS and JELLYBEANS are not. Where one item ends and the next begins is
 not recorded in the stream, so a length table somewhere still has to be found before this can be
 split up properly.</p>
-<div class='finding'><b>Negative result</b><p>All 8 banks were searched for a pointer table
-indexing the 38 messages. There isn't one. The messages are reached by walking the block, which
-means extracting them properly needs the code that consumes them &mdash; so they are deliberately
-not annotated yet rather than guessed at.</p></div>
+<div class='finding'><b>A negative result that was wrong</b><p>All 8 banks were searched here for a
+pointer table indexing the messages, none was found, and this page said so: the messages must be
+reached by walking. That was wrong, and the search was at fault rather than the ROM. It looked for
+pointers stored as contiguous little-endian pairs. This ROM stores them <em>split</em> &mdash; all the
+low bytes, then all the high bytes &mdash; which is the same idiom already documented on this page for
+its jump tables. The table was found later, sitting immediately before the text it indexes. See
+step&nbsp;10.</p></div>
 <h2><span class='num'>06</span>The graphics, and the codec that hides them</h2>
 <p class='sub'>Bank 5, now documented to the byte</p>
 <p>Back to the very first deduction: no character ROM means code must upload every tile. Searching
@@ -527,16 +530,91 @@ the deliberate nametable overlap in bank 5, doing the opposite job.</p></div>
 begins, so a name attaches to a region instead of a comment. Eight are named so far. The rest of bank
 0 is still 10 KB of anonymous but proven-executable code, and that distinction is the honest one to
 keep.</p>
-<h2><span class='num'>10</span>Where it stands</h2>
-<p class='sub'>153,496 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>6,985</td><td><div class='bar'><i style='width:21.3%;background:var(--good)'></i></div></td><td class='n'>21.3%</td></tr><tr><td class='n'>2</td><td class='n'>14,813</td><td><div class='bar'><i style='width:45.2%;background:var(--good)'></i></div></td><td class='n'>45.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
+<h2><span class='num'>10</span>The table that was there all along</h2>
+<p class='sub'>Bank 1, and a correction</p>
+<p>Bank 1 exports 31 entry points, more than any other bank, and holds the message text. Step 5 left
+a loose end: no pointer table could be found for those messages, so they had to be reached by walking.
+Finding the code that reads them was the way to settle it.</p>
+<p>Text is drawn by writing to <code>PPUDATA</code>, and the control codes are compared against
+literals, so the search was for <code>CMP #$FB</code> and <code>CMP #$FE</code>. Three hits in the
+whole bank, two of them adjacent. They are the renderer:</p>
+<pre><code><span class='a'>$9B98</span>  <span class='h'>C9 FF   </span>  CMP #$FF
+<span class='a'>$9B9A</span>  <span class='h'>D0 03   </span>  BNE $9B9F
+<span class='a'>$9B9C</span>  <span class='h'>4C 3D 9C</span>  JMP $9C3D
+<span class='a'>$9B9F</span>  <span class='h'>C9 FD   </span>  CMP #$FD
+<span class='a'>$9BA1</span>  <span class='h'>D0 03   </span>  BNE $9BA6
+<span class='a'>$9BA3</span>  <span class='h'>4C 4D 9C</span>  JMP $9C4D
+<span class='a'>$9BA6</span>  <span class='h'>C9 FE   </span>  CMP #$FE
+<span class='a'>$9BA8</span>  <span class='h'>D0 71   </span>  BNE $9C1B
+<span class='a'>$9BAA</span>  <span class='h'>24 05   </span>  BIT $05
+<span class='a'>$9BAC</span>  <span class='h'>50 28   </span>  BVC $9BD6
+<span class='a'>$9BAE</span>  <span class='h'>A5 52   </span>  LDA $52
+<span class='a'>$9BB0</span>  <span class='h'>F0 24   </span>  BEQ $9BD6
+<span class='a'>$9BB2</span>  <span class='h'>98      </span>  TYA
+<span class='a'>$9BB3</span>  <span class='h'>18      </span>  CLC
+<span class='a'>$9BB4</span>  <span class='h'>65 10   </span>  ADC $10
+<span class='a'>$9BB6</span>  <span class='h'>8D 96 05</span>  STA $0596
+<span class='a'>$9BB9</span>  <span class='h'>A5 11   </span>  LDA $11
+<span class='a'>$9BBB</span>  <span class='h'>69 00   </span>  ADC #$00
+<span class='a'>$9BBD</span>  <span class='h'>8D 97 05</span>  STA $0597
+<span class='a'>$9BC0</span>  <span class='h'>A5 05   </span>  LDA $05
+<span class='a'>$9BC2</span>  <span class='h'>8D 98 05</span>  STA $0598
+<span class='a'>$9BC5</span>  <span class='h'>A5 55   </span>  LDA $55
+<span class='a'>$9BC7</span>  <span class='h'>8D 99 05</span>  STA $0599
+<span class='a'>$9BCA</span>  <span class='h'>A5 56   </span>  LDA $56
+<span class='a'>$9BCC</span>  <span class='h'>8D 9A 05</span>  STA $059A
+<span class='a'>$9BCF</span>  <span class='h'>A5 52   </span>  LDA $52
+<span class='a'>$9BD1</span>  <span class='h'>D0 02   </span>  BNE $9BD5
+<span class='a'>$9BD3</span>  <span class='h'>85 53   </span>  STA $53
+<span class='a'>$9BD5</span>  <span class='h'>60      </span>  RTS
+<span class='a'>$9BD6</span>  <span class='h'>20 6C 9C</span>  JSR $9C6C
+<span class='a'>$9BD9</span>  <span class='h'>B1 10   </span>  LDA ($10),Y
+<span class='a'>$9BDB</span>  <span class='h'>AA      </span>  TAX
+<span class='a'>$9BDC</span>  <span class='h'>20 6C 9C</span>  JSR $9C6C
+<span class='a'>$9BDF</span>  <span class='h'>B1 10   </span>  LDA ($10),Y
+<span class='a'>$9BE1</span>  <span class='h'>85 04   </span>  STA $04</code></pre>
+<p class='cap'>The control-code dispatch. $FF ends, $FD copies a literal run, $FE positions the next
+line.</p>
+<p>The five shifts after <code>$FE</code> multiply the row by 32 and add <code>$2000</code>, then the
+column is added &mdash; so <code>$FE col row</code> computes a nametable address directly, confirming
+a reading that had until now been inferred from the layout of the text. Two codes turned up that had
+been missed entirely: <code>$FD</code> takes a count and copies that many bytes straight to the PPU,
+bypassing the text path, and <code>$FC</code> sets a mode flag.</p>
+<div class='finding'><b>The renderer is resumable</b><p>On the way out it saves its pointer, mode flag
+and pending PPU address into <code>$0596-$059A</code>, and another routine reloads them. A message is
+typed onto the screen over many frames while the game keeps running, and the rate is set by testing
+the frame counter with <code>AND #$03</code>. That is why the text is a state machine rather than a
+loop.</p></div>
+<h3>The correction</h3>
+<p>Twelve bytes before the renderer sits this:</p>
+<pre><code><span class='a'>$9B55</span>  <span class='h'>B9 72 9C</span>  LDA $9C72,Y
+<span class='a'>$9B58</span>  <span class='h'>85 10   </span>  STA $10
+<span class='a'>$9B5A</span>  <span class='h'>B9 A6 9C</span>  LDA $9CA6,Y
+<span class='a'>$9B5D</span>  <span class='h'>85 11   </span>  STA $11
+<span class='a'>$9B5F</span>  <span class='h'>A0 00   </span>  LDY #$00</code></pre>
+<p class='cap'>A message number in $04, and two tables.</p>
+<p>A <b>split pointer table</b>: 52 low bytes at <code>$9C72</code>, 52 high bytes at
+<code>$9CA6</code>. It ends at <code>$9CD9</code> and the message text starts at
+<code>$9CDA</code> &mdash; the table is immediately in front of the data it indexes. Every entry but
+one lands inside the message block; slot 26 is <code>$0000</code> and unused.</p>
+<p>So the earlier negative result was wrong, and the search was to blame, not the ROM. It had looked
+for pointers stored as contiguous little-endian pairs. This ROM stores them split, which is exactly
+the idiom already documented two steps earlier for its jump tables and again for its graphics loaders.
+The tool was looking for a shape the game does not use, in a project that had already written down
+which shape it does.</p>
+<div class='finding'><b>Why 52 entries and 38 messages</b><p>The 51 usable pointers give only 38
+distinct starting points, because several entries deliberately enter another message part-way through
+so the two share a tail. That is also why the block is annotated as one region rather than split at
+every pointer: cutting it there would invent boundaries the data does not have.</p></div>
+<h2><span class='num'>11</span>Where it stands</h2>
+<p class='sub'>155,682 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>14,813</td><td><div class='bar'><i style='width:45.2%;background:var(--good)'></i></div></td><td class='n'>45.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1 and 4, and it
-is mostly not graphics &mdash; those have been swept. The message table in bank 1 still has no pointer
-table, so the code that walks it is the next thing worth finding, and bank 4 still holds one large
-unexplained stretch.</p>
+<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1, 2 and 4, and
+it is mostly not graphics &mdash; those have been swept. Bank 4 still holds one large unexplained
+stretch, and bank 1's remaining data now has a known reader to work back from.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

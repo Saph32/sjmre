@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 153496,
-    "undocumented": 108664,
-    "fraction": 0.585505
+    "documented": 155682,
+    "undocumented": 106478,
+    "fraction": 0.593843
   },
   "symbols": [
     {
@@ -3796,14 +3796,600 @@
     {
       "id": "bank1.code_98F1",
       "offset": 39169,
-      "size": 897,
+      "size": 612,
       "kind": "code",
       "name": "Bank 1 code at $98F1",
       "bank": 1,
       "cpu_addr": 39153,
-      "sha1": "1a38b2b077cc7eb093e2c543517a5ae74da8da15",
-      "description": "897 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "a9f0aa7c3d4fdb1eb23a3987b9210e5a4b4c50b9",
+      "description": "612 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 39781,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9B55",
+      "offset": 39781,
+      "size": 12,
+      "kind": "code",
+      "name": "Start message",
+      "bank": 1,
+      "cpu_addr": 39765,
+      "sha1": "dad4b53e038cbe04345550defe918c9e42a27c09",
+      "description": "Takes a message number in $04, indexes the split pointer table at $9C72/$9CA6 into $10/$11, and falls into the renderer. This is the entry the rest of the game uses to put a message on screen. The region runs to $9B60: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 39793,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9B61",
+      "offset": 39793,
+      "size": 267,
+      "kind": "code",
+      "name": "Message renderer",
+      "bank": 1,
+      "cpu_addr": 39777,
+      "sha1": "ccb001e4a5906678f80f5fdf5e3067ae74e6508b",
+      "description": "Walks the text at $10/$11 one byte at a time and acts on the control codes: $FE takes a column and a row and computes PPUADDR as $2000 + row * 32 + col with five shifts; $FD takes a count and copies that many bytes straight to PPUDATA; $FC sets bit 7 of the mode flag $05; $FB pauses; $FF ends. It is resumable - on exit it saves the current pointer, mode flag and pending PPUADDR into $0596-$059A, and $9B15 reloads them, which is how a message can be typed out across several frames while the rest of the game keeps running. The $5D & 3 test near the top is the typing rate. The region runs to $9C6B: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 40060,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9C6C",
+      "offset": 40060,
+      "size": 6,
+      "kind": "code",
+      "name": "Advance text pointer",
+      "bank": 1,
+      "cpu_addr": 40044,
+      "sha1": "88f6afbb9cbc902133a3ca0e67385d004e4fe893",
+      "description": "INY with a carry into $11. Three instructions, called from every control-code path in the renderer. The region runs to $9C71: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 40066,
+      "fields": []
+    },
+    {
+      "id": "bank1.message_table",
+      "offset": 40066,
+      "size": 104,
+      "kind": "pointer_table",
+      "name": "Message pointer table",
+      "bank": 1,
+      "cpu_addr": 40050,
+      "sha1": "ed9da8dae8b349fb88b3cce423abcc50f5e96be5",
+      "description": "52 pointers to messages, held as a split table: all 52 low bytes at $9C72, then all 52 high bytes at $9CA6. Read at $9B55 with the message number in $04. Slot 26 is $0000 and unused; the other 51 give 38 distinct starting points, because several entries deliberately enter the same message part-way through to reuse its tail. The table ends at $9CD9 and the message text begins at $9CDA, immediately after it.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "msg_0.lo",
+          "kind": "pointer",
+          "bytes": "da",
+          "description": "-> $9CDA  \"IN YOUR\"",
+          "file_offset": 40066,
+          "cpu_addr": 40050
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "msg_1.lo",
+          "kind": "pointer",
+          "bytes": "da",
+          "description": "-> $9CDA  \"IN YOUR\"",
+          "file_offset": 40067,
+          "cpu_addr": 40051
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "msg_2.lo",
+          "kind": "pointer",
+          "bytes": "16",
+          "description": "-> $9D16  \"YOU OWN\"",
+          "file_offset": 40068,
+          "cpu_addr": 40052
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "msg_3.lo",
+          "kind": "pointer",
+          "bytes": "da",
+          "description": "-> $9CDA  \"IN YOUR\"",
+          "file_offset": 40069,
+          "cpu_addr": 40053
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "msg_4.lo",
+          "kind": "pointer",
+          "bytes": "53",
+          "description": "-> $9D53  \"ENTER PASSWORD\"",
+          "file_offset": 40070,
+          "cpu_addr": 40054
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "msg_5.lo",
+          "kind": "pointer",
+          "bytes": "37",
+          "description": "-> $9E37  \"YOUR LAST PASSWORD WAS\"",
+          "file_offset": 40071,
+          "cpu_addr": 40055
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "msg_6.lo",
+          "kind": "pointer",
+          "bytes": "51",
+          "description": "-> $9E51  \"YOUR PROBES\"",
+          "file_offset": 40072,
+          "cpu_addr": 40056
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "msg_7.lo",
+          "kind": "pointer",
+          "bytes": "51",
+          "description": "-> $9E51  \"YOUR PROBES\"",
+          "file_offset": 40073,
+          "cpu_addr": 40057
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "msg_8.lo",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "-> $9EC8  \"YOU\"",
+          "file_offset": 40074,
+          "cpu_addr": 40058
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "msg_9.lo",
+          "kind": "pointer",
+          "bytes": "49",
+          "description": "-> $9F49  \"\"",
+          "file_offset": 40075,
+          "cpu_addr": 40059
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "msg_10.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40076,
+          "cpu_addr": 40060
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "msg_11.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40077,
+          "cpu_addr": 40061
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "msg_12.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40078,
+          "cpu_addr": 40062
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "msg_13.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40079,
+          "cpu_addr": 40063
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "msg_14.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40080,
+          "cpu_addr": 40064
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "msg_15.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40081,
+          "cpu_addr": 40065
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "msg_16.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40082,
+          "cpu_addr": 40066
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "msg_17.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40083,
+          "cpu_addr": 40067
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "msg_18.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40084,
+          "cpu_addr": 40068
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "msg_19.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40085,
+          "cpu_addr": 40069
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "msg_20.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40086,
+          "cpu_addr": 40070
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "msg_21.lo",
+          "kind": "pointer",
+          "bytes": "b8",
+          "description": "-> $9FB8  \"YOU NEED MORE FUEL\"",
+          "file_offset": 40087,
+          "cpu_addr": 40071
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "msg_22.lo",
+          "kind": "pointer",
+          "bytes": "e6",
+          "description": "-> $9FE6  \"YOU HAVE COLLECTED\"",
+          "file_offset": 40088,
+          "cpu_addr": 40072
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "msg_23.lo",
+          "kind": "pointer",
+          "bytes": "80",
+          "description": "-> $A080  \"CONGRATULATIONS JETMAN\"",
+          "file_offset": 40089,
+          "cpu_addr": 40073
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "msg_24.lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "-> $9D7E  \"TRADEWEST,INC.PRESENTS\"",
+          "file_offset": 40090,
+          "cpu_addr": 40074
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "msg_25.lo",
+          "kind": "pointer",
+          "bytes": "35",
+          "description": "-> $A035  \"STORING  CRYSTAL\"",
+          "file_offset": 40091,
+          "cpu_addr": 40075
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "msg_26.lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "unused slot",
+          "file_offset": 40092,
+          "cpu_addr": 40076
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "msg_27.lo",
+          "kind": "pointer",
+          "bytes": "18",
+          "description": "-> $A118  \"ANALYSIS\"",
+          "file_offset": 40093,
+          "cpu_addr": 40077
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "msg_28.lo",
+          "kind": "pointer",
+          "bytes": "2c",
+          "description": "-> $A12C  \"CARBON\"",
+          "file_offset": 40094,
+          "cpu_addr": 40078
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "msg_29.lo",
+          "kind": "pointer",
+          "bytes": "46",
+          "description": "-> $A146  \"LEAD\"",
+          "file_offset": 40095,
+          "cpu_addr": 40079
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "msg_30.lo",
+          "kind": "pointer",
+          "bytes": "63",
+          "description": "-> $A163  \"OXYGEN\"",
+          "file_offset": 40096,
+          "cpu_addr": 40080
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "msg_31.lo",
+          "kind": "pointer",
+          "bytes": "7f",
+          "description": "-> $A17F  \"PINEAPPLE\"",
+          "file_offset": 40097,
+          "cpu_addr": 40081
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "msg_32.lo",
+          "kind": "pointer",
+          "bytes": "9b",
+          "description": "-> $A19B  \"CALIFORNIUM\"",
+          "file_offset": 40098,
+          "cpu_addr": 40082
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "msg_33.lo",
+          "kind": "pointer",
+          "bytes": "ba",
+          "description": "-> $A1BA  \"ALUMINIUM\"",
+          "file_offset": 40099,
+          "cpu_addr": 40083
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "msg_34.lo",
+          "kind": "pointer",
+          "bytes": "db",
+          "description": "-> $A1DB  \"XENON\"",
+          "file_offset": 40100,
+          "cpu_addr": 40084
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "msg_35.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "-> $A1F5  \"UNOBTANIUM\"",
+          "file_offset": 40101,
+          "cpu_addr": 40085
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "msg_36.lo",
+          "kind": "pointer",
+          "bytes": "18",
+          "description": "-> $A218  \"WATER\"",
+          "file_offset": 40102,
+          "cpu_addr": 40086
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "msg_37.lo",
+          "kind": "pointer",
+          "bytes": "35",
+          "description": "-> $A235  \"STONE\"",
+          "file_offset": 40103,
+          "cpu_addr": 40087
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "msg_38.lo",
+          "kind": "pointer",
+          "bytes": "51",
+          "description": "-> $A251  \"PRAWNS\"",
+          "file_offset": 40104,
+          "cpu_addr": 40088
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "msg_39.lo",
+          "kind": "pointer",
+          "bytes": "6f",
+          "description": "-> $A26F  \"CHEESE\"",
+          "file_offset": 40105,
+          "cpu_addr": 40089
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "msg_40.lo",
+          "kind": "pointer",
+          "bytes": "91",
+          "description": "-> $A291  \"RUBBER\"",
+          "file_offset": 40106,
+          "cpu_addr": 40090
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "msg_41.lo",
+          "kind": "pointer",
+          "bytes": "ad",
+          "description": "-> $A2AD  \"DETERMINON\"",
+          "file_offset": 40107,
+          "cpu_addr": 40091
+        },
+        {
+          "offset": 42,
+          "size": 1,
+          "name": "msg_42.lo",
+          "kind": "pointer",
+          "bytes": "d4",
+          "description": "-> $A2D4  \"HEALTHY\"",
+          "file_offset": 40108,
+          "cpu_addr": 40092
+        },
+        {
+          "offset": 43,
+          "size": 1,
+          "name": "msg_43.lo",
+          "kind": "pointer",
+          "bytes": "ef",
+          "description": "-> $A2EF  \"NEW\"",
+          "file_offset": 40109,
+          "cpu_addr": 40093
+        },
+        {
+          "offset": 44,
+          "size": 1,
+          "name": "msg_44.lo",
+          "kind": "pointer",
+          "bytes": "09",
+          "description": "-> $A309  \"PLASTIC\"",
+          "file_offset": 40110,
+          "cpu_addr": 40094
+        },
+        {
+          "offset": 45,
+          "size": 1,
+          "name": "msg_45.lo",
+          "kind": "pointer",
+          "bytes": "26",
+          "description": "-> $A326  \"FANCY ALIEN ITEMS\"",
+          "file_offset": 40111,
+          "cpu_addr": 40095
+        },
+        {
+          "offset": 46,
+          "size": 1,
+          "name": "msg_46.lo",
+          "kind": "pointer",
+          "bytes": "55",
+          "description": "-> $A355  \"RADIOACTIVES\"",
+          "file_offset": 40112,
+          "cpu_addr": 40096
+        },
+        {
+          "offset": 47,
+          "size": 1,
+          "name": "msg_47.lo",
+          "kind": "pointer",
+          "bytes": "9b",
+          "description": "-> $A39B  \"YOU HAVE FOUND A PIECE\"",
+          "file_offset": 40113,
+          "cpu_addr": 40097
+        },
+        {
+          "offset": 48,
+          "size": 1,
+          "name": "msg_48.lo",
+          "kind": "pointer",
+          "bytes": "cf",
+          "description": "-> $A3CF  \"THE GOLDEN WARPSHIP\"",
+          "file_offset": 40114,
+          "cpu_addr": 40098
+        },
+        {
+          "offset": 49,
+          "size": 1,
+          "name": "msg_49.lo",
+          "kind": "pointer",
+          "bytes": "0b",
+          "description": "-> $A40B  \"!\"#$\"",
+          "file_offset": 40115,
+          "cpu_addr": 40099
+        },
+        {
+          "offset": 50,
+          "size": 1,
+          "name": "msg_50.lo",
+          "kind": "pointer",
+          "bytes": "66",
+          "description": "-> $A466  \"YOU HAVE ENOUGH CRYSTALS\"",
+          "file_offset": 40116,
+          "cpu_addr": 40100
+        },
+        {
+          "offset": 51,
+          "size": 1,
+          "name": "msg_51.lo",
+          "kind": "pointer",
+          "bytes": "b0",
+          "description": "-> $A4B0  \"APPROACHING PLANET\"",
+          "file_offset": 40117,
+          "cpu_addr": 40101
+        }
+      ],
+      "end": 40170
+    },
+    {
+      "id": "bank1.messages",
+      "offset": 40170,
+      "size": 2082,
+      "kind": "text",
+      "name": "Message text",
+      "bank": 1,
+      "cpu_addr": 40154,
+      "sha1": "9a62e268c88d61cbb7e061228acbd3f641d1e076",
+      "description": "The message text the table points into, ending exactly where traced code resumes at $A4FC. Rendered by the routine at $9B61, which walks it with the pointer in $10/$11 and honours the control codes $FB, $FC, $FD, $FE and $FF. It is annotated as one block rather than split per message because entries overlap: several pointers start part-way through another message so the two share a tail, and cutting the block at every pointer would invent boundaries the data does not have.",
+      "end": 42252,
       "fields": []
     },
     {
@@ -10906,13 +11492,6 @@
       "end": 39169,
       "bank": 1,
       "cpu_addr": 39137
-    },
-    {
-      "offset": 40066,
-      "size": 2186,
-      "end": 42252,
-      "bank": 1,
-      "cpu_addr": 40050
     },
     {
       "offset": 42332,

@@ -1,0 +1,444 @@
+{
+  "regions": [
+    {
+      "id": "bank1.message_table",
+      "offset": 40066,
+      "size": 104,
+      "kind": "pointer_table",
+      "name": "Message pointer table",
+      "bank": 1,
+      "cpu_addr": 40050,
+      "sha1": "ed9da8dae8b349fb88b3cce423abcc50f5e96be5",
+      "description": "52 pointers to messages, held as a split table: all 52 low bytes at $9C72, then all 52 high bytes at $9CA6. Read at $9B55 with the message number in $04. Slot 26 is $0000 and unused; the other 51 give 38 distinct starting points, because several entries deliberately enter the same message part-way through to reuse its tail. The table ends at $9CD9 and the message text begins at $9CDA, immediately after it.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "msg_0.lo",
+          "kind": "pointer",
+          "bytes": "da",
+          "description": "-> $9CDA  \"IN YOUR\""
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "msg_1.lo",
+          "kind": "pointer",
+          "bytes": "da",
+          "description": "-> $9CDA  \"IN YOUR\""
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "msg_2.lo",
+          "kind": "pointer",
+          "bytes": "16",
+          "description": "-> $9D16  \"YOU OWN\""
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "msg_3.lo",
+          "kind": "pointer",
+          "bytes": "da",
+          "description": "-> $9CDA  \"IN YOUR\""
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "msg_4.lo",
+          "kind": "pointer",
+          "bytes": "53",
+          "description": "-> $9D53  \"ENTER PASSWORD\""
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "msg_5.lo",
+          "kind": "pointer",
+          "bytes": "37",
+          "description": "-> $9E37  \"YOUR LAST PASSWORD WAS\""
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "msg_6.lo",
+          "kind": "pointer",
+          "bytes": "51",
+          "description": "-> $9E51  \"YOUR PROBES\""
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "msg_7.lo",
+          "kind": "pointer",
+          "bytes": "51",
+          "description": "-> $9E51  \"YOUR PROBES\""
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "msg_8.lo",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "-> $9EC8  \"YOU\""
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "msg_9.lo",
+          "kind": "pointer",
+          "bytes": "49",
+          "description": "-> $9F49  \"\""
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "msg_10.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "msg_11.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "msg_12.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "msg_13.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "msg_14.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "msg_15.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "msg_16.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "msg_17.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "msg_18.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "msg_19.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "msg_20.lo",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "-> $9FB7  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "msg_21.lo",
+          "kind": "pointer",
+          "bytes": "b8",
+          "description": "-> $9FB8  \"YOU NEED MORE FUEL\""
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "msg_22.lo",
+          "kind": "pointer",
+          "bytes": "e6",
+          "description": "-> $9FE6  \"YOU HAVE COLLECTED\""
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "msg_23.lo",
+          "kind": "pointer",
+          "bytes": "80",
+          "description": "-> $A080  \"CONGRATULATIONS JETMAN\""
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "msg_24.lo",
+          "kind": "pointer",
+          "bytes": "7e",
+          "description": "-> $9D7E  \"TRADEWEST,INC.PRESENTS\""
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "msg_25.lo",
+          "kind": "pointer",
+          "bytes": "35",
+          "description": "-> $A035  \"STORING  CRYSTAL\""
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "msg_26.lo",
+          "kind": "pointer",
+          "bytes": "00",
+          "description": "unused slot"
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "msg_27.lo",
+          "kind": "pointer",
+          "bytes": "18",
+          "description": "-> $A118  \"ANALYSIS\""
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "msg_28.lo",
+          "kind": "pointer",
+          "bytes": "2c",
+          "description": "-> $A12C  \"CARBON\""
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "msg_29.lo",
+          "kind": "pointer",
+          "bytes": "46",
+          "description": "-> $A146  \"LEAD\""
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "msg_30.lo",
+          "kind": "pointer",
+          "bytes": "63",
+          "description": "-> $A163  \"OXYGEN\""
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "msg_31.lo",
+          "kind": "pointer",
+          "bytes": "7f",
+          "description": "-> $A17F  \"PINEAPPLE\""
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "msg_32.lo",
+          "kind": "pointer",
+          "bytes": "9b",
+          "description": "-> $A19B  \"CALIFORNIUM\""
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "msg_33.lo",
+          "kind": "pointer",
+          "bytes": "ba",
+          "description": "-> $A1BA  \"ALUMINIUM\""
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "msg_34.lo",
+          "kind": "pointer",
+          "bytes": "db",
+          "description": "-> $A1DB  \"XENON\""
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "msg_35.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "-> $A1F5  \"UNOBTANIUM\""
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "msg_36.lo",
+          "kind": "pointer",
+          "bytes": "18",
+          "description": "-> $A218  \"WATER\""
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "msg_37.lo",
+          "kind": "pointer",
+          "bytes": "35",
+          "description": "-> $A235  \"STONE\""
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "msg_38.lo",
+          "kind": "pointer",
+          "bytes": "51",
+          "description": "-> $A251  \"PRAWNS\""
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "msg_39.lo",
+          "kind": "pointer",
+          "bytes": "6f",
+          "description": "-> $A26F  \"CHEESE\""
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "msg_40.lo",
+          "kind": "pointer",
+          "bytes": "91",
+          "description": "-> $A291  \"RUBBER\""
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "msg_41.lo",
+          "kind": "pointer",
+          "bytes": "ad",
+          "description": "-> $A2AD  \"DETERMINON\""
+        },
+        {
+          "offset": 42,
+          "size": 1,
+          "name": "msg_42.lo",
+          "kind": "pointer",
+          "bytes": "d4",
+          "description": "-> $A2D4  \"HEALTHY\""
+        },
+        {
+          "offset": 43,
+          "size": 1,
+          "name": "msg_43.lo",
+          "kind": "pointer",
+          "bytes": "ef",
+          "description": "-> $A2EF  \"NEW\""
+        },
+        {
+          "offset": 44,
+          "size": 1,
+          "name": "msg_44.lo",
+          "kind": "pointer",
+          "bytes": "09",
+          "description": "-> $A309  \"PLASTIC\""
+        },
+        {
+          "offset": 45,
+          "size": 1,
+          "name": "msg_45.lo",
+          "kind": "pointer",
+          "bytes": "26",
+          "description": "-> $A326  \"FANCY ALIEN ITEMS\""
+        },
+        {
+          "offset": 46,
+          "size": 1,
+          "name": "msg_46.lo",
+          "kind": "pointer",
+          "bytes": "55",
+          "description": "-> $A355  \"RADIOACTIVES\""
+        },
+        {
+          "offset": 47,
+          "size": 1,
+          "name": "msg_47.lo",
+          "kind": "pointer",
+          "bytes": "9b",
+          "description": "-> $A39B  \"YOU HAVE FOUND A PIECE\""
+        },
+        {
+          "offset": 48,
+          "size": 1,
+          "name": "msg_48.lo",
+          "kind": "pointer",
+          "bytes": "cf",
+          "description": "-> $A3CF  \"THE GOLDEN WARPSHIP\""
+        },
+        {
+          "offset": 49,
+          "size": 1,
+          "name": "msg_49.lo",
+          "kind": "pointer",
+          "bytes": "0b",
+          "description": "-> $A40B  \"!\"#$\""
+        },
+        {
+          "offset": 50,
+          "size": 1,
+          "name": "msg_50.lo",
+          "kind": "pointer",
+          "bytes": "66",
+          "description": "-> $A466  \"YOU HAVE ENOUGH CRYSTALS\""
+        },
+        {
+          "offset": 51,
+          "size": 1,
+          "name": "msg_51.lo",
+          "kind": "pointer",
+          "bytes": "b0",
+          "description": "-> $A4B0  \"APPROACHING PLANET\""
+        }
+      ]
+    },
+    {
+      "id": "bank1.messages",
+      "offset": 40170,
+      "size": 2082,
+      "kind": "text",
+      "name": "Message text",
+      "bank": 1,
+      "cpu_addr": 40154,
+      "sha1": "9a62e268c88d61cbb7e061228acbd3f641d1e076",
+      "description": "The message text the table points into, ending exactly where traced code resumes at $A4FC. Rendered by the routine at $9B61, which walks it with the pointer in $10/$11 and honours the control codes $FB, $FC, $FD, $FE and $FF. It is annotated as one block rather than split per message because entries overlap: several pointers start part-way through another message so the two share a tail, and cutting the block at every pointer would invent boundaries the data does not have."
+    }
+  ]
+}

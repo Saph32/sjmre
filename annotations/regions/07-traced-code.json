@@ -861,13 +861,46 @@
     {
       "id": "bank1.code_98F1",
       "offset": 39169,
-      "size": 897,
+      "size": 612,
       "kind": "code",
       "name": "Bank 1 code at $98F1",
       "bank": 1,
       "cpu_addr": 39153,
-      "sha1": "1a38b2b077cc7eb093e2c543517a5ae74da8da15",
-      "description": "897 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "a9f0aa7c3d4fdb1eb23a3987b9210e5a4b4c50b9",
+      "description": "612 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_9B55",
+      "offset": 39781,
+      "size": 12,
+      "kind": "code",
+      "name": "Start message",
+      "bank": 1,
+      "cpu_addr": 39765,
+      "sha1": "dad4b53e038cbe04345550defe918c9e42a27c09",
+      "description": "Takes a message number in $04, indexes the split pointer table at $9C72/$9CA6 into $10/$11, and falls into the renderer. This is the entry the rest of the game uses to put a message on screen. The region runs to $9B60: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9B61",
+      "offset": 39793,
+      "size": 267,
+      "kind": "code",
+      "name": "Message renderer",
+      "bank": 1,
+      "cpu_addr": 39777,
+      "sha1": "ccb001e4a5906678f80f5fdf5e3067ae74e6508b",
+      "description": "Walks the text at $10/$11 one byte at a time and acts on the control codes: $FE takes a column and a row and computes PPUADDR as $2000 + row * 32 + col with five shifts; $FD takes a count and copies that many bytes straight to PPUDATA; $FC sets bit 7 of the mode flag $05; $FB pauses; $FF ends. It is resumable - on exit it saves the current pointer, mode flag and pending PPUADDR into $0596-$059A, and $9B15 reloads them, which is how a message can be typed out across several frames while the rest of the game keeps running. The $5D & 3 test near the top is the typing rate. The region runs to $9C6B: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9C6C",
+      "offset": 40060,
+      "size": 6,
+      "kind": "code",
+      "name": "Advance text pointer",
+      "bank": 1,
+      "cpu_addr": 40044,
+      "sha1": "88f6afbb9cbc902133a3ca0e67385d004e4fe893",
+      "description": "INY with a carry into $11. Three instructions, called from every control-code path in the renderer. The region runs to $9C71: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_A4FC",

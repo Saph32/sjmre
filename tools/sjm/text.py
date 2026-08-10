@@ -1,15 +1,20 @@
 """Reading the game's text.
 
 The game stores plain ASCII - established by trying all 256 alphabet bases, not assumed -
-with a small set of control codes:
+with a set of control codes now read off the renderer at bank 1 $9B61:
 
-    $FE col row   start a line at that screen position
-    $FB $FC $FF   end a line
+    $FE col row   position the next line: PPUADDR = $2000 + row * 32 + col
+    $FD n b...    write the next n bytes straight to PPUDATA, bypassing the text path
+    $FC           set the mode flag at $05 bit 7
+    $FB           pause: clears $52, sets $53, sets $05 bit 6
+    $FF           end of message
     $00           a break inside a name, and a word gap inside a message
 
-The blocks themselves are catalogued in annotations/text.json. Their extents are still
-provisional: several abut traced code at one end, which pins that edge, but none is
-annotated as a region yet because the code that walks them has not been traced.
+This decoder treats $FB, $FC and $FF alike as line breaks, which is right for laying the
+text out on a page but is not what the game does with them.
+
+Messages are indexed by the split pointer table at bank 1 $9C72 (low bytes) and $9CA6
+(high bytes) - 52 entries. The other blocks are catalogued in annotations/text.json.
 """
 
 from __future__ import annotations

@@ -348,10 +348,13 @@ positions a line, <code>$FF</code> ends a message, <code>$00</code> separates wo
 / HEADS are marked but HAMBURGERS and JELLYBEANS are not. Where one item ends and the next begins is
 not recorded in the stream, so a length table somewhere still has to be found before this can be
 split up properly.</p>
-<div class='finding'><b>Negative result</b><p>All 8 banks were searched for a pointer table
-indexing the 38 messages. There isn't one. The messages are reached by walking the block, which
-means extracting them properly needs the code that consumes them &mdash; so they are deliberately
-not annotated yet rather than guessed at.</p></div>""")
+<div class='finding'><b>A negative result that was wrong</b><p>All 8 banks were searched here for a
+pointer table indexing the messages, none was found, and this page said so: the messages must be
+reached by walking. That was wrong, and the search was at fault rather than the ROM. It looked for
+pointers stored as contiguous little-endian pairs. This ROM stores them <em>split</em> &mdash; all the
+low bytes, then all the high bytes &mdash; which is the same idiom already documented on this page for
+its jump tables. The table was found later, sitting immediately before the text it indexes. See
+step&nbsp;10.</p></div>""")
 
     # --- 6. graphics -----------------------------------------------------------------
     A(f"""<h2><span class='num'>06</span>The graphics, and the codec that hides them</h2>
@@ -545,7 +548,47 @@ begins, so a name attaches to a region instead of a comment. Eight are named so 
 0 is still 10 KB of anonymous but proven-executable code, and that distinction is the honest one to
 keep.</p>""")
 
-    # --- 10. where it stands ---------------------------------------------------------
+    # --- 10. bank 1 ------------------------------------------------------------------
+    A(f"""<h2><span class='num'>10</span>The table that was there all along</h2>
+<p class='sub'>Bank 1, and a correction</p>
+<p>Bank 1 exports 31 entry points, more than any other bank, and holds the message text. Step 5 left
+a loose end: no pointer table could be found for those messages, so they had to be reached by walking.
+Finding the code that reads them was the way to settle it.</p>
+<p>Text is drawn by writing to <code>PPUDATA</code>, and the control codes are compared against
+literals, so the search was for <code>CMP #$FB</code> and <code>CMP #$FE</code>. Three hits in the
+whole bank, two of them adjacent. They are the renderer:</p>
+{listing(banks[1], 0x9B98, 0x9BE3, SYMBOLS)}
+<p class='cap'>The control-code dispatch. $FF ends, $FD copies a literal run, $FE positions the next
+line.</p>
+<p>The five shifts after <code>$FE</code> multiply the row by 32 and add <code>$2000</code>, then the
+column is added &mdash; so <code>$FE col row</code> computes a nametable address directly, confirming
+a reading that had until now been inferred from the layout of the text. Two codes turned up that had
+been missed entirely: <code>$FD</code> takes a count and copies that many bytes straight to the PPU,
+bypassing the text path, and <code>$FC</code> sets a mode flag.</p>
+<div class='finding'><b>The renderer is resumable</b><p>On the way out it saves its pointer, mode flag
+and pending PPU address into <code>$0596-$059A</code>, and another routine reloads them. A message is
+typed onto the screen over many frames while the game keeps running, and the rate is set by testing
+the frame counter with <code>AND #$03</code>. That is why the text is a state machine rather than a
+loop.</p></div>
+<h3>The correction</h3>
+<p>Twelve bytes before the renderer sits this:</p>
+{listing(banks[1], 0x9B55, 0x9B61, SYMBOLS)}
+<p class='cap'>A message number in $04, and two tables.</p>
+<p>A <b>split pointer table</b>: 52 low bytes at <code>$9C72</code>, 52 high bytes at
+<code>$9CA6</code>. It ends at <code>$9CD9</code> and the message text starts at
+<code>$9CDA</code> &mdash; the table is immediately in front of the data it indexes. Every entry but
+one lands inside the message block; slot 26 is <code>$0000</code> and unused.</p>
+<p>So the earlier negative result was wrong, and the search was to blame, not the ROM. It had looked
+for pointers stored as contiguous little-endian pairs. This ROM stores them split, which is exactly
+the idiom already documented two steps earlier for its jump tables and again for its graphics loaders.
+The tool was looking for a shape the game does not use, in a project that had already written down
+which shape it does.</p>
+<div class='finding'><b>Why 52 entries and 38 messages</b><p>The 51 usable pointers give only 38
+distinct starting points, because several entries deliberately enter another message part-way through
+so the two share a tail. That is also why the block is annotated as one region rather than split at
+every pointer: cutting it there would invent boundaries the data does not have.</p></div>""")
+
+    # --- 11. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -555,16 +598,15 @@ keep.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>10</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>11</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1 and 4, and it
-is mostly not graphics &mdash; those have been swept. The message table in bank 1 still has no pointer
-table, so the code that walks it is the next thing worth finding, and bank 4 still holds one large
-unexplained stretch.</p>
+<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1, 2 and 4, and
+it is mostly not graphics &mdash; those have been swept. Bank 4 still holds one large unexplained
+stretch, and bank 1's remaining data now has a known reader to work back from.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

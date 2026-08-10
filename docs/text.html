@@ -109,10 +109,12 @@ these applied.</p>
 <table><tr><th>Stored</th><th>Shows as</th><th></th></tr><tr><td class='n'>:</td><td class='n'>©</td><td>copyright sign</td></tr><tr><td class='n'>]</td><td class='n'>.</td><td>full stop</td></tr><tr><td class='n'>^</td><td class='n'>,</td><td>comma</td></tr><tr><td class='n'>;</td><td class='n'>-</td><td>dash</td></tr><tr><td class='n'>\</td><td class='n'>-</td><td>dash, a second code for it</td></tr></table>
 <h2>The blocks</h2>
 <div class='note'><b>Not yet annotated</b>
-<p>None of these is recorded as a region yet. Several abut traced code at one end, which pins that
-edge exactly, but the other edge is still provisional and no pointer table indexes the messages
-&mdash; so the code that walks them has to be traced first. They are catalogued rather than
-claimed.</p></div>
+<p>None of the blocks below is recorded as a region yet: no pointer table has been found for any of
+them, so while several abut traced code at one end &mdash; which pins that edge exactly &mdash; the
+other edge is still provisional. They are catalogued rather than claimed. The bank 1 message table is
+no longer among them: its split pointer table at <code>$9C72</code>/<code>$9CA6</code> was found, so it
+is a proper region now, with all 52 entries listed on <a href='bank1.html'>the bank 1 page</a>.</p>
+</div>
 <h3>Star system names</h3><p class='meta mono'>bank 0 &middot; <b>$97EA</b> &middot; file 0x0017FA &middot; 37 bytes</p><p>SYSTEM followed by the system names, stored as fixed-width runs. The block ends exactly where traced code resumes at $980F, so that edge is certain.</p><div class='strings'>SYSTEM ZANDORFROBOFMUGRIMSHOBASXEXORM</div><h3>Cargo names</h3><p class='meta mono'>bank 0 &middot; <b>$9F34</b> &middot; file 0x001F44 &middot; 207 bytes</p><p>The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. A length table has still to be found before these can be split up properly.</p><div class='strings'>TENNIS / BALLSHAMBURGERSJELLYBEANSEMPTY / CONTAINERSABSOLUTELY / NOTHINGTRIBBLESBANANASSPEAKERSSOFT / DRINKSGEOLOGICAL / SAMPLESROBOT / KITENGLISH / PHONE / BOXCOMPUTER / GEAREASTER / ISLAND / HEADSSOME / GRASSMICROWAVE / OVENSA / PILE</div><h3>Credits</h3><p class='meta mono'>bank 0 &middot; <b>$D1A2</b> &middot; file 0x0051B2 &middot; 296 bytes</p><p>The credits roll, laid out with $FE position codes and $FC / $FF line breaks.</p><div class='strings'>SOLAR JETMAN CREDITS
 CONCEPT BY
 RARE
@@ -134,125 +136,4 @@ ADDITIONAL MATERIAL BY
 JOHN  PICKFORD
 TIM  STAMPER
 PRODUCED BY RARE LTD
-A</div><h3>Title screen menu</h3><p class='meta mono'>bank 0 &middot; <b>$F821</b> &middot; file 0x007831 &middot; 44 bytes</p><p>START GAME, CONTINUE, and the copyright line.</p><div class='strings'>START GAMECONTINUE© COPYRIGHT 1990 RARE LTD.</div><h3>Equipment and upgrade names</h3><p class='meta mono'>bank 1 &middot; <b>$959A</b> &middot; file 0x0095AA &middot; 270 bytes</p><p>The shop inventory. The block starts exactly where traced code stops at $959A, so that edge is certain. Same run-together storage as the cargo names.</p><div class='strings'>HOMING / MISSILESANTI / GRAVITYSMART / BOMBSTIME / BOMBSSTAR / BULLETSMULTI / WARHEAD / MISSILESTITANIUM / BULLET / PACKMILITARY / BULLET / SYSTEMSUPER / SHIELDSMOMENTUM / KILLEREFFICIENT / ENGINESDOUBLE / STRENGTH / THRUSTERSMAPPING / DEVICESUPER / MAPPING / DEVICENIPPON / SPORTS / JETPODITALIAN / RACING / JETPOD</div><h3>In-game message table</h3><p class='meta mono'>bank 1 &middot; <b>$9CDA</b> &middot; file 0x009CEA &middot; 2,082 bytes</p><p>The main message table: 38 messages, each ended by $FF, each line positioned by $FE col row. The block ends exactly at $A4FB where traced code resumes, so that edge is certain. No pointer table anywhere in the ROM indexes these, so they must be reached by walking - which is why they are not annotated as regions yet.</p><div class='strings'>IN YOUR
-ACCOUNT
-YOU OWN
-OF THEM
-FIRE A
-TO SELECT
-FIRE B
-TO EXIT
-ENTER PASSWORD
-OR PRESS START TO PLAY
-TRADEWEST,INC.PRESENTS
-SOLAR JETMAN-
-HUNT FOR THE GOLDEN WARPSHIP
-© 1990 RARE LTD.
-LICENSED TO TRADEWEST,INC.
-BY RARE COIN-IT,INC.
-LICENSED BY
-NINTENDO OF AMERICA INC.
-YOUR LAST PASSWORD WAS
-YOUR PROBES ARE NOW
-EQUIPPED WITH SHIELDS
--PRESS DOWN TO ACTIVATE
-YOU HAVE EQUIPPED YOUR
-PROBES WITH BOOSTERS
--SELECT AND B TO THRUST
-YOU HAVE EQUIPPED YOUR
-PROBES WITH NAVIGATORS
-YOU NEED MORE FUEL
-TO LEAVE THIS PLANET
-YOU HAVE COLLECTED
-ENOUGH  FUEL
-NOW FIND THE SHIP PART
-AND BLAST OFF
-STORING  CRYSTAL
-VALUE 500
-MORE CRYSTALS NEEDED FOR
-A BONUS LIFE
-CONGRATULATIONS JETMAN
-YOU HAVE COMPLETED
-YOUR MISSION
-TIME TO PUT YOUR
-FEET UP  AND RELAX
-IN THE COMFORT OF YOUR
-LUXURY GOLDEN WARPSHIP
-ANALYSIS
-VALUE
-CARBON
-OXYGEN
-ZINC
-LEAD
-SILICON
-TARROGON
-OXYGEN
-HYDROGEN
-IRON
-PINEAPPLE
-WOOD
-MOUSE
-CALIFORNIUM
-GOLD
-NICKLE
-ALUMINIUM
-LITHIUM
-KRYPTON
-XENON
-ZIPPON
-FLUON
-UNOBTANIUM
-LINOLIUM
-LONGONE
-WATER
-SUGAR
-COLOURING
-STONE
-PAPER
-SCISSORS
-PRAWNS
-COCKLES
-MUSSLES
-CHEESE
-STODGE
-FRENCH FRIES
-RUBBER
-MOXXY
-VOOFORS
-DETERMINON
-PHENOMENON
-EXISTENON
-HEALTHY
-BONES
-TEETH
-NEW
-BIOLOGICAL
-OMO
-PLASTIC
-GLASS
-PEBBLES
-FANCY ALIEN ITEMS
-VERY RARE
-VALUE  1000
-RADIOACTIVES
-URANIUM 235
-PLEBIUM 232
-QUORUM  220
-VALUE 750
-YOU HAVE FOUND A PIECE
-OF THE GOLDEN WARPSHIP
-THE GOLDEN WARPSHIP
-IS NOW COMPLETE
-DESTINY SUMMONS
-!&quot;#$
-%&amp;&#x27;()*+,-./0
-123456789©-&lt;=&gt;
-YOU HAVE ENOUGH CRYSTALS
-YOU GAIN
-A BONUS LIFE
-AND 2000 CREDITS
-APPROACHING PLANET
-GRAVITY
-DIAMETER
-PASSWORD
-PRESS START TO LAND</div><footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>
+A</div><h3>Title screen menu</h3><p class='meta mono'>bank 0 &middot; <b>$F821</b> &middot; file 0x007831 &middot; 44 bytes</p><p>START GAME, CONTINUE, and the copyright line.</p><div class='strings'>START GAMECONTINUE© COPYRIGHT 1990 RARE LTD.</div><h3>Equipment and upgrade names</h3><p class='meta mono'>bank 1 &middot; <b>$959A</b> &middot; file 0x0095AA &middot; 270 bytes</p><p>The shop inventory. The block starts exactly where traced code stops at $959A, so that edge is certain. Same run-together storage as the cargo names.</p><div class='strings'>HOMING / MISSILESANTI / GRAVITYSMART / BOMBSTIME / BOMBSSTAR / BULLETSMULTI / WARHEAD / MISSILESTITANIUM / BULLET / PACKMILITARY / BULLET / SYSTEMSUPER / SHIELDSMOMENTUM / KILLEREFFICIENT / ENGINESDOUBLE / STRENGTH / THRUSTERSMAPPING / DEVICESUPER / MAPPING / DEVICENIPPON / SPORTS / JETPODITALIAN / RACING / JETPOD</div><footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

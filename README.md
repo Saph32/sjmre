@@ -266,9 +266,15 @@ stores plain ASCII**. Control codes established from the message block:
 
 | Code | Meaning |
 | --- | --- |
-| `$FE col row` | start a line at that screen position |
-| `$FB` `$FC` `$FF` | end a line |
+| `$FE col row` | position the next line: `PPUADDR = $2000 + row*32 + col` |
+| `$FD n b…` | write the next `n` bytes straight to `PPUDATA` |
+| `$FC` | set bit 7 of the mode flag `$05` |
+| `$FB` | pause |
+| `$FF` | end of message |
 | `$00` | a word gap in a message; inside a name, the point where it breaks across lines |
+
+All of these are read off the renderer at bank 1 `$9B61`, which is resumable: it saves its pointer, mode
+flag and pending `PPUADDR` into `$0596-$059A` so a message can be typed out over several frames.
 
 Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere — read off strings
 whose wording is not in doubt (`: 1990 RARE LTD]` is the copyright line, `TRADEWEST^INC]` is
@@ -281,8 +287,11 @@ whose wording is not in doubt (`: 1990 RARE LTD]` is the copyright line, `TRADEW
 | `^` | , |
 | `;` and `\` | - |
 
-The main message table is bank 1 `$9CDA-$A4FC` — 38 `$FF`-terminated messages. There is no pointer table
-into it anywhere in the ROM, so messages must be reached by walking. Other text: the credits at bank 0
+The main message table is bank 1 `$9CDA-$A4FB`, indexed by a **split pointer table** at `$9C72` (52 low
+bytes) and `$9CA6` (52 high bytes), ending exactly where the text begins. An earlier version of this file
+said no pointer table existed — that was wrong, and the search was at fault: it looked only for contiguous
+little-endian pairs, and this ROM stores pointers split, the same idiom already documented for its jump
+tables and graphics tables. Other text: the credits at bank 0
 `$D1A2`, the title menu at bank 0 `$F821`, star-system names at bank 0 `$97EA`, cargo names at bank 0
 `$9F34`, and equipment names at bank 1 `$959A`.
 
