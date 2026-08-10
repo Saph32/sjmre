@@ -1,0 +1,24 @@
+{
+  "comment": "Bank 4 is the sound engine. It is the only bank that writes the APU channel registers, and its entry 5 at $A383 is the per-frame tick the shared NMI body calls after switching to bank 4. Entry 6 at $A342 starts a piece of music: it takes a song number in $FD, reads that song's tempo from $A320, multiplies the number by four and pulls four track pointers - one per APU channel - out of the split table at $A907/$A98F. Entries 7 to 10 start a sound effect on channel 0, 1, 2 or 3 from the interleaved table at $A8C1. The byte-level format of the tracks themselves has NOT been decoded.",
+  "tables": [
+    {
+      "id": "bank4.song_tempo", "bank": 4, "addr": 41760, "count": 34, "entry_size": 1,
+      "kind": "data", "name": "Song tempo table",
+      "description": "One byte per song, read at $A34D into $F9. The per-frame tick adds it to the accumulator at $F8 and takes the carry as a step, so the value sets the playback rate. The table runs from $A320 up to $A341 and the routine that reads it begins at $A342 - exactly 34 bytes, which is where the song count comes from."
+    },
+    {
+      "id": "bank4.sfx_table", "bank": 4, "addr": 43201, "count": 35, "entry_size": 2,
+      "interleaved": true, "kind": "pointer_table", "name": "Sound effect pointers",
+      "description": "35 pointers stored whole rather than split, indexed at $A599 by the effect number with bit 0 masked off. Entry 0 is $0000 and entry 13 points at $06E8 in RAM rather than into the ROM, so those two are not sound data. Read by entries 7 to 10, which are the same routine entered with X preset to 0, 4, 8 or 12 - one per APU channel."
+    },
+    {
+      "id": "bank4.song_table", "bank": 4, "addr": 43271, "count": 136, "split": true,
+      "kind": "pointer_table", "name": "Song track pointers", "emit_blocks": true,
+      "description": "136 pointers as a split table: 136 low bytes at $A907, then 136 high bytes at $A98F, ending at $AA16 with the track data starting immediately after at $AA17. 136 is 34 songs of 4 tracks each, one track per APU channel, and the song number is multiplied by four to index it. Song 0 points all four channels at the same address, so it is silence."
+    }
+  ],
+  "data": {
+    "bank": 4, "start": 43543, "end": 65100,
+    "description": "Music and sound effect track data. Every block is bounded by the next pointer into the region; the 166 distinct targets of the two tables tile $AA17 to $FE4B with no gaps, and the last block runs up to the bank's own IRQ handler at $FE4C. The track format is not decoded."
+  }
+}

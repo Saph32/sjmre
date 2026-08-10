@@ -80,6 +80,7 @@ annotations/
   level.json          screen layout tables and the blocks they point at
   graphics.json       graphics loaders and the tables that drive them
   text.json           text blocks located but not yet annotated as regions
+  sound.json          the sound engine's tables and track data
 tools/
   build.py            validates annotations against the ROM, emits docs/
   sjm/site.py         the documentation site
@@ -88,6 +89,7 @@ tools/
   inventory.py        traces control flow; code/data split per bank
   trace-code.py       regenerates the traced-code annotations
   find-text.py        shift-agnostic text search
+  find-tables.py      hunts for SPLIT pointer tables, the shape this ROM actually uses
   sjm/model.py        load + validate + derive
   sjm/disasm.py       6502 disassembler and recursive-descent code tracer
 docs/                 GENERATED output (rom.json + index.html)
@@ -305,6 +307,6 @@ tables and graphics tables. Other text: the credits at bank 0
 4. **Graphics** — CHR RAM upload routines, tile blobs, nametable/attribute data, palettes.
    *(done for banks 1, 2, 4, 5, 6, 7; banks 0 and 3 have none)*
 5. **Text** — the character set mapping and every string. *(encoding solved, extraction pending)*
-6. **Audio** — the sound engine and its music/SFX data.
+6. **Audio** — the sound engine and its music/SFX data. *(bank 4 — 34 songs x 4 tracks, 35 effects; track format undecoded)*
 7. **Levels** — planet/level geometry, object placement, physics tables. *(bank 3 done — 100%)*
 8. **Closure** — drive unannotated bytes to zero.

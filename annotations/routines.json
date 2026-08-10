@@ -162,6 +162,30 @@
       "addr": 41606,
       "name": "Upload the $1640 tile set",
       "description": "Bank 2's entry 14, sitting one byte after the do-nothing entry. Sets PPUADDR to $1640 and decompresses the 2,235-byte block at $A2DE into it - 156 tiles exactly."
+    },
+    {
+      "bank": 4,
+      "addr": 41859,
+      "name": "Sound tick",
+      "description": "The per-frame sound update, and the only thing the shared NMI body does besides counting frames: it switches to bank 4 and calls this through entry 5. Adds the current song's tempo in $F9 to the accumulator in $F8 so the carry paces playback, then walks the four APU channels with X stepping 0, 4, 8, 12, servicing a music track if $0638,X is non-zero and a sound effect if $0648,X is."
+    },
+    {
+      "bank": 4,
+      "addr": 41794,
+      "name": "Start music",
+      "description": "Bank 4's entry 6. Takes a song number in $FD, reads that song's tempo byte from $A320 into $F9, multiplies the number by four and pulls four consecutive pointers out of the split table at $A907/$A98F into $063A/$063B - one track per APU channel. Song 0 points all four channels at the same address and is silence."
+    },
+    {
+      "bank": 4,
+      "addr": 42360,
+      "name": "Start sound effect",
+      "description": "Bank 4's entries 7 to 10 are the same routine entered with X preset to 0, 4, 8 or 12, one per APU channel; they converge at $A58E. The effect number in $FD is compared with what is already playing on that channel, masked with $FE and used to index the interleaved pointer table at $A8C1, and the resulting track pointer goes in $FB/$FC."
+    },
+    {
+      "bank": 4,
+      "addr": 38190,
+      "name": "Load tile set",
+      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Sets PPUADDR to $0000 and decompresses one of three blocks chosen from the tables at $9590-$959B, then a fixed block at $998E, then a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle."
     }
   ]
 }

@@ -62,6 +62,24 @@
       "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
     },
     {
+      "addr": 248,
+      "size": 1,
+      "name": "soundAccumulator",
+      "description": "The sound engine's tempo accumulator. Each frame the tick at $A383 adds the current song's tempo to it; the carry out is what advances playback, so the tempo byte is a rate rather than a delay."
+    },
+    {
+      "addr": 249,
+      "size": 1,
+      "name": "songTempo",
+      "description": "Tempo of the song now playing, loaded from the 34-byte table at bank 4 $A320 when the song starts."
+    },
+    {
+      "addr": 253,
+      "size": 1,
+      "name": "soundRequest",
+      "description": "Song number for Start music, or effect number for Start sound effect. The caller sets it before the far call."
+    },
+    {
       "addr": 258,
       "size": 32,
       "name": "screenRowBuffer",
@@ -114,6 +132,18 @@
       "size": 1,
       "name": "graphicsSet",
       "description": "Selects the tile set. Bank 5's planet loader uses it to pick every block it uploads, and bank 3 masks it with 3 to choose a metatile set. Fewer sets exist than planets, so this is not a planet number."
+    },
+    {
+      "addr": 1592,
+      "size": 16,
+      "name": "channelMusicState",
+      "description": "Per-APU-channel music state, four bytes per channel at $0638, $063C, $0640 and $0644. Byte 0 is non-zero while a track is playing and bytes 2 and 3 hold the track pointer."
+    },
+    {
+      "addr": 1608,
+      "size": 16,
+      "name": "channelSfxState",
+      "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
     }
   ]
 }

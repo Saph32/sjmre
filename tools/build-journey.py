@@ -619,7 +619,44 @@ thing to see &mdash; but the loop counts sixteen bytes, which is a tile, not a p
 entry 14. A caller can invoke that slot unconditionally when a screen needs nothing done, rather than
 testing first. It is the cheapest possible way to make a jump table total.</p>""")
 
-    # --- 12. where it stands ---------------------------------------------------------
+    # --- 12. bank 4 ------------------------------------------------------------------
+    A(f"""<h2><span class='num'>12</span>Where the music was</h2>
+<p class='sub'>Bank 4, 15% to 85%</p>
+<p>Bank 4 was the least documented bank and held the largest unexplained stretch left in the ROM: 22
+kilobytes in one piece. One question settled what it was. Which banks write the APU's channel
+registers?</p>
+<p><b>Only bank 4.</b> Bank 0 touches <code>$4015</code> and <code>$4017</code> once during the cold
+start, to silence the chip and set the frame counter; every write to <code>$4000-$4003</code> in the
+whole cartridge is in bank 4. And its entry 5 is the address the shared NMI body has been calling
+since step 2, before there was any idea what it did:</p>
+{listing(banks[4], 0xA383, 0xA3A5, SYMBOLS)}
+<p class='cap'>The per-frame sound tick. X steps 0, 4, 8, 12 - four bytes of state per APU channel.</p>
+<p>So the whole per-frame budget of the NMI is: switch to bank 4, run the sound, count the frame,
+switch back. Everything else happens in the main loop.</p>
+<h3>Counting songs three ways</h3>
+<p>Entry 6 starts a piece of music. It reads a tempo byte for the song, multiplies the song number by
+four, and pulls four pointers out of a split table &mdash; one track per channel. That gives three
+independent ways to count the songs, and they agree:</p>
+<table><tr><th>Evidence</th><th>Gives</th></tr>
+<tr><td>Tempo table runs $A320 to $A341, and the routine that reads it starts at $A342</td>
+<td class='n'>34 bytes</td></tr>
+<tr><td>Pointer table has 136 entries</td><td class='n'>136 / 4 = 34</td></tr>
+<tr><td>Song number multiplied by four before indexing</td><td>4 tracks per song</td></tr></table>
+<p><b>34 songs of 4 tracks.</b> A separate interleaved table holds 35 sound effects, and entries 7 to
+10 are one routine entered with X preset to 0, 4, 8 or 12, so a caller picks the channel by choosing
+which entry point to call rather than by passing an argument.</p>
+<p>Between them the two tables have 166 distinct targets, and those tile <code>$AA17</code> to
+<code>$FE4B</code> with no gaps &mdash; ending exactly at bank 4's own IRQ handler. Every one of those
+22 kilobytes is now attributed to a named track: <em>song 12, triangle</em>, <em>effect 9</em>.</p>
+<div class='finding'><b>The tool that should have existed sooner</b><p>This search was done with a new
+tool that looks specifically for <em>split</em> pointer tables &mdash; all the low bytes, then all the
+high bytes. That is the shape this ROM uses everywhere, and it is the shape the message-table search
+in step 5 failed to look for. Having been wrong once about a pointer table, it seemed worth building
+the thing that would have caught it, and it found the song table immediately.</p></div>
+<p>What the tracks actually contain is undecoded. The map says which bytes belong to which song on
+which channel, and stops there.</p>""")
+
+    # --- 13. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -629,16 +666,16 @@ testing first. It is the cheapest possible way to make a jump table total.</p>""
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>12</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>13</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are complete, and banks 2 and 7 are past three quarters. What is left is concentrated in
-banks 1 and 4. Bank 4 still holds one large unexplained stretch; bank 1's remaining data now has a
-known reader to work back from; and bank 0, the engine, still has ten kilobytes of code that is proven
-executable but unnamed.</p>
+<p>Two banks are complete and three more are past three quarters. What is left is concentrated in
+bank 1, bank 6 and bank 0 &mdash; and bank 0 is the awkward one, because it is the engine: its
+remaining bytes are mostly code that is proven executable but unnamed, which no table lookup will
+solve. That has to be read.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

@@ -73,10 +73,10 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>62.9%</b><span>documented</span></div>
-  <div><b>423</b><span>regions</span></div>
+  <div><b>71.7%</b><span>documented</span></div>
+  <div><b>599</b><span>regions</span></div>
   <div><b>37 KB</b><span>identified as code</span></div>
-  <div><b>80 KB</b><span>identified as graphics</span></div>
+  <div><b>81 KB</b><span>identified as graphics</span></div>
 </div>
 <p>This is the story half of the project. The
 <a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
@@ -349,7 +349,7 @@ table, an economy. Worth 96 bytes to someone in 1990.</p></div>
 table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
 32,768 of 32,768 bytes.</p>
 <h2><span class='num'>07</span>The same trick, seven more times</h2>
-<p class='sub'>Six banks, one codec, 80 KB of graphics</p>
+<p class='sub'>Six banks, one codec, 81 KB of graphics</p>
 <p>Bank 5 was solved by reading one loader. The obvious question was whether the other banks worked
 the same way, and the cheapest test was to look for the decompressor's own shape &mdash;
 <code>LDA ($04),Y / TAX / BMI</code>, the three instructions that fetch a control byte and branch on
@@ -644,16 +644,68 @@ thing to see &mdash; but the loop counts sixteen bytes, which is a tile, not a p
 <p>Bank 2 also exports a single <code>RTS</code> as entry 15, one byte before the real routine at
 entry 14. A caller can invoke that slot unconditionally when a screen needs nothing done, rather than
 testing first. It is the cheapest possible way to make a jump table total.</p>
-<h2><span class='num'>12</span>Where it stands</h2>
-<p class='sub'>165,003 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
+<h2><span class='num'>12</span>Where the music was</h2>
+<p class='sub'>Bank 4, 15% to 85%</p>
+<p>Bank 4 was the least documented bank and held the largest unexplained stretch left in the ROM: 22
+kilobytes in one piece. One question settled what it was. Which banks write the APU's channel
+registers?</p>
+<p><b>Only bank 4.</b> Bank 0 touches <code>$4015</code> and <code>$4017</code> once during the cold
+start, to silence the chip and set the frame counter; every write to <code>$4000-$4003</code> in the
+whole cartridge is in bank 4. And its entry 5 is the address the shared NMI body has been calling
+since step 2, before there was any idea what it did:</p>
+<pre><code><span class='a'>$A383</span>  <span class='h'>A5 F8   </span>  LDA $F8
+<span class='a'>$A385</span>  <span class='h'>18      </span>  CLC
+<span class='a'>$A386</span>  <span class='h'>65 F9   </span>  ADC $F9
+<span class='a'>$A388</span>  <span class='h'>85 F8   </span>  STA $F8
+<span class='a'>$A38A</span>  <span class='h'>6A      </span>  ROR A
+<span class='a'>$A38B</span>  <span class='h'>85 FA   </span>  STA $FA
+<span class='a'>$A38D</span>  <span class='h'>A2 00   </span>  LDX #$00
+<span class='a'>$A38F</span>  <span class='h'>BD 38 06</span>  LDA $0638,X
+<span class='a'>$A392</span>  <span class='h'>F0 03   </span>  BEQ $A397
+<span class='a'>$A394</span>  <span class='h'>20 A8 A3</span>  JSR $A3A8
+<span class='a'>$A397</span>  <span class='h'>BD 48 06</span>  LDA $0648,X
+<span class='a'>$A39A</span>  <span class='h'>F0 03   </span>  BEQ $A39F
+<span class='a'>$A39C</span>  <span class='h'>20 C6 A5</span>  JSR $A5C6
+<span class='a'>$A39F</span>  <span class='h'>E8      </span>  INX
+<span class='a'>$A3A0</span>  <span class='h'>E8      </span>  INX
+<span class='a'>$A3A1</span>  <span class='h'>E8      </span>  INX
+<span class='a'>$A3A2</span>  <span class='h'>E8      </span>  INX
+<span class='a'>$A3A3</span>  <span class='h'>E0 10   </span>  CPX #$10</code></pre>
+<p class='cap'>The per-frame sound tick. X steps 0, 4, 8, 12 - four bytes of state per APU channel.</p>
+<p>So the whole per-frame budget of the NMI is: switch to bank 4, run the sound, count the frame,
+switch back. Everything else happens in the main loop.</p>
+<h3>Counting songs three ways</h3>
+<p>Entry 6 starts a piece of music. It reads a tempo byte for the song, multiplies the song number by
+four, and pulls four pointers out of a split table &mdash; one track per channel. That gives three
+independent ways to count the songs, and they agree:</p>
+<table><tr><th>Evidence</th><th>Gives</th></tr>
+<tr><td>Tempo table runs $A320 to $A341, and the routine that reads it starts at $A342</td>
+<td class='n'>34 bytes</td></tr>
+<tr><td>Pointer table has 136 entries</td><td class='n'>136 / 4 = 34</td></tr>
+<tr><td>Song number multiplied by four before indexing</td><td>4 tracks per song</td></tr></table>
+<p><b>34 songs of 4 tracks.</b> A separate interleaved table holds 35 sound effects, and entries 7 to
+10 are one routine entered with X preset to 0, 4, 8 or 12, so a caller picks the channel by choosing
+which entry point to call rather than by passing an argument.</p>
+<p>Between them the two tables have 166 distinct targets, and those tile <code>$AA17</code> to
+<code>$FE4B</code> with no gaps &mdash; ending exactly at bank 4's own IRQ handler. Every one of those
+22 kilobytes is now attributed to a named track: <em>song 12, triangle</em>, <em>effect 9</em>.</p>
+<div class='finding'><b>The tool that should have existed sooner</b><p>This search was done with a new
+tool that looks specifically for <em>split</em> pointer tables &mdash; all the low bytes, then all the
+high bytes. That is the shape this ROM uses everywhere, and it is the shape the message-table search
+in step 5 failed to look for. Having been wrong once about a pointer table, it seemed worth building
+the thing that would have caught it, and it found the song table immediately.</p></div>
+<p>What the tracks actually contain is undecoded. The map says which bytes belong to which song on
+which channel, and stops there.</p>
+<h2><span class='num'>13</span>Where it stands</h2>
+<p class='sub'>187,958 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are complete, and banks 2 and 7 are past three quarters. What is left is concentrated in
-banks 1 and 4. Bank 4 still holds one large unexplained stretch; bank 1's remaining data now has a
-known reader to work back from; and bank 0, the engine, still has ten kilobytes of code that is proven
-executable but unnamed.</p>
+<p>Two banks are complete and three more are past three quarters. What is left is concentrated in
+bank 1, bank 6 and bank 0 &mdash; and bank 0 is the awkward one, because it is the engine: its
+remaining bytes are mostly code that is proven executable but unnamed, which no table lookup will
+solve. That has to be read.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

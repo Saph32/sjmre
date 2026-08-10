@@ -1224,24 +1224,57 @@
     {
       "id": "bank4.code_951D",
       "offset": 136493,
-      "size": 115,
+      "size": 17,
       "kind": "code",
       "name": "Set PPU address",
       "bank": 4,
       "cpu_addr": 38173,
-      "sha1": "e836cf77ced77d5553d18c5ec00784c920cd5c0c",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 4. The region runs to $958F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "0198dee15e28ffd6b1f013149b51424b1e326626",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 4. The region runs to $952D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank4.code_952E",
+      "offset": 136510,
+      "size": 98,
+      "kind": "code",
+      "name": "Load tile set",
+      "bank": 4,
+      "cpu_addr": 38190,
+      "sha1": "25e60d60a30a0fea2feedda0f4bd90e4ef4e4397",
+      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Sets PPUADDR to $0000 and decompresses one of three blocks chosen from the tables at $9590-$959B, then a fixed block at $998E, then a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle. The region runs to $958F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank4.code_A342",
       "offset": 140114,
-      "size": 801,
+      "size": 65,
       "kind": "code",
-      "name": "Bank 4 code at $A342",
+      "name": "Start music",
       "bank": 4,
       "cpu_addr": 41794,
-      "sha1": "8b6b34bc1f4f7800e75175238467fa587b93d97b",
-      "description": "801 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "58869899655454f679e9bb1678aa55472687ab84",
+      "description": "Bank 4's entry 6. Takes a song number in $FD, reads that song's tempo byte from $A320 into $F9, multiplies the number by four and pulls four consecutive pointers out of the split table at $A907/$A98F into $063A/$063B - one track per APU channel. Song 0 points all four channels at the same address and is silence. The region runs to $A382: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank4.code_A383",
+      "offset": 140179,
+      "size": 501,
+      "kind": "code",
+      "name": "Sound tick",
+      "bank": 4,
+      "cpu_addr": 41859,
+      "sha1": "8880e13bea4ea1ba329d0d80e4660777123d6fe6",
+      "description": "The per-frame sound update, and the only thing the shared NMI body does besides counting frames: it switches to bank 4 and calls this through entry 5. Adds the current song's tempo in $F9 to the accumulator in $F8 so the carry paces playback, then walks the four APU channels with X stepping 0, 4, 8, 12, servicing a music track if $0638,X is non-zero and a sound effect if $0648,X is. The region runs to $A577: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank4.code_A578",
+      "offset": 140680,
+      "size": 235,
+      "kind": "code",
+      "name": "Start sound effect",
+      "bank": 4,
+      "cpu_addr": 42360,
+      "sha1": "ef90db04e86272d58ff8f7699308f6449cd30cc6",
+      "description": "Bank 4's entries 7 to 10 are the same routine entered with X preset to 0, 4, 8 or 12, one per APU channel; they converge at $A58E. The effect number in $FD is compared with what is already playing on that channel, masked with $FE and used to index the interleaved pointer table at $A8C1, and the resulting track pointer goes in $FB/$FC. The region runs to $A662: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank4.code_A691",

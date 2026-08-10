@@ -214,6 +214,16 @@ Known value strings, all **Confirmed** in bank 1:
 **Expect:** a crystal threshold table or constant, a $100 crystal value, a $1,000 all-crystals bonus, and a
 warpzone destination table.
 
+## 4b. Music and sound
+
+*Status: **Confirmed**.* Bank 4 is the sound engine and the only bank that writes the APU channel
+registers. It holds **34 songs of 4 tracks each** (one per APU channel) and **35 sound effects**, with
+22 KB of track data at `$AA17-$FE4B`. A 34-byte tempo table at `$A320` sets each song's playback rate.
+The per-frame tick at `$A383` is what the NMI calls after switching to bank 4.
+
+The track byte format is not decoded, so which song is which tune is still unknown — matching a song
+number to, say, the title theme would need either an emulator trace or the format.
+
 ## 5. Enemies
 
 *Status: **Lead**.* The manual names: Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
