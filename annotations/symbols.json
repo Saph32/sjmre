@@ -2,6 +2,12 @@
   "comment": "RAM locations whose purpose has been established from the code that uses them. Grows as the disassembly does.",
   "symbols": [
     {
+      "addr": 0,
+      "size": 1,
+      "name": "ppuCtrlShadow",
+      "description": "Mirror of the last value written to PPUCTRL. Routines that need PPUCTRL temporarily - the tile uploaders set it to $10 to force the increment mode they want - restore it from here when they finish, which is why the sprite 0 split at $8C63 can write $88 without losing the game's own setting."
+    },
+    {
       "addr": 44,
       "size": 2,
       "name": "screenLayoutPtr",

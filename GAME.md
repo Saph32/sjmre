@@ -108,7 +108,7 @@ tile upload at all:
 
 - **Bank 3** writes to `PPUDATA` only from a per-tile drawing routine at `$84CC` and an 8-byte loop at
   `$853D` that pushes a tile assembled in RAM. Its 30 KB is **not graphics** — it is screen layout data,
-  now documented (see §8).
+  now documented (see §9).
 - **Bank 0** writes only small fixed runs: a pair of 10-byte tables at `$9693` and `$969D`, the system names
   at `$97EA`, and screen row buffers at `$0102` and `$06EE`. Interface and text, not tile sheets.
 
@@ -214,7 +214,7 @@ Known value strings, all **Confirmed** in bank 1:
 **Expect:** a crystal threshold table or constant, a $100 crystal value, a $1,000 all-crystals bonus, and a
 warpzone destination table.
 
-## 4b. Music and sound
+## 5. Music and sound
 
 *Status: **Confirmed**.* Bank 4 is the sound engine and the only bank that writes the APU channel
 registers. It holds **34 songs of 4 tracks each** (one per APU channel) and **35 sound effects**, with
@@ -224,7 +224,51 @@ The per-frame tick at `$A383` is what the NMI calls after switching to bank 4.
 The track byte format is not decoded, so which song is which tune is still unknown — matching a song
 number to, say, the title theme would need either an emulator trace or the format.
 
-## 5. Enemies
+## 6. The main game screen and its status bar
+
+The playfield does not fill the screen. A **status bar occupies the bottom**, showing fuel and weapon
+meters, lives, score and the currently selected weapon, and it stays put while the playfield above it
+scrolls. *Status: **Lead**, supplied by the project owner.*
+
+That is done with a **mid-frame split**, and the mechanism is **Confirmed** in the ROM. Six places poll
+the sprite 0 hit flag - bit 6 of `PPUSTATUS`, which the 6502 gets for free in the overflow flag after a
+`BIT` - and spin until it fires:
+
+```asm
+$8C63: BIT PPUSTATUS
+$8C66: BVC $8C63        ; wait for the sprite 0 hit
+$8C68: LDA #$88
+$8C6A: STA PPUCTRL      ; and immediately change the PPU's configuration
+```
+
+Sprite 0 hit is the standard NES trick for a raster split: the PPU sets that flag the moment an opaque
+pixel of sprite 0 overlaps an opaque background pixel, so placing sprite 0 on the boundary row gives
+code a reliable mid-frame interrupt-free timer.
+
+The value written matters. `$88` sets bit 7 (NMI enabled), bit 3 (sprites read from pattern table
+`$1000`) and leaves bits 4 and 0-1 clear (background reads from pattern table `$0000`, base nametable
+`$2000`). So the two halves of the screen are drawn with **different pattern table selections**, and
+the bottom half is pinned to the base nametable while the top scrolls. That is exactly the shape of a
+fixed status bar under a scrolling playfield.
+
+Poll sites: bank 0 `$8C63`, `$8C71`, `$8E43`, `$D050`, and bank 1 `$9169`, `$91D2`. Two of them are in
+the same routine, one doing extra work before waiting.
+
+### What the ROM already has for the status bar
+
+- **Meter tiles.** Bank 7 `$A430` decompresses to bar and meter segments in several widths - drawn out,
+  they are plainly gauge graphics rather than terrain. *Confirmed.*
+- **An animated strip.** Bank 7 `$A80D` holds four frames of 32 tile indices, cycled by a per-column
+  counter at `$0596,X`, written into the screen row buffer at `$0102`. A 15-column animation on a
+  status row. *Confirmed.* Whether it is the fuel or the weapon meter is not established.
+- **The row buffer.** `$0102` holds one 32-byte row of nametable tiles and is written by several banks,
+  which is how a single row gets rebuilt without redrawing the screen. *Confirmed.*
+
+**Still expected:** the code that converts fuel and score into meter tiles and digits, and wherever
+sprite 0's Y position is set - that value is the split's scanline, so it also gives the exact height of
+the status bar.
+
+## 7. Enemies
 
 *Status: **Lead**.* The manual names: Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
 Piston Pumpers, Crystal Snappers, and Mega-Gravity Planets. Guides add that some enemies generate local
@@ -234,7 +278,7 @@ No per-enemy score values were found in any source. **Expect** a score table ind
 note the ROM already has a **42-way object behaviour dispatch** at bank 0 `$A81A` (*Confirmed*), indexed by
 the object type in `$3B`. If a per-type score table exists, 42 entries is a good length to look for.
 
-## 6. Password system
+## 8. Password system
 
 - **12 letters**, A–Z, entered by moving left/right between positions and up/down to change the letter.
   *Status: **Confirmed** the UI exists* — bank 1 `$9D56` holds `ENTER PASSWORD` / `OR PRESS START TO PLAY`,
@@ -253,7 +297,7 @@ the object type in `$3B`. If a per-type score table exists, 42 entries is a good
 **Expect:** an alphabet table, a checksum routine, and the pack/unpack code near the password entry screen
 in bank 1.
 
-## 8. Screens and layouts
+## 9. Screens and layouts
 
 *Status: **Confirmed** (structure), format undecoded.* Bank 3 holds the screen data, and its loader at
 `$8556` reveals the shape of the whole thing. For whatever screen `$3B` selects it assembles:
@@ -299,7 +343,7 @@ uniform block of map data.
 
 **Still open:** how a planet number becomes a `$3B` screen number, and the byte-level format of the layouts.
 
-## 7. Open questions this document does not answer
+## 10. Open questions this document does not answer
 
 1. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
    pointer table in the ROM. Something must delimit them; finding it unlocks three text blocks at once.

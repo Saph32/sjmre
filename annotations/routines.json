@@ -234,6 +234,12 @@
       "addr": 39085,
       "name": "Unpack password nibble 8",
       "description": "One nibble of the password carries three separate things and this unpacks all of them. The low two bits are the map type: 3 is invalid and returns with X set to 1 for error, otherwise bit 0 becomes the Mapping Device flag at $060D and bit 1 the Super Mapping Device flag at $060C. The remaining two bits shift down into $3B, contributing the low half of the level number."
+    },
+    {
+      "bank": 0,
+      "addr": 35939,
+      "name": "Wait for sprite 0, then split",
+      "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2."
     }
   ]
 }
