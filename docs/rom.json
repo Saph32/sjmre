@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 187958,
-    "undocumented": 74202,
-    "fraction": 0.716959
+    "documented": 188407,
+    "undocumented": 73753,
+    "fraction": 0.718672
   },
   "symbols": [
     {
@@ -12954,15 +12954,158 @@
       "end": 196669
     },
     {
+      "id": "bank6.screen_lookup",
+      "offset": 196669,
+      "size": 9,
+      "kind": "pointer_table",
+      "name": "Screen search table",
+      "bank": 6,
+      "cpu_addr": 32813,
+      "sha1": "d3ca9a8256b94f4dcf611cf2a6e306fea22f973a",
+      "description": "Three parallel 3-byte arrays: screen numbers to match at $802D, then pointer low bytes at $8030 and high bytes at $8033. Bank 6's entry 9 at $81EE walks the key array comparing each entry against the screen selector $3B and stops on a match, so this is a lookup by search rather than by index - the only one of its kind found so far. Only screens 6, 4, 10 use it. The loop has no terminator, so a screen not in the list would run Y past the end; the caller evidently never does that.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "key_0",
+          "kind": "data",
+          "bytes": "06",
+          "description": "screen 6",
+          "file_offset": 196669,
+          "cpu_addr": 32813
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "key_1",
+          "kind": "data",
+          "bytes": "04",
+          "description": "screen 4",
+          "file_offset": 196670,
+          "cpu_addr": 32814
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "key_2",
+          "kind": "data",
+          "bytes": "0a",
+          "description": "screen 10",
+          "file_offset": 196671,
+          "cpu_addr": 32815
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "ptr_0.lo",
+          "kind": "pointer",
+          "bytes": "36",
+          "description": "-> $8036",
+          "file_offset": 196672,
+          "cpu_addr": 32816
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "ptr_1.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "-> $80BD",
+          "file_offset": 196673,
+          "cpu_addr": 32817
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "ptr_2.lo",
+          "kind": "pointer",
+          "bytes": "3a",
+          "description": "-> $813A",
+          "file_offset": 196674,
+          "cpu_addr": 32818
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "ptr_0.hi",
+          "kind": "pointer",
+          "bytes": "80",
+          "description": "high byte of $8036",
+          "file_offset": 196675,
+          "cpu_addr": 32819
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "ptr_1.hi",
+          "kind": "pointer",
+          "bytes": "80",
+          "description": "high byte of $80BD",
+          "file_offset": 196676,
+          "cpu_addr": 32820
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "ptr_2.hi",
+          "kind": "pointer",
+          "bytes": "81",
+          "description": "high byte of $813A",
+          "file_offset": 196677,
+          "cpu_addr": 32821
+        }
+      ],
+      "end": 196678
+    },
+    {
+      "id": "bank6.screendata_8036",
+      "offset": 196678,
+      "size": 135,
+      "kind": "data",
+      "name": "Screen 6 data ($8036)",
+      "bank": 6,
+      "cpu_addr": 32822,
+      "sha1": "451e48723f939fc64c60095746eb7d05ccf1e1cd",
+      "description": "135 bytes for screen 6, reached through the search table at $802D. Bounded by the next block at $80BD; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded.",
+      "end": 196813,
+      "fields": []
+    },
+    {
+      "id": "bank6.screendata_80BD",
+      "offset": 196813,
+      "size": 125,
+      "kind": "data",
+      "name": "Screen 4 data ($80BD)",
+      "bank": 6,
+      "cpu_addr": 32957,
+      "sha1": "c8c51f038b4d97bd8bcd01897a141b7c0eb9747a",
+      "description": "125 bytes for screen 4, reached through the search table at $802D. Bounded by the next block at $813A; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded.",
+      "end": 196938,
+      "fields": []
+    },
+    {
+      "id": "bank6.screendata_813A",
+      "offset": 196938,
+      "size": 180,
+      "kind": "data",
+      "name": "Screen 10 data ($813A)",
+      "bank": 6,
+      "cpu_addr": 33082,
+      "sha1": "a0f7d68daa2130ccc33c1f514e41a99ed34e3e15",
+      "description": "180 bytes for screen 10, reached through the search table at $802D. Bounded by the next block at $81EE; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded.",
+      "end": 197118,
+      "fields": []
+    },
+    {
       "id": "bank6.code_81EE",
       "offset": 197118,
       "size": 471,
       "kind": "code",
-      "name": "Bank 6 code at $81EE",
+      "name": "Find screen data by search",
       "bank": 6,
       "cpu_addr": 33262,
       "sha1": "98ffff570214d0ada364796348afc2f03740620a",
-      "description": "471 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $83C4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 197589,
       "fields": []
     },
@@ -13021,13 +13164,26 @@
     {
       "id": "bank6.code_867D",
       "offset": 198285,
-      "size": 617,
+      "size": 242,
       "kind": "code",
       "name": "Bank 6 code at $867D",
       "bank": 6,
       "cpu_addr": 34429,
-      "sha1": "704ec7a422c1e8aee2e6f0ba0f6d073de53f03ff",
-      "description": "617 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "c95b123b0e5c566e3a86fb61a172705c9143853f",
+      "description": "242 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 198527,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_876F",
+      "offset": 198527,
+      "size": 375,
+      "kind": "code",
+      "name": "Select by graphics set",
+      "bank": 6,
+      "cpu_addr": 34671,
+      "sha1": "e6faf964c664d1e6a6663b8e1e55d42d0e992728",
+      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set. The region runs to $88E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 198902,
       "fields": []
     },
@@ -16016,13 +16172,6 @@
       "end": 141521,
       "bank": 4,
       "cpu_addr": 43079
-    },
-    {
-      "offset": 196669,
-      "size": 449,
-      "end": 197118,
-      "bank": 6,
-      "cpu_addr": 32813
     },
     {
       "offset": 197589,

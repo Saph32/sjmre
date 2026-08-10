@@ -1,0 +1,122 @@
+{
+  "regions": [
+    {
+      "id": "bank6.screen_lookup",
+      "offset": 196669,
+      "size": 9,
+      "kind": "pointer_table",
+      "name": "Screen search table",
+      "bank": 6,
+      "cpu_addr": 32813,
+      "sha1": "d3ca9a8256b94f4dcf611cf2a6e306fea22f973a",
+      "description": "Three parallel 3-byte arrays: screen numbers to match at $802D, then pointer low bytes at $8030 and high bytes at $8033. Bank 6's entry 9 at $81EE walks the key array comparing each entry against the screen selector $3B and stops on a match, so this is a lookup by search rather than by index - the only one of its kind found so far. Only screens 6, 4, 10 use it. The loop has no terminator, so a screen not in the list would run Y past the end; the caller evidently never does that.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "key_0",
+          "kind": "data",
+          "bytes": "06",
+          "description": "screen 6"
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "key_1",
+          "kind": "data",
+          "bytes": "04",
+          "description": "screen 4"
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "key_2",
+          "kind": "data",
+          "bytes": "0a",
+          "description": "screen 10"
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "ptr_0.lo",
+          "kind": "pointer",
+          "bytes": "36",
+          "description": "-> $8036"
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "ptr_1.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "-> $80BD"
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "ptr_2.lo",
+          "kind": "pointer",
+          "bytes": "3a",
+          "description": "-> $813A"
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "ptr_0.hi",
+          "kind": "pointer",
+          "bytes": "80",
+          "description": "high byte of $8036"
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "ptr_1.hi",
+          "kind": "pointer",
+          "bytes": "80",
+          "description": "high byte of $80BD"
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "ptr_2.hi",
+          "kind": "pointer",
+          "bytes": "81",
+          "description": "high byte of $813A"
+        }
+      ]
+    },
+    {
+      "id": "bank6.screendata_8036",
+      "offset": 196678,
+      "size": 135,
+      "kind": "data",
+      "name": "Screen 6 data ($8036)",
+      "bank": 6,
+      "cpu_addr": 32822,
+      "sha1": "451e48723f939fc64c60095746eb7d05ccf1e1cd",
+      "description": "135 bytes for screen 6, reached through the search table at $802D. Bounded by the next block at $80BD; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded."
+    },
+    {
+      "id": "bank6.screendata_80BD",
+      "offset": 196813,
+      "size": 125,
+      "kind": "data",
+      "name": "Screen 4 data ($80BD)",
+      "bank": 6,
+      "cpu_addr": 32957,
+      "sha1": "c8c51f038b4d97bd8bcd01897a141b7c0eb9747a",
+      "description": "125 bytes for screen 4, reached through the search table at $802D. Bounded by the next block at $813A; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded."
+    },
+    {
+      "id": "bank6.screendata_813A",
+      "offset": 196938,
+      "size": 180,
+      "kind": "data",
+      "name": "Screen 10 data ($813A)",
+      "bank": 6,
+      "cpu_addr": 33082,
+      "sha1": "a0f7d68daa2130ccc33c1f514e41a99ed34e3e15",
+      "description": "180 bytes for screen 10, reached through the search table at $802D. Bounded by the next block at $81EE; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded."
+    }
+  ]
+}

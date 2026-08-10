@@ -1358,11 +1358,11 @@
       "offset": 197118,
       "size": 471,
       "kind": "code",
-      "name": "Bank 6 code at $81EE",
+      "name": "Find screen data by search",
       "bank": 6,
       "cpu_addr": 33262,
       "sha1": "98ffff570214d0ada364796348afc2f03740620a",
-      "description": "471 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $83C4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_83D5",
@@ -1411,13 +1411,24 @@
     {
       "id": "bank6.code_867D",
       "offset": 198285,
-      "size": 617,
+      "size": 242,
       "kind": "code",
       "name": "Bank 6 code at $867D",
       "bank": 6,
       "cpu_addr": 34429,
-      "sha1": "704ec7a422c1e8aee2e6f0ba0f6d073de53f03ff",
-      "description": "617 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "c95b123b0e5c566e3a86fb61a172705c9143853f",
+      "description": "242 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank6.code_876F",
+      "offset": 198527,
+      "size": 375,
+      "kind": "code",
+      "name": "Select by graphics set",
+      "bank": 6,
+      "cpu_addr": 34671,
+      "sha1": "e6faf964c664d1e6a6663b8e1e55d42d0e992728",
+      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set. The region runs to $88E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_88EE",

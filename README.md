@@ -15,6 +15,7 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Code | `docs/code.html` | what is executable, and how that was established |
 | Text | `docs/text.html` | the strings and their encoding |
 | Graphics | `docs/graphics.html` | the codec, and every tile block drawn |
+| Sound | `docs/sound.html` | the engine, 34 songs and 35 effects |
 
 All of them are **generated** from the hand-authored annotations in `annotations/`. Never edit the files
 in `docs/` by hand.

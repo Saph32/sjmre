@@ -186,6 +186,18 @@
       "addr": 38190,
       "name": "Load tile set",
       "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Sets PPUADDR to $0000 and decompresses one of three blocks chosen from the tables at $9590-$959B, then a fixed block at $998E, then a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle."
+    },
+    {
+      "bank": 6,
+      "addr": 33262,
+      "name": "Find screen data by search",
+      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19."
+    },
+    {
+      "bank": 6,
+      "addr": 34671,
+      "name": "Select by graphics set",
+      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set."
     }
   ]
 }

@@ -8,6 +8,7 @@ The site is deliberately split by the question a reader arrives with:
     code.html       what is executable, and how that was established
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
+    sound.html      the sound engine, its songs and its effects
 
 Every page is self-contained: no external CSS, fonts or images.
 """
@@ -35,6 +36,7 @@ NAV = [
     ("code.html", "Code"),
     ("text.html", "Text"),
     ("graphics.html", "Graphics"),
+    ("sound.html", "Sound"),
 ]
 
 CSS = """
@@ -192,6 +194,8 @@ def build_index(rm: RomMap) -> str:
              "The strings, and the encoding that had to be established first."),
             ("graphics.html", "Graphics",
              "The RLE codec, and every tile block decompressed and drawn."),
+            ("sound.html", "Sound",
+             "34 songs, 35 effects, and the engine that plays them."),
             ("rom.json", "rom.json",
              "The whole map, machine-readable."),
         ])
@@ -509,6 +513,103 @@ palette is chosen at runtime and is not part of the tile data.</p>
 <div class='tiles'>{"".join(sheets)}</div>""")
 
 
+# --------------------------------------------------------------------------- sound
+
+def build_sound(rm: RomMap, root) -> str:
+    path = root / "annotations" / "sound.json"
+    if not path.exists():
+        return page("Sound - Solar Jetman ROM map", "sound.html", "<h1>Sound</h1><p>Not yet mapped.</p>")
+    spec = json.loads(path.read_text(encoding="utf-8"))
+
+    bank = spec["data"]["bank"]
+    base = rm.meta["banks"][bank]["offset"]
+    data = rm.rom[base : base + 32768]
+    tracks = {r["cpu_addr"]: r for r in rm.regions if r["kind"] == "music"}
+
+    tables = {t["id"]: t for t in spec["tables"]}
+    song_t = tables["bank4.song_table"]
+    sfx_t = tables["bank4.sfx_table"]
+    tempo_t = tables["bank4.song_tempo"]
+
+    n = song_t["count"]
+    songs = [data[song_t["addr"] - 0x8000 + i] | (data[song_t["addr"] - 0x8000 + n + i] << 8)
+             for i in range(n)]
+    sfx = [data[sfx_t["addr"] - 0x8000 + 2 * i] | (data[sfx_t["addr"] - 0x8000 + 2 * i + 1] << 8)
+           for i in range(sfx_t["count"])]
+    tempo = [data[tempo_t["addr"] - 0x8000 + i] for i in range(tempo_t["count"])]
+
+    def cell(addr: int) -> str:
+        r = tracks.get(addr)
+        if not r:
+            return f"<td class='n' style='color:var(--dim)'>${addr:04X}</td>"
+        return (f"<td class='n'><a href='bank{bank}.html#{h(r['id'])}'>${addr:04X}</a>"
+                f"<span style='color:var(--dim)'> {r['size']}</span></td>")
+
+    rows = []
+    for s in range(len(songs) // 4):
+        four = songs[s * 4 : s * 4 + 4]
+        total = sum(tracks[a]["size"] for a in set(four) if a in tracks)
+        silent = " <span style='color:var(--dim)'>(silence)</span>" if len(set(four)) == 1 else ""
+        rows.append(f"<tr><td class='n'>{s}{silent}</td><td class='n'>{tempo[s]}</td>"
+                    + "".join(cell(a) for a in four)
+                    + f"<td class='n'>{total:,}</td></tr>")
+
+    sfx_rows = "".join(
+        f"<tr><td class='n'>{i}</td>" + cell(a)
+        + f"<td>{'not sound data - a RAM address' if a < 0x8000 else ''}</td></tr>"
+        for i, a in enumerate(sfx))
+
+    total_music = sum(r["size"] for r in tracks.values())
+
+    return page("Sound - Solar Jetman ROM map", "sound.html", f"""
+<h1>Sound</h1>
+<p class='lede'>Bank 4 is the sound engine, and the only bank in the cartridge that writes the APU's
+channel registers.</p>
+<div class='stats'>
+  <div><b>{len(songs) // 4}</b><span>songs</span></div>
+  <div><b>4</b><span>tracks each</span></div>
+  <div><b>{len(sfx)}</b><span>sound effects</span></div>
+  <div><b>{size(total_music)}</b><span>of track data</span></div>
+</div>
+<h2>How it runs</h2>
+<p>The shared NMI stub switches to bank 4 and calls its entry 5 once a frame. That routine adds the
+current song's tempo byte to an accumulator in <code>$F8</code> &mdash; so the tempo is a rate, not a
+delay &mdash; and then walks the four APU channels with <code>X</code> stepping 0, 4, 8, 12, servicing
+a music track if that channel has one and a sound effect if it has one of those too. Counting the
+frame and running the sound is the entire per-frame job of the NMI; everything else in the game
+happens in the main loop.</p>
+<p>Starting a song is entry 6: it takes a song number, reads that song's tempo, multiplies the number
+by four and pulls four consecutive pointers &mdash; one per channel &mdash; out of a split table.
+Starting a sound effect is entries 7, 8, 9 and 10, which are all the <em>same routine</em> entered
+with <code>X</code> preset to 0, 4, 8 or 12. The caller picks which APU channel the effect lands on by
+choosing which entry point to call.</p>
+<div class='note'><b>Why 34 songs</b>
+<p>Three independent counts agree. The tempo table runs from <code>$A320</code> to <code>$A341</code>
+and the routine that reads it begins at <code>$A342</code>, so it holds exactly 34 bytes. The pointer
+table has 136 entries, and 136 divided by 4 is 34. And the song number is multiplied by four before
+indexing, which is where the 4 comes from. None of the three was derived from the others.</p></div>
+<h2>The tables</h2>
+<table><tr><th>Address</th><th>What</th><th>Shape</th></tr>
+<tr><td class='n'>$A320</td><td>song tempo</td><td class='n'>34 &times; 1 byte</td></tr>
+<tr><td class='n'>$A8C1</td><td>sound effect pointers</td><td class='n'>35 &times; 2, interleaved</td></tr>
+<tr><td class='n'>$A907</td><td>song track pointers</td><td class='n'>136 split: lows, then highs at $A98F</td></tr>
+</table>
+<p>The 166 distinct targets of those two pointer tables tile <code>$AA17</code> to <code>$FE4B</code>
+with no gaps, and the last one ends exactly where bank 4's own IRQ handler begins. That is what lets
+every byte of the 22 KB be attributed to a named track.</p>
+<div class='note'><b>What is not known</b>
+<p>The track byte format is not decoded. This page says which bytes belong to which song on which
+channel, and how the engine reaches them &mdash; not what any of them sounds like. Matching a song
+number to a tune would need either the format or an emulator trace.</p></div>
+<h2>Songs</h2>
+<p class='cap'>Each row is one song: its tempo byte, its four channel tracks with their sizes, and the
+total. Song 0 points all four channels at the same address, so it is silence.</p>
+<table><tr><th>Song</th><th>Tempo</th><th>Square 1</th><th>Square 2</th><th>Triangle</th>
+<th>Noise</th><th>Bytes</th></tr>{''.join(rows)}</table>
+<h2>Sound effects</h2>
+<table><tr><th>Effect</th><th>Track</th><th></th></tr>{sfx_rows}</table>""")
+
+
 # ---------------------------------------------------------------------------- json
 
 def render_json(rm: RomMap) -> str:
@@ -539,6 +640,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("code.html", build_code(rm))
     emit("text.html", build_text(rm, root))
     emit("graphics.html", build_graphics(rm, root))
+    emit("sound.html", build_sound(rm, root))
     for meta in rm.meta["banks"]:
         emit(f"bank{meta['index']}.html", build_bank(rm, meta["index"]))
     emit("rom.json", render_json(rm))
