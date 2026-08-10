@@ -1125,7 +1125,7 @@
       "bank": 7,
       "cpu_addr": 43597,
       "sha1": "1b0da5c29a2fdd62712d57f97ffa60d3dd1bcccb",
-      "description": "Forty handlers entered from $BD7E via the $BD6A path, taken when the selector is positive and non-zero. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "description": "Forty handlers entered from $BD7E, taken when an object's type byte is positive and non-zero. The dispatcher at $BD55 walks all 31 object slots reading $0317,X, so this is the per-object-type behaviour table - the role wrongly attributed to bank 0's 42-way table earlier in this project. Objects and screens each have their own dispatch, indexed by different bytes. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
       "fields": [
         {
           "offset": 0,
@@ -1766,6 +1766,195 @@
           "kind": "pointer",
           "bytes": "ab",
           "description": "High byte of $AB64."
+        }
+      ]
+    },
+    {
+      "id": "bank0.dispatch_BE18",
+      "offset": 15912,
+      "size": 22,
+      "kind": "pointer_table",
+      "name": "Jump table at $BE18 (bank 0)",
+      "bank": 0,
+      "cpu_addr": 48664,
+      "sha1": "865bf6e03f20d5b2693527ad13e3151709b809e9",
+      "description": "Eleven handlers entered from $BF0B, indexed by the type byte of object slot 0 - the routine loads X with zero before reading $0317,X, so this is the player's own behaviour dispatch, separate from the 40-way table bank 7 uses for the other 30 slots. The table ends at $BE2D and its first target is $BE2E, immediately after it. Found with tools/find-tables.py and confirmed by the reader at $BEF4/$BEF9. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "2e",
+          "description": "Low byte of $BE2E."
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "be",
+          "description": "High byte of $BE2E."
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "63",
+          "description": "Low byte of $C763."
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "High byte of $C763."
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "62",
+          "description": "Low byte of $C462."
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "c4",
+          "description": "High byte of $C462."
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "93",
+          "description": "Low byte of $C393."
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "High byte of $C393."
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "05",
+          "description": "Low byte of $C305."
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "c3",
+          "description": "High byte of $C305."
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "2f",
+          "description": "Low byte of $BE2F."
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "be",
+          "description": "High byte of $BE2F."
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "7a",
+          "description": "Low byte of $C57A."
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C57A."
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7.lo",
+          "kind": "pointer",
+          "bytes": "cf",
+          "description": "Low byte of $C1CF."
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_7.hi",
+          "kind": "pointer",
+          "bytes": "c1",
+          "description": "High byte of $C1CF."
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8.lo",
+          "kind": "pointer",
+          "bytes": "e5",
+          "description": "Low byte of $C2E5."
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_8.hi",
+          "kind": "pointer",
+          "bytes": "c2",
+          "description": "High byte of $C2E5."
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9.lo",
+          "kind": "pointer",
+          "bytes": "84",
+          "description": "Low byte of $BF84."
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_9.hi",
+          "kind": "pointer",
+          "bytes": "bf",
+          "description": "High byte of $BF84."
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_10.lo",
+          "kind": "pointer",
+          "bytes": "0e",
+          "description": "Low byte of $BF0E."
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "entry_10.hi",
+          "kind": "pointer",
+          "bytes": "bf",
+          "description": "High byte of $BF0E."
         }
       ]
     }

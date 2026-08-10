@@ -188,6 +188,17 @@
       "description": "41 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
+      "id": "bank0.code_A548",
+      "offset": 9560,
+      "size": 122,
+      "kind": "code",
+      "name": "Bank 0 code at $A548",
+      "bank": 0,
+      "cpu_addr": 42312,
+      "sha1": "318007e0545eb26d30479095a507c404bdc9beac",
+      "description": "122 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
       "id": "bank0.code_A5F0",
       "offset": 9728,
       "size": 55,
@@ -311,35 +322,13 @@
     {
       "id": "bank0.code_B9F5",
       "offset": 14853,
-      "size": 46,
+      "size": 242,
       "kind": "code",
       "name": "Bank 0 code at $B9F5",
       "bank": 0,
       "cpu_addr": 47605,
-      "sha1": "92861bf293431b2d874514bd2ab71b38bafd5b48",
-      "description": "46 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
-    },
-    {
-      "id": "bank0.code_BA50",
-      "offset": 14944,
-      "size": 76,
-      "kind": "code",
-      "name": "Bank 0 code at $BA50",
-      "bank": 0,
-      "cpu_addr": 47696,
-      "sha1": "4e240ce2e3d9bb3cd5728551dbcd0b82ec56b16a",
-      "description": "76 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
-    },
-    {
-      "id": "bank0.code_BAC9",
-      "offset": 15065,
-      "size": 30,
-      "kind": "code",
-      "name": "Bank 0 code at $BAC9",
-      "bank": 0,
-      "cpu_addr": 47817,
-      "sha1": "4fd75f39b2f34fbab18d5d482c167e8123b79287",
-      "description": "30 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "961c9b7d5b7fa21541cd966107dad31740ac9236",
+      "description": "242 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank0.code_BAE7",
@@ -399,79 +388,79 @@
     {
       "id": "bank0.code_BD15",
       "offset": 15653,
-      "size": 190,
+      "size": 249,
       "kind": "code",
       "name": "Bank 0 code at $BD15",
       "bank": 0,
       "cpu_addr": 48405,
-      "sha1": "f94239c309431229799daf9d78a6cfb078420030",
-      "description": "190 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "fc482bb49424660c598e1ea6a2d352aa53f9f425",
+      "description": "249 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank0.code_BDDA",
-      "offset": 15850,
-      "size": 26,
+      "id": "bank0.code_BE2E",
+      "offset": 15934,
+      "size": 11,
       "kind": "code",
-      "name": "Bank 0 code at $BDDA",
+      "name": "Bank 0 code at $BE2E",
       "bank": 0,
-      "cpu_addr": 48602,
-      "sha1": "cf5f7e83fc945b7bde4aacb6a7825630e44a0421",
-      "description": "26 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 48686,
+      "sha1": "1065a395c16419bd4fc648fcb94bd375995715da",
+      "description": "11 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_BF0E",
+      "offset": 16158,
+      "size": 1360,
+      "kind": "code",
+      "name": "Bank 0 code at $BF0E",
+      "bank": 0,
+      "cpu_addr": 48910,
+      "sha1": "0f0539178862449f6aa70dafe278987d0a096fbb",
+      "description": "1360 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_C462",
+      "offset": 17522,
+      "size": 1521,
+      "kind": "code",
+      "name": "Bank 0 code at $C462",
+      "bank": 0,
+      "cpu_addr": 50274,
+      "sha1": "e4994d6c59793fca4200c01664c21eee1320c64f",
+      "description": "1521 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank0.code_CAF3",
       "offset": 19203,
-      "size": 201,
+      "size": 932,
       "kind": "code",
       "name": "Bank 0 code at $CAF3",
       "bank": 0,
       "cpu_addr": 51955,
-      "sha1": "f2117a8e6edf260b4f605139ff80eda07879cff8",
-      "description": "201 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "d1be8d6a90e66b0fbac52170051ffb80f894b0ee",
+      "description": "932 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank0.code_CBC4",
-      "offset": 19412,
-      "size": 115,
+      "id": "bank0.code_CEB2",
+      "offset": 20162,
+      "size": 110,
       "kind": "code",
-      "name": "Bank 0 code at $CBC4",
+      "name": "Bank 0 code at $CEB2",
       "bank": 0,
-      "cpu_addr": 52164,
-      "sha1": "eac3af6a4fc35d12aa4b7c39166b18149ec5135c",
-      "description": "115 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
-    },
-    {
-      "id": "bank0.code_CF14",
-      "offset": 20260,
-      "size": 12,
-      "kind": "code",
-      "name": "Bank 0 code at $CF14",
-      "bank": 0,
-      "cpu_addr": 53012,
-      "sha1": "1035ba79368da567cdd4e9443a28d02210b10775",
-      "description": "12 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 52914,
+      "sha1": "0edf60d7c0be46912cbea62315430b04e9e592c6",
+      "description": "110 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank0.code_D33C",
       "offset": 21324,
-      "size": 38,
+      "size": 95,
       "kind": "code",
       "name": "Bank 0 code at $D33C",
       "bank": 0,
       "cpu_addr": 54076,
-      "sha1": "533534f9f0de71eaabfe86f8211c25c4501becac",
-      "description": "38 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
-    },
-    {
-      "id": "bank0.code_D383",
-      "offset": 21395,
-      "size": 24,
-      "kind": "code",
-      "name": "Bank 0 code at $D383",
-      "bank": 0,
-      "cpu_addr": 54147,
-      "sha1": "d68afb525669d65373f322e152d76577c099f1a1",
-      "description": "24 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "9315e907dbcfa208ac2ab60d150849996e77f084",
+      "description": "95 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank0.code_D3A4",
@@ -564,13 +553,13 @@
     {
       "id": "bank0.code_D7C3",
       "offset": 22483,
-      "size": 43,
+      "size": 50,
       "kind": "code",
       "name": "Bank 0 code at $D7C3",
       "bank": 0,
       "cpu_addr": 55235,
-      "sha1": "f0aac0ec87c8a6ee88348d967430390fa70d2bea",
-      "description": "43 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "6d5b52d853e5a5549861eb3bf4bba6a394aaff69",
+      "description": "50 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank0.code_D80B",
@@ -595,15 +584,15 @@
       "description": "83 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank0.code_D9E3",
-      "offset": 23027,
-      "size": 53,
+      "id": "bank0.code_D9DD",
+      "offset": 23021,
+      "size": 59,
       "kind": "code",
-      "name": "Bank 0 code at $D9E3",
+      "name": "Bank 0 code at $D9DD",
       "bank": 0,
-      "cpu_addr": 55779,
-      "sha1": "dbd4e35a1e63e23d27309b796e8bba818fa5a0ac",
-      "description": "53 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 55773,
+      "sha1": "d13d2e513c8c5da7bc6f84bddf805cf47d57be53",
+      "description": "59 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank0.code_DA4C",

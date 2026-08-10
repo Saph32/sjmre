@@ -686,7 +686,34 @@ object type; a routine raises each object's value to its type's ceiling once a f
 are pinned at both ends without any length appearing in the code &mdash; the first runs up to exactly
 where the second begins, and the second up to where traced code resumes.</p>""")
 
-    # --- 14. where it stands ---------------------------------------------------------
+    # --- 14. bank 0 again ------------------------------------------------------------
+    A(f"""<h2><span class='num'>14</span>Back to the engine</h2>
+<p class='sub'>Bank 0, 48% to 62%</p>
+<p>Bank 0 was left as the awkward case: no big table to pull, mostly code proven executable but
+unnamed. Two things moved it anyway, and both came from tools built for earlier mistakes.</p>
+<p>The first was its own record table. The routine named <em>indexed record lookup</em> back in
+step&nbsp;9 reads three parallel arrays with one index &mdash; 28 pointers, then 28 bytes, then 28
+more &mdash; and the three arrays run end to end, finishing immediately before the routine that reads
+them. Following the pointers gives 27 distinct records that tile the space in front of the table with
+no gaps.</p>
+<p>The second was the split-table finder, pointed at bank 0's largest remaining hole. It offered three
+candidates. Two had three distinct targets between them and no reader anywhere in the bank &mdash;
+noise. The third had eleven distinct targets and a reader:</p>
+{listing(banks[0], 0xBEEF, 0xBF0E, SYMBOLS)}
+<p class='cap'>X is loaded with zero, so the type byte read is object slot 0's - the player's.</p>
+<p>Another <code>JMP ($0010)</code>, and the last one still hiding. Eleven handlers indexed by the
+player's own type byte, with the table ending at <code>$BE2D</code> and its first target sitting at
+<code>$BE2E</code>, immediately after. Feeding it back into the trace turned <b>3,897 more bytes</b>
+into known code &mdash; the largest single gain from one table in the whole project.</p>
+<div class='finding'><b>Two dispatches, one for the player</b><p>Bank 7 walks object slots 1 to 30 and
+dispatches through a 40-way table. This one loads X with zero and dispatches through an 11-way table.
+The player is an object like any other in the slot array, but it has its own behaviour table, and the
+two were found four steps apart from opposite directions.</p></div>
+<p>The finder proposing three candidates and only one surviving is the pattern to want. It was built
+because a search of mine had once reported a table absent when it was there; used the other way round,
+it now reports tables present that are not, and the code settles which is which.</p>""")
+
+    # --- 15. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -696,7 +723,7 @@ where the second begins, and the second up to where traced code resumes.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>14</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>15</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that

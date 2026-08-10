@@ -73,9 +73,9 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>71.9%</b><span>documented</span></div>
-  <div><b>608</b><span>regions</span></div>
-  <div><b>37 KB</b><span>identified as code</span></div>
+  <div><b>73.6%</b><span>documented</span></div>
+  <div><b>636</b><span>regions</span></div>
+  <div><b>41 KB</b><span>identified as code</span></div>
   <div><b>81 KB</b><span>identified as graphics</span></div>
 </div>
 <p>This is the story half of the project. The
@@ -189,7 +189,7 @@ single one resolves to a real slot in a real entry table &mdash; none to a stray
 tables total 116 entries (9, 31, 23, 4, 12, 5, 15, 17 per bank), and
 that is the complete public interface of the game.</p></div>
 <h2><span class='num'>04</span>Following the code until it stops</h2>
-<p class='sub'>38,143 bytes proved executable</p>
+<p class='sub'>42,040 bytes proved executable</p>
 <p>With every entry point known, control flow can simply be followed: start at each entry, decode,
 take both sides of every branch, walk into every <code>JSR</code>, stop at <code>RTS</code>,
 <code>RTI</code> and indirect jumps. Whatever gets visited is code. Whatever does not is data, or
@@ -743,9 +743,46 @@ screen table.</p></div>
 object type; a routine raises each object's value to its type's ceiling once a frame. Their extents
 are pinned at both ends without any length appearing in the code &mdash; the first runs up to exactly
 where the second begins, and the second up to where traced code resumes.</p>
-<h2><span class='num'>14</span>Where it stands</h2>
-<p class='sub'>188,500 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>20,321</td><td><div class='bar'><i style='width:62.0%;background:var(--good)'></i></div></td><td class='n'>62.0%</td></tr><tr><td class='n'>7</td><td class='n'>25,577</td><td><div class='bar'><i style='width:78.1%;background:var(--good)'></i></div></td><td class='n'>78.1%</td></tr></table>
+<h2><span class='num'>14</span>Back to the engine</h2>
+<p class='sub'>Bank 0, 48% to 62%</p>
+<p>Bank 0 was left as the awkward case: no big table to pull, mostly code proven executable but
+unnamed. Two things moved it anyway, and both came from tools built for earlier mistakes.</p>
+<p>The first was its own record table. The routine named <em>indexed record lookup</em> back in
+step&nbsp;9 reads three parallel arrays with one index &mdash; 28 pointers, then 28 bytes, then 28
+more &mdash; and the three arrays run end to end, finishing immediately before the routine that reads
+them. Following the pointers gives 27 distinct records that tile the space in front of the table with
+no gaps.</p>
+<p>The second was the split-table finder, pointed at bank 0's largest remaining hole. It offered three
+candidates. Two had three distinct targets between them and no reader anywhere in the bank &mdash;
+noise. The third had eleven distinct targets and a reader:</p>
+<pre><code><span class='a'>$BEEF</span>  <span class='h'>A2 00   </span>  LDX #$00
+<span class='a'>$BEF1</span>  <span class='h'>BC 17 03</span>  LDY $0317,X
+<span class='a'>$BEF4</span>  <span class='h'>B9 18 BE</span>  LDA $BE18,Y
+<span class='a'>$BEF7</span>  <span class='h'>85 10   </span>  STA $10
+<span class='a'>$BEF9</span>  <span class='h'>B9 23 BE</span>  LDA $BE23,Y
+<span class='a'>$BEFC</span>  <span class='h'>85 11   </span>  STA $11
+<span class='a'>$BEFE</span>  <span class='h'>20 0B BF</span>  JSR $BF0B
+<span class='a'>$BF01</span>  <span class='h'>A6 66   </span>  LDX $66
+<span class='a'>$BF03</span>  <span class='h'>F0 05   </span>  BEQ $BF0A
+<span class='a'>$BF05</span>  <span class='h'>A9 00   </span>  LDA #$00
+<span class='a'>$BF07</span>  <span class='h'>9D 36 03</span>  STA $0336,X
+<span class='a'>$BF0A</span>  <span class='h'>60      </span>  RTS
+<span class='a'>$BF0B</span>  <span class='h'>6C 10 00</span>  JMP ($0010)</code></pre>
+<p class='cap'>X is loaded with zero, so the type byte read is object slot 0's - the player's.</p>
+<p>Another <code>JMP ($0010)</code>, and the last one still hiding. Eleven handlers indexed by the
+player's own type byte, with the table ending at <code>$BE2D</code> and its first target sitting at
+<code>$BE2E</code>, immediately after. Feeding it back into the trace turned <b>3,897 more bytes</b>
+into known code &mdash; the largest single gain from one table in the whole project.</p>
+<div class='finding'><b>Two dispatches, one for the player</b><p>Bank 7 walks object slots 1 to 30 and
+dispatches through a 40-way table. This one loads X with zero and dispatches through an 11-way table.
+The player is an object like any other in the slot array, but it has its own behaviour table, and the
+two were found four steps apart from opposite directions.</p></div>
+<p>The finder proposing three candidates and only one surviving is the pattern to want. It was built
+because a search of mine had once reported a table absent when it was there; used the other way round,
+it now reports tables present that are not, and the code settles which is which.</p>
+<h2><span class='num'>15</span>Where it stands</h2>
+<p class='sub'>193,035 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>20,311</td><td><div class='bar'><i style='width:62.0%;background:var(--good)'></i></div></td><td class='n'>62.0%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>20,321</td><td><div class='bar'><i style='width:62.0%;background:var(--good)'></i></div></td><td class='n'>62.0%</td></tr><tr><td class='n'>7</td><td class='n'>25,577</td><td><div class='bar'><i style='width:78.1%;background:var(--good)'></i></div></td><td class='n'>78.1%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>

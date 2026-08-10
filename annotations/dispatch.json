@@ -55,6 +55,17 @@
       "count": 40,
       "dispatch_at": 48510,
       "description": "Forty handlers entered from $BD7E, taken when an object's type byte is positive and non-zero. The dispatcher at $BD55 walks all 31 object slots reading $0317,X, so this is the per-object-type behaviour table - the role wrongly attributed to bank 0's 42-way table earlier in this project. Objects and screens each have their own dispatch, indexed by different bytes."
+    },
+    {
+      "id": "bank0.dispatch_BE18",
+      "bank": 0,
+      "lo": 48664,
+      "hi": 48675,
+      "stride": 1,
+      "first": 0,
+      "count": 11,
+      "dispatch_at": 48907,
+      "description": "Eleven handlers entered from $BF0B, indexed by the type byte of object slot 0 - the routine loads X with zero before reading $0317,X, so this is the player's own behaviour dispatch, separate from the 40-way table bank 7 uses for the other 30 slots. The table ends at $BE2D and its first target is $BE2E, immediately after it. Found with tools/find-tables.py and confirmed by the reader at $BEF4/$BEF9."
     }
   ],
   "unresolved": [

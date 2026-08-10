@@ -1,0 +1,986 @@
+{
+  "regions": [
+    {
+      "id": "bank0.record_table",
+      "offset": 30510,
+      "size": 112,
+      "kind": "pointer_table",
+      "name": "Record table",
+      "bank": 0,
+      "cpu_addr": 63262,
+      "sha1": "5c4641f58034b6b4fa3ed4cdbd375d76ba862e8d",
+      "description": "Three parallel arrays read with one index by bank 0's entry 5 at $F78E: 28 whole little-endian pointers at $F71E, then 28 bytes at $F756 and 28 more at $F772. The three arrays run end to end and finish at $F78D, immediately before the routine that reads them. Two of the 28 pointers are the same address, so there are 27 distinct records.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 2,
+          "name": "record_0.ptr",
+          "kind": "pointer",
+          "bytes": "26f5",
+          "description": "-> $F526"
+        },
+        {
+          "offset": 2,
+          "size": 2,
+          "name": "record_1.ptr",
+          "kind": "pointer",
+          "bytes": "46f5",
+          "description": "-> $F546"
+        },
+        {
+          "offset": 4,
+          "size": 2,
+          "name": "record_2.ptr",
+          "kind": "pointer",
+          "bytes": "56f5",
+          "description": "-> $F556"
+        },
+        {
+          "offset": 6,
+          "size": 2,
+          "name": "record_3.ptr",
+          "kind": "pointer",
+          "bytes": "65f5",
+          "description": "-> $F565"
+        },
+        {
+          "offset": 8,
+          "size": 2,
+          "name": "record_4.ptr",
+          "kind": "pointer",
+          "bytes": "85f5",
+          "description": "-> $F585"
+        },
+        {
+          "offset": 10,
+          "size": 2,
+          "name": "record_5.ptr",
+          "kind": "pointer",
+          "bytes": "88f5",
+          "description": "-> $F588"
+        },
+        {
+          "offset": 12,
+          "size": 2,
+          "name": "record_6.ptr",
+          "kind": "pointer",
+          "bytes": "a7f5",
+          "description": "-> $F5A7"
+        },
+        {
+          "offset": 14,
+          "size": 2,
+          "name": "record_7.ptr",
+          "kind": "pointer",
+          "bytes": "aff5",
+          "description": "-> $F5AF"
+        },
+        {
+          "offset": 16,
+          "size": 2,
+          "name": "record_8.ptr",
+          "kind": "pointer",
+          "bytes": "b3f5",
+          "description": "-> $F5B3"
+        },
+        {
+          "offset": 18,
+          "size": 2,
+          "name": "record_9.ptr",
+          "kind": "pointer",
+          "bytes": "baf5",
+          "description": "-> $F5BA"
+        },
+        {
+          "offset": 20,
+          "size": 2,
+          "name": "record_10.ptr",
+          "kind": "pointer",
+          "bytes": "c5f5",
+          "description": "-> $F5C5"
+        },
+        {
+          "offset": 22,
+          "size": 2,
+          "name": "record_11.ptr",
+          "kind": "pointer",
+          "bytes": "cdf5",
+          "description": "-> $F5CD"
+        },
+        {
+          "offset": 24,
+          "size": 2,
+          "name": "record_12.ptr",
+          "kind": "pointer",
+          "bytes": "d4f5",
+          "description": "-> $F5D4"
+        },
+        {
+          "offset": 26,
+          "size": 2,
+          "name": "record_13.ptr",
+          "kind": "pointer",
+          "bytes": "eff5",
+          "description": "-> $F5EF"
+        },
+        {
+          "offset": 28,
+          "size": 2,
+          "name": "record_14.ptr",
+          "kind": "pointer",
+          "bytes": "0af6",
+          "description": "-> $F60A"
+        },
+        {
+          "offset": 30,
+          "size": 2,
+          "name": "record_15.ptr",
+          "kind": "pointer",
+          "bytes": "d4f5",
+          "description": "-> $F5D4"
+        },
+        {
+          "offset": 32,
+          "size": 2,
+          "name": "record_16.ptr",
+          "kind": "pointer",
+          "bytes": "25f6",
+          "description": "-> $F625"
+        },
+        {
+          "offset": 34,
+          "size": 2,
+          "name": "record_17.ptr",
+          "kind": "pointer",
+          "bytes": "40f6",
+          "description": "-> $F640"
+        },
+        {
+          "offset": 36,
+          "size": 2,
+          "name": "record_18.ptr",
+          "kind": "pointer",
+          "bytes": "5bf6",
+          "description": "-> $F65B"
+        },
+        {
+          "offset": 38,
+          "size": 2,
+          "name": "record_19.ptr",
+          "kind": "pointer",
+          "bytes": "76f6",
+          "description": "-> $F676"
+        },
+        {
+          "offset": 40,
+          "size": 2,
+          "name": "record_20.ptr",
+          "kind": "pointer",
+          "bytes": "95f6",
+          "description": "-> $F695"
+        },
+        {
+          "offset": 42,
+          "size": 2,
+          "name": "record_21.ptr",
+          "kind": "pointer",
+          "bytes": "b5f6",
+          "description": "-> $F6B5"
+        },
+        {
+          "offset": 44,
+          "size": 2,
+          "name": "record_22.ptr",
+          "kind": "pointer",
+          "bytes": "c4f6",
+          "description": "-> $F6C4"
+        },
+        {
+          "offset": 46,
+          "size": 2,
+          "name": "record_23.ptr",
+          "kind": "pointer",
+          "bytes": "e3f6",
+          "description": "-> $F6E3"
+        },
+        {
+          "offset": 48,
+          "size": 2,
+          "name": "record_24.ptr",
+          "kind": "pointer",
+          "bytes": "f2f6",
+          "description": "-> $F6F2"
+        },
+        {
+          "offset": 50,
+          "size": 2,
+          "name": "record_25.ptr",
+          "kind": "pointer",
+          "bytes": "f9f6",
+          "description": "-> $F6F9"
+        },
+        {
+          "offset": 52,
+          "size": 2,
+          "name": "record_26.ptr",
+          "kind": "pointer",
+          "bytes": "00f7",
+          "description": "-> $F700"
+        },
+        {
+          "offset": 54,
+          "size": 2,
+          "name": "record_27.ptr",
+          "kind": "pointer",
+          "bytes": "03f7",
+          "description": "-> $F703"
+        },
+        {
+          "offset": 56,
+          "size": 1,
+          "name": "record_0.a",
+          "kind": "data",
+          "bytes": "00",
+          "description": "first byte array"
+        },
+        {
+          "offset": 57,
+          "size": 1,
+          "name": "record_1.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 58,
+          "size": 1,
+          "name": "record_2.a",
+          "kind": "data",
+          "bytes": "11",
+          "description": "first byte array"
+        },
+        {
+          "offset": 59,
+          "size": 1,
+          "name": "record_3.a",
+          "kind": "data",
+          "bytes": "00",
+          "description": "first byte array"
+        },
+        {
+          "offset": 60,
+          "size": 1,
+          "name": "record_4.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 61,
+          "size": 1,
+          "name": "record_5.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 62,
+          "size": 1,
+          "name": "record_6.a",
+          "kind": "data",
+          "bytes": "08",
+          "description": "first byte array"
+        },
+        {
+          "offset": 63,
+          "size": 1,
+          "name": "record_7.a",
+          "kind": "data",
+          "bytes": "10",
+          "description": "first byte array"
+        },
+        {
+          "offset": 64,
+          "size": 1,
+          "name": "record_8.a",
+          "kind": "data",
+          "bytes": "09",
+          "description": "first byte array"
+        },
+        {
+          "offset": 65,
+          "size": 1,
+          "name": "record_9.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 66,
+          "size": 1,
+          "name": "record_10.a",
+          "kind": "data",
+          "bytes": "10",
+          "description": "first byte array"
+        },
+        {
+          "offset": 67,
+          "size": 1,
+          "name": "record_11.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 68,
+          "size": 1,
+          "name": "record_12.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 69,
+          "size": 1,
+          "name": "record_13.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 70,
+          "size": 1,
+          "name": "record_14.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 71,
+          "size": 1,
+          "name": "record_15.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 72,
+          "size": 1,
+          "name": "record_16.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 73,
+          "size": 1,
+          "name": "record_17.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 74,
+          "size": 1,
+          "name": "record_18.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 75,
+          "size": 1,
+          "name": "record_19.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 76,
+          "size": 1,
+          "name": "record_20.a",
+          "kind": "data",
+          "bytes": "00",
+          "description": "first byte array"
+        },
+        {
+          "offset": 77,
+          "size": 1,
+          "name": "record_21.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 78,
+          "size": 1,
+          "name": "record_22.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 79,
+          "size": 1,
+          "name": "record_23.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 80,
+          "size": 1,
+          "name": "record_24.a",
+          "kind": "data",
+          "bytes": "09",
+          "description": "first byte array"
+        },
+        {
+          "offset": 81,
+          "size": 1,
+          "name": "record_25.a",
+          "kind": "data",
+          "bytes": "09",
+          "description": "first byte array"
+        },
+        {
+          "offset": 82,
+          "size": 1,
+          "name": "record_26.a",
+          "kind": "data",
+          "bytes": "0d",
+          "description": "first byte array"
+        },
+        {
+          "offset": 83,
+          "size": 1,
+          "name": "record_27.a",
+          "kind": "data",
+          "bytes": "01",
+          "description": "first byte array"
+        },
+        {
+          "offset": 84,
+          "size": 1,
+          "name": "record_0.b",
+          "kind": "data",
+          "bytes": "20",
+          "description": "second byte array"
+        },
+        {
+          "offset": 85,
+          "size": 1,
+          "name": "record_1.b",
+          "kind": "data",
+          "bytes": "10",
+          "description": "second byte array"
+        },
+        {
+          "offset": 86,
+          "size": 1,
+          "name": "record_2.b",
+          "kind": "data",
+          "bytes": "0f",
+          "description": "second byte array"
+        },
+        {
+          "offset": 87,
+          "size": 1,
+          "name": "record_3.b",
+          "kind": "data",
+          "bytes": "20",
+          "description": "second byte array"
+        },
+        {
+          "offset": 88,
+          "size": 1,
+          "name": "record_4.b",
+          "kind": "data",
+          "bytes": "03",
+          "description": "second byte array"
+        },
+        {
+          "offset": 89,
+          "size": 1,
+          "name": "record_5.b",
+          "kind": "data",
+          "bytes": "1f",
+          "description": "second byte array"
+        },
+        {
+          "offset": 90,
+          "size": 1,
+          "name": "record_6.b",
+          "kind": "data",
+          "bytes": "08",
+          "description": "second byte array"
+        },
+        {
+          "offset": 91,
+          "size": 1,
+          "name": "record_7.b",
+          "kind": "data",
+          "bytes": "04",
+          "description": "second byte array"
+        },
+        {
+          "offset": 92,
+          "size": 1,
+          "name": "record_8.b",
+          "kind": "data",
+          "bytes": "07",
+          "description": "second byte array"
+        },
+        {
+          "offset": 93,
+          "size": 1,
+          "name": "record_9.b",
+          "kind": "data",
+          "bytes": "0b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 94,
+          "size": 1,
+          "name": "record_10.b",
+          "kind": "data",
+          "bytes": "08",
+          "description": "second byte array"
+        },
+        {
+          "offset": 95,
+          "size": 1,
+          "name": "record_11.b",
+          "kind": "data",
+          "bytes": "07",
+          "description": "second byte array"
+        },
+        {
+          "offset": 96,
+          "size": 1,
+          "name": "record_12.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 97,
+          "size": 1,
+          "name": "record_13.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 98,
+          "size": 1,
+          "name": "record_14.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 99,
+          "size": 1,
+          "name": "record_15.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 100,
+          "size": 1,
+          "name": "record_16.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 101,
+          "size": 1,
+          "name": "record_17.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        },
+        {
+          "offset": 102,
+          "size": 1,
+          "name": "record_18.b",
+          "kind": "data",
+          "bytes": "17",
+          "description": "second byte array"
+        },
+        {
+          "offset": 103,
+          "size": 1,
+          "name": "record_19.b",
+          "kind": "data",
+          "bytes": "1f",
+          "description": "second byte array"
+        },
+        {
+          "offset": 104,
+          "size": 1,
+          "name": "record_20.b",
+          "kind": "data",
+          "bytes": "20",
+          "description": "second byte array"
+        },
+        {
+          "offset": 105,
+          "size": 1,
+          "name": "record_21.b",
+          "kind": "data",
+          "bytes": "0f",
+          "description": "second byte array"
+        },
+        {
+          "offset": 106,
+          "size": 1,
+          "name": "record_22.b",
+          "kind": "data",
+          "bytes": "1f",
+          "description": "second byte array"
+        },
+        {
+          "offset": 107,
+          "size": 1,
+          "name": "record_23.b",
+          "kind": "data",
+          "bytes": "0f",
+          "description": "second byte array"
+        },
+        {
+          "offset": 108,
+          "size": 1,
+          "name": "record_24.b",
+          "kind": "data",
+          "bytes": "07",
+          "description": "second byte array"
+        },
+        {
+          "offset": 109,
+          "size": 1,
+          "name": "record_25.b",
+          "kind": "data",
+          "bytes": "07",
+          "description": "second byte array"
+        },
+        {
+          "offset": 110,
+          "size": 1,
+          "name": "record_26.b",
+          "kind": "data",
+          "bytes": "03",
+          "description": "second byte array"
+        },
+        {
+          "offset": 111,
+          "size": 1,
+          "name": "record_27.b",
+          "kind": "data",
+          "bytes": "1b",
+          "description": "second byte array"
+        }
+      ]
+    },
+    {
+      "id": "bank0.record_F526",
+      "offset": 30006,
+      "size": 32,
+      "kind": "data",
+      "name": "Record 0 ($F526)",
+      "bank": 0,
+      "cpu_addr": 62758,
+      "sha1": "e832d870f22d613e0919d1ddd2f51592b72dd25f",
+      "description": "32 bytes, reached as record 0 through the table at $F71E. Bounded by the next record at $F546; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F546",
+      "offset": 30038,
+      "size": 16,
+      "kind": "data",
+      "name": "Record 1 ($F546)",
+      "bank": 0,
+      "cpu_addr": 62790,
+      "sha1": "022b0c0970e02eac3295b5b3cf8f03f924daf1ea",
+      "description": "16 bytes, reached as record 1 through the table at $F71E. Bounded by the next record at $F556; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F556",
+      "offset": 30054,
+      "size": 15,
+      "kind": "data",
+      "name": "Record 2 ($F556)",
+      "bank": 0,
+      "cpu_addr": 62806,
+      "sha1": "0a28dd420a453b7da806d9aa439fc0236006a6cc",
+      "description": "15 bytes, reached as record 2 through the table at $F71E. Bounded by the next record at $F565; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F565",
+      "offset": 30069,
+      "size": 32,
+      "kind": "data",
+      "name": "Record 3 ($F565)",
+      "bank": 0,
+      "cpu_addr": 62821,
+      "sha1": "d71cf3e3c29678f4f79586916d131c5175776c08",
+      "description": "32 bytes, reached as record 3 through the table at $F71E. Bounded by the next record at $F585; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F585",
+      "offset": 30101,
+      "size": 3,
+      "kind": "data",
+      "name": "Record 4 ($F585)",
+      "bank": 0,
+      "cpu_addr": 62853,
+      "sha1": "003a5f90459b5767c4a1741d213b626fd35ed4a9",
+      "description": "3 bytes, reached as record 4 through the table at $F71E. Bounded by the next record at $F588; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F588",
+      "offset": 30104,
+      "size": 31,
+      "kind": "data",
+      "name": "Record 5 ($F588)",
+      "bank": 0,
+      "cpu_addr": 62856,
+      "sha1": "d13d726a1233eed9a2240369ec5430b1a15b4485",
+      "description": "31 bytes, reached as record 5 through the table at $F71E. Bounded by the next record at $F5A7; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5A7",
+      "offset": 30135,
+      "size": 8,
+      "kind": "data",
+      "name": "Record 6 ($F5A7)",
+      "bank": 0,
+      "cpu_addr": 62887,
+      "sha1": "7f03364352e8bf56b9e7a9792c53bff148cf0b77",
+      "description": "8 bytes, reached as record 6 through the table at $F71E. Bounded by the next record at $F5AF; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5AF",
+      "offset": 30143,
+      "size": 4,
+      "kind": "data",
+      "name": "Record 7 ($F5AF)",
+      "bank": 0,
+      "cpu_addr": 62895,
+      "sha1": "fc2c62c604c5e46b50e6773ae65b580d86b0028f",
+      "description": "4 bytes, reached as record 7 through the table at $F71E. Bounded by the next record at $F5B3; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5B3",
+      "offset": 30147,
+      "size": 7,
+      "kind": "data",
+      "name": "Record 8 ($F5B3)",
+      "bank": 0,
+      "cpu_addr": 62899,
+      "sha1": "86384113c2629f0fc095fbee465f225fa3e7d280",
+      "description": "7 bytes, reached as record 8 through the table at $F71E. Bounded by the next record at $F5BA; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5BA",
+      "offset": 30154,
+      "size": 11,
+      "kind": "data",
+      "name": "Record 9 ($F5BA)",
+      "bank": 0,
+      "cpu_addr": 62906,
+      "sha1": "949ab376faa572614379bbf01f6cb370a6426b0e",
+      "description": "11 bytes, reached as record 9 through the table at $F71E. Bounded by the next record at $F5C5; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5C5",
+      "offset": 30165,
+      "size": 8,
+      "kind": "data",
+      "name": "Record 10 ($F5C5)",
+      "bank": 0,
+      "cpu_addr": 62917,
+      "sha1": "fc36f7f6e8ebe95508cfdc4e5168be46b4996ed9",
+      "description": "8 bytes, reached as record 10 through the table at $F71E. Bounded by the next record at $F5CD; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5CD",
+      "offset": 30173,
+      "size": 7,
+      "kind": "data",
+      "name": "Record 11 ($F5CD)",
+      "bank": 0,
+      "cpu_addr": 62925,
+      "sha1": "73dfc5dc6925a2689a9d508febbafa04b5a45471",
+      "description": "7 bytes, reached as record 11 through the table at $F71E. Bounded by the next record at $F5D4; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F5D4",
+      "offset": 30180,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 12/15 ($F5D4)",
+      "bank": 0,
+      "cpu_addr": 62932,
+      "sha1": "3754deb06d35a749ccbcf53604dd5db20ab5cecc",
+      "description": "27 bytes, reached as record 12/15 through the table at $F71E. Bounded by the next record at $F5EF; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded. Two table entries point here."
+    },
+    {
+      "id": "bank0.record_F5EF",
+      "offset": 30207,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 13 ($F5EF)",
+      "bank": 0,
+      "cpu_addr": 62959,
+      "sha1": "1c8cd4db644b02483c0927b107970a3e86602e5b",
+      "description": "27 bytes, reached as record 13 through the table at $F71E. Bounded by the next record at $F60A; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F60A",
+      "offset": 30234,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 14 ($F60A)",
+      "bank": 0,
+      "cpu_addr": 62986,
+      "sha1": "3d110e1f1c2c6c422b75ee1939fde904fcb14f72",
+      "description": "27 bytes, reached as record 14 through the table at $F71E. Bounded by the next record at $F625; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F625",
+      "offset": 30261,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 16 ($F625)",
+      "bank": 0,
+      "cpu_addr": 63013,
+      "sha1": "12549c160fa5fa06a2379adbb6f8e1802dabd57d",
+      "description": "27 bytes, reached as record 16 through the table at $F71E. Bounded by the next record at $F640; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F640",
+      "offset": 30288,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 17 ($F640)",
+      "bank": 0,
+      "cpu_addr": 63040,
+      "sha1": "e2a32491e6dde845cc689c4f9a4f7c49b990046f",
+      "description": "27 bytes, reached as record 17 through the table at $F71E. Bounded by the next record at $F65B; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F65B",
+      "offset": 30315,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 18 ($F65B)",
+      "bank": 0,
+      "cpu_addr": 63067,
+      "sha1": "405411eef85aaa682b36bd5b4795418fbfcb1b8d",
+      "description": "27 bytes, reached as record 18 through the table at $F71E. Bounded by the next record at $F676; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F676",
+      "offset": 30342,
+      "size": 31,
+      "kind": "data",
+      "name": "Record 19 ($F676)",
+      "bank": 0,
+      "cpu_addr": 63094,
+      "sha1": "bb459bfc021740178725d64635adb63b99ad6d0e",
+      "description": "31 bytes, reached as record 19 through the table at $F71E. Bounded by the next record at $F695; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F695",
+      "offset": 30373,
+      "size": 32,
+      "kind": "data",
+      "name": "Record 20 ($F695)",
+      "bank": 0,
+      "cpu_addr": 63125,
+      "sha1": "3b6fbc9e4a94c31b74ff7020f6754b303e538ef2",
+      "description": "32 bytes, reached as record 20 through the table at $F71E. Bounded by the next record at $F6B5; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F6B5",
+      "offset": 30405,
+      "size": 15,
+      "kind": "data",
+      "name": "Record 21 ($F6B5)",
+      "bank": 0,
+      "cpu_addr": 63157,
+      "sha1": "bbed3182e2035d1d79a91dec811a876dd83983b3",
+      "description": "15 bytes, reached as record 21 through the table at $F71E. Bounded by the next record at $F6C4; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F6C4",
+      "offset": 30420,
+      "size": 31,
+      "kind": "data",
+      "name": "Record 22 ($F6C4)",
+      "bank": 0,
+      "cpu_addr": 63172,
+      "sha1": "0ab900c39ce09a473d291137522e119aa5513b3a",
+      "description": "31 bytes, reached as record 22 through the table at $F71E. Bounded by the next record at $F6E3; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F6E3",
+      "offset": 30451,
+      "size": 15,
+      "kind": "data",
+      "name": "Record 23 ($F6E3)",
+      "bank": 0,
+      "cpu_addr": 63203,
+      "sha1": "1f9d5b5922a2a9bcc891e6d7475481321b3d2b59",
+      "description": "15 bytes, reached as record 23 through the table at $F71E. Bounded by the next record at $F6F2; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F6F2",
+      "offset": 30466,
+      "size": 7,
+      "kind": "data",
+      "name": "Record 24 ($F6F2)",
+      "bank": 0,
+      "cpu_addr": 63218,
+      "sha1": "5de40e2743501abb5e30d5fdde827f60d6d845b9",
+      "description": "7 bytes, reached as record 24 through the table at $F71E. Bounded by the next record at $F6F9; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F6F9",
+      "offset": 30473,
+      "size": 7,
+      "kind": "data",
+      "name": "Record 25 ($F6F9)",
+      "bank": 0,
+      "cpu_addr": 63225,
+      "sha1": "32d21edbdb8ffe709bdb4912295ae204d01ff134",
+      "description": "7 bytes, reached as record 25 through the table at $F71E. Bounded by the next record at $F700; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F700",
+      "offset": 30480,
+      "size": 3,
+      "kind": "data",
+      "name": "Record 26 ($F700)",
+      "bank": 0,
+      "cpu_addr": 63232,
+      "sha1": "b699da17fc0771189db2e0ab98130c504ba295f0",
+      "description": "3 bytes, reached as record 26 through the table at $F71E. Bounded by the next record at $F703; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    },
+    {
+      "id": "bank0.record_F703",
+      "offset": 30483,
+      "size": 27,
+      "kind": "data",
+      "name": "Record 27 ($F703)",
+      "bank": 0,
+      "cpu_addr": 63235,
+      "sha1": "b526c3ca5c2d43135a085a927924096e135554f6",
+      "description": "27 bytes, reached as record 27 through the table at $F71E. Bounded by the next record at $F71E; the 27 distinct records tile $F526-$F71D with no gaps, ending where the table itself begins. Format not decoded."
+    }
+  ]
+}

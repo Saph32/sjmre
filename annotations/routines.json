@@ -216,6 +216,12 @@
       "addr": 33450,
       "name": "Build the globe screen",
       "description": "Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed, decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and copies parameters into zero page. Nothing has yet been traced from here to the system names in bank 0, so calling it the star map remains a guess."
+    },
+    {
+      "bank": 0,
+      "addr": 48864,
+      "name": "Player behaviour dispatch",
+      "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7."
     }
   ]
 }
