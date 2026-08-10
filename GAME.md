@@ -264,9 +264,36 @@ the same routine, one doing extra work before waiting.
 - **The row buffer.** `$0102` holds one 32-byte row of nametable tiles and is written by several banks,
   which is how a single row gets rebuilt without redrawing the screen. *Confirmed.*
 
-**Still expected:** the code that converts fuel and score into meter tiles and digits, and wherever
-sprite 0's Y position is set - that value is the split's scanline, so it also gives the exact height of
-the status bar.
+### Where the split scanline is set
+
+*Status: **Confirmed**.* Sprite 0's Y position is byte 0 of the OAM buffer, and the OAM buffer is at
+**`$0700`** — four sites in bank 0 write `$07` to `OAMDMA`, so that is the page the PPU copies each
+frame. Writing `$0700` therefore sets the scanline the split happens on, and different screens set it
+to different values:
+
+| Written | Value | Scanline | Context |
+| --- | --- | --- | --- |
+| bank 0 `$8A25` | `$7C` | 124 | followed immediately by indexing `$05FF`, the planet graphics set — so this is the in-game screen |
+| bank 0 `$E0F7` | `$BE` | 190 | |
+| bank 0 `$9D3E` | `$BF` | 191 | |
+| bank 0 `$D0C6` | `$DF` | 223 | |
+| bank 0 `$8101` | `$F8` | 248 | off the bottom of the screen, i.e. sprite 0 parked and no split |
+
+A sprite is drawn one line below its OAM Y, so the in-game split fires on scanline 125 and the status
+bar occupies everything below it. The other values belong to other screens, which is consistent with
+six separate poll sites rather than one.
+
+There is also a routine at bank 0 `$83BB` that reads `$0700`, flips **bit 4** and writes it back — and
+writes the same value to `$0704`, sprite 1's Y. It moves the split by 16 lines and keeps a second
+sprite in step with it.
+
+> **A correction this turned up.** `$0200` had been recorded in this project as the OAM buffer, on the
+> strength of a routine writing `STA $0200,X`. That was wrong. The DMA proves the buffer is `$0700`,
+> and `$0200` is an ordinary per-object array on the same `$1F` stride as the others — bank 0 `$BF6A`
+> clamps slot 0's value between `$10` and `$F0`, the bounds of a screen coordinate. The routine that
+> writes it sets an object's position, not a hardware sprite, and has been renamed.
+
+**Still expected:** the code that converts fuel and score into meter tiles and digits.
 
 ## 7. Enemies
 

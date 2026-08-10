@@ -199,9 +199,15 @@
     },
     {
       "addr": 512,
-      "size": 256,
-      "name": "oamBuffer",
-      "description": "The sprite staging buffer that OAM DMA copies to the PPU each frame. Bank 0's sprite builder at $D49F writes X and Y positions into $0200,X."
+      "size": 31,
+      "name": "objectCoordLo",
+      "description": "Low byte of a 16-bit per-object coordinate, 31 slots, paired with objectCoordHi at $021F. This was previously recorded here as the OAM sprite buffer, which was wrong: the OAM DMA at $B0CB writes page $07, so the sprite buffer is at $0700. $0200 is an object array like the others, on the same $1F stride, and $BF6A clamps slot 0's value between $10 and $F0 - the bounds of a screen coordinate."
+    },
+    {
+      "addr": 543,
+      "size": 31,
+      "name": "objectCoordHi",
+      "description": "High byte of the coordinate beginning at objectCoordLo."
     },
     {
       "addr": 574,
@@ -268,6 +274,12 @@
       "size": 16,
       "name": "channelSfxState",
       "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
+    },
+    {
+      "addr": 1792,
+      "size": 256,
+      "name": "oamBuffer",
+      "description": "The real sprite buffer. Four sites in bank 0 write $07 to OAMDMA at $4014, so the PPU copies this page into OAM each frame. Byte 0 is sprite 0's Y position, which is the scanline the status-bar split happens on."
     }
   ],
   "regions": [
@@ -483,13 +495,26 @@
     {
       "id": "bank0.code_801C",
       "offset": 44,
-      "size": 1060,
+      "size": 927,
       "kind": "code",
       "name": "Cold start",
       "bank": 0,
       "cpu_addr": 32796,
-      "sha1": "5b2afa00026f99277490b777c13661bbc8e4885a",
-      "description": "Bank 0's entry 0, reached from RESET by way of $8000. Sets up the stack, blanks PPUMASK and PPUCTRL, waits for two vertical blanks so the PPU is warm, then silences the APU by writing $10 to all of $4000-$4017, sets the DMC and frame counter registers, and enables the four main channels. Along the way it stores $80 into $73, the high byte every far call depends on. The region runs to $843F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "sha1": "a52da010aa27c1ae83a6487df1d19f2be9b1f107",
+      "description": "Bank 0's entry 0, reached from RESET by way of $8000. Sets up the stack, blanks PPUMASK and PPUCTRL, waits for two vertical blanks so the PPU is warm, then silences the APU by writing $10 to all of $4000-$4017, sets the DMC and frame counter registers, and enables the four main channels. Along the way it stores $80 into $73, the high byte every far call depends on. The region runs to $83BA: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 971,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_83BB",
+      "offset": 971,
+      "size": 133,
+      "kind": "code",
+      "name": "Nudge sprite 0 by 16 lines",
+      "bank": 0,
+      "cpu_addr": 33723,
+      "sha1": "25aa32a9763501e7392e487ad6b7a4ef2b79e4be",
+      "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide. The region runs to $843F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 1104,
       "fields": []
     },
@@ -2318,11 +2343,11 @@
       "offset": 21679,
       "size": 142,
       "kind": "code",
-      "name": "Build sprite entries",
+      "name": "Set object coordinate",
       "bank": 0,
       "cpu_addr": 54431,
       "sha1": "d2087bbc14bc76c7c702525925530e2e39c67597",
-      "description": "Bank 0's entry 6. Reads the flag byte $5C, then writes X and Y positions derived from $4C/$4D into $0200,X - the OAM staging buffer that gets DMA'd to the PPU each frame. This is what turns object state into hardware sprites. The region runs to $D52C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "description": "Tests bits 1 and 2 of the flag byte $5C, then derives a coordinate from $4C/$4D and stores it into the per-object array at $0200,X. It was named 'build sprite entries' here on the assumption that $0200 was the OAM buffer; the OAM DMA at $B0CB writes page $07, so the sprite buffer is $0700 and $0200 is an ordinary object array. The routine sets an object's position, not a hardware sprite. The region runs to $D52C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 21821,
       "fields": []
     },

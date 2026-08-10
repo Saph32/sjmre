@@ -22,8 +22,8 @@
     {
       "bank": 0,
       "addr": 54431,
-      "name": "Build sprite entries",
-      "description": "Bank 0's entry 6. Reads the flag byte $5C, then writes X and Y positions derived from $4C/$4D into $0200,X - the OAM staging buffer that gets DMA'd to the PPU each frame. This is what turns object state into hardware sprites."
+      "name": "Set object coordinate",
+      "description": "Tests bits 1 and 2 of the flag byte $5C, then derives a coordinate from $4C/$4D and stores it into the per-object array at $0200,X. It was named 'build sprite entries' here on the assumption that $0200 was the OAM buffer; the OAM DMA at $B0CB writes page $07, so the sprite buffer is $0700 and $0200 is an ordinary object array. The routine sets an object's position, not a hardware sprite."
     },
     {
       "bank": 0,
@@ -240,6 +240,12 @@
       "addr": 35939,
       "name": "Wait for sprite 0, then split",
       "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2."
+    },
+    {
+      "bank": 0,
+      "addr": 33723,
+      "name": "Nudge sprite 0 by 16 lines",
+      "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide."
     }
   ]
 }

@@ -93,9 +93,15 @@
     },
     {
       "addr": 512,
-      "size": 256,
-      "name": "oamBuffer",
-      "description": "The sprite staging buffer that OAM DMA copies to the PPU each frame. Bank 0's sprite builder at $D49F writes X and Y positions into $0200,X."
+      "size": 31,
+      "name": "objectCoordLo",
+      "description": "Low byte of a 16-bit per-object coordinate, 31 slots, paired with objectCoordHi at $021F. This was previously recorded here as the OAM sprite buffer, which was wrong: the OAM DMA at $B0CB writes page $07, so the sprite buffer is at $0700. $0200 is an object array like the others, on the same $1F stride, and $BF6A clamps slot 0's value between $10 and $F0 - the bounds of a screen coordinate."
+    },
+    {
+      "addr": 543,
+      "size": 31,
+      "name": "objectCoordHi",
+      "description": "High byte of the coordinate beginning at objectCoordLo."
     },
     {
       "addr": 574,
@@ -162,6 +168,12 @@
       "size": 16,
       "name": "channelSfxState",
       "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
+    },
+    {
+      "addr": 1792,
+      "size": 256,
+      "name": "oamBuffer",
+      "description": "The real sprite buffer. Four sites in bank 0 write $07 to OAMDMA at $4014, so the PPU copies this page into OAM each frame. Byte 0 is sprite 0's Y position, which is the scanline the status-bar split happens on."
     }
   ]
 }
