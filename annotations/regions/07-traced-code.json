@@ -861,13 +861,24 @@
     {
       "id": "bank1.code_98F1",
       "offset": 39169,
-      "size": 612,
+      "size": 528,
       "kind": "code",
       "name": "Bank 1 code at $98F1",
       "bank": 1,
       "cpu_addr": 39153,
-      "sha1": "a9f0aa7c3d4fdb1eb23a3987b9210e5a4b4c50b9",
-      "description": "612 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "9fd0cb0ab0dcd8785474e8743e31ec6227501589",
+      "description": "528 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_9B01",
+      "offset": 39697,
+      "size": 84,
+      "kind": "code",
+      "name": "Set PPU address",
+      "bank": 1,
+      "cpu_addr": 39681,
+      "sha1": "52924ca4dcb0bb58ddb0c9de598bb67d34fce088",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 1. The region runs to $9B54: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_9B55",
@@ -907,11 +918,11 @@
       "offset": 42252,
       "size": 80,
       "kind": "code",
-      "name": "Bank 1 code at $A4FC",
+      "name": "RLE decompressor",
       "bank": 1,
       "cpu_addr": 42236,
       "sha1": "0a10ecc3e93d709797113d17760b32162bf7cf0e",
-      "description": "80 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 1's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 1's PPUADDR setter is at $9B01. The region runs to $A54B: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_C88C",
@@ -1037,24 +1048,46 @@
     {
       "id": "bank2.code_9458",
       "offset": 70760,
-      "size": 140,
+      "size": 67,
       "kind": "code",
-      "name": "Bank 2 code at $9458",
+      "name": "Load tile set by index",
       "bank": 2,
       "cpu_addr": 37976,
-      "sha1": "fecf345dccd733212d16c456b7c8a234acb55170",
-      "description": "140 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "42209a0c7acf3a6d364edd3271b0a56d616371b1",
+      "description": "Bank 2's entry 0. Takes an index in $09 and reads four parallel arrays at $94E4-$94FF - lengths first, then sources - to pick one of three tile blocks, then decompresses it. Slots 1 and 6 share a block, 0 and 4 another, 2, 3 and 5 the third. The region runs to $949A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_949B",
+      "offset": 70827,
+      "size": 73,
+      "kind": "code",
+      "name": "Upload tiles through an XOR mask",
+      "bank": 2,
+      "cpu_addr": 38043,
+      "sha1": "657d3c7f6f1a61993dd91ebac0198ee44614c6e6",
+      "description": "Copies X tiles of 16 bytes each to PPUDATA, exclusive-ORing every byte with the mask in $06 on the way through. With $06 set to $FF this inverts a bit plane, so one stored tile can be uploaded in more than one appearance. A second variant at $94B8 emits seven bytes per row and pads the rest with zero. The region runs to $94E3: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_9500",
       "offset": 70928,
-      "size": 103,
+      "size": 86,
       "kind": "code",
-      "name": "Bank 2 code at $9500",
+      "name": "RLE decompressor",
       "bank": 2,
       "cpu_addr": 38144,
-      "sha1": "621b02a917804f6f9c3651e6915fee4fc5a9ebfc",
-      "description": "103 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "ea3926143651cbd4973f30418a6daa9708c3f2dc",
+      "description": "Bank 2's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 2's PPUADDR setter is at $9556. The region runs to $9555: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_9556",
+      "offset": 71014,
+      "size": 17,
+      "kind": "code",
+      "name": "Set PPU address",
+      "bank": 2,
+      "cpu_addr": 38230,
+      "sha1": "0198dee15e28ffd6b1f013149b51424b1e326626",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 2. The region runs to $9566: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_A0DA",
@@ -1070,13 +1103,35 @@
     {
       "id": "bank2.code_A206",
       "offset": 74262,
-      "size": 216,
+      "size": 127,
       "kind": "code",
       "name": "Bank 2 code at $A206",
       "bank": 2,
       "cpu_addr": 41478,
-      "sha1": "f09d9413fc3a211d918c4ea1f110b1c3a873f8bd",
-      "description": "216 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "5ca85406b29ad90b18e1143364d3e3655a58db2e",
+      "description": "127 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank2.code_A285",
+      "offset": 74389,
+      "size": 1,
+      "kind": "code",
+      "name": "Do-nothing entry",
+      "bank": 2,
+      "cpu_addr": 41605,
+      "sha1": "7e15bb5c01e7dd56499e37c634cf791d3a519aee",
+      "description": "A single RTS exported as entry 15 of bank 2's jump table, immediately before the real routine at $A286. Callers can invoke this slot unconditionally when a screen needs no work of this kind, instead of testing first. The region runs to $A285: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_A286",
+      "offset": 74390,
+      "size": 88,
+      "kind": "code",
+      "name": "Upload the $1640 tile set",
+      "bank": 2,
+      "cpu_addr": 41606,
+      "sha1": "62091434a16f8a6d20a75dfd17f12211ab6d248a",
+      "description": "Bank 2's entry 14, sitting one byte after the do-nothing entry. Sets PPUADDR to $1640 and decompresses the 2,235-byte block at $A2DE into it - 156 tiles exactly. The region runs to $A2DD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_ACBB",
@@ -1158,13 +1213,24 @@
     {
       "id": "bank4.code_94C7",
       "offset": 136407,
-      "size": 201,
+      "size": 86,
       "kind": "code",
-      "name": "Bank 4 code at $94C7",
+      "name": "RLE decompressor",
       "bank": 4,
       "cpu_addr": 38087,
-      "sha1": "be8ee88662f1e225145139a3748dac2c983e9e5b",
-      "description": "201 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "451f9fff079dc458e427baafefabeabfb895235c",
+      "description": "Bank 4's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 4's PPUADDR setter is at $951D. The region runs to $951C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank4.code_951D",
+      "offset": 136493,
+      "size": 115,
+      "kind": "code",
+      "name": "Set PPU address",
+      "bank": 4,
+      "cpu_addr": 38173,
+      "sha1": "e836cf77ced77d5553d18c5ec00784c920cd5c0c",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 4. The region runs to $958F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank4.code_A342",
@@ -1224,13 +1290,24 @@
     {
       "id": "bank5.code_81E9",
       "offset": 164345,
-      "size": 161,
+      "size": 46,
       "kind": "code",
-      "name": "Bank 5 code at $81E9",
+      "name": "Set PPU address",
       "bank": 5,
       "cpu_addr": 33257,
-      "sha1": "5fb69408d18fc940d0171b6cf8e51469e4614f7d",
-      "description": "161 bytes of instructions, reached by following control flow from bank 5's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "050c12a60817b64dfd5f8a1d74d69b8613e437ed",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 5. The region runs to $8216: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank5.code_8217",
+      "offset": 164391,
+      "size": 115,
+      "kind": "code",
+      "name": "RLE decompressor",
+      "bank": 5,
+      "cpu_addr": 33303,
+      "sha1": "da31fc875aca2abe9fbcbbb3bad8f66f68ab371d",
+      "description": "Bank 5's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 5's PPUADDR setter is at $81E9. The region runs to $8289: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank5.code_FA29",
@@ -1268,13 +1345,35 @@
     {
       "id": "bank6.code_84C4",
       "offset": 197844,
-      "size": 427,
+      "size": 85,
       "kind": "code",
       "name": "Bank 6 code at $84C4",
       "bank": 6,
       "cpu_addr": 33988,
-      "sha1": "e230698e5bb1fd3aa92c1f9f5caad4b4dce4acd5",
-      "description": "427 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "81bb8ec9a39c05d876c0dd432fd4415140b46c4e",
+      "description": "85 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank6.code_8519",
+      "offset": 197929,
+      "size": 43,
+      "kind": "code",
+      "name": "Set PPU address",
+      "bank": 6,
+      "cpu_addr": 34073,
+      "sha1": "3e6c9aaf07aaed806968026df87971dceb4c4db7",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 6. The region runs to $8543: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_8544",
+      "offset": 197972,
+      "size": 299,
+      "kind": "code",
+      "name": "RLE decompressor",
+      "bank": 6,
+      "cpu_addr": 34116,
+      "sha1": "db3fda049ac04de67a2be8873e36a40539670d0f",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $866E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_867D",
@@ -1400,13 +1499,24 @@
     {
       "id": "bank7.code_8453",
       "offset": 230499,
-      "size": 1027,
+      "size": 86,
       "kind": "code",
-      "name": "Bank 7 code at $8453",
+      "name": "RLE decompressor",
       "bank": 7,
       "cpu_addr": 33875,
-      "sha1": "04384a9e1d0eee01a417fe70e45c14f07918a823",
-      "description": "1027 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "5a042ab023583ff37964cad20d20148fa6589901",
+      "description": "Bank 7's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 7's PPUADDR setter is at $84A9. The region runs to $84A8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank7.code_84A9",
+      "offset": 230585,
+      "size": 941,
+      "kind": "code",
+      "name": "Set PPU address",
+      "bank": 7,
+      "cpu_addr": 33961,
+      "sha1": "3af8b04708346ddcdb4a55870ca1b963fabd1c81",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 7. The region runs to $8855: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_8886",

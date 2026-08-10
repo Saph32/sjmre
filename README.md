@@ -231,7 +231,8 @@ boundary, and the other three overrun by exactly one byte into tiles the next up
 ### Every bank that has graphics
 
 **Six of the eight banks carry their own copy of the RLE decompressor** — 1, 2, 4, 5, 6 and 7 — rather than
-far-calling a shared one. Bank 1's copy even omits the output bias, making it two instructions shorter per
+far-calling a shared one, each with its own PPUADDR setter beside it; all twelve are named in
+`annotations/routines.json`. Bank 1's copy even omits the output bias, making it two instructions shorter per
 emit path. Banks 0 and 3 have no copy and no bulk upload at all, so **bank 3's 30 KB is not graphics**.
 
 Most call sites outside bank 5 pass constants rather than reading tables, so the blocks were recovered by

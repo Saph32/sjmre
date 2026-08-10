@@ -56,6 +56,75 @@
       "description": "268 bytes decoding to 832, uploaded to PPU $2000 from $9174. Resolved by interpreting the constants the call site loads."
     },
     {
+      "id": "bank2.gfx_table_94E4",
+      "offset": 70900,
+      "size": 28,
+      "kind": "pointer_table",
+      "name": "Graphics table at $94E4 (bank 2)",
+      "bank": 2,
+      "cpu_addr": 38116,
+      "sha1": "10a82acedd262d15a02432bf5bdc946fa7832d51",
+      "description": "Seven slots indexed by $09, read by bank 2's entry 0 at $9458. Unusually the length arrays come first, at $94E4 and $94EB, with the source arrays after them at $94F2 and $94F9. Only three distinct blocks: slots 1 and 6 share one, 0 and 4 another, and 2, 3 and 5 the third. The loader does not set PPUADDR itself, so the destination comes from whoever calls it. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $9458 and decoded with the rle_bank2 routine.",
+      "fields": [
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "slot_0.src_lo",
+          "kind": "pointer",
+          "bytes": "4c",
+          "description": "$C14C, 2903 bytes"
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "slot_1.src_lo",
+          "kind": "pointer",
+          "bytes": "6f",
+          "description": "$B36F, 3549 bytes"
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "slot_2.src_lo",
+          "kind": "pointer",
+          "bytes": "40",
+          "description": "$E640, 2841 bytes"
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "slot_3.src_lo",
+          "kind": "pointer",
+          "bytes": "40",
+          "description": "$E640, 2841 bytes"
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "slot_4.src_lo",
+          "kind": "pointer",
+          "bytes": "4c",
+          "description": "$C14C, 2903 bytes"
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "slot_5.src_lo",
+          "kind": "pointer",
+          "bytes": "40",
+          "description": "$E640, 2841 bytes"
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "slot_6.src_lo",
+          "kind": "pointer",
+          "bytes": "6f",
+          "description": "$B36F, 3549 bytes"
+        }
+      ]
+    },
+    {
       "id": "bank2.gfx_A2DE",
       "offset": 74478,
       "size": 2235,
@@ -98,6 +167,28 @@
       "cpu_addr": 45053,
       "sha1": "4d2570c9dbbb8c5d9465317ea802f6ab7abd9934",
       "description": "882 bytes decoding to 1009, uploaded to PPU $1000 from $A2DB. That is 63 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 63 tiles plus 1 spare byte, an overrun the next upload covers."
+    },
+    {
+      "id": "bank2.gfx_B36F",
+      "offset": 78719,
+      "size": 3549,
+      "kind": "graphics",
+      "name": "Graphics block $B36F (bank 2)",
+      "bank": 2,
+      "cpu_addr": 45935,
+      "sha1": "197ab2513a45383f6e0c783c3c09a704663f7ffd",
+      "description": "3549 bytes of RLE_BANK2 data expanding to 4096 bytes at RAM. Referenced by gfx_table_94E4 slot 1, gfx_table_94E4 slot 6. Shared by several planets."
+    },
+    {
+      "id": "bank2.gfx_C14C",
+      "offset": 82268,
+      "size": 2903,
+      "kind": "graphics",
+      "name": "Graphics block $C14C (bank 2)",
+      "bank": 2,
+      "cpu_addr": 49484,
+      "sha1": "2c7dd4c37dcd2eb9c47b8a89daf706dde0010f0b",
+      "description": "2903 bytes of RLE_BANK2 data expanding to 2897 bytes at RAM. Referenced by gfx_table_94E4 slot 0, gfx_table_94E4 slot 4. Shared by several planets."
     },
     {
       "id": "bank2.gfx_CCA3",
@@ -164,6 +255,17 @@
       "cpu_addr": 56554,
       "sha1": "36a853030f410afb30f80f5a6838fb8682a0efde",
       "description": "86 bytes decoding to 96, uploaded to PPU $0B10 from $80E3. That is 6 tiles exactly. Resolved by interpreting the constants the call site loads. That is 6 tiles exactly."
+    },
+    {
+      "id": "bank2.gfx_E640",
+      "offset": 91728,
+      "size": 2841,
+      "kind": "graphics",
+      "name": "Graphics block $E640 (bank 2)",
+      "bank": 2,
+      "cpu_addr": 58944,
+      "sha1": "22fc9d08259c1596474efe8f1ade6199ffb25056",
+      "description": "2841 bytes of RLE_BANK2 data expanding to 3057 bytes at RAM. Referenced by gfx_table_94E4 slot 2, gfx_table_94E4 slot 3, gfx_table_94E4 slot 5. Shared by several planets."
     },
     {
       "id": "bank2.gfx_F159",

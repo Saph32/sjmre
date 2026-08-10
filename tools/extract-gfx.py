@@ -66,8 +66,10 @@ def main() -> int:
             if length == 0:
                 continue
             key = (bank, src, length)
-            dest = ts["dest_per_slot"][slot] if "dest_per_slot" in ts else ts["dest"]
-            blocks.setdefault(key, {"codec": ts["codec"], "dest": dest, "users": []})
+            dest = (ts["dest_per_slot"][slot] if "dest_per_slot" in ts
+                    else ts.get("dest"))
+            blocks.setdefault(key, {"codec": ts["codec"], "dest": dest,
+                                    "kind": ts.get("kind"), "users": []})
             blocks[key]["users"].append((ts["id"], slot))
 
     for b in spec.get("blocks", []):
@@ -155,11 +157,13 @@ def main() -> int:
 
 def _table_region(ts: dict, data: bytes, boff: list[int], rom: bytes) -> dict:
     """The four parallel arrays are contiguous, so they form one region."""
-    start = ts["lo"]
-    end = ts["len_hi"] + ts["count"]
+    # The four arrays are contiguous but not always in the same order - bank 2 puts its
+    # length arrays first - so span them rather than assuming lo comes first.
+    arrays = [ts["lo"], ts["hi"], ts["len_lo"], ts["len_hi"]]
+    start, end = min(arrays), max(arrays) + ts["count"]
     if "index" in ts:
+        start = min(start, ts["index"])
         end = max(end, ts["index"] + ts["index_count"])
-        start = min(start, ts["lo"])
     size = end - start
     off = boff[ts["bank"]] + start - 0x8000
 

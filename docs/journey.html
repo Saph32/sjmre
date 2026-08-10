@@ -73,10 +73,10 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>59.4%</b><span>documented</span></div>
-  <div><b>409</b><span>regions</span></div>
+  <div><b>62.9%</b><span>documented</span></div>
+  <div><b>423</b><span>regions</span></div>
   <div><b>37 KB</b><span>identified as code</span></div>
-  <div><b>71 KB</b><span>identified as graphics</span></div>
+  <div><b>80 KB</b><span>identified as graphics</span></div>
 </div>
 <p>This is the story half of the project. The
 <a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
@@ -349,7 +349,7 @@ table, an economy. Worth 96 bytes to someone in 1990.</p></div>
 table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
 32,768 of 32,768 bytes.</p>
 <h2><span class='num'>07</span>The same trick, seven more times</h2>
-<p class='sub'>Six banks, one codec, 71 KB of graphics</p>
+<p class='sub'>Six banks, one codec, 80 KB of graphics</p>
 <p>Bank 5 was solved by reading one loader. The obvious question was whether the other banks worked
 the same way, and the cheapest test was to look for the decompressor's own shape &mdash;
 <code>LDA ($04),Y / TAX / BMI</code>, the three instructions that fetch a control byte and branch on
@@ -606,15 +606,54 @@ which shape it does.</p>
 distinct starting points, because several entries deliberately enter another message part-way through
 so the two share a tail. That is also why the block is annotated as one region rather than split at
 every pointer: cutting it there would invent boundaries the data does not have.</p></div>
-<h2><span class='num'>11</span>Where it stands</h2>
-<p class='sub'>155,682 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>14,813</td><td><div class='bar'><i style='width:45.2%;background:var(--good)'></i></div></td><td class='n'>45.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
+<h2><span class='num'>11</span>Loose ends in bank 2</h2>
+<p class='sub'>45% to 74%, mostly from one table</p>
+<p>Bank 2 has more calls into its decompressor than any other bank &mdash; sixteen &mdash; and the
+sweep in step 7 resolved most of them by interpreting their constants. Six were left behind because
+something in the window before the call read from a table, so the interpreter refused them. Reading
+those six by hand turned out to be mostly anticlimax: five were ordinary fixed calls that the
+interpreter had simply been too cautious about, and they had already been resolved anyway.</p>
+<p>The sixth was the one that mattered. Bank 2's entry 0 is a genuine table lookup, and its layout is
+worth noting:</p>
+<pre><code><span class='a'>$9458</span>  <span class='h'>A4 09   </span>  LDY $09
+<span class='a'>$945A</span>  <span class='h'>B9 F2 94</span>  LDA $94F2,Y
+<span class='a'>$945D</span>  <span class='h'>85 04   </span>  STA $04
+<span class='a'>$945F</span>  <span class='h'>B9 F9 94</span>  LDA $94F9,Y
+<span class='a'>$9462</span>  <span class='h'>48      </span>  PHA
+<span class='a'>$9463</span>  <span class='h'>BE E4 94</span>  LDX $94E4,Y
+<span class='a'>$9466</span>  <span class='h'>B9 EB 94</span>  LDA $94EB,Y
+<span class='a'>$9469</span>  <span class='h'>A8      </span>  TAY
+<span class='a'>$946A</span>  <span class='h'>68      </span>  PLA
+<span class='a'>$946B</span>  <span class='h'>20 00 95</span>  JSR $9500</code></pre>
+<p class='cap'>Four parallel arrays, but the lengths come first.</p>
+<p>Every other table set in the ROM stores source low, source high, then length low, length high.
+This one stores the lengths at <code>$94E4</code> and <code>$94EB</code> and the sources after them at
+<code>$94F2</code> and <code>$94F9</code>. The tool that emits these regions assumed the usual order
+and computed a negative size, which the build rejected outright. Spanning the four arrays instead of
+assuming which comes first fixed it &mdash; a small reminder that a convention holding seven times is
+still not a rule.</p>
+<p>Seven slots, three distinct blocks, and they chain into blocks already known: 3,549 bytes at
+<code>$B36F</code> decoding to <b>exactly 4,096</b> &mdash; a whole pattern table &mdash; then 2,903
+at <code>$C14C</code> running up to a block found in step 7, and 2,841 at <code>$E640</code> ending
+exactly where another one starts. Those three alone are 9,293 bytes.</p>
+<div class='finding'><b>A tile drawn two ways</b><p>Bank 2 uploads tiles through an exclusive-OR:
+<code>LDA ($04),Y / EOR $06 / STA PPUDATA</code>. With the mask set to <code>$FF</code> a bit plane
+inverts, so one stored tile can appear in more than one form without storing it twice. It looked at
+first like decryption &mdash; a 12-byte loop next to a game with a 12-letter password is a tempting
+thing to see &mdash; but the loop counts sixteen bytes, which is a tile, not a password.</p></div>
+<p>Bank 2 also exports a single <code>RTS</code> as entry 15, one byte before the real routine at
+entry 14. A caller can invoke that slot unconditionally when a screen needs nothing done, rather than
+testing first. It is the cheapest possible way to make a jump table total.</p>
+<h2><span class='num'>12</span>Where it stands</h2>
+<p class='sub'>165,003 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>5,014</td><td><div class='bar'><i style='width:15.3%;background:var(--good)'></i></div></td><td class='n'>15.3%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>19,872</td><td><div class='bar'><i style='width:60.6%;background:var(--good)'></i></div></td><td class='n'>60.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are complete and bank 7 is close. What is left is concentrated in banks 1, 2 and 4, and
-it is mostly not graphics &mdash; those have been swept. Bank 4 still holds one large unexplained
-stretch, and bank 1's remaining data now has a known reader to work back from.</p>
+<p>Two banks are complete, and banks 2 and 7 are past three quarters. What is left is concentrated in
+banks 1 and 4. Bank 4 still holds one large unexplained stretch; bank 1's remaining data now has a
+known reader to work back from; and bank 0, the engine, still has ten kilobytes of code that is proven
+executable but unnamed.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

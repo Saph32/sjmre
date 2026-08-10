@@ -127,6 +127,19 @@
       "len_hi": 33873,
       "loader": 33841,
       "description": "The graphics bank 5 cannot supply itself. When a slot in bank 5's pattern-table sets holds $FF, its loader sets PPUADDR and far-calls bank 7 entry 0 or entry 1, which pick slot 0 or slot 1 here and decompress. PPUADDR is hardware state, so it survives the bank switch and bank 7 never sets it. Slot 0 fills CHR $1000 with 154 tiles and slot 1 fills CHR $0000 with 256 tiles - a complete pattern table, exactly 4 KB."
+    },
+    {
+      "id": "bank2.gfx_table_94E4",
+      "bank": 2,
+      "count": 7,
+      "codec": "rle_bank2",
+      "kind": "graphics",
+      "lo": 38130,
+      "hi": 38137,
+      "len_lo": 38116,
+      "len_hi": 38123,
+      "loader": 37976,
+      "description": "Seven slots indexed by $09, read by bank 2's entry 0 at $9458. Unusually the length arrays come first, at $94E4 and $94EB, with the source arrays after them at $94F2 and $94F9. Only three distinct blocks: slots 1 and 6 share one, 0 and 4 another, and 2, 3 and 5 the third. The loader does not set PPUADDR itself, so the destination comes from whoever calls it."
     }
   ],
   "blocks": [

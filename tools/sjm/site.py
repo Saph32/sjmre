@@ -470,7 +470,8 @@ def build_graphics(rm: RomMap, root) -> str:
 
     tsets = "".join(
         f"<tr><td class='n'><a href='bank{t['bank']}.html#{h(t['id'])}'>${t['lo']:04X}</a></td>"
-        f"<td class='n'>PPU ${t['dest']:04X}</td><td class='n'>{t['codec']}</td>"
+        f"<td class='n'>{('PPU $%04X' % t['dest']) if 'dest' in t else 'set by caller'}</td>"
+        f"<td class='n'>{t['codec']}</td>"
         f"<td class='n'>{t['count']}</td><td>{h(t['description'][:120])}&hellip;</td></tr>"
         for t in spec.get("table_sets", []))
 

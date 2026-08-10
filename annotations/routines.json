@@ -66,6 +66,102 @@
       "addr": 40044,
       "name": "Advance text pointer",
       "description": "INY with a carry into $11. Three instructions, called from every control-code path in the renderer."
+    },
+    {
+      "bank": 1,
+      "addr": 42236,
+      "name": "RLE decompressor",
+      "description": "Bank 1's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 1's PPUADDR setter is at $9B01."
+    },
+    {
+      "bank": 1,
+      "addr": 39681,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 1."
+    },
+    {
+      "bank": 2,
+      "addr": 38144,
+      "name": "RLE decompressor",
+      "description": "Bank 2's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 2's PPUADDR setter is at $9556."
+    },
+    {
+      "bank": 2,
+      "addr": 38230,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 2."
+    },
+    {
+      "bank": 4,
+      "addr": 38087,
+      "name": "RLE decompressor",
+      "description": "Bank 4's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 4's PPUADDR setter is at $951D."
+    },
+    {
+      "bank": 4,
+      "addr": 38173,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 4."
+    },
+    {
+      "bank": 5,
+      "addr": 33303,
+      "name": "RLE decompressor",
+      "description": "Bank 5's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 5's PPUADDR setter is at $81E9."
+    },
+    {
+      "bank": 5,
+      "addr": 33257,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 5."
+    },
+    {
+      "bank": 6,
+      "addr": 34116,
+      "name": "RLE decompressor",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519."
+    },
+    {
+      "bank": 6,
+      "addr": 34073,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 6."
+    },
+    {
+      "bank": 7,
+      "addr": 33875,
+      "name": "RLE decompressor",
+      "description": "Bank 7's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 7's PPUADDR setter is at $84A9."
+    },
+    {
+      "bank": 7,
+      "addr": 33961,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 7."
+    },
+    {
+      "bank": 2,
+      "addr": 37976,
+      "name": "Load tile set by index",
+      "description": "Bank 2's entry 0. Takes an index in $09 and reads four parallel arrays at $94E4-$94FF - lengths first, then sources - to pick one of three tile blocks, then decompresses it. Slots 1 and 6 share a block, 0 and 4 another, 2, 3 and 5 the third."
+    },
+    {
+      "bank": 2,
+      "addr": 38043,
+      "name": "Upload tiles through an XOR mask",
+      "description": "Copies X tiles of 16 bytes each to PPUDATA, exclusive-ORing every byte with the mask in $06 on the way through. With $06 set to $FF this inverts a bit plane, so one stored tile can be uploaded in more than one appearance. A second variant at $94B8 emits seven bytes per row and pads the rest with zero."
+    },
+    {
+      "bank": 2,
+      "addr": 41605,
+      "name": "Do-nothing entry",
+      "description": "A single RTS exported as entry 15 of bank 2's jump table, immediately before the real routine at $A286. Callers can invoke this slot unconditionally when a screen needs no work of this kind, instead of testing first."
+    },
+    {
+      "bank": 2,
+      "addr": 41606,
+      "name": "Upload the $1640 tile set",
+      "description": "Bank 2's entry 14, sitting one byte after the do-nothing entry. Sets PPUADDR to $1640 and decompresses the 2,235-byte block at $A2DE into it - 156 tiles exactly."
     }
   ]
 }
