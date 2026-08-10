@@ -1,0 +1,26 @@
+{
+  "regions": [
+    {
+      "id": "bank7.limit_positive",
+      "offset": 240407,
+      "size": 34,
+      "kind": "data",
+      "name": "Per-type limit, positive types",
+      "bank": 7,
+      "cpu_addr": 43783,
+      "sha1": "6a9f7280c3e85d817df34d4ddc77879593102b23",
+      "description": "Read as LDA $AB07,Y at $BD4C with Y set to an object's type byte from $0317,X, on the path taken when that byte is positive. The routine compares the object's value in $0441,X against this entry and stores it back only if the entry is the larger, so each type has a ceiling here. The array runs to $AB28, ending exactly where the negative-type table begins."
+    },
+    {
+      "id": "bank7.limit_negative",
+      "offset": 240441,
+      "size": 59,
+      "kind": "data",
+      "name": "Per-type limit, negative types",
+      "bank": 7,
+      "cpu_addr": 43817,
+      "sha1": "78a801b69c481815f8da42240b765356ffb2c129",
+      "description": "The same idea for object types with bit 7 set, read as LDA $AB29,Y at $BD3A after the type has been masked with $7F. It runs from $AB29 up to $AB63, where traced code resumes, so its extent is fixed at both ends even though nothing in the code states a length."
+    }
+  ]
+}

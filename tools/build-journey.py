@@ -656,7 +656,37 @@ the thing that would have caught it, and it found the song table immediately.</p
 <p>What the tracks actually contain is undecoded. The map says which bytes belong to which song on
 which channel, and stops there.</p>""")
 
-    # --- 13. where it stands ---------------------------------------------------------
+    # --- 13. bank 7 ------------------------------------------------------------------
+    A(f"""<h2><span class='num'>13</span>Objects, and a table left unresolved</h2>
+<p class='sub'>Bank 7</p>
+<p>Step 4 left one jump table unresolved. Every index range tried produced targets that were not code,
+so it was recorded as open rather than forced. Coming back to it with the rest of the bank mapped did
+not resolve it either &mdash; but it did explain it, which is worth more than another guess.</p>
+{listing(banks[7], 0xBD55, 0xBD81, SYMBOLS)}
+<p class='cap'>The object loop. X runs 1 to $1E, and each slot's type byte decides everything.</p>
+<p>The loop walks <b>31 object slots</b>, reading a type byte per slot. Zero means empty. A positive
+type dispatches through one split table; a negative one through the table that would not resolve. So
+that <code>CPX #$1F</code> is the second independent confirmation of the 31-slot object table, the
+first having come from the array stride in bank 0.</p>
+<div class='finding'><b>Why it will not resolve</b><p>The validity check that vetted every other jump
+table &mdash; every entry must land in the bank and decode as an instruction &mdash; is simply the
+wrong test here. Only the type values that actually occur in the game's screen data are ever used as
+an index, and nothing requires the unused slots to hold anything sensible. Two of them do not, and
+that is not evidence of a misread table. Resolving it needs the set of type bytes the game really
+uses, which means reading the screen data format first. The annotation now says that, instead of
+saying nothing.</p></div>
+<div class='finding'><b>And a correction it forces</b><p>This is the real per-object-type dispatch.
+Bank 0's 42-way table was originally described here as exactly that, indexed by an object type; step 8
+corrected it to a per-screen dispatch on the evidence of what writes <code>$3B</code>. Both readings
+of the ROM are now settled and they do not compete: screens and objects each have their own dispatch
+table, indexed by different bytes, and the earlier mistake was attaching the object story to the
+screen table.</p></div>
+<p>Two byte tables sit beside it at <code>$AB07</code> and <code>$AB29</code>, holding a ceiling per
+object type; a routine raises each object's value to its type's ceiling once a frame. Their extents
+are pinned at both ends without any length appearing in the code &mdash; the first runs up to exactly
+where the second begins, and the second up to where traced code resumes.</p>""")
+
+    # --- 14. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -666,7 +696,7 @@ which channel, and stops there.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>13</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>14</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that

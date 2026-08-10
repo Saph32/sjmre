@@ -116,10 +116,22 @@
       "description": "High byte of the amount subtracted from objectPosHi."
     },
     {
+      "addr": 791,
+      "size": 31,
+      "name": "objectType",
+      "description": "Object type, one byte per slot, 31 slots from $0317. Zero means the slot is empty. Bit 7 splits the types into two families that are dispatched through different tables and limited by different ceilings - see bank 7 $BD55."
+    },
+    {
       "addr": 853,
       "size": 31,
       "name": "objectFlags",
       "description": "Per-object flag byte. Bit 0 is tested by the motion step at $BAED to decide whether the object moves at all, and the slot-clearing routine zeroes it."
+    },
+    {
+      "addr": 1089,
+      "size": 31,
+      "name": "objectLimited",
+      "description": "A per-object byte that bank 7 $BD1F raises to a per-type ceiling each frame. What it measures is not established; the ceiling tables are at $AB07 and $AB29."
     },
     {
       "addr": 1290,

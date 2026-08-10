@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 188407,
-    "undocumented": 73753,
-    "fraction": 0.718672
+    "documented": 188500,
+    "undocumented": 73660,
+    "fraction": 0.719027
   },
   "symbols": [
     {
@@ -222,10 +222,22 @@
       "description": "High byte of the amount subtracted from objectPosHi."
     },
     {
+      "addr": 791,
+      "size": 31,
+      "name": "objectType",
+      "description": "Object type, one byte per slot, 31 slots from $0317. Zero means the slot is empty. Bit 7 splits the types into two families that are dispatched through different tables and limited by different ceilings - see bank 7 $BD55."
+    },
+    {
       "addr": 853,
       "size": 31,
       "name": "objectFlags",
       "description": "Per-object flag byte. Bit 0 is tested by the motion step at $BAED to decide whether the object moves at all, and the slot-clearing routine zeroes it."
+    },
+    {
+      "addr": 1089,
+      "size": 31,
+      "name": "objectLimited",
+      "description": "A per-object byte that bank 7 $BD1F raises to a per-type ceiling each frame. What it measures is not established; the ceiling tables are at $AB07 and $AB29."
     },
     {
       "addr": 1290,
@@ -13849,11 +13861,11 @@
       "offset": 230074,
       "size": 128,
       "kind": "code",
-      "name": "Bank 7 code at $82AA",
+      "name": "Build the globe screen",
       "bank": 7,
       "cpu_addr": 33450,
       "sha1": "d814b08704a4e450821685cf45408eb859b44adc",
-      "description": "128 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed, decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and copies parameters into zero page. Nothing has yet been traced from here to the system names in bank 0, so calling it the star map remains a guess. The region runs to $8329: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 230202,
       "fields": []
     },
@@ -14862,6 +14874,32 @@
       "end": 240301
     },
     {
+      "id": "bank7.limit_positive",
+      "offset": 240407,
+      "size": 34,
+      "kind": "data",
+      "name": "Per-type limit, positive types",
+      "bank": 7,
+      "cpu_addr": 43783,
+      "sha1": "6a9f7280c3e85d817df34d4ddc77879593102b23",
+      "description": "Read as LDA $AB07,Y at $BD4C with Y set to an object's type byte from $0317,X, on the path taken when that byte is positive. The routine compares the object's value in $0441,X against this entry and stores it back only if the entry is the larger, so each type has a ceiling here. The array runs to $AB28, ending exactly where the negative-type table begins.",
+      "end": 240441,
+      "fields": []
+    },
+    {
+      "id": "bank7.limit_negative",
+      "offset": 240441,
+      "size": 59,
+      "kind": "data",
+      "name": "Per-type limit, negative types",
+      "bank": 7,
+      "cpu_addr": 43817,
+      "sha1": "78a801b69c481815f8da42240b765356ffb2c129",
+      "description": "The same idea for object types with bit 7 set, read as LDA $AB29,Y at $BD3A after the type has been masked with $7F. It runs from $AB29 up to $AB63, where traced code resumes, so its extent is fixed at both ends even though nothing in the code states a length.",
+      "end": 240500,
+      "fields": []
+    },
+    {
       "id": "bank7.code_AB64",
       "offset": 240500,
       "size": 141,
@@ -14955,13 +14993,39 @@
     {
       "id": "bank7.code_BCA6",
       "offset": 244918,
-      "size": 219,
+      "size": 121,
       "kind": "code",
       "name": "Bank 7 code at $BCA6",
       "bank": 7,
       "cpu_addr": 48294,
-      "sha1": "042898cae529971975254961e7fce6d7b9372785",
-      "description": "219 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "c83f66da2edb4cc8d7ebf3fe4ec239fcb5b8717f",
+      "description": "121 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 245039,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_BD1F",
+      "offset": 245039,
+      "size": 54,
+      "kind": "code",
+      "name": "Apply per-type limit",
+      "bank": 7,
+      "cpu_addr": 48415,
+      "sha1": "85a7e164f7cc9737c30671c28350804949cf9727",
+      "description": "Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - and raises the value to the ceiling if it is below. Falls straight into the dispatch loop at $BD55. The region runs to $BD54: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 245093,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_BD55",
+      "offset": 245093,
+      "size": 44,
+      "kind": "code",
+      "name": "Object type dispatch loop",
+      "bank": 7,
+      "cpu_addr": 48469,
+      "sha1": "5ae975a9f173a00d013ce4638ed32c070dceb236",
+      "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots. The region runs to $BD80: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 245137,
       "fields": []
     },
@@ -16315,8 +16379,8 @@
     },
     {
       "offset": 240301,
-      "size": 199,
-      "end": 240500,
+      "size": 106,
+      "end": 240407,
       "bank": 7,
       "cpu_addr": 43677
     },

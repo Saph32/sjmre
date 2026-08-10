@@ -74,7 +74,7 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 discovery handed over the next one.</p>
 <div class='stats'>
   <div><b>71.9%</b><span>documented</span></div>
-  <div><b>604</b><span>regions</span></div>
+  <div><b>608</b><span>regions</span></div>
   <div><b>37 KB</b><span>identified as code</span></div>
   <div><b>81 KB</b><span>identified as graphics</span></div>
 </div>
@@ -696,9 +696,56 @@ in step 5 failed to look for. Having been wrong once about a pointer table, it s
 the thing that would have caught it, and it found the song table immediately.</p></div>
 <p>What the tracks actually contain is undecoded. The map says which bytes belong to which song on
 which channel, and stops there.</p>
-<h2><span class='num'>13</span>Where it stands</h2>
-<p class='sub'>188,407 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>20,321</td><td><div class='bar'><i style='width:62.0%;background:var(--good)'></i></div></td><td class='n'>62.0%</td></tr><tr><td class='n'>7</td><td class='n'>25,484</td><td><div class='bar'><i style='width:77.8%;background:var(--good)'></i></div></td><td class='n'>77.8%</td></tr></table>
+<h2><span class='num'>13</span>Objects, and a table left unresolved</h2>
+<p class='sub'>Bank 7</p>
+<p>Step 4 left one jump table unresolved. Every index range tried produced targets that were not code,
+so it was recorded as open rather than forced. Coming back to it with the rest of the bank mapped did
+not resolve it either &mdash; but it did explain it, which is worth more than another guess.</p>
+<pre><code><span class='a'>$BD55</span>  <span class='h'>A2 01   </span>  LDX #$01
+<span class='a'>$BD57</span>  <span class='h'>BD 17 03</span>  LDA $0317,X
+<span class='a'>$BD5A</span>  <span class='h'>10 0C   </span>  BPL $BD68
+<span class='a'>$BD5C</span>  <span class='h'>A8      </span>  TAY
+<span class='a'>$BD5D</span>  <span class='h'>B9 17 AA</span>  LDA $AA17,Y
+<span class='a'>$BD60</span>  <span class='h'>85 10   </span>  STA $10
+<span class='a'>$BD62</span>  <span class='h'>B9 4C AA</span>  LDA $AA4C,Y
+<span class='a'>$BD65</span>  <span class='h'>4C 73 BD</span>  JMP $BD73
+<span class='a'>$BD68</span>  <span class='h'>F0 0E   </span>  BEQ $BD78
+<span class='a'>$BD6A</span>  <span class='h'>A8      </span>  TAY
+<span class='a'>$BD6B</span>  <span class='h'>B9 4D AA</span>  LDA $AA4D,Y
+<span class='a'>$BD6E</span>  <span class='h'>85 10   </span>  STA $10
+<span class='a'>$BD70</span>  <span class='h'>B9 75 AA</span>  LDA $AA75,Y
+<span class='a'>$BD73</span>  <span class='h'>85 11   </span>  STA $11
+<span class='a'>$BD75</span>  <span class='h'>20 7E BD</span>  JSR $BD7E
+<span class='a'>$BD78</span>  <span class='h'>E8      </span>  INX
+<span class='a'>$BD79</span>  <span class='h'>E0 1F   </span>  CPX #$1F
+<span class='a'>$BD7B</span>  <span class='h'>D0 DA   </span>  BNE $BD57
+<span class='a'>$BD7D</span>  <span class='h'>60      </span>  RTS
+<span class='a'>$BD7E</span>  <span class='h'>6C 10 00</span>  JMP ($0010)</code></pre>
+<p class='cap'>The object loop. X runs 1 to $1E, and each slot's type byte decides everything.</p>
+<p>The loop walks <b>31 object slots</b>, reading a type byte per slot. Zero means empty. A positive
+type dispatches through one split table; a negative one through the table that would not resolve. So
+that <code>CPX #$1F</code> is the second independent confirmation of the 31-slot object table, the
+first having come from the array stride in bank 0.</p>
+<div class='finding'><b>Why it will not resolve</b><p>The validity check that vetted every other jump
+table &mdash; every entry must land in the bank and decode as an instruction &mdash; is simply the
+wrong test here. Only the type values that actually occur in the game's screen data are ever used as
+an index, and nothing requires the unused slots to hold anything sensible. Two of them do not, and
+that is not evidence of a misread table. Resolving it needs the set of type bytes the game really
+uses, which means reading the screen data format first. The annotation now says that, instead of
+saying nothing.</p></div>
+<div class='finding'><b>And a correction it forces</b><p>This is the real per-object-type dispatch.
+Bank 0's 42-way table was originally described here as exactly that, indexed by an object type; step 8
+corrected it to a per-screen dispatch on the evidence of what writes <code>$3B</code>. Both readings
+of the ROM are now settled and they do not compete: screens and objects each have their own dispatch
+table, indexed by different bytes, and the earlier mistake was attaching the object story to the
+screen table.</p></div>
+<p>Two byte tables sit beside it at <code>$AB07</code> and <code>$AB29</code>, holding a ceiling per
+object type; a routine raises each object's value to its type's ceiling once a frame. Their extents
+are pinned at both ends without any length appearing in the code &mdash; the first runs up to exactly
+where the second begins, and the second up to where traced code resumes.</p>
+<h2><span class='num'>14</span>Where it stands</h2>
+<p class='sub'>188,500 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>15,776</td><td><div class='bar'><i style='width:48.1%;background:var(--good)'></i></div></td><td class='n'>48.1%</td></tr><tr><td class='n'>1</td><td class='n'>9,171</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,134</td><td><div class='bar'><i style='width:73.7%;background:var(--good)'></i></div></td><td class='n'>73.7%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>20,321</td><td><div class='bar'><i style='width:62.0%;background:var(--good)'></i></div></td><td class='n'>62.0%</td></tr><tr><td class='n'>7</td><td class='n'>25,577</td><td><div class='bar'><i style='width:78.1%;background:var(--good)'></i></div></td><td class='n'>78.1%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>

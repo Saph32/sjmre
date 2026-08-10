@@ -198,6 +198,24 @@
       "addr": 34671,
       "name": "Select by graphics set",
       "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set."
+    },
+    {
+      "bank": 7,
+      "addr": 48469,
+      "name": "Object type dispatch loop",
+      "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots."
+    },
+    {
+      "bank": 7,
+      "addr": 48415,
+      "name": "Apply per-type limit",
+      "description": "Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - and raises the value to the ceiling if it is below. Falls straight into the dispatch loop at $BD55."
+    },
+    {
+      "bank": 7,
+      "addr": 33450,
+      "name": "Build the globe screen",
+      "description": "Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed, decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and copies parameters into zero page. Nothing has yet been traced from here to the system names in bank 0, so calling it the star map remains a guess."
     }
   ]
 }

@@ -2,35 +2,66 @@
   "comment": "Jump tables resolved by hand. The game dispatches with a split pointer table - one array of low bytes, one of high bytes - loaded into $10/$11 (or $FE/$FF) and entered with JMP ($0010). A static trace cannot follow that, so each table is recorded here and fed back into tools/inventory.py as extra entry points. Every target is checked to land inside the bank and decode as a legal instruction.",
   "tables": [
     {
-      "id": "bank0.dispatch_95F0", "bank": 0, "lo": 38384, "hi": 38391, "stride": 1,
-      "first": 1, "count": 6, "dispatch_at": 38382,
+      "id": "bank0.dispatch_95F0",
+      "bank": 0,
+      "lo": 38384,
+      "hi": 38391,
+      "stride": 1,
+      "first": 1,
+      "count": 6,
+      "dispatch_at": 38382,
       "description": "Six handlers selected by the mode byte at $3F/$40, entered from $95EE. The table is indexed from 1, not 0: the code reads LDA $95F0,Y but $95F0 is the last byte of the JMP ($0010) instruction at $95EE, so slot 0 would read that byte and is never used. The table proper is $95F1-$95FD."
     },
     {
-      "id": "bank0.dispatch_A81A", "bank": 0, "lo": 43034, "hi": 43076, "stride": 1,
-      "first": 0, "count": 42, "dispatch_at": 43031,
+      "id": "bank0.dispatch_A81A",
+      "bank": 0,
+      "lo": 43034,
+      "hi": 43076,
+      "stride": 1,
+      "first": 0,
+      "count": 42,
+      "dispatch_at": 43031,
       "description": "A 42-way dispatch indexed by $3B and entered from $A817 - the largest jump table in the ROM. This was first described here as an object behaviour dispatch indexed by an object type; that was a guess and it now looks wrong. $3B is written as a whole-screen selector: $8BBD cycles it through 10-12, $93DF sets it to 26 outright, and $A36F swaps 7 for 12. Bank 3 keeps a 42-entry table of screen layouts indexed by the same variable, and bank 0 keeps a second 42-entry table at $E1D5. So this is far more likely a per-screen handler dispatch."
     },
     {
-      "id": "bank1.dispatch_89BC", "bank": 1, "lo": 35260, "hi": 35267, "stride": 1,
-      "first": 0, "count": 7, "dispatch_at": 35055,
+      "id": "bank1.dispatch_89BC",
+      "bank": 1,
+      "lo": 35260,
+      "hi": 35267,
+      "stride": 1,
+      "first": 0,
+      "count": 7,
+      "dispatch_at": 35055,
       "description": "Seven handlers selected by the low nibble of a status byte, entered from $88EF."
     },
     {
-      "id": "bank4.dispatch_A663", "bank": 4, "lo": 42595, "hi": 42596, "stride": 2,
-      "first": 0, "count": 23, "dispatch_at": 42592,
+      "id": "bank4.dispatch_A663",
+      "bank": 4,
+      "lo": 42595,
+      "hi": 42596,
+      "stride": 2,
+      "first": 0,
+      "count": 23,
+      "dispatch_at": 42592,
       "description": "Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits before the first target at $A691."
     },
     {
-      "id": "bank7.dispatch_AA4D", "bank": 7, "lo": 43597, "hi": 43637, "stride": 1,
-      "first": 0, "count": 40, "dispatch_at": 48510,
-      "description": "Forty handlers entered from $BD7E via the $BD6A path, taken when the selector is positive and non-zero."
+      "id": "bank7.dispatch_AA4D",
+      "bank": 7,
+      "lo": 43597,
+      "hi": 43637,
+      "stride": 1,
+      "first": 0,
+      "count": 40,
+      "dispatch_at": 48510,
+      "description": "Forty handlers entered from $BD7E, taken when an object's type byte is positive and non-zero. The dispatcher at $BD55 walks all 31 object slots reading $0317,X, so this is the per-object-type behaviour table - the role wrongly attributed to bank 0's 42-way table earlier in this project. Objects and screens each have their own dispatch, indexed by different bytes."
     }
   ],
   "unresolved": [
     {
-      "bank": 7, "dispatch_at": 48477,
-      "description": "The other table feeding $BD7E, read as LDA $AA17,Y / LDA $AA4C,Y on the negative-selector path at $BD5C. Its index range is not pinned down: reading it at Y=0 collides with the $AA4D table, and at Y=$80 a quarter of the targets are not valid code. Left unresolved rather than guessed."
+      "bank": 7,
+      "dispatch_at": 48477,
+      "description": "The other table feeding $BD7E, read as LDA $AA17,Y / LDA $AA4C,Y on the negative-selector path at $BD5C. The surrounding routine is now understood: $BD55 loops X from 1 to $1E - the 31 object slots - reading each object's type from $0317,X, and dispatches through the $AA4D/$AA75 table when the type is positive and through this one when it is negative, with Y taken from the type byte unmasked, so the effective bases are $AA97 and $AACC. It is still not resolved, and now for a stated reason: entries at Y=$82 and $83 do not decode as code, so the usual all-entries-must-be-valid check fails. That check is the wrong test here, because only the type values that actually occur in screen data are ever indexed, and nothing requires the unused slots to hold anything sensible. Resolving it needs the set of type bytes the game really uses, which means reading the screen data format first."
     }
   ]
 }
