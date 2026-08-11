@@ -150,6 +150,48 @@ Between planets you can spend points at the Interstellar Marketing Co. Trading P
   even-numbered planets have shops, but I have not seen the numbering stated precisely enough to rely on.
 - Pod upgrades become available at **planets 4, 8 and 12**. *Status: **Lead**.*
 
+### The three pods
+
+The player flies one of three craft, upgraded at the shop:
+
+| # | Name | Note |
+| --- | --- | --- |
+| 0 | *(unnamed in game)* — call it **JETPOD** | what you start with; the game never gives it a name |
+| 1 | **NIPPON SPORTS JETPOD** | |
+| 2 | **ITALIAN RACING JETPOD** | |
+
+*Status: **Confirmed**.* The pod type lives in **bits 0–1 of `$DC`**, and three separate routines read it
+that way: bank 4 `$9535` uses it to choose the pod's tile set, bank 1 `$991A` branches on it to pick a
+pointer, and the password encoder at `$97F3` rotates it into the save data.
+
+> Careful with the bit positions. The *password* carries the pod in bits 2–3 of its equipment nibble,
+> but `$DC` itself holds it in bits 0–1 — `$97F3` rotates and masks on the way out. An earlier note in
+> this project described `$DC` using the password's layout, which was wrong and is now corrected.
+
+**Their sprites are identified.** Bank 4's entry 11 at `$952E` reads a three-entry table at `$9590`
+with exactly that index, uploading one of three tile blocks to CHR `$0000`:
+
+| Pod | Block | Tiles |
+| --- | --- | --- |
+| starting | `$959C`, 325 B | 23 |
+| Nippon Sports | `$96E1`, 346 B | 23 |
+| Italian Racing | `$983B`, 339 B | 23 |
+
+Twenty-three tiles each, which is what three variants of one object should look like.
+
+### The speed table
+
+The upgraded pods are faster, so **there should be a per-pod speed or acceleration table**.
+*Status: **Lead**.* Nothing of the sort has been found yet.
+
+What to look for: a **three-entry table indexed by `$DC AND $03`**. That indexing pattern is the
+signature, and only two sites currently use it — the tile-set loader and the branch at `$991A`.
+
+> **Checked, not it.** Bank 2 `$81DA` is a three-entry table of preset velocities, copied straight into
+> the object velocity arrays, which looks exactly like what a pod speed table would be. It is indexed by
+> `$12`, not by the pod type, so it is something else with three variants. Worth recording so the next
+> person does not spend the same hour on it.
+
 ### Items
 
 *Status: **Confirmed** — all 16 names are in bank 1 at `$959A`, in this order.* The prices are **leads**,

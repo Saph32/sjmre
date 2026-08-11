@@ -1314,11 +1314,11 @@
       "offset": 136510,
       "size": 98,
       "kind": "code",
-      "name": "Load tile set",
+      "name": "Load the pod's tile set",
       "bank": 4,
       "cpu_addr": 38190,
       "sha1": "25e60d60a30a0fea2feedda0f4bd90e4ef4e4397",
-      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Sets PPUADDR to $0000 and decompresses one of three blocks chosen from the tables at $9590-$959B, then a fixed block at $998E, then a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle. The region runs to $958F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Reads the pod type from $DC AND $03 at $9535 and uses it to pick one of three tile blocks from the tables at $9590-$959B, uploading it to CHR $0000, then a fixed block at $998E, a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle. The region runs to $958F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank4.code_A342",

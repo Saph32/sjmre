@@ -178,7 +178,7 @@
       "name": "permanentUpgrades",
       "group": "zp",
       "source": "both",
-      "description": "Permanent upgrades. The password encoder at $97F3 rotates and masks this into the nibble that becomes password position 10 - pod type in bits 2-3, shields bit 1, thrusters bit 0."
+      "description": "Permanent upgrades, and the pod type in bits 0-1: 0 the starting pod, 1 the Nippon Sports Jetpod, 2 the Italian Racing Jetpod. Three separate routines read it that way - bank 4 $9535 uses it to pick the pod's tile set, bank 1 $991A branches on it, and the password encoder at $97F3 rotates it. Note the password nibble puts the pod in ITS bits 2-3, which is a different layout: $97F3 rotates and masks $DC on the way out, so the two are not the same bit positions. An earlier note here described $DC using the password's layout, which was wrong."
     },
     {
       "addr": 222,

@@ -287,7 +287,7 @@
       "bank": 4,
       "cpu_addr": 38288,
       "sha1": "22b48743c4ea07033ee506024543290a55b70125",
-      "description": "Three tile blocks indexed by X, read by bank 4's entry 11 at $952E after it sets PPUADDR to $0000. The three blocks chain end to end from $959C and run straight into the fixed block at $998E that the same routine uploads next. Four parallel 3-byte arrays - source low, source high, length low, length high - read by the loader at $952E and decoded with the rle_bank4 routine.",
+      "description": "The three pod sprite sets. Bank 4's entry 11 at $952E sets PPUADDR to $0000 and reads these four parallel arrays with X taken from $DC AND $03 at $9535 - the pod type - so slot 0 is the starting pod, slot 1 the Nippon Sports Jetpod and slot 2 the Italian Racing Jetpod. The three blocks chain end to end from $959C and run straight into the fixed block at $998E that the same routine uploads next. Four parallel 3-byte arrays - source low, source high, length low, length high - read by the loader at $952E and decoded with the rle_bank4 routine.",
       "fields": [
         {
           "offset": 0,

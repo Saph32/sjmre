@@ -184,8 +184,8 @@
     {
       "bank": 4,
       "addr": 38190,
-      "name": "Load tile set",
-      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Sets PPUADDR to $0000 and decompresses one of three blocks chosen from the tables at $9590-$959B, then a fixed block at $998E, then a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle."
+      "name": "Load the pod's tile set",
+      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Reads the pod type from $DC AND $03 at $9535 and uses it to pick one of three tile blocks from the tables at $9590-$959B, uploading it to CHR $0000, then a fixed block at $998E, a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle."
     },
     {
       "bank": 6,
