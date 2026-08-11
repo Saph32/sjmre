@@ -769,7 +769,56 @@ read as overlapping pairs into <code>$08</code> and <code>$09</code>. The values
 is certain because the code around it is; what it means is not, and the annotation says so rather than
 inventing a reading.</p></div>""")
 
-    # --- 16. where it stands ---------------------------------------------------------
+    # --- 16. identification by data flow ---------------------------------------------
+    b4 = prg[4 * 32768 : 5 * 32768]
+    pods = b"".join(trim(decompress(b4, src - 0x8000, n))
+                    for src, n in [(0x959C, 325), (0x96E1, 346), (0x983B, 339)])
+    pal = prg[0xF463 - 0x8000 : 0xF463 - 0x8000 + 24]
+
+    A(f"""<h2><span class='num'>16</span>Knowing what you are looking at</h2>
+<p class='sub'>Two identifications that pictures could not make</p>
+<p>Step 6 settled the graphics codec by drawing its output: wrong decoders make noise, the right one
+makes spaceships. That worked because the <em>format</em> was in question. It is no use at all when the
+format is already known and the question is what a block <em>depicts</em> &mdash; a tile sheet drawn
+correctly still just looks like tiles.</p>
+<p>Two blocks were named this month by ignoring how they look entirely.</p>
+<h3>Three ships, told apart by an index</h3>
+<p>Bank 4 has a three-entry graphics table. It had been annotated for several steps as exactly that:
+three tile blocks, indexed by X, contents unknown. Then the question became what X is:</p>
+{listing(banks[4], 0x9535, 0x9546, SYMBOLS)}
+<p class='cap'>$DC is the permanent upgrades byte; its low two bits are the pod type.</p>
+<p>Three routines read <code>$DC AND $03</code>, and one of them is the password encoder, which is how
+the field was known in the first place. So the table is indexed by which craft the player owns, and
+<b>slot order gives the names</b>: the starting pod, the Nippon Sports Jetpod, the Italian Racing
+Jetpod. Twenty-three tiles each, which is what three variants of one object should look like.</p>
+<figure><img alt='The three pods' src='{png_uri(pods, 16, 3)}'>
+<figcaption>The three pod sprite sets, in slot order. Drawing them proves nothing about which is which
+&mdash; the index does that.</figcaption></figure>
+<div class='finding'><b>The correction underneath it</b><p>The password stores the pod in bits 2-3 of
+its equipment nibble, and this project had written that into the RAM map as though it described
+<code>$DC</code>. It does not: <code>$97F3</code> rotates and masks the byte on the way out, and in
+<code>$DC</code> itself the pod is bits 0-1. Two layouts for one field, and the wrong one had been
+recorded.</p></div>
+<h3>Palettes, found by where they go</h3>
+<p>The NES has no colour values in the ordinary sense. A byte selects one of 64 entries the PPU
+generates itself, so palette data is a run of indices no greater than <code>$3F</code>:</p>
+<pre><code>{" ".join(f"{b:02X}" for b in pal)} ...</code></pre>
+<p>That shape is suggestive and almost useless on its own &mdash; a great deal of data is small
+numbers. What identifies a palette is where it <em>goes</em>. Every palette in this ROM is copied into
+a 32-byte buffer at <code>$0076</code> that mirrors PPU <code>$3F00-$3F1F</code>, and two routines push
+that buffer to the hardware. So the search was not for palette-shaped bytes at all; it was for code
+writing into <code>$0076-$0095</code>. The <code>$3F</code> ceiling then became confirmation rather
+than the hypothesis.</p>
+<p>Three blocks, each filling its gap exactly. The largest is 195 bytes in bank 0, and its loader gives
+away the structure: it copies <b>three</b> bytes at a time, because an NES palette entry is three
+colours and a shared background, so the fourth never needs storing. 195 is 65 times 3.</p>
+<div class='finding'><b>Found twice</b><p>One of the three, a 30-byte pair in bank 2, was already
+annotated &mdash; two steps earlier, as "two 15-byte arrays read with one index". That was correct and
+blind: it came from arithmetic, two table bases 15 apart inside a 30-byte gap. Knowing the destination
+turned a shape into a name. The annotation records that it was found before it was understood, because
+the order is the interesting part.</p></div>""")
+
+    # --- 17. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -779,7 +828,7 @@ inventing a reading.</p></div>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>16</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>17</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that

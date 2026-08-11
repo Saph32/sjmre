@@ -840,7 +840,56 @@ read as overlapping pairs into <code>$08</code> and <code>$09</code>. The values
 <code>$FF</code>, <code>$7F</code> and <code>$77</code> &mdash; bit masks, not an address. Its extent
 is certain because the code around it is; what it means is not, and the annotation says so rather than
 inventing a reading.</p></div>
-<h2><span class='num'>16</span>Where it stands</h2>
+<h2><span class='num'>16</span>Knowing what you are looking at</h2>
+<p class='sub'>Two identifications that pictures could not make</p>
+<p>Step 6 settled the graphics codec by drawing its output: wrong decoders make noise, the right one
+makes spaceships. That worked because the <em>format</em> was in question. It is no use at all when the
+format is already known and the question is what a block <em>depicts</em> &mdash; a tile sheet drawn
+correctly still just looks like tiles.</p>
+<p>Two blocks were named this month by ignoring how they look entirely.</p>
+<h3>Three ships, told apart by an index</h3>
+<p>Bank 4 has a three-entry graphics table. It had been annotated for several steps as exactly that:
+three tile blocks, indexed by X, contents unknown. Then the question became what X is:</p>
+<pre><code><span class='a'>$9535</span>  <span class='h'>A5 DC   </span>  LDA $DC
+<span class='a'>$9537</span>  <span class='h'>29 03   </span>  AND #$03
+<span class='a'>$9539</span>  <span class='h'>AA      </span>  TAX
+<span class='a'>$953A</span>  <span class='h'>BD 90 95</span>  LDA $9590,X
+<span class='a'>$953D</span>  <span class='h'>85 04   </span>  STA $04
+<span class='a'>$953F</span>  <span class='h'>BD 93 95</span>  LDA $9593,X
+<span class='a'>$9542</span>  <span class='h'>85 05   </span>  STA $05
+<span class='a'>$9544</span>  <span class='h'>BD 96 95</span>  LDA $9596,X</code></pre>
+<p class='cap'>$DC is the permanent upgrades byte; its low two bits are the pod type.</p>
+<p>Three routines read <code>$DC AND $03</code>, and one of them is the password encoder, which is how
+the field was known in the first place. So the table is indexed by which craft the player owns, and
+<b>slot order gives the names</b>: the starting pod, the Nippon Sports Jetpod, the Italian Racing
+Jetpod. Twenty-three tiles each, which is what three variants of one object should look like.</p>
+<figure><img alt='The three pods' src='data:image/png;base64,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'>
+<figcaption>The three pod sprite sets, in slot order. Drawing them proves nothing about which is which
+&mdash; the index does that.</figcaption></figure>
+<div class='finding'><b>The correction underneath it</b><p>The password stores the pod in bits 2-3 of
+its equipment nibble, and this project had written that into the RAM map as though it described
+<code>$DC</code>. It does not: <code>$97F3</code> rotates and masks the byte on the way out, and in
+<code>$DC</code> itself the pod is bits 0-1. Two layouts for one field, and the wrong one had been
+recorded.</p></div>
+<h3>Palettes, found by where they go</h3>
+<p>The NES has no colour values in the ordinary sense. A byte selects one of 64 entries the PPU
+generates itself, so palette data is a run of indices no greater than <code>$3F</code>:</p>
+<pre><code>22 2A 19 37 26 05 37 27 17 02 27 16 3B 2A 1A 2B 1B 0B 11 2A 1A 32 22 11 ...</code></pre>
+<p>That shape is suggestive and almost useless on its own &mdash; a great deal of data is small
+numbers. What identifies a palette is where it <em>goes</em>. Every palette in this ROM is copied into
+a 32-byte buffer at <code>$0076</code> that mirrors PPU <code>$3F00-$3F1F</code>, and two routines push
+that buffer to the hardware. So the search was not for palette-shaped bytes at all; it was for code
+writing into <code>$0076-$0095</code>. The <code>$3F</code> ceiling then became confirmation rather
+than the hypothesis.</p>
+<p>Three blocks, each filling its gap exactly. The largest is 195 bytes in bank 0, and its loader gives
+away the structure: it copies <b>three</b> bytes at a time, because an NES palette entry is three
+colours and a shared background, so the fourth never needs storing. 195 is 65 times 3.</p>
+<div class='finding'><b>Found twice</b><p>One of the three, a 30-byte pair in bank 2, was already
+annotated &mdash; two steps earlier, as "two 15-byte arrays read with one index". That was correct and
+blind: it came from arithmetic, two table bases 15 apart inside a 30-byte gap. Knowing the destination
+turned a shape into a name. The annotation records that it was found before it was understood, because
+the order is the interesting part.</p></div>
+<h2><span class='num'>17</span>Where it stands</h2>
 <p class='sub'>193,659 of 262,160 bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>20,506</td><td><div class='bar'><i style='width:62.6%;background:var(--good)'></i></div></td><td class='n'>62.6%</td></tr><tr><td class='n'>1</td><td class='n'>9,187</td><td><div class='bar'><i style='width:28.0%;background:var(--good)'></i></div></td><td class='n'>28.0%</td></tr><tr><td class='n'>2</td><td class='n'>24,338</td><td><div class='bar'><i style='width:74.3%;background:var(--good)'></i></div></td><td class='n'>74.3%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>20,502</td><td><div class='bar'><i style='width:62.6%;background:var(--good)'></i></div></td><td class='n'>62.6%</td></tr><tr><td class='n'>7</td><td class='n'>25,605</td><td><div class='bar'><i style='width:78.1%;background:var(--good)'></i></div></td><td class='n'>78.1%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
