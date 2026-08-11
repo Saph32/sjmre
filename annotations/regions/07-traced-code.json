@@ -1015,13 +1015,24 @@
     {
       "id": "bank2.code_8045",
       "offset": 65621,
-      "size": 405,
+      "size": 343,
       "kind": "code",
       "name": "Bank 2 code at $8045",
       "bank": 2,
       "cpu_addr": 32837,
-      "sha1": "85e26f2d0cd1c0a9d228081617131c8c00aa3aeb",
-      "description": "405 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "f8ab3c23f1cbbe50c901e386e109a6ba7feef741",
+      "description": "343 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank2.code_819C",
+      "offset": 65964,
+      "size": 62,
+      "kind": "code",
+      "name": "Apply a preset velocity",
+      "bank": 2,
+      "cpu_addr": 33180,
+      "sha1": "84c49180d357ee24ab1090e3713b040463804796",
+      "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities. The region runs to $81D9: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_81E6",
@@ -1191,13 +1202,24 @@
     {
       "id": "bank2.code_ACBB",
       "offset": 77003,
-      "size": 174,
+      "size": 62,
       "kind": "code",
       "name": "Bank 2 code at $ACBB",
       "bank": 2,
       "cpu_addr": 44219,
-      "sha1": "69947ab82e6b4e3558f3e6a6d3d974e772d129aa",
-      "description": "174 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "a71bed9d80a624bfeb268ebd3b2ede6a45df8a37",
+      "description": "62 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank2.code_ACF9",
+      "offset": 77065,
+      "size": 112,
+      "kind": "code",
+      "name": "Fetch a 4-byte record",
+      "bank": 2,
+      "cpu_addr": 44281,
+      "sha1": "f38db54a140a5a0aa42a72ffb1148d0fbd731e8b",
+      "description": "Indexes the 12-byte array at $AD69 with $0D for a single byte, then multiplies the same index by four and copies the matching 4-byte record from $AD75 into $08-$0B. The index array and the records together fill their gap exactly, which is what fixes the record count at twelve. The region runs to $AD68: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_F465",

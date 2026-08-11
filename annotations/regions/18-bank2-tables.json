@@ -1,0 +1,70 @@
+{
+  "regions": [
+    {
+      "id": "bank2.tbl_81DA",
+      "offset": 66026,
+      "size": 12,
+      "kind": "data",
+      "name": "Velocity presets",
+      "bank": 2,
+      "cpu_addr": 33242,
+      "sha1": "6256e477ee997a25bb66f0a1dd9441c911ac2c31",
+      "description": "Four parallel 3-byte arrays, so three preset velocities. The routine at $819C indexes them with $12 and writes each straight into an object's velocity arrays: $81DA into X velocity low at $029B, $81E0 into X velocity high at $02BA, $81DD into Y velocity low at $02D9 and $81E3 into Y velocity high at $02F8. The three vectors are $0180/$0140, $0040/$01C0 and $0180/$0040. Twelve bytes exactly fill the unclaimed run between the code either side."
+    },
+    {
+      "id": "bank2.tbl_86B1",
+      "offset": 67265,
+      "size": 56,
+      "kind": "data",
+      "name": "Object presets",
+      "bank": 2,
+      "cpu_addr": 34481,
+      "sha1": "88e1e5455ca4889bbb274ff5acbd9a7a09f70186",
+      "description": "Two parallel 28-byte arrays read with the same index at $8662: $86B1 supplies the sprite ID written to $0374,X and $86CD the object type written to $0317,X. So this is a table of 28 ready-made objects, each a sprite and a behaviour type. The two arrays run end to end and fill their 56-byte gap exactly."
+    },
+    {
+      "id": "bank2.tbl_AD69",
+      "offset": 77177,
+      "size": 60,
+      "kind": "data",
+      "name": "Indexed 4-byte records",
+      "bank": 2,
+      "cpu_addr": 44393,
+      "sha1": "fb6de1e2fa617f1eac8c4dea2482b7b0aab5cd9d",
+      "description": "A 12-byte index array at $AD69 followed by twelve 4-byte records at $AD75. The routine at $ACF9 takes an index from $0D, reads one byte from the first array into $04, then multiplies the index by four and copies four consecutive bytes from $AD75 into $08-$0B. 12 plus 48 is 60, which is the gap exactly."
+    },
+    {
+      "id": "bank2.tbl_92CC",
+      "offset": 70364,
+      "size": 24,
+      "kind": "graphics",
+      "name": "Tile run for PPUDATA",
+      "bank": 2,
+      "cpu_addr": 37580,
+      "sha1": "c5c1412a56980eaa633d6aefe391316f7e6e01d3",
+      "description": "Twenty-four bytes copied straight to PPUDATA by the loop at $92C1, which starts its index 12 further on than the caller asked, so the run is read in two halves. The values are tile numbers in the $19-$26 range, not compressed."
+    },
+    {
+      "id": "bank2.tbl_AFE7",
+      "offset": 77815,
+      "size": 22,
+      "kind": "attributes",
+      "name": "Attribute run for PPUDATA",
+      "bank": 2,
+      "cpu_addr": 45031,
+      "sha1": "6b064abc1798aa12d09d53229141bd2be439e89b",
+      "description": "Twenty-two bytes written straight to PPUDATA at $ACC8, the loop ending on CPY #$16. The values are the paired-bit pattern of attribute data rather than tile numbers. Twenty-two bytes is the whole gap."
+    },
+    {
+      "id": "bank2.tbl_932E",
+      "offset": 70462,
+      "size": 30,
+      "kind": "data",
+      "name": "Two 15-byte arrays",
+      "bank": 2,
+      "cpu_addr": 37678,
+      "sha1": "f4d8702a4445c10f523ba98a25dc99ae4cbac3d6",
+      "description": "Two 15-byte arrays read with one index: $932E at $913C and $933D at $9156, the second being copied into $0077 onwards. Their bases are 15 apart and together they fill the 30-byte gap exactly."
+    }
+  ]
+}

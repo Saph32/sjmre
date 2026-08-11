@@ -108,6 +108,7 @@ tools/
   trace-code.py       regenerates the traced-code annotations
   find-text.py        shift-agnostic text search
   find-tables.py      hunts for SPLIT pointer tables, the shape this ROM actually uses
+  find-readers.py     finds tables by the traced code that indexes into unclaimed bytes
   sjm/model.py        load + validate + derive
   sjm/disasm.py       6502 disassembler and recursive-descent code tracer
 docs/                 GENERATED output (rom.json + index.html)

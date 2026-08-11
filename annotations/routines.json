@@ -276,6 +276,18 @@
       "addr": 34534,
       "name": "Draw the planet name",
       "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off."
+    },
+    {
+      "bank": 2,
+      "addr": 33180,
+      "name": "Apply a preset velocity",
+      "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities."
+    },
+    {
+      "bank": 2,
+      "addr": 44281,
+      "name": "Fetch a 4-byte record",
+      "description": "Indexes the 12-byte array at $AD69 with $0D for a single byte, then multiplies the same index by four and copies the matching 4-byte record from $AD75 into $08-$0B. The index array and the records together fill their gap exactly, which is what fixes the record count at twelve."
     }
   ]
 }

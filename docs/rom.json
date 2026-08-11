@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193232,
-    "undocumented": 68928,
-    "fraction": 0.737077
+    "documented": 193436,
+    "undocumented": 68724,
+    "fraction": 0.737855
   },
   "symbols": [
     {
@@ -6977,14 +6977,40 @@
     {
       "id": "bank2.code_8045",
       "offset": 65621,
-      "size": 405,
+      "size": 343,
       "kind": "code",
       "name": "Bank 2 code at $8045",
       "bank": 2,
       "cpu_addr": 32837,
-      "sha1": "85e26f2d0cd1c0a9d228081617131c8c00aa3aeb",
-      "description": "405 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "f8ab3c23f1cbbe50c901e386e109a6ba7feef741",
+      "description": "343 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 65964,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_819C",
+      "offset": 65964,
+      "size": 62,
+      "kind": "code",
+      "name": "Apply a preset velocity",
+      "bank": 2,
+      "cpu_addr": 33180,
+      "sha1": "84c49180d357ee24ab1090e3713b040463804796",
+      "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities. The region runs to $81D9: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 66026,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_81DA",
+      "offset": 66026,
+      "size": 12,
+      "kind": "data",
+      "name": "Velocity presets",
+      "bank": 2,
+      "cpu_addr": 33242,
+      "sha1": "6256e477ee997a25bb66f0a1dd9441c911ac2c31",
+      "description": "Four parallel 3-byte arrays, so three preset velocities. The routine at $819C indexes them with $12 and writes each straight into an object's velocity arrays: $81DA into X velocity low at $029B, $81E0 into X velocity high at $02BA, $81DD into Y velocity low at $02D9 and $81E3 into Y velocity high at $02F8. The three vectors are $0180/$0140, $0040/$01C0 and $0180/$0040. Twelve bytes exactly fill the unclaimed run between the code either side.",
+      "end": 66038,
       "fields": []
     },
     {
@@ -7027,6 +7053,19 @@
       "fields": []
     },
     {
+      "id": "bank2.tbl_86B1",
+      "offset": 67265,
+      "size": 56,
+      "kind": "data",
+      "name": "Object presets",
+      "bank": 2,
+      "cpu_addr": 34481,
+      "sha1": "88e1e5455ca4889bbb274ff5acbd9a7a09f70186",
+      "description": "Two parallel 28-byte arrays read with the same index at $8662: $86B1 supplies the sprite ID written to $0374,X and $86CD the object type written to $0317,X. So this is a table of 28 ready-made objects, each a sprite and a behaviour type. The two arrays run end to end and fill their 56-byte gap exactly.",
+      "end": 67321,
+      "fields": []
+    },
+    {
       "id": "bank2.code_86E9",
       "offset": 67321,
       "size": 2293,
@@ -7066,6 +7105,19 @@
       "fields": []
     },
     {
+      "id": "bank2.tbl_92CC",
+      "offset": 70364,
+      "size": 24,
+      "kind": "graphics",
+      "name": "Tile run for PPUDATA",
+      "bank": 2,
+      "cpu_addr": 37580,
+      "sha1": "c5c1412a56980eaa633d6aefe391316f7e6e01d3",
+      "description": "Twenty-four bytes copied straight to PPUDATA by the loop at $92C1, which starts its index 12 further on than the caller asked, so the run is read in two halves. The values are tile numbers in the $19-$26 range, not compressed.",
+      "end": 70388,
+      "fields": []
+    },
+    {
       "id": "bank2.code_92E4",
       "offset": 70388,
       "size": 10,
@@ -7102,6 +7154,19 @@
       "sha1": "d8cd9d4c8b51c5aa7c363755bd03e5d448b7a123",
       "description": "31 bytes decoding to 64, uploaded to PPU $23C0 from $9151. Resolved by interpreting the constants the call site loads.",
       "end": 70462,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_932E",
+      "offset": 70462,
+      "size": 30,
+      "kind": "data",
+      "name": "Two 15-byte arrays",
+      "bank": 2,
+      "cpu_addr": 37678,
+      "sha1": "f4d8702a4445c10f523ba98a25dc99ae4cbac3d6",
+      "description": "Two 15-byte arrays read with one index: $932E at $913C and $933D at $9156, the second being copied into $0077 onwards. Their bases are 15 apart and together they fill the 30-byte gap exactly.",
+      "end": 70492,
       "fields": []
     },
     {
@@ -7334,14 +7399,40 @@
     {
       "id": "bank2.code_ACBB",
       "offset": 77003,
-      "size": 174,
+      "size": 62,
       "kind": "code",
       "name": "Bank 2 code at $ACBB",
       "bank": 2,
       "cpu_addr": 44219,
-      "sha1": "69947ab82e6b4e3558f3e6a6d3d974e772d129aa",
-      "description": "174 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "a71bed9d80a624bfeb268ebd3b2ede6a45df8a37",
+      "description": "62 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 77065,
+      "fields": []
+    },
+    {
+      "id": "bank2.code_ACF9",
+      "offset": 77065,
+      "size": 112,
+      "kind": "code",
+      "name": "Fetch a 4-byte record",
+      "bank": 2,
+      "cpu_addr": 44281,
+      "sha1": "f38db54a140a5a0aa42a72ffb1148d0fbd731e8b",
+      "description": "Indexes the 12-byte array at $AD69 with $0D for a single byte, then multiplies the same index by four and copies the matching 4-byte record from $AD75 into $08-$0B. The index array and the records together fill their gap exactly, which is what fixes the record count at twelve. The region runs to $AD68: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 77177,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_AD69",
+      "offset": 77177,
+      "size": 60,
+      "kind": "data",
+      "name": "Indexed 4-byte records",
+      "bank": 2,
+      "cpu_addr": 44393,
+      "sha1": "fb6de1e2fa617f1eac8c4dea2482b7b0aab5cd9d",
+      "description": "A 12-byte index array at $AD69 followed by twelve 4-byte records at $AD75. The routine at $ACF9 takes an index from $0D, reads one byte from the first array into $04, then multiplies the index by four and copies four consecutive bytes from $AD75 into $08-$0B. 12 plus 48 is 60, which is the gap exactly.",
+      "end": 77237,
       "fields": []
     },
     {
@@ -7355,6 +7446,19 @@
       "sha1": "5268e2097c80395ff29b7f78bbcb6f38ae3e92c2",
       "description": "578 bytes decoding to 609, uploaded to PPU $1800 from $ACE8. That is 38 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 38 tiles plus 1 spare byte, an overrun the next upload covers.",
       "end": 77815,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_AFE7",
+      "offset": 77815,
+      "size": 22,
+      "kind": "attributes",
+      "name": "Attribute run for PPUDATA",
+      "bank": 2,
+      "cpu_addr": 45031,
+      "sha1": "6b064abc1798aa12d09d53229141bd2be439e89b",
+      "description": "Twenty-two bytes written straight to PPUDATA at $ACC8, the loop ending on CPY #$16. The values are the paired-bit pattern of attribute data rather than tile numbers. Twenty-two bytes is the whole gap.",
+      "end": 77837,
       "fields": []
     },
     {
@@ -18132,13 +18236,6 @@
       "cpu_addr": 65316
     },
     {
-      "offset": 66026,
-      "size": 12,
-      "end": 66038,
-      "bank": 2,
-      "cpu_addr": 33242
-    },
-    {
       "offset": 66092,
       "size": 172,
       "end": 66264,
@@ -18153,13 +18250,6 @@
       "cpu_addr": 33761
     },
     {
-      "offset": 67265,
-      "size": 56,
-      "end": 67321,
-      "bank": 2,
-      "cpu_addr": 34481
-    },
-    {
       "offset": 69614,
       "size": 16,
       "end": 69630,
@@ -18172,20 +18262,6 @@
       "end": 69741,
       "bank": 2,
       "cpu_addr": 36949
-    },
-    {
-      "offset": 70364,
-      "size": 24,
-      "end": 70388,
-      "bank": 2,
-      "cpu_addr": 37580
-    },
-    {
-      "offset": 70462,
-      "size": 30,
-      "end": 70492,
-      "bank": 2,
-      "cpu_addr": 37678
     },
     {
       "offset": 71031,
@@ -18207,20 +18283,6 @@
       "end": 76987,
       "bank": 2,
       "cpu_addr": 43929
-    },
-    {
-      "offset": 77177,
-      "size": 60,
-      "end": 77237,
-      "bank": 2,
-      "cpu_addr": 44393
-    },
-    {
-      "offset": 77815,
-      "size": 22,
-      "end": 77837,
-      "bank": 2,
-      "cpu_addr": 45031
     },
     {
       "offset": 85949,
