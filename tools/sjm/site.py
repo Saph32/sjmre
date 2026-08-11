@@ -505,6 +505,28 @@ def build_graphics(rm: RomMap, root) -> str:
         f"<h3>{h(name.upper())} &mdash; ${c['routine']:04X}</h3><p>{h(c['description'])}</p>"
         for name, c in spec.get("codecs", {}).items())
 
+    # Blocks whose subject is known, drawn larger and named.
+    named = []
+    for item in spec.get("identified", []):
+        r = next((x for x in gfx if x["id"] == item["id"]), None)
+        if not r:
+            continue
+        bank = rm.rom[rm.meta["banks"][r["bank"]]["offset"] :][:32768]
+        out = decompress(bank, r["cpu_addr"] - 0x8000, r["size"])
+        tiles = len(out) // 16
+        named.append(
+            f"<figure><img alt='{h(item['label'])}' src='{png_data_uri(out[: tiles * 16], 8, 3)}'>"
+            f"<figcaption><b style='color:var(--fg)'>{h(item['label'])}</b><br>{h(item['note'])}<br>"
+            f"<a href='bank{r['bank']}.html#{h(r['id'])}'>bank {r['bank']} ${r['cpu_addr']:04X}</a>"
+            f" &middot; {r['size']:,} B &rarr; {tiles} tiles</figcaption></figure>")
+
+    identified = ""
+    if named:
+        identified = (
+            "<h2>Blocks we can name</h2>"
+            f"<p>{h(spec.get('identified_note', ''))}</p>"
+            f"<div class='tiles'>{''.join(named)}</div>")
+
     return page("Graphics - Solar Jetman ROM map", "graphics.html", f"""
 <h1>Graphics</h1>
 <p class='lede'>The cartridge has no character ROM, so every tile is uploaded from program ROM at
@@ -522,6 +544,7 @@ runtime. {total:,} bytes of it are documented.</p>
 produce noise, this one produces recognisable ships and terrain. Four of the seven blocks decode to
 an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 <code>$828A-$FA20</code> end to end with no gaps at all.</p></div>
+{identified}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in
 <code>$05FF</code>. Each table set is four parallel arrays: source low, source high, length low,

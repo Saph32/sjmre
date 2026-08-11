@@ -570,5 +570,23 @@
       "description": "3609 bytes decoding to 4033, uploaded to PPU $1000 from $F15C. That is 252 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
       "dest": 4096
     }
-  ]
+  ],
+  "identified": [
+    {
+      "id": "bank4.gfx_959C",
+      "label": "Jetpod",
+      "note": "The craft the game starts you in. It is never named on screen, so this project calls it the Jetpod."
+    },
+    {
+      "id": "bank4.gfx_96E1",
+      "label": "Nippon Sports Jetpod",
+      "note": "The first shop upgrade."
+    },
+    {
+      "id": "bank4.gfx_983B",
+      "label": "Italian Racing Jetpod",
+      "note": "The second shop upgrade."
+    }
+  ],
+  "identified_note": "Most blocks in this ROM are known by where they go rather than by what they show. These are the exceptions - blocks whose subject has been pinned down from the code that selects them. The three pods are chosen by bank 4's entry 11 at $952E, which indexes its table with $DC AND $03, the pod type; slot order therefore gives the names. All three are 23 tiles, which is what three variants of one object should look like."
 }
