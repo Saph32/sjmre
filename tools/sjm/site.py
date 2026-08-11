@@ -643,6 +643,7 @@ GROUP_TITLE = [
     ("zp", "Zero page", "The bytes the game reaches for most, and the ones the password encoder reads."),
     ("obj", "Local objects", "Fifteen parallel arrays of 31 slots each, on a $1F stride. Position is 24 bits per axis - fraction, low, high - with a separate sign flag per velocity."),
     ("persist", "Persistent objects", "Objects whose state survives leaving a screen. 26 slots."),
+    ("page1", "Page 1 - the stack page", ""),
     ("other", "Elsewhere", ""),
 ]
 
@@ -701,6 +702,8 @@ marked <b style='color:var(--good)'>both agree</b> appear in both, and the descr
 side contributed &mdash; including where this project's earlier reading was wrong and has been
 corrected.</p></div>
 {sections}
+{("<div class='note'><b>The stack shares its page</b><p>" + h(spec["page1_note"]) + "</p></div>")
+ if spec.get("page1_note") else ""}
 {("<h2>A discrepancy carried as published</h2>" + disc) if disc else ""}""")
 
 

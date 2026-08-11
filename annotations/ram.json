@@ -213,6 +213,14 @@
       "description": "Song number for Start music, or effect number for Start sound effect. The caller sets it before the far call."
     },
     {
+      "addr": 256,
+      "size": 256,
+      "name": "stack",
+      "group": "page1",
+      "source": "this project",
+      "description": "The 6502 stack. Its location is fixed by the hardware at $0100-$01FF and cannot be moved; the stack pointer is an 8-bit offset into this page and grows downward. The cold start at bank 0 $801E does LDX #$FF / TXS, so it begins at $01FF. Nineteen further LDX #$FF / TXS pairs appear in bank 0 between $B1ED and $B87A - screen handlers resetting the stack outright rather than unwinding it, which is what a main loop that never returns can afford to do. Note the game also keeps buffers in this page, so the usable depth is much less than 256 bytes - see the note on page 1."
+    },
+    {
       "addr": 258,
       "size": 32,
       "name": "screenRowBuffer",
@@ -500,5 +508,6 @@
       "source": "this project",
       "description": "The real sprite buffer. Four sites in bank 0 write $07 to OAMDMA at $4014, so the PPU copies this page into OAM each frame. Byte 0 is sprite 0's Y position, which is the scanline the status-bar split happens on."
     }
-  ]
+  ],
+  "page1_note": "Page 1 is the stack page, but this game does not leave it to the stack. $0102-$0121 is a nametable row buffer and $0197-$01B5 is the object X fraction array, so the highest byte claimed by data is $01B5 and the stack has $01FF down to $01B6 - 74 bytes, or 37 nested JSRs - before it would start overwriting object positions. $0122-$0196 is unclaimed so far and $0100-$0101 is untouched."
 }

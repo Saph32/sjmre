@@ -308,6 +308,14 @@
       "description": "Song number for Start music, or effect number for Start sound effect. The caller sets it before the far call."
     },
     {
+      "addr": 256,
+      "size": 256,
+      "name": "stack",
+      "group": "page1",
+      "source": "this project",
+      "description": "The 6502 stack. Its location is fixed by the hardware at $0100-$01FF and cannot be moved; the stack pointer is an 8-bit offset into this page and grows downward. The cold start at bank 0 $801E does LDX #$FF / TXS, so it begins at $01FF. Nineteen further LDX #$FF / TXS pairs appear in bank 0 between $B1ED and $B87A - screen handlers resetting the stack outright rather than unwinding it, which is what a main loop that never returns can afford to do. Note the game also keeps buffers in this page, so the usable depth is much less than 256 bytes - see the note on page 1."
+    },
+    {
       "addr": 258,
       "size": 32,
       "name": "screenRowBuffer",
