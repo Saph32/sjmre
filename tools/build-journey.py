@@ -12,6 +12,7 @@ it describes.
 from __future__ import annotations
 
 import html
+import math
 import sys
 from pathlib import Path
 
@@ -63,7 +64,7 @@ pre .c{color:var(--good)}
 .cap{color:var(--dim);font-size:.85rem;margin:0 0 1.6rem}
 .finding{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 10px 10px 0;
          padding:1rem 1.25rem;margin:1.75rem 0}
-.finding b{color:var(--warm);display:block;font-size:.78rem;letter-spacing:.09em;
+.finding > b:first-child{color:var(--warm);display:block;font-size:.78rem;letter-spacing:.09em;
            text-transform:uppercase;margin-bottom:.35rem}
 .finding p:last-child{margin:0}
 figure{margin:1.75rem 0}
@@ -713,7 +714,62 @@ two were found four steps apart from opposite directions.</p></div>
 because a search of mine had once reported a table absent when it was there; used the other way round,
 it now reports tables present that are not, and the code settles which is which.</p>""")
 
-    # --- 15. where it stands ---------------------------------------------------------
+    # --- 15. bank 6 tables -----------------------------------------------------------
+    b6 = prg[6 * 32768 : 7 * 32768]
+    sine = [b6[0x83C5 - 0x8000 + i] for i in range(16)]
+    ideal = [round(128 * math.sin(math.pi * i / 16)) for i in range(16)]
+
+    planet_names, rec = [], []
+    for byte in b6[0xD2FD - 0x8000 : 0xD2FD - 0x8000 + 151]:
+        rec.append(byte & 0x7F)
+        if byte & 0x80:
+            planet_names.append("".join(chr(c) if 32 <= c < 127 else " " for c in rec))
+            rec = []
+
+    A(f"""<h2><span class='num'>15</span>Finding tables by their readers</h2>
+<p class='sub'>Bank 6</p>
+<p>Bank 6 had twelve kilobytes left and none of the usual handles: no unresolved indirect jump, and no
+split pointer table with a reader. So the question was turned round. Instead of looking for tables,
+look for <em>code that indexes into a part of the bank nothing has claimed</em> &mdash; every
+<code>LDA $xxxx,Y</code> whose base address falls in a gap.</p>
+<p>That gives 58 candidates, most of them worthless: an instruction sitting in undecoded bytes will
+happily look like a table read. Keeping only the ones whose <em>reader</em> is itself inside traced
+code cuts it to 10, and three of those had a gap boundary matching the table exactly.</p>
+<h3>A table that scans itself</h3>
+{listing(banks[6], 0x86E6, 0x8706, SYMBOLS)}
+<p class='cap'>No length anywhere. The loop reads until a byte comes back negative.</p>
+<p>Two <code>BPL</code> loops over the same table, one to skip records and one to measure the record it
+lands on. Nothing stores a length and nothing stores a terminator either: <b>bit 7 of a record's last
+byte is the terminator</b>, so the strings are ASCII with the top bit set on the final character. Then
+<code>$AF</code> minus half the measured length becomes the low byte of a PPU address, which is a
+routine centring what it is about to draw.</p>
+<p>Masking the high bit off gives the answer:</p>
+<div class='strings'>{h("   ".join(planet_names))}</div>
+<p>Every planet name in the game, and the strategy guides that had listed them were right. They had
+been a <em>lead</em> in this project's notes for a dozen steps; now they are bytes at a known address.
+And there is a fourteenth record.</p>
+<div class='finding'><b>A planet nobody documented</b><p><b>DRYN KUP LEEZ</b> appears in no manual and
+no guide. The only outside mention anywhere is a password generator that lists level 14 as a debug
+entry with that name &mdash; and the ROM stores it exactly like the thirteen real planets. What the
+name table cannot say is whether the place is reachable in play; that is a different question, and the
+annotation does not pretend otherwise.</p></div>
+<h3>Sixteen bytes of trigonometry</h3>
+<p>The second table is read twice by the same routine, at an index and at that index minus 8:</p>
+<pre><code>rom     {sine}
+128*sin {ideal}</code></pre>
+<p>A half period of a sine scaled to 128, every entry within 1 of the real value. Reading it at
+<code>d</code> and at <code>d - 8</code> gives both components of a move in one of 16 directions from a
+single table. Every value is non-negative, and the reason is three instructions later: the sign comes
+from exclusive-ORing the velocity sign flag at <code>$0336</code> &mdash; one of the arrays the Data
+Crystal RAM map named. Two outside contributions, from a strategy guide and a wiki, meeting inside one
+routine.</p>
+<div class='finding'><b>And one left admitted</b><p>The third table, 14 bytes at <code>$866F</code>, is
+read as overlapping pairs into <code>$08</code> and <code>$09</code>. The values are mostly
+<code>$FF</code>, <code>$7F</code> and <code>$77</code> &mdash; bit masks, not an address. Its extent
+is certain because the code around it is; what it means is not, and the annotation says so rather than
+inventing a reading.</p></div>""")
+
+    # --- 16. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -723,7 +779,7 @@ it now reports tables present that are not, and the code settles which is which.
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>15</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>16</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
