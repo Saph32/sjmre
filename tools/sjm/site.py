@@ -10,6 +10,7 @@ The site is deliberately split by the question a reader arrives with:
     graphics.html   the tile data, decompressed and drawn
     sound.html      the sound engine, its songs and its effects
     password.html   the 12-letter password format
+    ram.html        the RAM map, with attribution
 
 Every page is self-contained: no external CSS, fonts or images.
 """
@@ -39,6 +40,7 @@ NAV = [
     ("graphics.html", "Graphics"),
     ("sound.html", "Sound"),
     ("password.html", "Password"),
+    ("ram.html", "RAM map"),
 ]
 
 # The 16 letters a password is written in, one per nibble value. Verified against the
@@ -214,6 +216,8 @@ def build_index(rm: RomMap) -> str:
              "34 songs, 35 effects, and the engine that plays them."),
             ("password.html", "Password",
              "Twelve letters, four bits each, and two check digits."),
+            ("ram.html", "RAM map",
+             "What the game keeps in its 2 KB of work RAM."),
             ("rom.json", "rom.json",
              "The whole map, machine-readable."),
         ])
@@ -628,6 +632,78 @@ total. Song 0 points all four channels at the same address, so it is silence.</p
 <table><tr><th>Effect</th><th>Track</th><th></th></tr>{sfx_rows}</table>""")
 
 
+# ----------------------------------------------------------------------------- ram
+
+SOURCE_LABEL = {
+    "datacrystal": ("Data Crystal", "var(--warm)"),
+    "this project": ("read here", "var(--accent)"),
+    "both": ("both agree", "var(--good)"),
+}
+GROUP_TITLE = [
+    ("zp", "Zero page", "The bytes the game reaches for most, and the ones the password encoder reads."),
+    ("obj", "Local objects", "Fifteen parallel arrays of 31 slots each, on a $1F stride. Position is 24 bits per axis - fraction, low, high - with a separate sign flag per velocity."),
+    ("persist", "Persistent objects", "Objects whose state survives leaving a screen. 26 slots."),
+    ("other", "Elsewhere", ""),
+]
+
+
+def build_ram(rm: RomMap, root) -> str:
+    path = root / "annotations" / "ram.json"
+    if not path.exists():
+        return page("RAM map - Solar Jetman ROM map", "ram.html", "<h1>RAM map</h1><p>None yet.</p>")
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    syms = spec["symbols"]
+    credit = spec.get("credit", {})
+
+    counts = {}
+    for e in syms:
+        counts[e.get("source", "this project")] = counts.get(e.get("source", "this project"), 0) + 1
+
+    def rows(group):
+        out = []
+        for e in sorted((x for x in syms if x.get("group", "other") == group), key=lambda x: x["addr"]):
+            end = e["addr"] + e["size"] - 1
+            span = (f"${e['addr']:04X}" if e["size"] == 1
+                    else f"${e['addr']:04X}-${end:04X}")
+            label, colour = SOURCE_LABEL.get(e.get("source", "this project"), ("?", "var(--dim)"))
+            out.append(f"<tr><td class='n'>{span}</td><td class='n'>{h(e['name'])}</td>"
+                       f"<td class='n' style='color:{colour}'>{label}</td>"
+                       f"<td>{h(e['description'])}</td></tr>")
+        return "".join(out)
+
+    sections = ""
+    for key, title, blurb in GROUP_TITLE:
+        body = rows(key)
+        if not body:
+            continue
+        sections += (f"<h2>{title}</h2>" + (f"<p>{blurb}</p>" if blurb else "")
+                     + "<table><tr><th>Address</th><th>Name</th><th>Source</th><th></th></tr>"
+                     + body + "</table>")
+
+    disc = "".join(
+        f"<p><b class='mono'>${d['addr']:04X}</b> &mdash; {h(d['note'])}</p>"
+        for d in spec.get("discrepancies", []))
+
+    return page("RAM map - Solar Jetman ROM map", "ram.html", f"""
+<h1>RAM map</h1>
+<p class='lede'>What the game keeps in its 2 KB of work RAM.</p>
+<div class='stats'>
+  <div><b>{len(syms)}</b><span>entries</span></div>
+  <div><b>{counts.get('datacrystal', 0)}</b><span>from Data Crystal</span></div>
+  <div><b>{counts.get('this project', 0)}</b><span>read here</span></div>
+  <div><b>{counts.get('both', 0)}</b><span>both agree</span></div>
+</div>
+<div class='note'><b>Credit</b>
+<p>The zero page, local object, persistent object and miscellaneous tables are transcribed from
+<a href='{h(credit.get("url", ""))}'>{h(credit.get("name", "Data Crystal"))}</a>. Entries marked
+<b style='color:var(--accent)'>read here</b> were established from the code in this project; entries
+marked <b style='color:var(--good)'>both agree</b> appear in both, and the description says what each
+side contributed &mdash; including where this project's earlier reading was wrong and has been
+corrected.</p></div>
+{sections}
+{("<h2>A discrepancy carried as published</h2>" + disc) if disc else ""}""")
+
+
 # ------------------------------------------------------------------------ password
 
 def build_password(rm: RomMap) -> str:
@@ -779,6 +855,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("graphics.html", build_graphics(rm, root))
     emit("sound.html", build_sound(rm, root))
     emit("password.html", build_password(rm))
+    emit("ram.html", build_ram(rm, root))
     for meta in rm.meta["banks"]:
         emit(f"bank{meta['index']}.html", build_bank(rm, meta["index"]))
     emit("rom.json", render_json(rm))

@@ -17,6 +17,7 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Graphics | `docs/graphics.html` | the codec, and every tile block drawn |
 | Sound | `docs/sound.html` | the engine, 34 songs and 35 effects |
 | Password | `docs/password.html` | the 12-letter save format |
+| RAM map | `docs/ram.html` | what the game keeps in work RAM |
 
 All of them are **generated** from the hand-authored annotations in `annotations/`. Never edit the files
 in `docs/` by hand.
@@ -76,6 +77,14 @@ each of the twelve nibbles carries, and the two check digits. The layout came fr
 password generator; the alphabet, the letter decoder and the unpacking of nibble 8 have since been
 confirmed against the ROM.
 
+## Credits
+
+The RAM map in `annotations/ram.json` is built on the
+[Data Crystal page for this game](https://datacrystal.tcrf.net/wiki/Solar_Jetman:_Hunt_for_the_Golden_Warpship/RAM_map).
+The password format came from [Shawn M. Crawford's generator](https://github.com/scrawfor/solarjetmanpasswordgenerator).
+Every entry records which source it came from, and where this project's own earlier reading was wrong,
+the correction is stated rather than quietly applied.
+
 ## Repository layout
 
 ```
@@ -83,7 +92,7 @@ annotations/
   rom.json            ROM identity, mapper/bank geometry, memory map
   regions/*.json      the annotations — one file per topic, hand-authored
                       (except 06- and 07-, written by tools/trace-code.py)
-  symbols.json        RAM locations whose purpose is established
+  ram.json            the RAM map, each entry attributed to its source
   dispatch.json       jump tables resolved by hand, fed back into the trace
   routines.json       named routines; the tracer splits runs so names attach to regions
   level.json          screen layout tables and the blocks they point at

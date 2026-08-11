@@ -78,7 +78,8 @@ def load(root: Path, exclude: set[str] | None = None) -> RomMap:
     regions.sort(key=lambda r: r["offset"])
     _check_disjoint(regions)
 
-    sym_path = root / "annotations" / "symbols.json"
+    # The RAM map. Was annotations/symbols.json until the Data Crystal map was merged in.
+    sym_path = root / "annotations" / "ram.json"
     symbols = json.loads(sym_path.read_text(encoding="utf-8"))["symbols"] if sym_path.exists() else []
     symbols.sort(key=lambda s: s["addr"])
 

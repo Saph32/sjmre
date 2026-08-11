@@ -1,0 +1,504 @@
+{
+  "comment": "The RAM map. Entries marked source 'datacrystal' come from the Data Crystal wiki page for this game; 'this project' entries were established from the code here; 'both' means the two agree, and the description says what each side contributed. Object arrays are 31 slots on a $1F stride, which both sources arrive at independently.",
+  "credit": {
+    "name": "Data Crystal (TCRF)",
+    "url": "https://datacrystal.tcrf.net/wiki/Solar_Jetman:_Hunt_for_the_Golden_Warpship/RAM_map",
+    "note": "The zero page, local object, persistent object and miscellaneous RAM tables are transcribed from that page. This project has added its own findings and, where its earlier readings were wrong, says so."
+  },
+  "discrepancies": [
+    {
+      "addr": 1377,
+      "note": "Data Crystal gives the persistent X-high array as $0561-$0573, which is 19 bytes where every other array in that group is 26. $0561-$057A would be 26 and would run up to the next array at $057B with no gap. Transcribed as published; the arithmetic is noted but not silently corrected."
+    }
+  ],
+  "symbols": [
+    {
+      "addr": 0,
+      "size": 1,
+      "name": "ppuCtrlShadow",
+      "group": "zp",
+      "source": "this project",
+      "description": "Mirror of the last value written to PPUCTRL. Routines that need PPUCTRL temporarily - the tile uploaders set it to $10 to force the increment mode they want - restore it from here when they finish, which is why the sprite 0 split at $8C63 can write $88 without losing the game's own setting."
+    },
+    {
+      "addr": 8,
+      "size": 4,
+      "name": "inputBuffers",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Input buffers."
+    },
+    {
+      "addr": 44,
+      "size": 2,
+      "name": "screenLayoutPtr",
+      "group": "zp",
+      "source": "this project",
+      "description": "Points at the current screen's layout block in bank 3, set by that bank's loader at $855A from the 42-entry table at $859A."
+    },
+    {
+      "addr": 46,
+      "size": 2,
+      "name": "mapDataPtr",
+      "group": "zp",
+      "source": "this project",
+      "description": "Points at bank 3's map data, fixed at $C1FA. Bank 0 reads through it with LDA ($2E),Y from eight separate sites."
+    },
+    {
+      "addr": 48,
+      "size": 2,
+      "name": "metatileSetPtr",
+      "group": "zp",
+      "source": "this project",
+      "description": "Points at one of the three 680-byte metatile sets in bank 3, chosen by graphicsSet & 3."
+    },
+    {
+      "addr": 50,
+      "size": 2,
+      "name": "screenDataPtr",
+      "group": "zp",
+      "source": "this project",
+      "description": "The fourth pointer for the current screen, filled in by bank 0's entry 8 from the split table at $E1D5/$E1FF."
+    },
+    {
+      "addr": 59,
+      "size": 1,
+      "name": "currentMapId",
+      "group": "zp",
+      "source": "both",
+      "description": "Current map ID. Confirmed here as the screen selector: bank 3 indexes its 42-entry layout table with it, bank 0 its 42-way jump table at $A81A and its data table at $E1D5. $8BBD cycles it through 10-12, $93DF sets 26, $A36F swaps 7 for 12."
+    },
+    {
+      "addr": 60,
+      "size": 1,
+      "name": "savedMapId",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Saved map ID."
+    },
+    {
+      "addr": 62,
+      "size": 1,
+      "name": "lives",
+      "group": "zp",
+      "source": "this project",
+      "description": "Lives. The password encoder at $97E4 clamps it to 15 before packing it into a nibble, so a password can never carry more than 15."
+    },
+    {
+      "addr": 76,
+      "size": 2,
+      "name": "scrollX",
+      "group": "zp",
+      "source": "both",
+      "description": "X scroll. Read by bank 0's $D49F when it derives an object coordinate, which is consistent with it being the scroll position."
+    },
+    {
+      "addr": 78,
+      "size": 2,
+      "name": "scrollY",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Y scroll."
+    },
+    {
+      "addr": 93,
+      "size": 1,
+      "name": "frameCounter",
+      "group": "zp",
+      "source": "this project",
+      "description": "Incremented once per NMI by the sound-tick handler at $FF91. Code elsewhere polls it to wait for a frame."
+    },
+    {
+      "addr": 102,
+      "size": 1,
+      "name": "carriedObject",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Carried object."
+    },
+    {
+      "addr": 114,
+      "size": 2,
+      "name": "farCallTarget",
+      "group": "zp",
+      "source": "this project",
+      "description": "The far-call trampoline's target pointer. $FFAC writes the low byte from Y; the high byte is $80, set once during init at $8055, so far calls always land in the destination bank's entry table at $80xx."
+    },
+    {
+      "addr": 116,
+      "size": 1,
+      "name": "farCallBank",
+      "group": "zp",
+      "source": "this project",
+      "description": "Scratch: the destination bank number, saved by the trampoline so it can be merged with the caller's mirroring bits."
+    },
+    {
+      "addr": 117,
+      "size": 1,
+      "name": "bankLatchShadow",
+      "group": "zp",
+      "source": "this project",
+      "description": "Mirror of the write-only AxROM latch: bits 0-2 the PRG bank, bit 4 the one-screen nametable select. Every routine that switches banks reads this to know what to restore, and writes it to keep it in step."
+    },
+    {
+      "addr": 185,
+      "size": 1,
+      "name": "irqSaveA",
+      "group": "zp",
+      "source": "this project",
+      "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
+    },
+    {
+      "addr": 198,
+      "size": 2,
+      "name": "health",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Health."
+    },
+    {
+      "addr": 200,
+      "size": 2,
+      "name": "maxHealth",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Max health."
+    },
+    {
+      "addr": 203,
+      "size": 6,
+      "name": "money",
+      "group": "zp",
+      "source": "both",
+      "description": "Money. Confirmed here as six decimal digits, one per byte, most significant first - $CB is hundred-thousands and $D0 units. The password encoder packs them one digit per nibble, which is why the maximum is 999,999. Data Crystal calls this money; in this game score and money are the same quantity."
+    },
+    {
+      "addr": 220,
+      "size": 1,
+      "name": "permanentUpgrades",
+      "group": "zp",
+      "source": "both",
+      "description": "Permanent upgrades. The password encoder at $97F3 rotates and masks this into the nibble that becomes password position 10 - pod type in bits 2-3, shields bit 1, thrusters bit 0."
+    },
+    {
+      "addr": 222,
+      "size": 2,
+      "name": "warpshipPieces",
+      "group": "zp",
+      "source": "datacrystal",
+      "description": "Warpship pieces collected."
+    },
+    {
+      "addr": 248,
+      "size": 1,
+      "name": "soundAccumulator",
+      "group": "zp",
+      "source": "this project",
+      "description": "The sound engine's tempo accumulator. Each frame the tick at $A383 adds the current song's tempo to it; the carry out is what advances playback, so the tempo byte is a rate rather than a delay."
+    },
+    {
+      "addr": 249,
+      "size": 1,
+      "name": "songTempo",
+      "group": "zp",
+      "source": "this project",
+      "description": "Tempo of the song now playing, loaded from the 34-byte table at bank 4 $A320 when the song starts."
+    },
+    {
+      "addr": 253,
+      "size": 1,
+      "name": "soundRequest",
+      "group": "zp",
+      "source": "this project",
+      "description": "Song number for Start music, or effect number for Start sound effect. The caller sets it before the far call."
+    },
+    {
+      "addr": 258,
+      "size": 32,
+      "name": "screenRowBuffer",
+      "group": "other",
+      "source": "this project",
+      "description": "A 32-byte buffer holding one row of nametable tiles. Bank 5's $80D5 copies a row of the planet nametable into it, and bank 7's status-row animation writes here too."
+    },
+    {
+      "addr": 407,
+      "size": 31,
+      "name": "objectXFrac",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "X position, fractional byte."
+    },
+    {
+      "addr": 512,
+      "size": 31,
+      "name": "objectXLo",
+      "group": "obj",
+      "source": "both",
+      "description": "X position, low byte. This project first recorded $0200 as the OAM sprite buffer, which was wrong - the OAM DMA writes page $07. It then recorded it as an unspecified 16-bit object coordinate. Data Crystal names the axis: it is X position. Bank 0 $BF6A clamps slot 0's value between $10 and $F0, which fits a screen coordinate."
+    },
+    {
+      "addr": 543,
+      "size": 31,
+      "name": "objectXHi",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "X position, high byte."
+    },
+    {
+      "addr": 574,
+      "size": 31,
+      "name": "objectYFrac",
+      "group": "obj",
+      "source": "both",
+      "description": "Y position, fractional byte. This project recorded $023E/$025D as a 16-bit object position and $02D9/$02F8 as the amount subtracted from it. Data Crystal supplies the missing detail: these are the Y axis, and the three bytes at $023E, $025D and $027C are fraction, low and high - a 24-bit position. The motion step at $BAE7 subtracting $02D9/$02F8 from them is Y velocity applied to Y position."
+    },
+    {
+      "addr": 605,
+      "size": 31,
+      "name": "objectYLo",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "Y position, low byte."
+    },
+    {
+      "addr": 636,
+      "size": 31,
+      "name": "objectYHi",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "Y position, high byte."
+    },
+    {
+      "addr": 667,
+      "size": 31,
+      "name": "objectXVelLo",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "X velocity, low byte."
+    },
+    {
+      "addr": 698,
+      "size": 31,
+      "name": "objectXVelHi",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "X velocity, high byte."
+    },
+    {
+      "addr": 729,
+      "size": 31,
+      "name": "objectYVelLo",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "Y velocity, low byte."
+    },
+    {
+      "addr": 760,
+      "size": 31,
+      "name": "objectYVelHi",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "Y velocity, high byte."
+    },
+    {
+      "addr": 791,
+      "size": 31,
+      "name": "objectType",
+      "group": "obj",
+      "source": "both",
+      "description": "Object type. Confirmed here independently: bank 7's $BD55 loops X from 1 to $1E reading this array, and bit 7 of the type selects between two dispatch tables and two ceiling tables."
+    },
+    {
+      "addr": 822,
+      "size": 31,
+      "name": "objectXVelNeg",
+      "group": "obj",
+      "source": "datacrystal",
+      "description": "X velocity negative flag."
+    },
+    {
+      "addr": 853,
+      "size": 31,
+      "name": "objectYVelNeg",
+      "group": "obj",
+      "source": "both",
+      "description": "Y velocity negative flag. This project called this simply 'object flags' because the motion step tests bit 0 of it. Data Crystal identifies it as the Y velocity sign, which is what that test is reading."
+    },
+    {
+      "addr": 884,
+      "size": 31,
+      "name": "objectSpriteId",
+      "group": "obj",
+      "source": "both",
+      "description": "Sprite ID. Read by bank 1's $8922 and $8B11, which compare it against $FF."
+    },
+    {
+      "addr": 915,
+      "size": 31,
+      "name": "objectCustom",
+      "group": "obj",
+      "source": "both",
+      "description": "Custom data. Read by bank 0's $D3ED when clearing a slot and by bank 1's $8B84 path."
+    },
+    {
+      "addr": 1089,
+      "size": 31,
+      "name": "objectLimited",
+      "group": "other",
+      "source": "this project",
+      "description": "A per-object byte that bank 7 $BD1F raises to a per-type ceiling each frame. What it measures is not established; the ceiling tables are at $AB07 and $AB29."
+    },
+    {
+      "addr": 1120,
+      "size": 87,
+      "name": "persistEnemyIds",
+      "group": "other",
+      "source": "datacrystal",
+      "description": "Persistent enemy IDs."
+    },
+    {
+      "addr": 1290,
+      "size": 2,
+      "name": "nmiVector",
+      "group": "other",
+      "source": "this project",
+      "description": "RAM pointer the NMI entry stub at $FFE3 jumps through. Bank 0 installs $FF91 here at $D7DE; changing it swaps the whole per-frame handler."
+    },
+    {
+      "addr": 1299,
+      "size": 26,
+      "name": "persistObjectId",
+      "group": "persist",
+      "source": "datacrystal",
+      "description": "Persistent object ID."
+    },
+    {
+      "addr": 1325,
+      "size": 26,
+      "name": "persistXLo",
+      "group": "persist",
+      "source": "both",
+      "description": "Persistent object X position, low byte. Bank 0 $A317 reads $052D,Y and $0547,Y together, which matches these being the X and Y low bytes of the same persistent object."
+    },
+    {
+      "addr": 1351,
+      "size": 26,
+      "name": "persistYLo",
+      "group": "persist",
+      "source": "datacrystal",
+      "description": "Persistent object Y position, low byte."
+    },
+    {
+      "addr": 1377,
+      "size": 19,
+      "name": "persistXHi",
+      "group": "persist",
+      "source": "datacrystal",
+      "description": "Persistent object X position, high byte."
+    },
+    {
+      "addr": 1403,
+      "size": 26,
+      "name": "persistYHi",
+      "group": "persist",
+      "source": "datacrystal",
+      "description": "Persistent object Y position, high byte."
+    },
+    {
+      "addr": 1486,
+      "size": 1,
+      "name": "healthDisplayed",
+      "group": "other",
+      "source": "datacrystal",
+      "description": "Health as displayed."
+    },
+    {
+      "addr": 1535,
+      "size": 1,
+      "name": "graphicsSet",
+      "group": "other",
+      "source": "this project",
+      "description": "Selects the tile set. Bank 5's planet loader uses it to pick every block it uploads, and bank 3 masks it with 3 to choose a metatile set. Fewer sets exist than planets, so this is not a planet number."
+    },
+    {
+      "addr": 1548,
+      "size": 1,
+      "name": "hasSuperMap",
+      "group": "other",
+      "source": "this project",
+      "description": "Super Mapping Device flag. Written by the password unpacker at $98C7 from bit 1 of nibble 8, and read back by the encoder at $97D2."
+    },
+    {
+      "addr": 1549,
+      "size": 1,
+      "name": "hasMap",
+      "group": "other",
+      "source": "this project",
+      "description": "Mapping Device flag. Written by the password unpacker at $98C0 from bit 0 of nibble 8, and read back by the encoder at $97D6."
+    },
+    {
+      "addr": 1550,
+      "size": 24,
+      "name": "savedObjectStatus",
+      "group": "other",
+      "source": "datacrystal",
+      "description": "Saved object statuses. Data Crystal marks the end of this range uncertain."
+    },
+    {
+      "addr": 1574,
+      "size": 12,
+      "name": "savedEnemyStatus",
+      "group": "other",
+      "source": "datacrystal",
+      "description": "Saved enemy statuses. Data Crystal marks the end of this range uncertain."
+    },
+    {
+      "addr": 1586,
+      "size": 1,
+      "name": "savedMapId2",
+      "group": "other",
+      "source": "datacrystal",
+      "description": "Saved map ID."
+    },
+    {
+      "addr": 1591,
+      "size": 1,
+      "name": "currentMusicId",
+      "group": "other",
+      "source": "both",
+      "description": "Current music ID. Sits immediately before the per-channel music state this project documented at $0638."
+    },
+    {
+      "addr": 1592,
+      "size": 16,
+      "name": "channelMusicState",
+      "group": "other",
+      "source": "this project",
+      "description": "Per-APU-channel music state, four bytes per channel at $0638, $063C, $0640 and $0644. Byte 0 is non-zero while a track is playing and bytes 2 and 3 hold the track pointer."
+    },
+    {
+      "addr": 1608,
+      "size": 16,
+      "name": "channelSfxState",
+      "group": "other",
+      "source": "this project",
+      "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
+    },
+    {
+      "addr": 1774,
+      "size": 12,
+      "name": "passwordLetters",
+      "group": "other",
+      "source": "this project",
+      "description": "The twelve password letters as ASCII, ready to draw. $06EE-$06F3 hold the high nibbles of the six packed bytes and $06F4-$06F9 the low ones, so letters 0-5 and 6-11 come from the same six bytes."
+    },
+    {
+      "addr": 1792,
+      "size": 256,
+      "name": "oamBuffer",
+      "group": "other",
+      "source": "this project",
+      "description": "The real sprite buffer. Four sites in bank 0 write $07 to OAMDMA at $4014, so the PPU copies this page into OAM each frame. Byte 0 is sprite 0's Y position, which is the scanline the status-bar split happens on."
+    }
+  ]
+}

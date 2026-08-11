@@ -7,7 +7,8 @@ is, [GAME.md](GAME.md) for background on the game, [PASSWORD.md](PASSWORD.md) fo
 
 **A claim about the ROM must be checked against the ROM.** Outside sources describe the *game*; this
 project documents a *ROM image*. Where a claim has not been verified it says so, in the annotation
-itself, not just in conversation. `GAME.md` marks every entry *Confirmed*, *Lead*, or *Checked, absent*.
+itself, not just in conversation. `GAME.md` marks every entry *Confirmed*, *Lead*, or *Checked, absent*. `annotations/ram.json` marks
+every RAM entry with the source it came from.
 
 Accounting for a byte and understanding it are different claims. Bank 3 reached 100% without a single
 layout byte being decoded, and every one of those descriptions says the format is not decoded. That is
@@ -97,5 +98,7 @@ Good next targets:
 - Recorded `$0200` as the OAM buffer because a routine wrote `STA $0200,X`. The DMA writes page `$07`.
   `$0200` is an object array on the same `$1F` stride as the rest.
 - Assumed every graphics table stores sources before lengths. Bank 2's does not.
+- Labelled the object arrays from what the code did with them without knowing which axis was which.
+  Data Crystal's RAM map named them: $023E/$025D/$027C is a 24-bit Y position, not a 16-bit one.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.
