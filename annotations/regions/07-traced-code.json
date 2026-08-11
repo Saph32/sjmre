@@ -1411,13 +1411,24 @@
     {
       "id": "bank6.code_81EE",
       "offset": 197118,
-      "size": 471,
+      "size": 365,
       "kind": "code",
       "name": "Find screen data by search",
       "bank": 6,
       "cpu_addr": 33262,
-      "sha1": "98ffff570214d0ada364796348afc2f03740620a",
-      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $83C4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "78361337395d5911b75b8c3530631258644a6cd9",
+      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $835A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_835B",
+      "offset": 197483,
+      "size": 106,
+      "kind": "code",
+      "name": "Direction to vector",
+      "bank": 6,
+      "cpu_addr": 33627,
+      "sha1": "032c7ceff8fe9781513298d12ce0e20d4c372cd4",
+      "description": "Turns the 4-bit direction in the low nibble of an object's sprite ID at $0374 into a pair of magnitudes, by reading the sine table at $83C5 at that index and at the index minus 8. The signs are applied separately by exclusive-ORing the velocity sign flags at $0336, which is why the table holds no negative values. The region runs to $83C4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_83D5",
@@ -1466,13 +1477,24 @@
     {
       "id": "bank6.code_867D",
       "offset": 198285,
-      "size": 242,
+      "size": 105,
       "kind": "code",
       "name": "Bank 6 code at $867D",
       "bank": 6,
       "cpu_addr": 34429,
-      "sha1": "c95b123b0e5c566e3a86fb61a172705c9143853f",
-      "description": "242 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "33d8d580977ff809395d0c5ab826f87f9b750ea1",
+      "description": "105 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank6.code_86E6",
+      "offset": 198390,
+      "size": 137,
+      "kind": "code",
+      "name": "Draw the planet name",
+      "bank": 6,
+      "cpu_addr": 34534,
+      "sha1": "81bdfa2caae9f059d071e56952d69be4237aa67d",
+      "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off. The region runs to $876E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_876F",

@@ -52,7 +52,14 @@ Warpship pieces, so the 13th (Urownd) is the secret one, reached by a warpzone.
 | 12 | SHOBAS | Miplezur | 72 | 45 | 5 | 1 | $3,608 |
 | 13 | XEXORM | Urownd (hidden) | 32 | 31 | 3 | 1 | $4,802 |
 
-*Status: **Lead**.* Gravity and diameter are the numbers the game itself prints on its approach screen —
+**The names themselves are now Confirmed in the ROM.** All thirteen are at bank 6 `$D2FD`, packed as
+fourteen variable-length records — a planet number, then the name — with bit 7 of each record's last
+byte serving as the terminator. A routine at `$86E6` skips to the record it wants, measures it and
+centres it on screen. **There is a fourteenth record: `14 DRYN KUP LEEZ`**, which appears in no manual
+or guide and which a password generator lists as a debug level. See §9.
+
+*Status of the numbers: **Lead**.* Gravity and diameter are the numbers the game itself prints on its
+approach screen —
 the ROM has the labels for it at bank 1 `$A4B3`: `APPROACHING PLANET` / `GRAVITY` / `DIAMETER` /
 `PASSWORD` / `PRESS START TO LAND`. So these two columns should exist somewhere as data.
 

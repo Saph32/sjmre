@@ -173,8 +173,9 @@ Xexorm 13.
 
 It also lists things beyond the 13:
 
-- **Level 14 — Xexorm, "Dryn kup leez"**, marked debug. A fourteenth planet name that appears in no
-  guide or manual.
+- **Level 14 — Xexorm, "Dryn kup leez"**, marked debug. **Confirmed in the ROM**: it is the fourteenth
+  record in the planet name table at bank 6 `$D2FD`, stored exactly like the thirteen real planets.
+  The generator knew a name that appears in no manual or guide, and the ROM has it.
 - **Level 28 — warp zone for 5, 6, 7** and **level 29 — warp zone for 9, 10**.
 - Everything else up to 64 is marked unknown or debug.
 

@@ -1,0 +1,37 @@
+{
+  "regions": [
+    {
+      "id": "bank6.sine_table",
+      "offset": 197589,
+      "size": 16,
+      "kind": "data",
+      "name": "Sine table",
+      "bank": 6,
+      "cpu_addr": 33733,
+      "sha1": "df16d51f3fb372b1d4183949f41e411f3f40bf08",
+      "description": "Sixteen bytes of a half-period sine scaled to 128: 0, 24, 48, 71, 90, 106, 118, 125, 128, then back down. Every entry is within 1 of round(128 * sin(pi * i / 16)). The routine at $835B reads it twice for one object - once at the direction in the low nibble of the sprite ID, and once at that direction minus 8 - to get the two components of a 16-direction move into $04 and $05. Every value is non-negative because the sign comes from elsewhere: $837D exclusive-ORs the X velocity sign flag at $0336 in straight afterwards."
+    },
+    {
+      "id": "bank6.pair_table_866F",
+      "offset": 198271,
+      "size": 14,
+      "kind": "data",
+      "name": "Byte pair table",
+      "bank": 6,
+      "cpu_addr": 34415,
+      "sha1": "2898cfb6421997769c3a2a62ae0dd7048a34217f",
+      "description": "Fourteen bytes read as overlapping pairs at $8877 and $88F7, which take $866F,X into $08 and $8670,X into $09 with X from $07. The values are mostly $FF, $7F and $77, which look like bit masks rather than an address, so what the pair is used for is not established. Its extent is fixed at both ends by the traced code around it."
+    },
+    {
+      "id": "bank6.planet_names",
+      "offset": 217869,
+      "size": 151,
+      "kind": "text",
+      "name": "Planet names",
+      "bank": 6,
+      "cpu_addr": 54013,
+      "sha1": "a645a5e5d38ad92d4a7d65ff6c707117e8e42f06",
+      "description": "Fourteen variable-length records, each a planet number then its name, with the last byte of every record carrying bit 7 set as the terminator - so the strings are ASCII with the high bit marking the end rather than a separate terminator byte. The drawing routine at $86E6 skips records to reach the one it wants, counts the length of that record, and computes a PPU address of $AF minus half the length so the name comes out centred. The names are: 1 PRELUDON; 2 MEXOMORF; 3 OMEBRU; 4 CORSO QWERO; 5 BOKKY; 6 LEMONTE; 7 CHORLTON; 8 SHISHKEBAB; 9 ZLAZ TORDUS; 10 SHAMMY GEN; 11 SHANKOO; 12 MIPLEZUR; 13 UROWND; 14 DRYN KUP LEEZ. The fourteenth, DRYN KUP LEEZ, appears in no manual or guide; a password generator lists it as a debug level, and here it is in the ROM."
+    }
+  ]
+}

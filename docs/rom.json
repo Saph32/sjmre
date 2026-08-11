@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193051,
-    "undocumented": 69109,
-    "fraction": 0.736386
+    "documented": 193232,
+    "undocumented": 68928,
+    "fraction": 0.737077
   },
   "symbols": [
     {
@@ -15129,14 +15129,40 @@
     {
       "id": "bank6.code_81EE",
       "offset": 197118,
-      "size": 471,
+      "size": 365,
       "kind": "code",
       "name": "Find screen data by search",
       "bank": 6,
       "cpu_addr": 33262,
-      "sha1": "98ffff570214d0ada364796348afc2f03740620a",
-      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $83C4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "sha1": "78361337395d5911b75b8c3530631258644a6cd9",
+      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $835A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 197483,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_835B",
+      "offset": 197483,
+      "size": 106,
+      "kind": "code",
+      "name": "Direction to vector",
+      "bank": 6,
+      "cpu_addr": 33627,
+      "sha1": "032c7ceff8fe9781513298d12ce0e20d4c372cd4",
+      "description": "Turns the 4-bit direction in the low nibble of an object's sprite ID at $0374 into a pair of magnitudes, by reading the sine table at $83C5 at that index and at the index minus 8. The signs are applied separately by exclusive-ORing the velocity sign flags at $0336, which is why the table holds no negative values. The region runs to $83C4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 197589,
+      "fields": []
+    },
+    {
+      "id": "bank6.sine_table",
+      "offset": 197589,
+      "size": 16,
+      "kind": "data",
+      "name": "Sine table",
+      "bank": 6,
+      "cpu_addr": 33733,
+      "sha1": "df16d51f3fb372b1d4183949f41e411f3f40bf08",
+      "description": "Sixteen bytes of a half-period sine scaled to 128: 0, 24, 48, 71, 90, 106, 118, 125, 128, then back down. Every entry is within 1 of round(128 * sin(pi * i / 16)). The routine at $835B reads it twice for one object - once at the direction in the low nibble of the sprite ID, and once at that direction minus 8 - to get the two components of a 16-direction move into $04 and $05. Every value is non-negative because the sign comes from elsewhere: $837D exclusive-ORs the X velocity sign flag at $0336 in straight afterwards.",
+      "end": 197605,
       "fields": []
     },
     {
@@ -15192,15 +15218,41 @@
       "fields": []
     },
     {
+      "id": "bank6.pair_table_866F",
+      "offset": 198271,
+      "size": 14,
+      "kind": "data",
+      "name": "Byte pair table",
+      "bank": 6,
+      "cpu_addr": 34415,
+      "sha1": "2898cfb6421997769c3a2a62ae0dd7048a34217f",
+      "description": "Fourteen bytes read as overlapping pairs at $8877 and $88F7, which take $866F,X into $08 and $8670,X into $09 with X from $07. The values are mostly $FF, $7F and $77, which look like bit masks rather than an address, so what the pair is used for is not established. Its extent is fixed at both ends by the traced code around it.",
+      "end": 198285,
+      "fields": []
+    },
+    {
       "id": "bank6.code_867D",
       "offset": 198285,
-      "size": 242,
+      "size": 105,
       "kind": "code",
       "name": "Bank 6 code at $867D",
       "bank": 6,
       "cpu_addr": 34429,
-      "sha1": "c95b123b0e5c566e3a86fb61a172705c9143853f",
-      "description": "242 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "33d8d580977ff809395d0c5ab826f87f9b750ea1",
+      "description": "105 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 198390,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_86E6",
+      "offset": 198390,
+      "size": 137,
+      "kind": "code",
+      "name": "Draw the planet name",
+      "bank": 6,
+      "cpu_addr": 34534,
+      "sha1": "81bdfa2caae9f059d071e56952d69be4237aa67d",
+      "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off. The region runs to $876E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 198527,
       "fields": []
     },
@@ -15319,6 +15371,19 @@
       "sha1": "f8f4af58998a16777266275b28e21f84f9f7904e",
       "description": "464 bytes decoding to 481, uploaded to PPU $0000 from $85BF. That is 30 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
       "end": 217869,
+      "fields": []
+    },
+    {
+      "id": "bank6.planet_names",
+      "offset": 217869,
+      "size": 151,
+      "kind": "text",
+      "name": "Planet names",
+      "bank": 6,
+      "cpu_addr": 54013,
+      "sha1": "a645a5e5d38ad92d4a7d65ff6c707117e8e42f06",
+      "description": "Fourteen variable-length records, each a planet number then its name, with the last byte of every record carrying bit 7 set as the terminator - so the strings are ASCII with the high bit marking the end rather than a separate terminator byte. The drawing routine at $86E6 skips records to reach the one it wants, counts the length of that record, and computes a PPU address of $AF minus half the length so the name comes out centred. The names are: 1 PRELUDON; 2 MEXOMORF; 3 OMEBRU; 4 CORSO QWERO; 5 BOKKY; 6 LEMONTE; 7 CHORLTON; 8 SHISHKEBAB; 9 ZLAZ TORDUS; 10 SHAMMY GEN; 11 SHANKOO; 12 MIPLEZUR; 13 UROWND; 14 DRYN KUP LEEZ. The fourteenth, DRYN KUP LEEZ, appears in no manual or guide; a password generator lists it as a debug level, and here it is in the ROM.",
+      "end": 218020,
       "fields": []
     },
     {
@@ -18242,25 +18307,11 @@
       "cpu_addr": 43079
     },
     {
-      "offset": 197589,
-      "size": 16,
-      "end": 197605,
-      "bank": 6,
-      "cpu_addr": 33733
-    },
-    {
       "offset": 197840,
       "size": 4,
       "end": 197844,
       "bank": 6,
       "cpu_addr": 33984
-    },
-    {
-      "offset": 198271,
-      "size": 14,
-      "end": 198285,
-      "bank": 6,
-      "cpu_addr": 34415
     },
     {
       "offset": 198902,
@@ -18289,13 +18340,6 @@
       "end": 213670,
       "bank": 6,
       "cpu_addr": 44630
-    },
-    {
-      "offset": 217869,
-      "size": 151,
-      "end": 218020,
-      "bank": 6,
-      "cpu_addr": 54013
     },
     {
       "offset": 220073,

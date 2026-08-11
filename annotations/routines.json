@@ -264,6 +264,18 @@
       "addr": 38863,
       "name": "Build the password",
       "description": "Bank 1's entry 25, and the whole password encoder. It packs the save state into six bytes at $04-$09: lives from $3E with the thousands digit, the units digit with ten-thousands, the level shifted left twice with the two map flags from $060C and $060D, the hundreds digit with the equipment nibble shuffled out of $DC, and the tens digit with hundred-thousands. $07 is the checksum. It then splits all six bytes into nibbles and writes them through the alphabet at $98E1 into $06EE and $06F4 - the high nibbles of the six bytes become password letters 0 to 5 and the low nibbles letters 6 to 11, which is why the score digits appear scattered across the password."
+    },
+    {
+      "bank": 6,
+      "addr": 33627,
+      "name": "Direction to vector",
+      "description": "Turns the 4-bit direction in the low nibble of an object's sprite ID at $0374 into a pair of magnitudes, by reading the sine table at $83C5 at that index and at the index minus 8. The signs are applied separately by exclusive-ORing the velocity sign flags at $0336, which is why the table holds no negative values."
+    },
+    {
+      "bank": 6,
+      "addr": 34534,
+      "name": "Draw the planet name",
+      "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off."
     }
   ]
 }
