@@ -1,0 +1,26 @@
+{
+  "regions": [
+    {
+      "id": "bank0.palette_F463",
+      "offset": 29811,
+      "size": 195,
+      "kind": "palette",
+      "name": "Palette table",
+      "bank": 0,
+      "cpu_addr": 62563,
+      "sha1": "ec47824415fcadae85780462fa3b3f9a9276785a",
+      "description": "195 bytes, every one of them $3F or below, which is the range of an NES colour index - nothing else in the ROM looks like this. The loader at $8814 copies three bytes at a time from here into the palette buffer at $0076, so this is 65 three-byte colour triples: an NES palette entry is three colours plus a shared background, so the fourth byte never needs storing. A second reader at $8A0B enters the same table 39 bytes in, at $F48A. The block fills its gap exactly."
+    },
+    {
+      "id": "bank7.palette_832A",
+      "offset": 230202,
+      "size": 28,
+      "kind": "palette",
+      "name": "Screen palette",
+      "bank": 7,
+      "cpu_addr": 33578,
+      "sha1": "f056e5033633dcc4254be766a5f7abd310c20888",
+      "description": "28 bytes, all $3F or below. The routine at $8301 copies the first 16 into $0086 - the half of the palette buffer that becomes PPU $3F10-$3F1F, the sprite palettes - and $8318 takes the remaining 12 as three 4-byte groups into $0082. Laid out, it reads as $0F then seven groups of four, each group beginning with the shared background byte. 28 bytes fills the gap exactly."
+    }
+  ]
+}

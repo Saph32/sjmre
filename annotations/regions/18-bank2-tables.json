@@ -59,12 +59,12 @@
       "id": "bank2.tbl_932E",
       "offset": 70462,
       "size": 30,
-      "kind": "data",
-      "name": "Two 15-byte arrays",
+      "kind": "palette",
+      "name": "Two palettes",
       "bank": 2,
       "cpu_addr": 37678,
       "sha1": "f4d8702a4445c10f523ba98a25dc99ae4cbac3d6",
-      "description": "Two 15-byte arrays read with one index: $932E at $913C and $933D at $9156, the second being copied into $0077 onwards. Their bases are 15 apart and together they fill the 30-byte gap exactly."
+      "description": "Two 15-byte palettes. $9156 copies the second, at $933D, into $0077 onwards - the palette buffer - and $913C reads the first the same way. Fifteen bytes is PPU $3F01-$3F0F, the background palettes without the universal colour at $3F00, and every byte is $3F or below. They were annotated here as 'two 15-byte arrays read with one index' before the destination made it clear what they were."
     }
   ]
 }

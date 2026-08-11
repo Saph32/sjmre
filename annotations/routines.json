@@ -288,6 +288,24 @@
       "addr": 44281,
       "name": "Fetch a 4-byte record",
       "description": "Indexes the 12-byte array at $AD69 with $0D for a single byte, then multiplies the same index by four and copies the matching 4-byte record from $AD75 into $08-$0B. The index array and the records together fill their gap exactly, which is what fixes the record count at twelve."
+    },
+    {
+      "bank": 0,
+      "addr": 47359,
+      "name": "Upload the sprite palettes",
+      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop."
+    },
+    {
+      "bank": 0,
+      "addr": 47437,
+      "name": "Upload the background palettes",
+      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped."
+    },
+    {
+      "bank": 0,
+      "addr": 34836,
+      "name": "Load a colour triple",
+      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background."
     }
   ]
 }

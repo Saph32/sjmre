@@ -47,13 +47,24 @@
     {
       "id": "bank0.code_867D",
       "offset": 1677,
-      "size": 604,
+      "size": 407,
       "kind": "code",
       "name": "Bank 0 code at $867D",
       "bank": 0,
       "cpu_addr": 34429,
-      "sha1": "354398fd0bbb7264e3b3fb35ffe3abcc2f41e92a",
-      "description": "604 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "b0837929d1e1265c85c47708864c4fdf89d99c98",
+      "description": "407 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_8814",
+      "offset": 2084,
+      "size": 197,
+      "kind": "code",
+      "name": "Load a colour triple",
+      "bank": 0,
+      "cpu_addr": 34836,
+      "sha1": "c0c5a9f36af7624cc13ac0208f4260b9da15f06c",
+      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background. The region runs to $88D8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_89A2",
@@ -322,13 +333,24 @@
     {
       "id": "bank0.code_B944",
       "offset": 14676,
-      "size": 110,
+      "size": 9,
       "kind": "code",
       "name": "Bank 0 code at $B944",
       "bank": 0,
       "cpu_addr": 47428,
-      "sha1": "649ef892aeb001eacbd088792c385f1ecd30ed13",
-      "description": "110 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "6598442933c03f74fc3e04843f42a518250f3dbb",
+      "description": "9 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_B94D",
+      "offset": 14685,
+      "size": 101,
+      "kind": "code",
+      "name": "Upload the background palettes",
+      "bank": 0,
+      "cpu_addr": 47437,
+      "sha1": "6dedecc4d188671a1909291adf9e26e0a0676994",
+      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped. The region runs to $B9B1: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_B9F5",

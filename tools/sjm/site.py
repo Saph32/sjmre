@@ -136,6 +136,9 @@ a{color:var(--accent)}
 .tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
            image-rendering:pixelated;background:#1a1a2e}
 .tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+.pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
+.pal i{width:22px;height:22px;border-radius:3px;display:block}
+.pal b{width:10px;display:block}
 footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
        font-size:.83rem}
 """
@@ -520,6 +523,31 @@ def build_graphics(rm: RomMap, root) -> str:
             f"<a href='bank{r['bank']}.html#{h(r['id'])}'>bank {r['bank']} ${r['cpu_addr']:04X}</a>"
             f" &middot; {r['size']:,} B &rarr; {tiles} tiles</figcaption></figure>")
 
+    pal_regions = [r for r in rm.regions if r["kind"] == "palette"]
+    palettes = ""
+    if pal_regions:
+        blocks = "".join(
+            f"<h3>{h(r['name'])} &mdash; bank {r['bank']} "
+            f"<a href='bank{r['bank']}.html#{h(r['id'])}'>${r['cpu_addr']:04X}</a>, {r['size']} bytes</h3>"
+            # The bank 0 table is stored as three-colour triples; the others group in
+            # fours. Take the grouping from whichever divides the block.
+            + palette_swatches(rm.rom[r["offset"] : r["end"]],
+                               3 if r["size"] % 4 else 4)
+            for r in pal_regions)
+        palettes = (
+            "<h2>Palettes</h2>"
+            "<p>The NES has no colour values in the usual sense: a byte selects one of 64 entries the "
+            "PPU generates itself, so palette data is a run of indices no greater than <code>$3F</code>. "
+            "Nothing else in this ROM looks like that, which is how these blocks were found &mdash; "
+            "though what confirms them is the destination, since every one is copied into the palette "
+            "buffer at <code>$0076</code> rather than sent to the PPU directly.</p>"
+            "<p class='cap'>Grouped by whichever of three or four divides the block - the bank 0 table is "
+            "stored as three-colour triples because the fourth is the shared background, the others in "
+            "fours. The grouping is a display choice; the bytes are a flat run. The "
+            "colours are an approximation: the 2C02 emits an NTSC signal, not RGB, so any table like "
+            "this is one interpretation of it.</p>"
+            + blocks)
+
     identified = ""
     if named:
         identified = (
@@ -545,6 +573,7 @@ produce noise, this one produces recognisable ships and terrain. Four of the sev
 an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 <code>$828A-$FA20</code> end to end with no gaps at all.</p></div>
 {identified}
+{palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in
 <code>$05FF</code>. Each table set is four parallel arrays: source low, source high, length low,
@@ -653,6 +682,31 @@ total. Song 0 points all four channels at the same address, so it is silence.</p
 <th>Noise</th><th>Bytes</th></tr>{''.join(rows)}</table>
 <h2>Sound effects</h2>
 <table><tr><th>Effect</th><th>Track</th><th></th></tr>{sfx_rows}</table>""")
+
+
+# The 2C02's 64 colours, as an approximation - the real chip generates an NTSC signal
+# rather than RGB, so any table like this is one interpretation of it.
+NES_RGB = [
+    "7C7C7C","0000FC","0000BC","4428BC","940084","A80020","A81000","881400",
+    "503000","007800","006800","005800","004058","000000","000000","000000",
+    "BCBCBC","0078F8","0058F8","6844FC","D800CC","E40058","F83800","E45C10",
+    "AC7C00","00B800","00A800","00A844","008888","000000","000000","000000",
+    "F8F8F8","3CBCFC","6888FC","9878F8","F878F8","F85898","F87858","FCA044",
+    "F8B800","B8F818","58D854","58F898","00E8D8","787878","000000","000000",
+    "FCFCFC","A4E4FC","B8B8F8","D8B8F8","F8B8F8","F8A4C0","F0D0B0","FCE0A8",
+    "F8D878","D8F878","B8F8B8","B8F8D8","00FCFC","F8D8F8","000000","000000",
+]
+
+
+def palette_swatches(data: bytes, per_row: int = 4) -> str:
+    """Draw ROM colour indices as the colours they actually name."""
+    cells = []
+    for i, byte in enumerate(data):
+        rgb = NES_RGB[byte & 0x3F]
+        edge = ";outline:1px solid var(--line);outline-offset:-1px" if byte in (0x0D, 0x1D) else ""
+        cells.append(f"<i title='${byte:02X}' style='background:#{rgb}{edge}'></i>"
+                     + ("<b></b>" if (i + 1) % per_row == 0 else ""))
+    return "<div class='pal'>" + "".join(cells) + "</div>"
 
 
 # ----------------------------------------------------------------------------- ram

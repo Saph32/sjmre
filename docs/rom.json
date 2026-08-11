@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193436,
-    "undocumented": 68724,
-    "fraction": 0.737855
+    "documented": 193659,
+    "undocumented": 68501,
+    "fraction": 0.738705
   },
   "symbols": [
     {
@@ -234,6 +234,14 @@
       "group": "zp",
       "source": "this project",
       "description": "Mirror of the write-only AxROM latch: bits 0-2 the PRG bank, bit 4 the one-screen nametable select. Every routine that switches banks reads this to know what to restore, and writes it to keep it in step."
+    },
+    {
+      "addr": 118,
+      "size": 32,
+      "name": "paletteBuffer",
+      "group": "zp",
+      "source": "this project",
+      "description": "The 32-byte palette, mirroring PPU $3F00-$3F1F. Everything that changes a colour writes here, and the upload routines push it to the PPU: $B90D sends $0087-$0095 to $3F11 onwards and $B94D sends $0077 onwards to $3F01. Palette data in the ROM is copied into this buffer rather than sent to the PPU directly, which is why palette tables are found by looking for writes to $0076-$0095."
     },
     {
       "addr": 185,
@@ -869,13 +877,26 @@
     {
       "id": "bank0.code_867D",
       "offset": 1677,
-      "size": 604,
+      "size": 407,
       "kind": "code",
       "name": "Bank 0 code at $867D",
       "bank": 0,
       "cpu_addr": 34429,
-      "sha1": "354398fd0bbb7264e3b3fb35ffe3abcc2f41e92a",
-      "description": "604 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "b0837929d1e1265c85c47708864c4fdf89d99c98",
+      "description": "407 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 2084,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_8814",
+      "offset": 2084,
+      "size": 197,
+      "kind": "code",
+      "name": "Load a colour triple",
+      "bank": 0,
+      "cpu_addr": 34836,
+      "sha1": "c0c5a9f36af7624cc13ac0208f4260b9da15f06c",
+      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background. The region runs to $88D8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 2281,
       "fields": []
     },
@@ -2182,13 +2203,26 @@
     {
       "id": "bank0.code_B944",
       "offset": 14676,
-      "size": 110,
+      "size": 9,
       "kind": "code",
       "name": "Bank 0 code at $B944",
       "bank": 0,
       "cpu_addr": 47428,
-      "sha1": "649ef892aeb001eacbd088792c385f1ecd30ed13",
-      "description": "110 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "6598442933c03f74fc3e04843f42a518250f3dbb",
+      "description": "9 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 14685,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B94D",
+      "offset": 14685,
+      "size": 101,
+      "kind": "code",
+      "name": "Upload the background palettes",
+      "bank": 0,
+      "cpu_addr": 47437,
+      "sha1": "6dedecc4d188671a1909291adf9e26e0a0676994",
+      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped. The region runs to $B9B1: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 14786,
       "fields": []
     },
@@ -3599,6 +3633,19 @@
       "sha1": "2cad46b18e9a1f2a6d4b9d6a064801c08de2c28d",
       "description": "18 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 29811,
+      "fields": []
+    },
+    {
+      "id": "bank0.palette_F463",
+      "offset": 29811,
+      "size": 195,
+      "kind": "palette",
+      "name": "Palette table",
+      "bank": 0,
+      "cpu_addr": 62563,
+      "sha1": "ec47824415fcadae85780462fa3b3f9a9276785a",
+      "description": "195 bytes, every one of them $3F or below, which is the range of an NES colour index - nothing else in the ROM looks like this. The loader at $8814 copies three bytes at a time from here into the palette buffer at $0076, so this is 65 three-byte colour triples: an NES palette entry is three colours plus a shared background, so the fourth byte never needs storing. A second reader at $8A0B enters the same table 39 bytes in, at $F48A. The block fills its gap exactly.",
+      "end": 30006,
       "fields": []
     },
     {
@@ -7160,12 +7207,12 @@
       "id": "bank2.tbl_932E",
       "offset": 70462,
       "size": 30,
-      "kind": "data",
-      "name": "Two 15-byte arrays",
+      "kind": "palette",
+      "name": "Two palettes",
       "bank": 2,
       "cpu_addr": 37678,
       "sha1": "f4d8702a4445c10f523ba98a25dc99ae4cbac3d6",
-      "description": "Two 15-byte arrays read with one index: $932E at $913C and $933D at $9156, the second being copied into $0077 onwards. Their bases are 15 apart and together they fill the 30-byte gap exactly.",
+      "description": "Two 15-byte palettes. $9156 copies the second, at $933D, into $0077 onwards - the palette buffer - and $913C reads the first the same way. Fifteen bytes is PPU $3F01-$3F0F, the background palettes without the universal colour at $3F00, and every byte is $3F or below. They were annotated here as 'two 15-byte arrays read with one index' before the destination made it clear what they were.",
       "end": 70492,
       "fields": []
     },
@@ -16057,6 +16104,19 @@
       "fields": []
     },
     {
+      "id": "bank7.palette_832A",
+      "offset": 230202,
+      "size": 28,
+      "kind": "palette",
+      "name": "Screen palette",
+      "bank": 7,
+      "cpu_addr": 33578,
+      "sha1": "f056e5033633dcc4254be766a5f7abd310c20888",
+      "description": "28 bytes, all $3F or below. The routine at $8301 copies the first 16 into $0086 - the half of the palette buffer that becomes PPU $3F10-$3F1F, the sprite palettes - and $8318 takes the remaining 12 as three 4-byte groups into $0082. Laid out, it reads as $0F then seven groups of four, each group beginning with the shared background byte. 28 bytes fills the gap exactly.",
+      "end": 230230,
+      "fields": []
+    },
+    {
       "id": "bank7.code_8346",
       "offset": 230230,
       "size": 205,
@@ -18110,13 +18170,6 @@
       "cpu_addr": 62371
     },
     {
-      "offset": 29811,
-      "size": 195,
-      "end": 30006,
-      "bank": 0,
-      "cpu_addr": 62563
-    },
-    {
       "offset": 30659,
       "size": 154,
       "end": 30813,
@@ -18444,13 +18497,6 @@
       "end": 230074,
       "bank": 7,
       "cpu_addr": 33431
-    },
-    {
-      "offset": 230202,
-      "size": 28,
-      "end": 230230,
-      "bank": 7,
-      "cpu_addr": 33578
     },
     {
       "offset": 230435,

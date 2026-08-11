@@ -141,6 +141,14 @@
       "description": "Mirror of the write-only AxROM latch: bits 0-2 the PRG bank, bit 4 the one-screen nametable select. Every routine that switches banks reads this to know what to restore, and writes it to keep it in step."
     },
     {
+      "addr": 118,
+      "size": 32,
+      "name": "paletteBuffer",
+      "group": "zp",
+      "source": "this project",
+      "description": "The 32-byte palette, mirroring PPU $3F00-$3F1F. Everything that changes a colour writes here, and the upload routines push it to the PPU: $B90D sends $0087-$0095 to $3F11 onwards and $B94D sends $0077 onwards to $3F01. Palette data in the ROM is copied into this buffer rather than sent to the PPU directly, which is why palette tables are found by looking for writes to $0076-$0095."
+    },
+    {
       "addr": 185,
       "size": 1,
       "name": "irqSaveA",
