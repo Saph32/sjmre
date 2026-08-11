@@ -144,6 +144,12 @@
       "description": "Selects which of the 42 screens is active. Bank 3 indexes its layout table with it, bank 0 indexes both its 42-way jump table at $A81A and its data table at $E1D5. Written as a whole-screen change: $8BBD cycles it through 10-12, $93DF sets 26, $A36F swaps 7 for 12."
     },
     {
+      "addr": 62,
+      "size": 1,
+      "name": "lives",
+      "description": "Lives. The password encoder at $97E4 clamps it to 15 before packing it into a nibble, so a password can never carry more than 15."
+    },
+    {
       "addr": 93,
       "size": 1,
       "name": "frameCounter",
@@ -172,6 +178,18 @@
       "size": 1,
       "name": "irqSaveA",
       "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
+    },
+    {
+      "addr": 203,
+      "size": 6,
+      "name": "scoreDigits",
+      "description": "The score as six decimal digits, one per byte, most significant first: $CB is hundred-thousands and $D0 is units. Stored as digits rather than as a binary number, which is why the password carries them one per nibble and why the maximum score is 999,999."
+    },
+    {
+      "addr": 220,
+      "size": 1,
+      "name": "equipmentFlags",
+      "description": "Pod type, shields and thrusters. The password encoder at $97F3 rotates and masks it into the nibble that becomes password position 10."
     },
     {
       "addr": 248,
@@ -264,6 +282,18 @@
       "description": "Selects the tile set. Bank 5's planet loader uses it to pick every block it uploads, and bank 3 masks it with 3 to choose a metatile set. Fewer sets exist than planets, so this is not a planet number."
     },
     {
+      "addr": 1548,
+      "size": 1,
+      "name": "hasSuperMap",
+      "description": "Super Mapping Device flag. Written by the password unpacker at $98C7 from bit 1 of nibble 8, and read back by the encoder at $97D2."
+    },
+    {
+      "addr": 1549,
+      "size": 1,
+      "name": "hasMap",
+      "description": "Mapping Device flag. Written by the password unpacker at $98C0 from bit 0 of nibble 8, and read back by the encoder at $97D6."
+    },
+    {
       "addr": 1592,
       "size": 16,
       "name": "channelMusicState",
@@ -274,6 +304,12 @@
       "size": 16,
       "name": "channelSfxState",
       "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
+    },
+    {
+      "addr": 1774,
+      "size": 12,
+      "name": "passwordLetters",
+      "description": "The twelve password letters as ASCII, ready to draw. $06EE-$06F3 hold the high nibbles of the six packed bytes and $06F4-$06F9 the low ones, so letters 0-5 and 6-11 come from the same six bytes."
     },
     {
       "addr": 1792,
@@ -5282,13 +5318,52 @@
     {
       "id": "bank1.code_975D",
       "offset": 38765,
-      "size": 336,
+      "size": 89,
       "kind": "code",
       "name": "Bank 1 code at $975D",
       "bank": 1,
       "cpu_addr": 38749,
-      "sha1": "cc0f4bfcf1ee3493e1b4552d5e5982b9615c88e3",
-      "description": "336 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "bd82f46e18f72ce8d9d83989384d91cc03fb83df",
+      "description": "89 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 38854,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_97B6",
+      "offset": 38854,
+      "size": 9,
+      "kind": "code",
+      "name": "Pack two nibbles",
+      "bank": 1,
+      "cpu_addr": 38838,
+      "sha1": "bb22f62645c830ef5c5987e6932132b5d4bae463",
+      "description": "Returns (A << 4) | Y. Four shifts and an ORA, called five times by the password encoder to build each of its six bytes from a pair of fields. The region runs to $97BE: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 38863,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_97BF",
+      "offset": 38863,
+      "size": 16,
+      "kind": "code",
+      "name": "Split a byte into nibbles",
+      "bank": 1,
+      "cpu_addr": 38847,
+      "sha1": "c780568a7ab853f8a3a164cdea5b42041fe9890c",
+      "description": "Puts the low nibble in Y and leaves the high nibble in A, then compares each against 10. The inverse of $97B6, used where a packed byte has to be checked as two decimal digits. The region runs to $97CE: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 38879,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_97CF",
+      "offset": 38879,
+      "size": 222,
+      "kind": "code",
+      "name": "Build the password",
+      "bank": 1,
+      "cpu_addr": 38863,
+      "sha1": "0970e1d078e5c23c6d8608a28e1916c22ec662c5",
+      "description": "Bank 1's entry 25, and the whole password encoder. It packs the save state into six bytes at $04-$09: lives from $3E with the thousands digit, the units digit with ten-thousands, the level shifted left twice with the two map flags from $060C and $060D, the hundreds digit with the equipment nibble shuffled out of $DC, and the tens digit with hundred-thousands. $07 is the checksum. It then splits all six bytes into nibbles and writes them through the alphabet at $98E1 into $06EE and $06F4 - the high nibbles of the six bytes become password letters 0 to 5 and the low nibbles letters 6 to 11, which is why the score digits appear scattered across the password. The region runs to $98AC: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 39101,
       "fields": []
     },

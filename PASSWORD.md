@@ -16,7 +16,8 @@ algorithm and then checks it against the ROM.
 | Nibble 8 splits into level-low and map type | **Confirmed in ROM** — bank 1 `$98BB`–`$98CD` |
 | Map type 3 is rejected | **Confirmed in ROM** — bank 1 `$98AD`–`$98B1` |
 | Cheat passwords decode correctly | **Confirmed** — see below |
-| Field positions and checksum formula | **From the generator**, not yet traced in the ROM |
+| Field positions | **Confirmed in ROM** — the encoder at bank 1 `$97CF` packs exactly these fields |
+| Checksum formula | **Contradicted** — the ROM computes it differently, see below |
 
 ## The alphabet
 
@@ -85,23 +86,68 @@ The two valid bits are then separated into flags at `$060D` and `$060C`, and the
 down and stored — so one nibble carries three independent things and the ROM unpacks all three in
 eleven instructions.
 
-## The checksum
+## How the ROM builds a password
 
-Two of the twelve nibbles are check digits, each covering one half of the password, with a carry
-passed between them.
+The encoder is bank 1's entry 25 at `$97CF`, and it explains the layout above completely.
+
+It packs the save state into **six bytes** at `$04`-`$09`, each holding two fields, using a helper at
+`$97B6` that returns `(A << 4) | Y`:
+
+| Byte | High nibble | Low nibble |
+| --- | --- | --- |
+| `$04` | lives, from `$3E`, clamped to 15 | score thousands |
+| `$05` | score units | score ten-thousands |
+| `$06` | level `<< 2` \| map flags — high half | the same value's low half |
+| `$07` | **checksum, high half** | **checksum, low half** |
+| `$08` | score hundreds | equipment, shuffled out of `$DC` |
+| `$09` | score tens | score hundred-thousands |
+
+Then it splits all six into nibbles and writes them through the alphabet: **the six high nibbles become
+letters 0-5 and the six low nibbles letters 6-11**. That single detail explains why the score digits
+look scattered across the password — they are not scattered at all, they are six pairs, unzipped.
+
+The score itself lives at `$CB`-`$D0` as six decimal digits, most significant first, which is why the
+password carries digits rather than binary and why the maximum is 999,999.
+
+## The checksum, and a disagreement
+
+The ROM computes both check digits at once, as one byte:
+
+```asm
+$9815: LDA $04
+$9817: CLC
+$9818: EOR $05
+$981A: ADC $06
+$981C: EOR $08
+$981E: ADC $09
+$9820: STA $07
+```
+
+So `$07 = ((($04 XOR $05) + $06) XOR $08) + $09`, on whole bytes. Note there is **no second `CLC`** —
+the last `ADC` inherits the carry from the first. Alternating XOR with addition is what catches
+transpositions: a pure XOR would not notice two letters swapped, a pure sum would not notice a bit
+flipped in two places.
+
+The generator computes the two check digits separately, per nibble, with carries passed between them:
 
 ```
 p9 = (((p6 XOR p7) + p8) XOR p10) + p11
 p3 = ((((p0 XOR p1) + p2) XOR p4) + p5) + (p9 >> 4)
 if p3 >= 16: p9 += 1
-p3 = p3 AND 15
-p9 = p9 AND 15
+p3 = p3 AND 15;  p9 = p9 AND 15
 ```
 
-Alternating XOR and addition is what makes it catch transpositions: a pure XOR sum would not notice
-two letters swapped, and a pure addition would not notice a bit flipped in two places. The order
-matters — `p9` is computed first, its overflow feeds `p3`, and then `p3`'s overflow feeds back into
-`p9`.
+**These are not the same function.** Simulating both over 200,000 randomly generated but *realistic*
+save states — score digits 0-9, level within range, valid pod and map values — they agree only about
+**60%** of the time. Tightening the ranges further does not help. They do agree on any password whose
+nibbles are all equal, which is why both reproduce the `QQQQ…` and `NNNN…` cheats.
+
+Which one the game *accepts* is not settled here. What is certain is that `$9815` is what the game
+itself writes when it shows you a password. The routine that validates a password you type in has not
+been found, and until it is, the possibility remains that entry is more lenient than generation.
+
+*Status: the ROM sequence is **Confirmed** — those seven instructions are in the cartridge. The claim
+that the generator's formula is equivalent is **Contradicted**.*
 
 ## Checking it against known cheat passwords
 

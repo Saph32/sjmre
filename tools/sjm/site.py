@@ -697,17 +697,43 @@ of it in eleven instructions at <code>$98AD</code>: mask the low two bits, rejec
 separate the remaining two into flags at <code>$060D</code> and <code>$060C</code>, then shift the
 level bits down. Map type 3 being rejected in the ROM matches the generator marking it invalid, which
 is a check neither source could pass alone.</p></div>
-<h2>The checksum</h2>
-<p>Two of the twelve nibbles are check digits, each covering one half of the password, with a carry
-passed between them:</p>
+<h2>How the ROM builds one</h2>
+<p>The encoder is bank 1's entry 25 at <code>$97CF</code>, and it explains the layout above. It packs
+the save state into <b>six bytes</b> at <code>$04</code>-<code>$09</code>, two fields each, then splits
+all six into nibbles and writes them through the alphabet: <b>the six high nibbles become letters 0-5
+and the six low nibbles letters 6-11</b>.</p>
+<p>That one detail explains the whole layout. The score digits are not scattered at all &mdash; they are
+six pairs, unzipped. The score itself sits at <code>$CB</code>-<code>$D0</code> as six decimal digits,
+most significant first, which is why the password carries digits rather than binary and why the maximum
+is 999,999.</p>
+<h2>The checksum, and a disagreement</h2>
+<p>The ROM computes both check digits at once, as a single byte:</p>
+<pre><code>$9815: LDA $04
+$9817: CLC
+$9818: EOR $05
+$981A: ADC $06
+$981C: EOR $08
+$981E: ADC $09
+$9820: STA $07</code></pre>
+<p>So the checksum byte is <code>((($04 XOR $05) + $06) XOR $08) + $09</code>, on whole bytes, and its
+two halves are password positions 3 and 9. Note there is <b>no second <code>CLC</code></b>: the last
+<code>ADC</code> inherits the carry from the first. Alternating XOR with addition is what catches
+transpositions &mdash; a pure XOR would not notice two letters swapped, a pure sum would not notice a
+bit flipped in two places.</p>
+<p>The generator computes the two check digits separately, per nibble, passing carries between them:</p>
 <pre><code>p9 = (((p6 XOR p7) + p8) XOR p10) + p11
 p3 = ((((p0 XOR p1) + p2) XOR p4) + p5) + (p9 &gt;&gt; 4)
 if p3 &gt;= 16: p9 += 1
-p3 = p3 AND 15
-p9 = p9 AND 15</code></pre>
-<p>Alternating XOR with addition is what catches transpositions: a pure XOR would not notice two
-letters swapped, and a pure sum would not notice a bit flipped in two places. The order matters, since
-each check digit's overflow feeds the other.</p>
+p3 = p3 AND 15;  p9 = p9 AND 15</code></pre>
+<div class='note'><b>These are not the same function</b>
+<p>Simulated over 200,000 randomly generated but <em>realistic</em> save states &mdash; score digits
+0-9, level in range, valid pod and map values &mdash; the two agree only about <b>60%</b> of the time,
+and tightening the ranges does not help. They do agree whenever every nibble is equal, which is why
+both reproduce the cheats below.</p>
+<p>What is certain is that <code>$9815</code> is what the game writes when it shows you a password. The
+routine that validates a password you <em>type in</em> has not been found, so it remains possible that
+entry is more lenient than generation. Until that turns up, the ROM sequence is the one to trust for
+what the game produces.</p></div>
 <h2>Two well-known cheat passwords</h2>
 <p class='cap'>Decoded with the layout above, and compared against what cheat lists have claimed for
 decades. Neither side could match the other by accident.</p>
@@ -715,8 +741,8 @@ decades. Neither side could match the other by accident.</p>
 <p>Neither has a deliberately valid checksum; they satisfy it because every nibble is equal, which
 makes the XOR terms cancel.</p>
 <h2>Still open</h2>
-<p>Where the ROM computes the checksum has not been found, though it must be near the password entry
-screen in bank 1. Nor is it established that the password's level number is the screen selector
+<p>The routine that validates a typed-in password has not been found, which is what would settle the
+checksum disagreement above. Nor is it established that the password's level number is the screen selector
 <code>$3B</code> directly &mdash; the ROM stores only the low two bits there, so something else has to
 supply the high four from position 2.</p>""")
 

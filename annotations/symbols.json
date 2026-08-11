@@ -38,6 +38,12 @@
       "description": "Selects which of the 42 screens is active. Bank 3 indexes its layout table with it, bank 0 indexes both its 42-way jump table at $A81A and its data table at $E1D5. Written as a whole-screen change: $8BBD cycles it through 10-12, $93DF sets 26, $A36F swaps 7 for 12."
     },
     {
+      "addr": 62,
+      "size": 1,
+      "name": "lives",
+      "description": "Lives. The password encoder at $97E4 clamps it to 15 before packing it into a nibble, so a password can never carry more than 15."
+    },
+    {
       "addr": 93,
       "size": 1,
       "name": "frameCounter",
@@ -66,6 +72,18 @@
       "size": 1,
       "name": "irqSaveA",
       "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
+    },
+    {
+      "addr": 203,
+      "size": 6,
+      "name": "scoreDigits",
+      "description": "The score as six decimal digits, one per byte, most significant first: $CB is hundred-thousands and $D0 is units. Stored as digits rather than as a binary number, which is why the password carries them one per nibble and why the maximum score is 999,999."
+    },
+    {
+      "addr": 220,
+      "size": 1,
+      "name": "equipmentFlags",
+      "description": "Pod type, shields and thrusters. The password encoder at $97F3 rotates and masks it into the nibble that becomes password position 10."
     },
     {
       "addr": 248,
@@ -158,6 +176,18 @@
       "description": "Selects the tile set. Bank 5's planet loader uses it to pick every block it uploads, and bank 3 masks it with 3 to choose a metatile set. Fewer sets exist than planets, so this is not a planet number."
     },
     {
+      "addr": 1548,
+      "size": 1,
+      "name": "hasSuperMap",
+      "description": "Super Mapping Device flag. Written by the password unpacker at $98C7 from bit 1 of nibble 8, and read back by the encoder at $97D2."
+    },
+    {
+      "addr": 1549,
+      "size": 1,
+      "name": "hasMap",
+      "description": "Mapping Device flag. Written by the password unpacker at $98C0 from bit 0 of nibble 8, and read back by the encoder at $97D6."
+    },
+    {
       "addr": 1592,
       "size": 16,
       "name": "channelMusicState",
@@ -168,6 +198,12 @@
       "size": 16,
       "name": "channelSfxState",
       "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
+    },
+    {
+      "addr": 1774,
+      "size": 12,
+      "name": "passwordLetters",
+      "description": "The twelve password letters as ASCII, ready to draw. $06EE-$06F3 hold the high nibbles of the six packed bytes and $06F4-$06F9 the low ones, so letters 0-5 and 6-11 come from the same six bytes."
     },
     {
       "addr": 1792,

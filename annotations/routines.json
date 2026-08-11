@@ -246,6 +246,24 @@
       "addr": 33723,
       "name": "Nudge sprite 0 by 16 lines",
       "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide."
+    },
+    {
+      "bank": 1,
+      "addr": 38838,
+      "name": "Pack two nibbles",
+      "description": "Returns (A << 4) | Y. Four shifts and an ORA, called five times by the password encoder to build each of its six bytes from a pair of fields."
+    },
+    {
+      "bank": 1,
+      "addr": 38847,
+      "name": "Split a byte into nibbles",
+      "description": "Puts the low nibble in Y and leaves the high nibble in A, then compares each against 10. The inverse of $97B6, used where a packed byte has to be checked as two decimal digits."
+    },
+    {
+      "bank": 1,
+      "addr": 38863,
+      "name": "Build the password",
+      "description": "Bank 1's entry 25, and the whole password encoder. It packs the save state into six bytes at $04-$09: lives from $3E with the thousands digit, the units digit with ten-thousands, the level shifted left twice with the two map flags from $060C and $060D, the hundreds digit with the equipment nibble shuffled out of $DC, and the tens digit with hundred-thousands. $07 is the checksum. It then splits all six bytes into nibbles and writes them through the alphabet at $98E1 into $06EE and $06F4 - the high nibbles of the six bytes become password letters 0 to 5 and the low nibbles letters 6 to 11, which is why the score digits appear scattered across the password."
     }
   ]
 }

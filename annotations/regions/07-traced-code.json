@@ -850,13 +850,46 @@
     {
       "id": "bank1.code_975D",
       "offset": 38765,
-      "size": 336,
+      "size": 89,
       "kind": "code",
       "name": "Bank 1 code at $975D",
       "bank": 1,
       "cpu_addr": 38749,
-      "sha1": "cc0f4bfcf1ee3493e1b4552d5e5982b9615c88e3",
-      "description": "336 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "bd82f46e18f72ce8d9d83989384d91cc03fb83df",
+      "description": "89 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_97B6",
+      "offset": 38854,
+      "size": 9,
+      "kind": "code",
+      "name": "Pack two nibbles",
+      "bank": 1,
+      "cpu_addr": 38838,
+      "sha1": "bb22f62645c830ef5c5987e6932132b5d4bae463",
+      "description": "Returns (A << 4) | Y. Four shifts and an ORA, called five times by the password encoder to build each of its six bytes from a pair of fields. The region runs to $97BE: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_97BF",
+      "offset": 38863,
+      "size": 16,
+      "kind": "code",
+      "name": "Split a byte into nibbles",
+      "bank": 1,
+      "cpu_addr": 38847,
+      "sha1": "c780568a7ab853f8a3a164cdea5b42041fe9890c",
+      "description": "Puts the low nibble in Y and leaves the high nibble in A, then compares each against 10. The inverse of $97B6, used where a packed byte has to be checked as two decimal digits. The region runs to $97CE: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_97CF",
+      "offset": 38879,
+      "size": 222,
+      "kind": "code",
+      "name": "Build the password",
+      "bank": 1,
+      "cpu_addr": 38863,
+      "sha1": "0970e1d078e5c23c6d8608a28e1916c22ec662c5",
+      "description": "Bank 1's entry 25, and the whole password encoder. It packs the save state into six bytes at $04-$09: lives from $3E with the thousands digit, the units digit with ten-thousands, the level shifted left twice with the two map flags from $060C and $060D, the hundreds digit with the equipment nibble shuffled out of $DC, and the tens digit with hundred-thousands. $07 is the checksum. It then splits all six bytes into nibbles and writes them through the alphabet at $98E1 into $06EE and $06F4 - the high nibbles of the six bytes become password letters 0 to 5 and the low nibbles letters 6 to 11, which is why the score digits appear scattered across the password. The region runs to $98AC: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_98AD",
