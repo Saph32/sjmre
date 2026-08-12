@@ -319,8 +319,22 @@ which fits the score being stored as decimal digits. What each step is awarded f
   and `$AF8C` pays when it reads `$70`. `$AEFF` clears `$6E` whenever `carriedObject` (`$66`) is zero, so
   the run ends the moment nothing is under tow, and the whole path is gated on the towed object's `$03B2`
   entry being `$0F`. Bank 0 `$A64D` and bank 7 `$BDA6` both branch on the count reaching 3.
-  *What the `$0F` object is in the game's own terms is not established* — the ROM says only that this is
-  a towed object of that type, collected repeatedly without letting go.
+- **What earns each one: spinning the orange crystal.** The run is driven by revolutions of the towed
+  object. Bank 0 `$C948` advances a 16-bit angle in `$68`/`$69` by a rate in `$6B`/`$6C`, adding or
+  subtracting according to `$6D`, and masks the high byte with `$7F` — so `$69` is an angle that wraps at
+  128 and keeps turning. Bank 7 tests its high nibble at two points in that revolution: `$40` (64–79)
+  arms the run and `$70` (112–127), just before the wrap, pays it. **One award per full turn**, in table
+  order, which is why the amounts escalate as you keep spinning. *Status: **Confirmed** for the
+  mechanism.*
+
+  That the object is the **orange crystal** comes from outside the ROM — [a TASvideos submission for this
+  game](https://tasvideos.org/4188S) describes spinning the orange crystal and getting 25, 50, 100, 200,
+  400, 1000, 2000, 5000 and then a 1-up, and says blue crystals and other objects do not behave this way.
+  *Status: **Lead** for the identification.* The ROM agrees with everything about that account that the
+  ROM can speak to: the nine steps in that order, one per revolution, and a gate on the towed object's
+  `$03B2` entry being **`$0F`** so that exactly one object type qualifies. What has not been checked here
+  is that type `$0F` is the orange crystal rather than some other single type — that needs the object-type
+  numbering, which is not yet decoded.
 - **The award graphics confirm the sequence a second time.** *Status: **Confirmed**.* Bank 1 `$8100` holds
   nine 16×8 graphics, two tiles each, uploaded to CHR RAM by `$92AB` at `$8100 + n*32` where `n` comes from
   the low bits of `$D2` — the byte bank 7 sets from the run count at `$B020`. Drawn out they read **25, 50,
@@ -544,6 +558,11 @@ uniform block of map data.
   — cheat passwords
 - [GameFAQs — walkthrough by The_Vic_Viper](https://gamefaqs.gamespot.com/nes/587633-solar-jetman-hunt-for-the-golden-warpship/faqs/29438)
   — shop prices (via search summary; not read directly)
+- [TASvideos submission 4188S](https://tasvideos.org/4188S) — spinning the orange crystal for 25, 50, 100,
+  200, 400, 1000, 2000, 5000 and a 1-up, and that no other object does it. Relayed to this project by the
+  author rather than fetched here. See §4: the ROM independently confirms the nine steps, the order and
+  the one-per-revolution timing; the identification of the object as the orange crystal rests on this
+  source alone.
 
 ### A source that was not used
 
