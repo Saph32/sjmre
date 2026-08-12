@@ -254,6 +254,12 @@
       "description": "Bank 1's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 1's PPUADDR setter is at $9B01."
     },
     {
+      "bank": 1,
+      "addr": 63095,
+      "name": "Stream two tiles of the four-second sequence",
+      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame; the caller is bank 0 $941A, which is also where $B634 returns."
+    },
+    {
       "bank": 2,
       "addr": 33180,
       "name": "Apply a preset velocity",

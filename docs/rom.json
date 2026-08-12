@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 217528,
-    "undocumented": 44632,
-    "fraction": 0.829753
+    "documented": 218175,
+    "undocumented": 43985,
+    "fraction": 0.832221
   },
   "symbols": [
     {
@@ -7238,25 +7238,38 @@
       "offset": 63111,
       "size": 55,
       "kind": "code",
-      "name": "Bank 1 code at $F677",
+      "name": "Stream two tiles of the four-second sequence",
       "bank": 1,
       "cpu_addr": 63095,
       "sha1": "6b066df94e456f04c44183de5728c9d75cb17443",
-      "description": "55 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame; the caller is bank 0 $941A, which is also where $B634 returns. The region runs to $F6AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 63166,
+      "fields": []
+    },
+    {
+      "id": "bank1.gfx_F6AE",
+      "offset": 63166,
+      "size": 416,
+      "kind": "data",
+      "name": "Twenty-six tiles streamed two per frame",
+      "bank": 1,
+      "cpu_addr": 63150,
+      "sha1": "b42916468c7c857c2d934216f85f988354fb4795",
+      "description": "Thirteen records of 32 bytes, read by bank 1 entry 27 at $F677. That routine takes frameCounter ($5D), returns at once if it is $0D or more, shifts it left five places into a 16-bit value, adds the base $F6AE built from an ADC #$AE / ADC #$F6 pair, and copies 32 bytes from there into the buffer at $0102. The bound and the stride fix the extent between them: thirteen records of 32 bytes is 416, and $F6AE + 416 is $F84E, where the byte pattern changes character completely - the records to that point are dense high-bit patterns and $F84E begins 00 00 00 01 01 01 00 00. The destination says what the bytes are. The same routine writes the shifted index to $55 and $56, which bank 0's vblank handler at $B634 loads straight into PPUADDR before copying exactly $20 bytes out of $0102, so record n lands at PPU $0000 + n * $20 - pattern table 0, tiles 2n and 2n+1. Across the thirteen frames that fills tiles $00-$19: twenty-six tiles of CHR, two per frame, because thirteen small uploads fit in vblank and one large one does not. The tie is two-way - $B634 ends with JMP $941A, and $941A is the routine that far-calls entry 27 - so the producer and the consumer name each other. What the twenty-six tiles depict is not established; they are pieces assembled by a nametable this project has not found, and drawing them in every obvious width yields arcs and straight edges that do not resolve into anything nameable. $941A goes on to spawn two objects of type $0C with metasprites $B7 and $B8 once the counter reaches $0D, and spins until it reaches $F0, so the whole sequence is four seconds long.",
+      "end": 63582,
       "fields": []
     },
     {
       "id": "bank1.gfx_FA6E",
       "offset": 64126,
-      "size": 6,
+      "size": 212,
       "kind": "graphics",
       "name": "Graphics block $FA6E (bank 1)",
       "bank": 1,
       "cpu_addr": 64110,
-      "sha1": "ad60b86dcd717c6d74cdd65a2eebe781771de9ff",
-      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. That is 27 tiles exactly. Resolved by interpreting the constants the call site loads. That is 27 tiles exactly. A second upload reads part of this same block: $FA74+134. That range is not annotated separately - it is these bytes, read again. Its last 206 bytes are the first 206 of the block at $FA74: both are blank rows, so the two deliberately overlap to save the space. Only the 6 bytes it owns outright are counted here.",
-      "end": 64132,
+      "sha1": "18029393602f5e5feda8758f84a8c72e1b455c89",
+      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. Resolved by interpreting the constants the call site loads. The block ends exactly where the next claimed region begins, at $FB42, so both edges are pinned. That is 27 tiles exactly. A second upload reads part of this same block: $FA74+134. That range is not annotated separately - it is these bytes, read again.",
+      "end": 64338,
       "fields": []
     },
     {
@@ -7348,6 +7361,19 @@
       "sha1": "3a18db7dcddbcaf145aacd41c7553deaa736d7bc",
       "description": "82 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 65332,
+      "fields": []
+    },
+    {
+      "id": "bank1.gfx_FF2F",
+      "offset": 65343,
+      "size": 25,
+      "kind": "graphics",
+      "name": "Six tiles for the pause overlay, twice over",
+      "bank": 1,
+      "cpu_addr": 65327,
+      "sha1": "91d93a108aad707405609a582062e78092fb0df8",
+      "description": "25 bytes of RLE decoding to 96, uploaded twice by the routine at $FED2 - once to PPU $0E00 and, in the second half of that routine, again to PPU $0800, with the same source and the same count both times. The two call sites are $FEE5 and $FF0A and neither names the address as an operand: $04 takes the low byte from LDX #$2F and A carries the high byte, which is the bank's usual way of building a source. The extent needs no guessing from either end. The count in X/Y is a source-byte budget the decompressor at $A4FC decrements once per byte read, so 25 bytes is exactly what is consumed, and $FF2F + 25 is $FF48, where the IRQ handler begins - both edges pinned. The output is 96 bytes, six tiles exactly. That is 6 tiles exactly.",
+      "end": 65368,
       "fields": []
     },
     {
@@ -19440,23 +19466,16 @@
       "cpu_addr": 62117
     },
     {
-      "offset": 63166,
-      "size": 960,
+      "offset": 63582,
+      "size": 544,
       "end": 64126,
       "bank": 1,
-      "cpu_addr": 63150
-    },
-    {
-      "offset": 64132,
-      "size": 206,
-      "end": 64338,
-      "bank": 1,
-      "cpu_addr": 64116
+      "cpu_addr": 63566
     },
     {
       "offset": 65332,
-      "size": 36,
-      "end": 65368,
+      "size": 11,
+      "end": 65343,
       "bank": 1,
       "cpu_addr": 65316
     },

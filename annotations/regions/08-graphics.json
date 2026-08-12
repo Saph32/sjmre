@@ -14,13 +14,24 @@
     {
       "id": "bank1.gfx_FA6E",
       "offset": 64126,
-      "size": 6,
+      "size": 212,
       "kind": "graphics",
       "name": "Graphics block $FA6E (bank 1)",
       "bank": 1,
       "cpu_addr": 64110,
-      "sha1": "ad60b86dcd717c6d74cdd65a2eebe781771de9ff",
-      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. That is 27 tiles exactly. Resolved by interpreting the constants the call site loads. That is 27 tiles exactly. A second upload reads part of this same block: $FA74+134. That range is not annotated separately - it is these bytes, read again. Its last 206 bytes are the first 206 of the block at $FA74: both are blank rows, so the two deliberately overlap to save the space. Only the 6 bytes it owns outright are counted here."
+      "sha1": "18029393602f5e5feda8758f84a8c72e1b455c89",
+      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. Resolved by interpreting the constants the call site loads. The block ends exactly where the next claimed region begins, at $FB42, so both edges are pinned. That is 27 tiles exactly. A second upload reads part of this same block: $FA74+134. That range is not annotated separately - it is these bytes, read again."
+    },
+    {
+      "id": "bank1.gfx_FF2F",
+      "offset": 65343,
+      "size": 25,
+      "kind": "graphics",
+      "name": "Six tiles for the pause overlay, twice over",
+      "bank": 1,
+      "cpu_addr": 65327,
+      "sha1": "91d93a108aad707405609a582062e78092fb0df8",
+      "description": "25 bytes of RLE decoding to 96, uploaded twice by the routine at $FED2 - once to PPU $0E00 and, in the second half of that routine, again to PPU $0800, with the same source and the same count both times. The two call sites are $FEE5 and $FF0A and neither names the address as an operand: $04 takes the low byte from LDX #$2F and A carries the high byte, which is the bank's usual way of building a source. The extent needs no guessing from either end. The count in X/Y is a source-byte budget the decompressor at $A4FC decrements once per byte read, so 25 bytes is exactly what is consumed, and $FF2F + 25 is $FF48, where the IRQ handler begins - both edges pinned. The output is 96 bytes, six tiles exactly. That is 6 tiles exactly."
     },
     {
       "id": "bank2.gfx_92EE",

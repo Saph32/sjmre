@@ -75,8 +75,8 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>83.0%</b><span>documented</span></div>
-  <div><b>752</b><span>regions</span></div>
+  <div><b>83.2%</b><span>documented</span></div>
+  <div><b>754</b><span>regions</span></div>
   <div><b>44 KB</b><span>identified as code</span></div>
   <div><b>84 KB</b><span>identified as graphics</span></div>
 </div>
@@ -1067,9 +1067,72 @@ suit is <code>$30/$00/$0F</code>, the smoke is <code>$30/$10/$00</code>, all fro
 <p>The table that resisted three readings was answered by a question about something else entirely.
 That is the argument for writing down what you cannot explain, in the annotation, in the words you would
 use if someone were about to check it.</p>
-<h2><span class='num'>20</span>Where it stands</h2>
-<p class='sub'>217,528 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>22,562</td><td><div class='bar'><i style='width:68.9%;background:var(--good)'></i></div></td><td class='n'>68.9%</td></tr><tr><td class='n'>1</td><td class='n'>22,961</td><td><div class='bar'><i style='width:70.1%;background:var(--good)'></i></div></td><td class='n'>70.1%</td></tr><tr><td class='n'>2</td><td class='n'>27,543</td><td><div class='bar'><i style='width:84.1%;background:var(--good)'></i></div></td><td class='n'>84.1%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>23,011</td><td><div class='bar'><i style='width:70.2%;background:var(--good)'></i></div></td><td class='n'>70.2%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
+<h2><span class='num'>20</span>Two tiles a frame</h2>
+<p class='sub'>Bank 1 &mdash; and a sentence that covered for a bug</p>
+<p>Bank 1's remaining gaps do not answer to the technique that opened the rest of the bank. Its CHR
+loader builds every source address from an <code>LDA #lo / LDY #hi</code> pair rather than naming it as
+an operand, so the way to find a block there is to scan the traced code for those pairs and see which
+land in unclaimed bytes. Run over every traced run in bank 1, that scan returns nothing new: twelve
+hits, all of them PPU addresses, sprite Y coordinates or pairs read in the wrong order. The blocks are
+real and the readers are not in the bank's traced code.</p>
+<p>What worked instead was noticing where the code <em>is</em>. <code>$F677</code> is fifty-five bytes
+of instructions sitting between two graphics blocks, and it had been carried for a long time as "what
+it does is not established yet". It reads the frame counter, gives up if it is 13 or more, shifts it
+five places left, and uses that as an index into <code>$F6AE</code>:</p>
+<pre><code><span class='a'>$F677</span>  <span class='h'>A9 00   </span>  LDA #$00
+<span class='a'>$F679</span>  <span class='h'>85 04   </span>  STA $04
+<span class='a'>$F67B</span>  <span class='h'>A5 5D   </span>  LDA frameCounter
+<span class='a'>$F67D</span>  <span class='h'>C9 0D   </span>  CMP #$0D
+<span class='a'>$F67F</span>  <span class='h'>B0 2C   </span>  BCS $F6AD
+<span class='a'>$F681</span>  <span class='h'>4A      </span>  LSR A
+<span class='a'>$F682</span>  <span class='h'>66 04   </span>  ROR $04
+<span class='a'>$F684</span>  <span class='h'>4A      </span>  LSR A
+<span class='a'>$F685</span>  <span class='h'>66 04   </span>  ROR $04
+<span class='a'>$F687</span>  <span class='h'>4A      </span>  LSR A
+<span class='a'>$F688</span>  <span class='h'>66 04   </span>  ROR $04
+<span class='a'>$F68A</span>  <span class='h'>85 05   </span>  STA $05
+<span class='a'>$F68C</span>  <span class='h'>85 55   </span>  STA $55
+<span class='a'>$F68E</span>  <span class='h'>A5 04   </span>  LDA $04
+<span class='a'>$F690</span>  <span class='h'>85 56   </span>  STA $56
+<span class='a'>$F692</span>  <span class='h'>18      </span>  CLC
+<span class='a'>$F693</span>  <span class='h'>69 AE   </span>  ADC #$AE
+<span class='a'>$F695</span>  <span class='h'>85 10   </span>  STA $10
+<span class='a'>$F697</span>  <span class='h'>A5 05   </span>  LDA $05
+<span class='a'>$F699</span>  <span class='h'>69 F6   </span>  ADC #$F6
+<span class='a'>$F69B</span>  <span class='h'>85 11   </span>  STA $11
+<span class='a'>$F69D</span>  <span class='h'>A9 01   </span>  LDA #$01
+<span class='a'>$F69F</span>  <span class='h'>85 52   </span>  STA $52
+<span class='a'>$F6A1</span>  <span class='h'>A0 00   </span>  LDY #$00
+<span class='a'>$F6A3</span>  <span class='h'>B1 10   </span>  LDA ($10),Y
+<span class='a'>$F6A5</span>  <span class='h'>99 02 01</span>  STA $0102,Y
+<span class='a'>$F6A8</span>  <span class='h'>C8      </span>  INY
+<span class='a'>$F6A9</span>  <span class='h'>C0 20   </span>  CPY #$20
+<span class='a'>$F6AB</span>  <span class='h'>D0 F6   </span>  BNE $F6A3</code></pre>
+<p class='cap'>The bound and the stride between them fix the table: thirteen records of 32 bytes.</p>
+<p>That is 416 bytes, ending at <code>$F84E</code> &mdash; and <code>$F84E</code> is exactly where the
+bytes stop being dense high-bit patterns and start <code>00 00 00 01 01 01 00 00</code>. Two
+independent things agreeing on one boundary.</p>
+<p>The destination settles what the records are. The same shifted index goes to <code>$55</code> and
+<code>$56</code>, and bank 0's vblank handler at <code>$B634</code> loads those straight into PPUADDR
+before copying exactly <code>$20</code> bytes out of the buffer. Record <em>n</em> lands at PPU
+<code>$0000 + n * $20</code>: pattern table 0, tiles <em>2n</em> and <em>2n+1</em>. Thirteen frames fill
+tiles <code>$00</code>&ndash;<code>$19</code>. It is not an animation &mdash; it is twenty-six tiles of
+CHR streamed two at a time, because thirteen small uploads fit in vblank and one large one does not.
+And the tie runs both ways: <code>$B634</code> ends with <code>JMP $941A</code>, and
+<code>$941A</code> is the routine that far-calls this one.</p>
+<div class='finding'><b>A sentence that covered for a bug</b><p>The same pass turned up 206 bytes that
+had been a gap for a bad reason. Bank 1's block at <code>$FA6E</code> is 212 bytes, and a second upload
+re-reads part of it starting at <code>$FA74</code>. The generator handles containment &mdash; but it
+also clipped every block at the next block's start, and it let the contained block do the clipping, so
+<code>$FA6E</code> was cut to six bytes. The arithmetic was the smaller problem. The generated
+description explained the clip in confident prose: that the removed bytes were the opening of the block
+at <code>$FA74</code>, "both are blank rows, so the two deliberately overlap to save the space".
+Nobody checked that, and it was not true. A template that narrates its own output will narrate a wrong
+output in exactly the same voice, and the fluency is what keeps anyone from looking twice. Generated
+sentences are claims, and they need the same evidence as written ones.</p></div>
+<h2><span class='num'>21</span>Where it stands</h2>
+<p class='sub'>218,175 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>22,562</td><td><div class='bar'><i style='width:68.9%;background:var(--good)'></i></div></td><td class='n'>68.9%</td></tr><tr><td class='n'>1</td><td class='n'>23,608</td><td><div class='bar'><i style='width:72.0%;background:var(--good)'></i></div></td><td class='n'>72.0%</td></tr><tr><td class='n'>2</td><td class='n'>27,543</td><td><div class='bar'><i style='width:84.1%;background:var(--good)'></i></div></td><td class='n'>84.1%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>23,011</td><td><div class='bar'><i style='width:70.2%;background:var(--good)'></i></div></td><td class='n'>70.2%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>

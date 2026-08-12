@@ -1,6 +1,17 @@
 {
   "regions": [
     {
+      "id": "bank1.gfx_F6AE",
+      "offset": 63166,
+      "size": 416,
+      "kind": "data",
+      "name": "Twenty-six tiles streamed two per frame",
+      "bank": 1,
+      "cpu_addr": 63150,
+      "sha1": "b42916468c7c857c2d934216f85f988354fb4795",
+      "description": "Thirteen records of 32 bytes, read by bank 1 entry 27 at $F677. That routine takes frameCounter ($5D), returns at once if it is $0D or more, shifts it left five places into a 16-bit value, adds the base $F6AE built from an ADC #$AE / ADC #$F6 pair, and copies 32 bytes from there into the buffer at $0102. The bound and the stride fix the extent between them: thirteen records of 32 bytes is 416, and $F6AE + 416 is $F84E, where the byte pattern changes character completely - the records to that point are dense high-bit patterns and $F84E begins 00 00 00 01 01 01 00 00. The destination says what the bytes are. The same routine writes the shifted index to $55 and $56, which bank 0's vblank handler at $B634 loads straight into PPUADDR before copying exactly $20 bytes out of $0102, so record n lands at PPU $0000 + n * $20 - pattern table 0, tiles 2n and 2n+1. Across the thirteen frames that fills tiles $00-$19: twenty-six tiles of CHR, two per frame, because thirteen small uploads fit in vblank and one large one does not. The tie is two-way - $B634 ends with JMP $941A, and $941A is the routine that far-calls entry 27 - so the producer and the consumer name each other. What the twenty-six tiles depict is not established; they are pieces assembled by a nametable this project has not found, and drawing them in every obvious width yields arcs and straight edges that do not resolve into anything nameable. $941A goes on to spawn two objects of type $0C with metasprites $B7 and $B8 once the counter reaches $0D, and spins until it reaches $F0, so the whole sequence is four seconds long."
+    },
+    {
       "id": "bank1.gfx_805D",
       "offset": 32877,
       "size": 144,

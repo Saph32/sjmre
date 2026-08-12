@@ -1068,7 +1068,44 @@ suit is <code>$30/$00/$0F</code>, the smoke is <code>$30/$10/$00</code>, all fro
 That is the argument for writing down what you cannot explain, in the annotation, in the words you would
 use if someone were about to check it.</p>""")
 
-    # --- 20. where it stands ---------------------------------------------------------
+    # --- 20. bank 1, code between data -----------------------------------------------
+    A(f"""<h2><span class='num'>20</span>Two tiles a frame</h2>
+<p class='sub'>Bank 1 &mdash; and a sentence that covered for a bug</p>
+<p>Bank 1's remaining gaps do not answer to the technique that opened the rest of the bank. Its CHR
+loader builds every source address from an <code>LDA #lo / LDY #hi</code> pair rather than naming it as
+an operand, so the way to find a block there is to scan the traced code for those pairs and see which
+land in unclaimed bytes. Run over every traced run in bank 1, that scan returns nothing new: twelve
+hits, all of them PPU addresses, sprite Y coordinates or pairs read in the wrong order. The blocks are
+real and the readers are not in the bank's traced code.</p>
+<p>What worked instead was noticing where the code <em>is</em>. <code>$F677</code> is fifty-five bytes
+of instructions sitting between two graphics blocks, and it had been carried for a long time as "what
+it does is not established yet". It reads the frame counter, gives up if it is 13 or more, shifts it
+five places left, and uses that as an index into <code>$F6AE</code>:</p>
+{listing(banks[1], 0xF677, 0xF6AD, SYMBOLS)}
+<p class='cap'>The bound and the stride between them fix the table: thirteen records of 32 bytes.</p>
+<p>That is 416 bytes, ending at <code>$F84E</code> &mdash; and <code>$F84E</code> is exactly where the
+bytes stop being dense high-bit patterns and start <code>00 00 00 01 01 01 00 00</code>. Two
+independent things agreeing on one boundary.</p>
+<p>The destination settles what the records are. The same shifted index goes to <code>$55</code> and
+<code>$56</code>, and bank 0's vblank handler at <code>$B634</code> loads those straight into PPUADDR
+before copying exactly <code>$20</code> bytes out of the buffer. Record <em>n</em> lands at PPU
+<code>$0000 + n * $20</code>: pattern table 0, tiles <em>2n</em> and <em>2n+1</em>. Thirteen frames fill
+tiles <code>$00</code>&ndash;<code>$19</code>. It is not an animation &mdash; it is twenty-six tiles of
+CHR streamed two at a time, because thirteen small uploads fit in vblank and one large one does not.
+And the tie runs both ways: <code>$B634</code> ends with <code>JMP $941A</code>, and
+<code>$941A</code> is the routine that far-calls this one.</p>
+<div class='finding'><b>A sentence that covered for a bug</b><p>The same pass turned up 206 bytes that
+had been a gap for a bad reason. Bank 1's block at <code>$FA6E</code> is 212 bytes, and a second upload
+re-reads part of it starting at <code>$FA74</code>. The generator handles containment &mdash; but it
+also clipped every block at the next block's start, and it let the contained block do the clipping, so
+<code>$FA6E</code> was cut to six bytes. The arithmetic was the smaller problem. The generated
+description explained the clip in confident prose: that the removed bytes were the opening of the block
+at <code>$FA74</code>, "both are blank rows, so the two deliberately overlap to save the space".
+Nobody checked that, and it was not true. A template that narrates its own output will narrate a wrong
+output in exactly the same voice, and the fluency is what keeps anyone from looking twice. Generated
+sentences are claims, and they need the same evidence as written ones.</p></div>""")
+
+    # --- 21. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1078,7 +1115,7 @@ use if someone were about to check it.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>20</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>21</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that

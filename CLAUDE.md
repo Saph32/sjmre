@@ -94,8 +94,8 @@ Knowing these saves hours:
 
 ## Where it stands
 
-82.7% documented, 741 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%,
-bank 2 83%, bank 1 70%, bank 0 69%, bank 6 69%.
+83.2% documented, 754 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 85%,
+bank 2 84%, bank 1 72%, bank 6 70%, bank 0 69%.
 
 Measure these before writing them. The bank 1 figure read 79% for two commits because it was typed
 from an impression rather than computed; it was 70%. The overall percentage comes from
@@ -122,10 +122,17 @@ rest of the patch branching at `$87AF`/`$87B6` and the destinations at `$15C0` a
 
 Good next targets:
 
-- **Bank 1**, the least documented, and its reader is already known — the message renderer at `$9B61`.
+- **Bank 1**, still the least documented after bank 0, and its reader is already known — the message
+  renderer at `$9B61`.
   The 451-byte gap at `$805D` is now closed and is worth reading as a worked example: two uncompressed
   tile blocks and their padding, found from the unrolled PPUDATA writes at `$93A0` and the pointer
   arithmetic at `$92B1`, and confirmed by drawing them.
+  Its three remaining 960-byte gaps — `$D3C5`, `$DB85` and the tail of `$F6AE` at `$F84E` — all hold
+  what looks like uncompressed tile data, and none of them is reached by any immediate pair in bank 1's
+  traced code; the scan for that idiom over every traced run in the bank comes back empty. So their
+  readers are somewhere else, and finding one of them is the next move. The `$F6AE` table was found by
+  the opposite route: `$F677` sits *between* two graphics blocks, and reading the code sandwiched
+  between data is what named the table. Bank 1 has more of those - `$C88C` is another.
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
@@ -169,5 +176,13 @@ Good next targets:
   pattern. The survey was right and the conclusion was wrong: for objects placed from a screen's item
   list the byte *is* the item ID, and the immediates came from handlers that reuse the slot. Looking at
   every write and never at the data that feeds it.
+- Let `extract-gfx.py` clip bank 1's `$FA6E` block from 212 bytes to 6, because the block at `$FA74`
+  that sits *inside* it was allowed to act as the next block and cut it short. 206 bytes stayed a gap
+  for that reason alone. The damage was not the arithmetic — it was the prose: the generator's
+  templated explanation asserted that the clipped bytes "are the first 206 of the block at `$FA74`:
+  both are blank rows, so the two deliberately overlap to save the space." Nobody had checked that,
+  and it was false. **Generated sentences are claims too.** A template that explains its own output
+  will explain a wrong output just as fluently, and the confident wording is what stops anyone
+  looking again.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

@@ -172,7 +172,7 @@
       "src": 64110,
       "len": 212,
       "codec": "rle_bank1",
-      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. That is 27 tiles exactly. Resolved by interpreting the constants the call site loads.",
+      "description": "212 bytes decoding to 432, uploaded to PPU $1E40 from $9A16. Resolved by interpreting the constants the call site loads. The block ends exactly where the next claimed region begins, at $FB42, so both edges are pinned.",
       "dest": 7744
     },
     {
@@ -183,6 +183,16 @@
       "codec": "rle_bank1",
       "description": "134 bytes decoding to 240, uploaded to a PPU address the caller sets from $9ADF. Resolved by interpreting the constants the call site loads.",
       "kind": "graphics"
+    },
+    {
+      "id": "bank1.gfx_FF2F",
+      "bank": 1,
+      "src": 65327,
+      "len": 25,
+      "codec": "rle_bank1",
+      "name": "Six tiles for the pause overlay, twice over",
+      "description": "25 bytes of RLE decoding to 96, uploaded twice by the routine at $FED2 - once to PPU $0E00 and, in the second half of that routine, again to PPU $0800, with the same source and the same count both times. The two call sites are $FEE5 and $FF0A and neither names the address as an operand: $04 takes the low byte from LDX #$2F and A carries the high byte, which is the bank's usual way of building a source. The extent needs no guessing from either end. The count in X/Y is a source-byte budget the decompressor at $A4FC decrements once per byte read, so 25 bytes is exactly what is consumed, and $FF2F + 25 is $FF48, where the IRQ handler begins - both edges pinned. The output is 96 bytes, six tiles exactly.",
+      "dest": 3584
     },
     {
       "id": "bank2.gfx_92EE",

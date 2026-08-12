@@ -1160,11 +1160,11 @@
       "offset": 63111,
       "size": 55,
       "kind": "code",
-      "name": "Bank 1 code at $F677",
+      "name": "Stream two tiles of the four-second sequence",
       "bank": 1,
       "cpu_addr": 63095,
       "sha1": "6b066df94e456f04c44183de5728c9d75cb17443",
-      "description": "55 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame; the caller is bank 0 $941A, which is also where $B634 returns. The region runs to $F6AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_FED2",

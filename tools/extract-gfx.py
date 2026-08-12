@@ -85,20 +85,23 @@ def main() -> int:
     # region has to own its bytes outright, so a block that runs into the next one is
     # clipped, and says so.
     ordered = sorted(blocks.items())
-    for i, ((bank, src, length), info) in enumerate(ordered):
+    # A block wholly inside another is a second upload reading part of the same data, not
+    # a separate region. Drop it and say so on the container. This has to finish for every
+    # block before any clipping happens: a contained block must not clip its own container,
+    # which is how $FA6E in bank 1 was once cut from 212 bytes to 6.
+    for (bank, src, length), info in ordered:
         info["extent"] = length
         for (nbank, nsrc, nlen), ninfo in ordered:
-            # A block wholly inside another is a second upload reading part of the same
-            # data, not a separate region. Drop it and say so on the container.
             if nbank == bank and (nsrc, nlen) != (src, length) \
                     and nsrc <= src and src + length <= nsrc + nlen:
                 info["inside"] = nsrc
                 ninfo.setdefault("contains", []).append((src, length))
                 break
+    for i, ((bank, src, length), info) in enumerate(ordered):
         if "inside" in info:
             continue
-        for (nbank, nsrc, _), _ in ordered[i + 1 :]:
-            if nbank == bank and nsrc < src + length:
+        for (nbank, nsrc, _), ninfo in ordered[i + 1 :]:
+            if nbank == bank and nsrc < src + length and "inside" not in ninfo:
                 info["extent"] = nsrc - src
                 info["shares"] = (nsrc, src + length - nsrc)
                 break
