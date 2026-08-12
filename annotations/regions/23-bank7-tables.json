@@ -1,0 +1,59 @@
+{
+  "regions": [
+    {
+      "id": "bank7.tbl_8413",
+      "offset": 230435,
+      "size": 30,
+      "kind": "data",
+      "name": "Column widths and running total",
+      "bank": 7,
+      "cpu_addr": 33811,
+      "sha1": "e3cd1411fdbd074d274815a872410c19356040a7",
+      "description": "Two 15-byte arrays. The first holds 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 - symmetric, bulging in the middle - and the second holds 1,2,3,4,6,8,11,14,18,21,24,26,28,29,30, which is the first array's running total. So one array is a per-column height and the other is where that column's data starts. The reader at $83D7 uses them to index the four-frame animation at $A80D, and a 15-column strip whose heights rise to 4 and fall back is the outline of a circle. Thirty bytes is the gap exactly."
+    },
+    {
+      "id": "bank7.tbl_903E",
+      "offset": 233550,
+      "size": 16,
+      "kind": "data",
+      "name": "Sprite ID list",
+      "bank": 7,
+      "cpu_addr": 36926,
+      "sha1": "143b7c18160840c0c896f12d19bf9689185709f8",
+      "description": "Ten consecutive sprite IDs, $B7 to $C0, followed by six $FF. Read at $9012 with the index in $05 and written into an object's sprite ID at $0374,Y, so this is one animation's worth of frames with the unused slots filled in."
+    },
+    {
+      "id": "bank7.tbl_904E",
+      "offset": 233566,
+      "size": 12,
+      "kind": "palette",
+      "name": "Meter fill palette",
+      "bank": 7,
+      "cpu_addr": 36942,
+      "sha1": "1aee2755b3d73d01905871f85e2a0e16b98dd330",
+      "description": "Four three-colour palettes at a stride of three, read at $8FF0 into $7F, $80 and $81. Their values are $27,$0F,$0F then $27,$27,$0F then $27,$27,$27 twice - one colour replacing black a step at a time. That is a bar filling up, which makes this the palette animation behind a meter rather than a scene."
+    },
+    {
+      "id": "bank7.tbl_B037",
+      "offset": 241735,
+      "size": 16,
+      "kind": "data",
+      "name": "Award values",
+      "bank": 7,
+      "cpu_addr": 45111,
+      "sha1": "35a59f735009c99ea19e8ead5bdf5bdf37fae1c2",
+      "description": "Eight 16-bit values, high byte first, read at $AFDF with the index doubled from $0C. Read as decimal the bytes give 0025, 0050, 0100, 0200, 0400, 1000, 2000 and 5000 - so they are binary-coded decimal, not binary, which fits a game that keeps its score as decimal digits at $CB-$D0. An amount awarded for something, in eight steps. Storing the high byte first is unusual for this ROM and is why the reader loads $05 before $04."
+    },
+    {
+      "id": "bank7.tbl_C3A8",
+      "offset": 246712,
+      "size": 20,
+      "kind": "data",
+      "name": "Sign and magnitude pairs",
+      "bank": 7,
+      "cpu_addr": 50088,
+      "sha1": "da5d830fcc9a8507d30aae52c75a806017685252",
+      "description": "Two 10-byte arrays. The second, at $C3B2, holds 0,20,32,20 repeating - a magnitude that rises and falls - and the first, at $C3A8, holds 0,0,0,0,1,1,1,1,0,0, which the reader at $C332 exclusive-ORs with the object's X velocity sign flag at $0336. So one array is a size and the other decides the direction, the same split the sine table in bank 6 uses. Twenty bytes is the gap exactly."
+    }
+  ]
+}

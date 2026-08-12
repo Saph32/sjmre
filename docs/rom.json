@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193885,
-    "undocumented": 68275,
-    "fraction": 0.739567
+    "documented": 193979,
+    "undocumented": 68181,
+    "fraction": 0.739926
   },
   "symbols": [
     {
@@ -16348,14 +16348,40 @@
     {
       "id": "bank7.code_8346",
       "offset": 230230,
-      "size": 205,
+      "size": 140,
       "kind": "code",
       "name": "Bank 7 code at $8346",
       "bank": 7,
       "cpu_addr": 33606,
-      "sha1": "9f95859e6815e0568c6a3d3da931ae27e38d037a",
-      "description": "205 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "044e2e46ae86c87734b0f195d15483ffb9115a38",
+      "description": "140 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 230370,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_83D2",
+      "offset": 230370,
+      "size": 65,
+      "kind": "code",
+      "name": "Draw one column of the status strip",
+      "bank": 7,
+      "cpu_addr": 33746,
+      "sha1": "b1ab9325db13dcbd67c375c9fd22d6cd04759f2a",
+      "description": "Reads a column's height from $8413 and its offset from $8422 - the second array being the running total of the first - and uses them to pull that column's bytes out of the four-frame animation at $A80D. The heights run 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 across fifteen columns, which is a circle drawn a column at a time. The region runs to $8412: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 230435,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_8413",
+      "offset": 230435,
+      "size": 30,
+      "kind": "data",
+      "name": "Column widths and running total",
+      "bank": 7,
+      "cpu_addr": 33811,
+      "sha1": "e3cd1411fdbd074d274815a872410c19356040a7",
+      "description": "Two 15-byte arrays. The first holds 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 - symmetric, bulging in the middle - and the second holds 1,2,3,4,6,8,11,14,18,21,24,26,28,29,30, which is the first array's running total. So one array is a per-column height and the other is where that column's data starts. The reader at $83D7 uses them to index the four-frame animation at $A80D, and a 15-column strip whose heights rise to 4 and fall back is the outline of a circle. Thirty bytes is the gap exactly.",
+      "end": 230465,
       "fields": []
     },
     {
@@ -16468,6 +16494,32 @@
       "sha1": "cb81f747b54ef8090f2970442322533ec4354996",
       "description": "322 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 233550,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_903E",
+      "offset": 233550,
+      "size": 16,
+      "kind": "data",
+      "name": "Sprite ID list",
+      "bank": 7,
+      "cpu_addr": 36926,
+      "sha1": "143b7c18160840c0c896f12d19bf9689185709f8",
+      "description": "Ten consecutive sprite IDs, $B7 to $C0, followed by six $FF. Read at $9012 with the index in $05 and written into an object's sprite ID at $0374,Y, so this is one animation's worth of frames with the unused slots filled in.",
+      "end": 233566,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_904E",
+      "offset": 233566,
+      "size": 12,
+      "kind": "palette",
+      "name": "Meter fill palette",
+      "bank": 7,
+      "cpu_addr": 36942,
+      "sha1": "1aee2755b3d73d01905871f85e2a0e16b98dd330",
+      "description": "Four three-colour palettes at a stride of three, read at $8FF0 into $7F, $80 and $81. Their values are $27,$0F,$0F then $27,$27,$0F then $27,$27,$27 twice - one colour replacing black a step at a time. That is a bar filling up, which makes this the palette animation behind a meter rather than a scene.",
+      "end": 233578,
       "fields": []
     },
     {
@@ -17391,14 +17443,40 @@
     {
       "id": "bank7.code_ADE6",
       "offset": 241142,
-      "size": 593,
+      "size": 501,
       "kind": "code",
       "name": "Bank 7 code at $ADE6",
       "bank": 7,
       "cpu_addr": 44518,
-      "sha1": "7b002d2149707cfa09b3cdf6e59bd444060d8318",
-      "description": "593 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "a135afba3f178d2bd463358a788e71550805b176",
+      "description": "501 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 241643,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_AFDB",
+      "offset": 241643,
+      "size": 92,
+      "kind": "code",
+      "name": "Fetch an award value",
+      "bank": 7,
+      "cpu_addr": 45019,
+      "sha1": "f088b2191183c37a182c20e885a980fd9f67702f",
+      "description": "Doubles $0C and reads a 16-bit value from the table at $B037, high byte first, into $04/$05. The eight values read as 25, 50, 100, 200, 400, 1000, 2000 and 5000 in decimal, so they are BCD - which is what the rest of the game expects, since the score lives at $CB-$D0 as decimal digits. The region runs to $B036: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 241735,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_B037",
+      "offset": 241735,
+      "size": 16,
+      "kind": "data",
+      "name": "Award values",
+      "bank": 7,
+      "cpu_addr": 45111,
+      "sha1": "35a59f735009c99ea19e8ead5bdf5bdf37fae1c2",
+      "description": "Eight 16-bit values, high byte first, read at $AFDF with the index doubled from $0C. Read as decimal the bytes give 0025, 0050, 0100, 0200, 0400, 1000, 2000 and 5000 - so they are binary-coded decimal, not binary, which fits a game that keeps its score as decimal digits at $CB-$D0. An amount awarded for something, in eight steps. Storing the high byte first is unusual for this ROM and is why the reader loads $05 before $04.",
+      "end": 241751,
       "fields": []
     },
     {
@@ -17555,6 +17633,19 @@
       "sha1": "127682496591db106140ae03de905313a9dac406",
       "description": "283 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 246712,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C3A8",
+      "offset": 246712,
+      "size": 20,
+      "kind": "data",
+      "name": "Sign and magnitude pairs",
+      "bank": 7,
+      "cpu_addr": 50088,
+      "sha1": "da5d830fcc9a8507d30aae52c75a806017685252",
+      "description": "Two 10-byte arrays. The second, at $C3B2, holds 0,20,32,20 repeating - a magnitude that rises and falls - and the first, at $C3A8, holds 0,0,0,0,1,1,1,1,0,0, which the reader at $C332 exclusive-ORs with the object's X velocity sign flag at $0336. So one array is a size and the other decides the direction, the same split the sine table in bank 6 uses. Twenty bytes is the gap exactly.",
+      "end": 246732,
       "fields": []
     },
     {
@@ -18658,13 +18749,6 @@
       "cpu_addr": 33431
     },
     {
-      "offset": 230435,
-      "size": 30,
-      "end": 230465,
-      "bank": 7,
-      "cpu_addr": 33811
-    },
-    {
       "offset": 231526,
       "size": 48,
       "end": 231574,
@@ -18686,13 +18770,6 @@
       "cpu_addr": 35956
     },
     {
-      "offset": 233550,
-      "size": 28,
-      "end": 233578,
-      "bank": 7,
-      "cpu_addr": 36926
-    },
-    {
       "offset": 240301,
       "size": 106,
       "end": 240407,
@@ -18705,13 +18782,6 @@
       "end": 241142,
       "bank": 7,
       "cpu_addr": 44017
-    },
-    {
-      "offset": 241735,
-      "size": 16,
-      "end": 241751,
-      "bank": 7,
-      "cpu_addr": 45111
     },
     {
       "offset": 241838,
@@ -18775,13 +18845,6 @@
       "end": 246429,
       "bank": 7,
       "cpu_addr": 49801
-    },
-    {
-      "offset": 246712,
-      "size": 20,
-      "end": 246732,
-      "bank": 7,
-      "cpu_addr": 50088
     },
     {
       "offset": 246766,

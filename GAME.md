@@ -283,6 +283,10 @@ PHENOMENON, EXISTENON, HEALTHY, BIOLOGICAL, PLASTIC, PEBBLES.
 
 Known value strings, all **Confirmed** in bank 1:
 
+**Award values, Confirmed.** Bank 7 `$B037` holds eight 16-bit BCD values — **25, 50, 100, 200, 400,
+1000, 2000, 5000** — fetched by `$AFDB` with an index doubled from `$0C`. BCD rather than binary,
+which fits the score being stored as decimal digits. What each step is awarded for is not established.
+
 | Value | Context in ROM |
 | --- | --- |
 | 500 | `STORING CRYSTAL` / `VALUE 500` |
@@ -396,6 +400,11 @@ are computed in binary — a bonus, a total, a fuel reading — before they can 
 
 **Still expected:** the code that turns a fuel or weapon level into a run of meter tiles, which is a
 different problem from digits.
+
+A related find: bank 7 `$904E` is a four-stage palette where one colour replaces black a step at a
+time — `$27 $0F $0F`, then `$27 $27 $0F`, then `$27 $27 $27`. That is a bar filling up by palette
+rather than by tiles, so at least part of a meter is animated through colour. *Status: **Confirmed***
+that the data is a four-stage ramp; which meter uses it is not established.
 
 ## 7. Enemies
 
