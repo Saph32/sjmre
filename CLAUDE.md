@@ -75,6 +75,22 @@ Knowing these saves hours:
   count in `X`. `find-readers.py` cannot see those, and a search for the address as an operand will
   report the block unreferenced — which this project published once. When a block looks unreachable,
   grep the high byte as an immediate before believing it.
+- **To find graphics blocks, track the constants, do not search for the address.** Every bank's
+  graphics call is `LDA #lo / STA $04 / LDA #hi / LDX #len_lo / LDY #len_hi / JSR <rle>`, so the source
+  appears nowhere as an operand. Walking each traced run and remembering the last immediate loaded into
+  A, X, Y and `$04` recovers all of it, and this closed bank 6 from 73% to 99.969% in one pass.
+  **Two variants will cost you blocks if you assume the common shape.** Bank 6 `$8688` writes the low
+  byte with `LDX #$99 / STX $04`, not `STA` — that one call hid a 931-byte block among fifteen ordinary
+  ones. Worse, `STA`-only tracking does not merely skip such a call, it carries the *previous* call's
+  low byte across into it and emits a plausible wrong address: that is exactly how bank 2's block at
+  `$D546` came to be published as `$D5EA`, `$EA` being the low byte of the call before. Track `STX` and
+  `STY` into `$04` as well, and treat a source that does not start where the previous region ends as a
+  warning.
+- **Blocks are not always handed the length.** Some are uploaded by a loop with the tile count in `X`
+  (`$852A` in bank 6), some by a record stride computed from an index — bank 6 `$AF76` is `n*288`
+  built as `n*9` shifted five times, and `$EB43` is `n*272` built as `n*16 + n*256`. The arithmetic
+  *is* the record size, and dividing the gap by it gives the record count. Check the division is exact
+  and that the last record ends where the next claimed region starts; both held in bank 6.
 - **The NMI goes through a RAM vector, and that hid a quarter of bank 0.** Bank 0's stub at `$FFE3`
   ends `JMP ($050A)`; every other bank's stub switches to bank 0 two instructions earlier, so its own
   `4C FF FF` there is never executed and bank 0 owns **every vblank handler in the ROM** — eighteen of
@@ -122,17 +138,17 @@ Knowing these saves hours:
 
 ## Where it stands
 
-86.2% documented, 760 regions. Banks 3 and 5 are complete; bank 0 is 93%, bank 4 85%,
-bank 7 85%, bank 2 84%, bank 1 72%, bank 6 70%.
+90.0% documented, 766 regions. Banks 3 and 5 are complete; bank 6 is **ten bytes** short of complete
+at 99.969% and must not be written up as finished; bank 0 is 93%, bank 4 85%, bank 7 85%, bank 2 84%,
+bank 1 72%.
 
-Bank 0 was the awkward one for a long time and no longer is. It went 69.6% -> 93.0% in a single
-step when the NMI vector was resolved, and the shape of what is left has changed with it: bank 6
-and bank 1 are now the least documented, and both of those are data problems rather than
-reachability problems.
+Two banks fell in quick succession and for the same reason. Bank 0 went 69.6% -> 93.1% when the NMI
+vector was resolved, and bank 6 went 70.2% -> 99.969% when the last two of its graphics loaders were
+read. Neither was a hard bank. Each was one unresolved mechanism, and every byte that mechanism
+explained had been sitting in gaps looking like unrelated problems.
 
-Measure these before writing them. The bank 1 figure read 79% for two commits because it was typed
-from an impression rather than computed; it was 70%. The overall percentage comes from
-`build.py` and has always been right, but the per-bank line is hand-written and has no check on it.
+Bank 1 and bank 7 are now the least documented. Do not assume they are hard either — ask first what is
+still unexplained about how each is entered and read.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
@@ -147,6 +163,13 @@ The working loop that produced the last several hundred regions: run
 base, and keep only the tables whose shape the reader actually accounts for. Bases where the gap
 *starts* at that address are worth doing first.
 
+When `find-readers.py` comes back with nothing — as it did on bank 6, twice, with 9,757 bytes still
+unclaimed — that is not a dead end. It is a statement that the remaining data is *not* reached by an
+absolute-indexed load, which is worth knowing: it is reached by a pointer built from immediates, and
+the way to find it is to walk the traced code tracking the constants each call site loads rather than
+searching for the address. `find-readers` searches for the address, and nothing in this ROM's graphics
+path ever writes one down.
+
 Set aside, with the attempts recorded: **which sheet the world-object metasprites are drawn from**
 (GAME.md §7). Sprites do come from pattern table 1 — bank 2 `$926C` sets PPUCTRL `$1A` — and bank 2's
 screen loader builds that table from a per-screen block plus patches. Twenty-eight standalone blocks and
@@ -155,7 +178,10 @@ rest of the patch branching at `$87AF`/`$87B6` and the destinations at `$15C0` a
 
 Good next targets:
 
-- **Bank 1**, now the second least documented, and its reader is already known — the message
+- **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`, sitting between two
+  traced code runs, with no reader found and no clean disassembly. Ten bytes, and the only thing
+  standing between bank 6 and a genuine 100%.
+- **Bank 1**, now the least documented, and its reader is already known — the message
   renderer at `$9B61`.
   The 451-byte gap at `$805D` is now closed and is worth reading as a worked example: two uncompressed
   tile blocks and their padding, found from the unrolled PPUDATA writes at `$93A0` and the pointer
@@ -225,5 +251,12 @@ Good next targets:
   and it was false. **Generated sentences are claims too.** A template that explains its own output
   will explain a wrong output just as fluently, and the confident wording is what stops anyone
   looking again.
+- Published bank 2's block at `$D5EA`. Its source is `$D546`. The call site cited in the annotation was
+  the right one and was read wrong: the low byte came from the call immediately *before* it, which uses
+  `STA $04`, while this one uses `STX $04`. A reader tracking only `STA $04` keeps the stale `$EA` and
+  pairs it with this call's `LDA #$D5`. Both halves of `$D5EA` were real bytes from real instructions,
+  which is what made it survive. **A wrong answer assembled from two right halves looks exactly like a
+  right one.** The tell was free and went unchecked: `$D5EA` did not start where the previous claimed
+  region ended, and `$D546` does.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

@@ -131,6 +131,17 @@
       "cpu_addr": 56089,
       "sha1": "3d04058903701cda508dcd8a80b2a1e17f4fd66c",
       "description": "Ten bytes counting down, 9 to 0, so entry d is 9 minus d. $DB04 walks the six money digits at $CB-$D0 through it and then adds one, which is a ten's complement - it negates the six-digit BCD value in place. The adder at $DA62 calls it when an operation crosses zero, so the money is kept as sign and magnitude with the sign in $CA rather than as a plain unsigned total. That the game bothers with a negative balance at all fits a shop that can be owed money. Ten entries is one per decimal digit. The 789 bytes after this table are the rest of a 799-byte gap and are deliberately not claimed, but what they are is worth recording. Disassembled straight through from $DB23 they give 414 instructions with not one illegal opcode, which data does not do - roughly two opcodes in five are illegal, so a run that long staying legal is not chance. It is code. And nothing reaches it: the only reference into the whole range from anywhere in bank 0's traced code is this table's own read at $DB08, bank 0's three dispatch tables are all resolved and none points here, and another bank cannot enter except through the nine-entry table at $8000. What that leaves is either a routine reached through a pointer built in RAM, which a static trace cannot follow, or code that nothing calls any more. This project cannot tell those apart and does not claim to."
+    },
+    {
+      "id": "bank0.tbl_D599",
+      "offset": 21929,
+      "size": 34,
+      "kind": "data",
+      "name": "Seventeen byte pairs indexed by $68",
+      "bank": 0,
+      "cpu_addr": 54681,
+      "sha1": "4534fdda079feba1e1f1a6d3f290e3200583754c",
+      "description": "Seventeen pairs read at $9BF9 and $9BFE with $68 doubled as the index, landing in $7F and $80 before $9C09 jumps to $9D0C with $81 set from $90 and A set to 3. The pairs are $38 $18, $28 $18, $38 $2A, $34 $14, $38 $18, $31 $11, $38 $18, $20 $00, $30 $16, $34 $14, $3C $1C, $30 $16, $37 $17, $20 $00, $29 $18, $37 $17, $35 $15 - the second byte is usually the first minus $20, which is what a palette pair looks like, but nothing here has been traced far enough to say so. The extent is fixed by the reader's stride and the end of the gap together: 17 pairs is 34 bytes and $D599 + 34 is $D5BB, where the next claimed region starts. The count matters beyond this table. The same $68 is copied to $04 at $9BDD and far-called into bank 6 entry 0, which uses it to index seventeen 288-byte tile sets at $AF76. Two banks, two unrelated structures, the same seventeen, and neither count was derived from the other."
     }
   ]
 }

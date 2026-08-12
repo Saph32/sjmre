@@ -21,6 +21,17 @@
       "cpu_addr": 35046,
       "sha1": "cfe448aa69e6128bf2afb962080770297d7791dc",
       "description": "Two arrays of four, read at $88F2 and $88EE. The first is indirect: its entry becomes the index for a second lookup into the byte-pair table at $866F, so one value selects another table's row. Eight bytes is the gap exactly."
+    },
+    {
+      "id": "bank6.tbl_AF76",
+      "offset": 208774,
+      "size": 4896,
+      "kind": "data",
+      "name": "Seventeen sets of eighteen tiles",
+      "bank": 6,
+      "cpu_addr": 44918,
+      "sha1": "9bfca1aad1827ad2c167525b768883d0b33ec36c",
+      "description": "Seventeen records of 288 bytes - eighteen uncompressed tiles each - read by bank 6 entry 0 at $84C4. The routine takes an index in $04, saves it, uploads the fixed eighteen tiles at $AE56, then rebuilds the index as n*9 shifted left five times, which is n*288, and adds $AF76 through an ADC #$76 / ADC #$AF pair before handing it to the raw uploader at $852A with $12 tiles in X. The base is never an operand. The extent needs no guessing at either end: $AF76 is where the fixed block stops and $AF76 + 17*288 is $C296, exactly where the next claimed graphics block begins, and 288 divides the range with nothing left over. The count of seventeen is confirmed a second way, from a different bank and a different structure. The index is RAM $68: bank 0 sets $04 from it at $9BDD before far-calling this entry, and eighteen instructions later, at $9BF9, reads a table of byte pairs at $D599 with the same $68 doubled. That table runs to the end of its gap at $D5BB, which is 34 bytes - seventeen pairs. Neither count was derived from the other."
     }
   ]
 }

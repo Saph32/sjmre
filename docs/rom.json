@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 226071,
-    "undocumented": 36089,
-    "fraction": 0.86234
+    "documented": 235852,
+    "undocumented": 26308,
+    "fraction": 0.899649
   },
   "symbols": [
     {
@@ -3062,6 +3062,19 @@
       "sha1": "d2087bbc14bc76c7c702525925530e2e39c67597",
       "description": "Tests bits 1 and 2 of the flag byte $5C, then derives a coordinate from $4C/$4D and stores it into the per-object array at $0200,X. It was named 'build sprite entries' here on the assumption that $0200 was the OAM buffer; the OAM DMA at $B0CB writes page $07, so the sprite buffer is $0700 and $0200 is an ordinary object array. The routine sets an object's position, not a hardware sprite. The region runs to $D52C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 21821,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_D599",
+      "offset": 21929,
+      "size": 34,
+      "kind": "data",
+      "name": "Seventeen byte pairs indexed by $68",
+      "bank": 0,
+      "cpu_addr": 54681,
+      "sha1": "4534fdda079feba1e1f1a6d3f290e3200583754c",
+      "description": "Seventeen pairs read at $9BF9 and $9BFE with $68 doubled as the index, landing in $7F and $80 before $9C09 jumps to $9D0C with $81 set from $90 and A set to 3. The pairs are $38 $18, $28 $18, $38 $2A, $34 $14, $38 $18, $31 $11, $38 $18, $20 $00, $30 $16, $34 $14, $3C $1C, $30 $16, $37 $17, $20 $00, $29 $18, $37 $17, $35 $15 - the second byte is usually the first minus $20, which is what a palette pair looks like, but nothing here has been traced far enough to say so. The extent is fixed by the reader's stride and the end of the gap together: 17 pairs is 34 bytes and $D599 + 34 is $D5BB, where the next claimed region starts. The count matters beyond this table. The same $68 is copied to $04 at $9BDD and far-called into bank 6 entry 0, which uses it to index seventeen 288-byte tile sets at $AF76. Two banks, two unrelated structures, the same seventeen, and neither count was derived from the other.",
+      "end": 21963,
       "fields": []
     },
     {
@@ -8529,16 +8542,16 @@
       "fields": []
     },
     {
-      "id": "bank2.gfx_D5EA",
-      "offset": 87546,
+      "id": "bank2.gfx_D546",
+      "offset": 87382,
       "size": 598,
       "kind": "graphics",
-      "name": "Graphics block $D5EA (bank 2)",
+      "name": "Graphics block $D546 (bank 2)",
       "bank": 2,
-      "cpu_addr": 54762,
-      "sha1": "894ab005f811b55f2e59d6317bc4aa594f42c7d2",
-      "description": "598 bytes decoding to 1065, uploaded to a PPU address the caller sets from $80F0. Resolved by interpreting the constants the call site loads.",
-      "end": 88144,
+      "cpu_addr": 54598,
+      "sha1": "750775b4247e849132628d24a1d1f3fd116e84b9",
+      "description": "598 bytes uploaded from the call site at $80F0, which sets the PPU address itself. CORRECTION: this block was published at $D5EA and its source is $D546. The call site is LDX #$46 / STX $04 / LDA #$D5 / LDX #$56 / LDY #$02 / JMP $9500, and no reading of those bytes gives $D5EA. The wrong value came from the call immediately before it, at $80E3, which loads its low byte the usual way - LDA #$EA / STA $04 - and then this one overwrites $04 with STX instead of STA. A reader watching only for STA $04 keeps the stale $EA and pairs it with this call's LDA #$D5, which is exactly $D5EA. Two call sites, one low byte carried across the boundary between them. The corrected extent starts where the previous claimed region ends, which the wrong one did not.",
+      "end": 87980,
       "fields": []
     },
     {
@@ -16545,6 +16558,32 @@
       "fields": []
     },
     {
+      "id": "bank6.gfx_AE56",
+      "offset": 208486,
+      "size": 288,
+      "kind": "graphics",
+      "name": "Eighteen tiles every screen gets",
+      "bank": 6,
+      "cpu_addr": 44630,
+      "sha1": "fca5a31e5fcca7df1af77194fa4171c99c665b29",
+      "description": "Eighteen uncompressed tiles uploaded to PPU $1810 by bank 6 entry 0 at $84C4, which loads the pointer as LDA #$56 / STA $04 / LDA #$AE / STA $05 and passes a tile count of $12 to the raw uploader at $852A. The count fixes the extent, and $AE56 + 288 is $AF76 - exactly the base the same routine then computes for its indexed set, so the fixed block tiles into the table with nothing between them. This one is loaded whatever the index is; the eighteen tiles that follow depend on it. That is 18 tiles exactly.",
+      "end": 208774,
+      "fields": []
+    },
+    {
+      "id": "bank6.tbl_AF76",
+      "offset": 208774,
+      "size": 4896,
+      "kind": "data",
+      "name": "Seventeen sets of eighteen tiles",
+      "bank": 6,
+      "cpu_addr": 44918,
+      "sha1": "9bfca1aad1827ad2c167525b768883d0b33ec36c",
+      "description": "Seventeen records of 288 bytes - eighteen uncompressed tiles each - read by bank 6 entry 0 at $84C4. The routine takes an index in $04, saves it, uploads the fixed eighteen tiles at $AE56, then rebuilds the index as n*9 shifted left five times, which is n*288, and adds $AF76 through an ADC #$76 / ADC #$AF pair before handing it to the raw uploader at $852A with $12 tiles in X. The base is never an operand. The extent needs no guessing at either end: $AF76 is where the fixed block stops and $AF76 + 17*288 is $C296, exactly where the next claimed graphics block begins, and 288 divides the range with nothing left over. The count of seventeen is confirmed a second way, from a different bank and a different structure. The index is RAM $68: bank 0 sets $04 from it at $9BDD before far-calling this entry, and eighteen instructions later, at $9BF9, reads a table of byte pairs at $D599 with the same $68 doubled. That table runs to the end of its gap at $D5BB, which is 34 bytes - seventeen pairs. Neither count was derived from the other.",
+      "end": 213670,
+      "fields": []
+    },
+    {
       "id": "bank6.gfx_C296",
       "offset": 213670,
       "size": 526,
@@ -16633,6 +16672,19 @@
       "sha1": "12773fa8958ffb3ce83ccb3d94f2d3f3c07b0479",
       "description": "196 bytes decoding to 751, uploaded to PPU $2000 from $86BE. Resolved by interpreting the constants the call site loads.",
       "end": 220073,
+      "fields": []
+    },
+    {
+      "id": "bank6.gfx_DB99",
+      "offset": 220073,
+      "size": 931,
+      "kind": "graphics",
+      "name": "Graphics block $DB99 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 56217,
+      "sha1": "162d82ad8b5eaf8be0b8ff64d67faaaff0b312dd",
+      "description": "931 bytes of RLE decoding to 993, uploaded to PPU $1800 by the loader at $867D. The call site is LDX #$99 / STX $04 / LDA #$DB / LDX #$A3 / LDY #$03 / JSR $8544, with the PPU address set two instructions earlier by LDX #$18 / LDY #$00 / JSR $8519. It uses STX $04 where bank 6's other fifteen calls use STA $04, which is the only reason it was missed - a scan for the usual shape resolves the other fifteen and silently skips this one. Both edges are pinned without guessing: $DB99 is exactly where the previous claimed region ends, and $DB99 + 931 is $DF3C, exactly where the next claimed block begins. The output is 993 bytes, 62 tiles plus one spare byte, the same overrun several other blocks in this ROM leave for the next upload to cover. That is 62 tiles plus 1 spare byte, an overrun the next upload covers.",
+      "end": 221004,
       "fields": []
     },
     {
@@ -16766,6 +16818,19 @@
       "fields": []
     },
     {
+      "id": "bank6.attr_E728",
+      "offset": 223032,
+      "size": 96,
+      "kind": "attributes",
+      "name": "Two attribute tables for PPU $23C0",
+      "bank": 6,
+      "cpu_addr": 59176,
+      "sha1": "141b2eb3ae88a45a0341ea7eae3c7fab3329fdbc",
+      "description": "Two attribute blocks, uploaded to PPU $23C0 by the copy loops at $E13F and $E10B - one per screen, from the routines at $E115 and $E0E1. Neither is compressed and neither names its source as an operand: each is LDA #lo / STA $04 / LDA #hi / STA $05 with LDX #$30 as the count. The bytes read as attribute data, which is what settles it - $33, $AA, $0F, $AF and $00 dominate, the two-bit-per-quadrant values a background attribute table is made of, and nothing else in this ROM looks like that. The counting is worth being exact about, because the two blocks do not tile. LDX #$30 with a DEX/BPL loop runs 49 times, not 48, so the block at $E728 covers $E728-$E758 and the one at $E758 covers $E758-$E788. They share the byte at $E758, and the second runs one byte past the end of this region into $E788, which is the first byte of the RLE block that starts there - it uploads $E1, a control byte belonging to a different stream, as its last attribute value. That byte lands at PPU $23F0, the attribute cell for the bottom two tile rows, so whatever it does is under the status bar. The region claimed here is the 96 bytes that belong to these two blocks alone; the 97th is annotated with the block that owns it.",
+      "end": 223128,
+      "fields": []
+    },
+    {
       "id": "bank6.gfx_E788",
       "offset": 223128,
       "size": 177,
@@ -16815,6 +16880,19 @@
       "sha1": "cb98356cbd31ae4c1b6fa4fe8fdec010cd28aa30",
       "description": "120 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 224083,
+      "fields": []
+    },
+    {
+      "id": "bank6.tbl_EB43",
+      "offset": 224083,
+      "size": 3536,
+      "kind": "data",
+      "name": "Thirteen sets of seventeen tiles",
+      "bank": 6,
+      "cpu_addr": 60227,
+      "sha1": "ffedd7e23c6cd27f623eb637859f6712bae2a9fa",
+      "description": "Thirteen records of 272 bytes - seventeen uncompressed tiles each - read by the routine at $EACB, which sets PPUADDR to $1810 and then indexes here with currentMapId ($3B) minus $1D, remapping the one value that comes out as $0C to $0A. The pointer arithmetic is a stride of 272 built the long way: the index shifted left four times plus $43 for the low byte, $EB plus the index for the high, so the record base is $EB43 + n * $110. Each record is then uploaded as $11 tiles by the loop at $EB29. Both edges are pinned and the division is exact: $EB43 is where the previous claimed block ends, 13 * 272 is 3,536, and $EB43 + 3,536 is $F913, exactly where the next claimed region begins. Thirteen is also the number of planets, and $3B - $1D covering $00-$0C is thirteen screens. Before uploading, the routine expands the record's first sixteen bytes into 128 bytes at $03D8 by shifting each byte right by the output index divided by sixteen - the same sixteen bytes read eight times over, one bit-shift further each pass. What that unpacked buffer is for has not been traced.",
+      "end": 227619,
       "fields": []
     },
     {
@@ -19370,8 +19448,8 @@
     },
     {
       "offset": 21821,
-      "size": 142,
-      "end": 21963,
+      "size": 108,
+      "end": 21929,
       "bank": 0,
       "cpu_addr": 54573
     },
@@ -19614,18 +19692,11 @@
       "cpu_addr": 53165
     },
     {
-      "offset": 87382,
-      "size": 164,
-      "end": 87546,
-      "bank": 2,
-      "cpu_addr": 54598
-    },
-    {
-      "offset": 88144,
-      "size": 450,
+      "offset": 87980,
+      "size": 614,
       "end": 88594,
       "bank": 2,
-      "cpu_addr": 55360
+      "cpu_addr": 55196
     },
     {
       "offset": 89030,
@@ -19696,34 +19767,6 @@
       "end": 198984,
       "bank": 6,
       "cpu_addr": 35118
-    },
-    {
-      "offset": 208486,
-      "size": 5184,
-      "end": 213670,
-      "bank": 6,
-      "cpu_addr": 44630
-    },
-    {
-      "offset": 220073,
-      "size": 931,
-      "end": 221004,
-      "bank": 6,
-      "cpu_addr": 56217
-    },
-    {
-      "offset": 223032,
-      "size": 96,
-      "end": 223128,
-      "bank": 6,
-      "cpu_addr": 59176
-    },
-    {
-      "offset": 224083,
-      "size": 3536,
-      "end": 227619,
-      "bank": 6,
-      "cpu_addr": 60227
     },
     {
       "offset": 229443,

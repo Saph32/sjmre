@@ -32,6 +32,28 @@
       "cpu_addr": 54013,
       "sha1": "a645a5e5d38ad92d4a7d65ff6c707117e8e42f06",
       "description": "Fourteen variable-length records, each a planet number then its name, with the last byte of every record carrying bit 7 set as the terminator - so the strings are ASCII with the high bit marking the end rather than a separate terminator byte. The drawing routine at $86E6 skips records to reach the one it wants, counts the length of that record, and computes a PPU address of $AF minus half the length so the name comes out centred. The names are: 1 PRELUDON; 2 MEXOMORF; 3 OMEBRU; 4 CORSO QWERO; 5 BOKKY; 6 LEMONTE; 7 CHORLTON; 8 SHISHKEBAB; 9 ZLAZ TORDUS; 10 SHAMMY GEN; 11 SHANKOO; 12 MIPLEZUR; 13 UROWND; 14 DRYN KUP LEEZ. The fourteenth, DRYN KUP LEEZ, appears in no manual or guide; a password generator lists it as a debug level, and here it is in the ROM."
+    },
+    {
+      "id": "bank6.tbl_EB43",
+      "offset": 224083,
+      "size": 3536,
+      "kind": "data",
+      "name": "Thirteen sets of seventeen tiles",
+      "bank": 6,
+      "cpu_addr": 60227,
+      "sha1": "ffedd7e23c6cd27f623eb637859f6712bae2a9fa",
+      "description": "Thirteen records of 272 bytes - seventeen uncompressed tiles each - read by the routine at $EACB, which sets PPUADDR to $1810 and then indexes here with currentMapId ($3B) minus $1D, remapping the one value that comes out as $0C to $0A. The pointer arithmetic is a stride of 272 built the long way: the index shifted left four times plus $43 for the low byte, $EB plus the index for the high, so the record base is $EB43 + n * $110. Each record is then uploaded as $11 tiles by the loop at $EB29. Both edges are pinned and the division is exact: $EB43 is where the previous claimed block ends, 13 * 272 is 3,536, and $EB43 + 3,536 is $F913, exactly where the next claimed region begins. Thirteen is also the number of planets, and $3B - $1D covering $00-$0C is thirteen screens. Before uploading, the routine expands the record's first sixteen bytes into 128 bytes at $03D8 by shifting each byte right by the output index divided by sixteen - the same sixteen bytes read eight times over, one bit-shift further each pass. What that unpacked buffer is for has not been traced."
+    },
+    {
+      "id": "bank6.attr_E728",
+      "offset": 223032,
+      "size": 96,
+      "kind": "attributes",
+      "name": "Two attribute tables for PPU $23C0",
+      "bank": 6,
+      "cpu_addr": 59176,
+      "sha1": "141b2eb3ae88a45a0341ea7eae3c7fab3329fdbc",
+      "description": "Two attribute blocks, uploaded to PPU $23C0 by the copy loops at $E13F and $E10B - one per screen, from the routines at $E115 and $E0E1. Neither is compressed and neither names its source as an operand: each is LDA #lo / STA $04 / LDA #hi / STA $05 with LDX #$30 as the count. The bytes read as attribute data, which is what settles it - $33, $AA, $0F, $AF and $00 dominate, the two-bit-per-quadrant values a background attribute table is made of, and nothing else in this ROM looks like that. The counting is worth being exact about, because the two blocks do not tile. LDX #$30 with a DEX/BPL loop runs 49 times, not 48, so the block at $E728 covers $E728-$E758 and the one at $E758 covers $E758-$E788. They share the byte at $E758, and the second runs one byte past the end of this region into $E788, which is the first byte of the RLE block that starts there - it uploads $E1, a control byte belonging to a different stream, as its last attribute value. That byte lands at PPU $23F0, the attribute cell for the bottom two tile rows, so whatever it does is under the status bar. The region claimed here is the 96 bytes that belong to these two blocks alone; the 97th is annotated with the block that owns it."
     }
   ]
 }

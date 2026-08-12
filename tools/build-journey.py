@@ -1191,7 +1191,62 @@ unreachability gives them nothing to attack.</p></div>
 it. The engine bank is no longer the hard one. What remains is concentrated in bank 6 and bank 1, and
 both of those are data problems rather than reachability problems.</p>""")
 
-    # --- 22. where it stands ---------------------------------------------------------
+    # --- 22. bank 6 -------------------------------------------------------------------
+    A(f"""<h2><span class='num'>22</span>What a silent tool is telling you</h2>
+<p class='sub'>Bank 6, 73% to 99.969%</p>
+<p>The tool that found most of the tables on this page is <code>find-readers.py</code>: it looks for an
+absolute-indexed load whose base falls in unclaimed bytes, because that instruction is reading a table
+and the base is where the table starts. Run against bank 6 with 9,757 bytes still in gaps, it returns
+this:</p>
+<pre><code>bank 6: 9,757 unclaimed bytes, 0 table bases with a reader</code></pre>
+<p>That reads like a dead end and is actually a result. It says the remaining data is <em>not</em>
+reached by an indexed load &mdash; and since something plainly reads it, it must be reached the other
+way this ROM has, through a pointer assembled from immediates. <code>find-readers</code> searches for
+the address. Nothing in bank 6's graphics path ever writes one down.</p>
+<p>The shape to look for instead is the call itself. Every graphics upload in this ROM is the same six
+instructions, and not one of them mentions an address:</p>
+{listing(banks[6], 0x86A9, 0x86BE, SYMBOLS)}
+<p class='cap'>Destination in X and Y, source low byte through $04, source high byte in A, length in X
+and Y again. Walk the traced code remembering the last immediate loaded into each, and every call site
+gives up its block.</p>
+<h3>Two variants, and one of them had already caused a wrong answer</h3>
+<p>Fifteen of bank 6's sixteen calls use <code>LDA #lo / STA $04</code>. One does not:</p>
+<pre><code>$8688  A2 99     LDX #$99
+$868A  86 04     STX $04
+$868C  A9 DB     LDA #$DB</code></pre>
+<p><code>STX</code>, not <code>STA</code>. A scan watching only for <code>STA $04</code> resolves the
+other fifteen cleanly and skips this one in silence &mdash; and it was hiding a 931-byte block at
+<code>$DB99</code> that ends flush against the next known block at <code>$DF3C</code>.</p>
+<div class='finding'><b>The same variant had already produced a published wrong address</b><p>Skipping
+is the mild failure. The damaging one is that a tracker watching only <code>STA $04</code> does not
+lose its value when it meets an <code>STX $04</code> &mdash; it <em>keeps the previous call's low
+byte</em> and pairs it with the new call's high byte. Bank 2's blocks at <code>$80E3</code> and
+<code>$80F0</code> sit back to back: the first loads <code>#$EA</code> the usual way, the second
+overwrites <code>$04</code> with <code>LDX #$46 / STX $04</code>. Carry the stale <code>$EA</code> into the
+second's <code>LDA #$D5</code> and you get <code>$D5EA</code>, which is precisely what this project
+published, citing the correct call site while reading the wrong source. The real address is
+<code>$D546</code>, and the tell was there all along: <code>$D5EA</code> did not start where the
+previous region ended, and <code>$D546</code> does. <b>A wrong answer assembled from two real halves
+looks exactly like a right one.</b> The guard is cheap &mdash; a block whose source is not flush with
+its neighbour deserves a second look before it is written down.</p></div>
+<h3>The stride is the record size</h3>
+<p>Two of bank 6's blocks are not handed a length at all. Their loaders compute a record base from an
+index, and the arithmetic is the answer: <code>$AF76 + n*288</code>, built as <em>n</em> times nine
+shifted left five times, and <code>$EB43 + n*272</code>, built as <em>n</em> times sixteen plus
+<em>n</em> times 256. Divide each gap by its stride and the count falls out &mdash; 17 records of 288
+and 13 of 272 &mdash; with the division exact and the last record ending precisely where the next
+claimed block begins.</p>
+<p>The seventeen got a second, independent confirmation. The index is RAM <code>$68</code>, and bank 0
+copies it into <code>$04</code> before far-calling bank 6 &mdash; then, eighteen instructions later,
+uses the same <code>$68</code> doubled to read a table of byte pairs at <code>$D599</code>. That table
+runs to the end of its gap: 34 bytes, seventeen pairs. Two banks, two structures with nothing to do
+with each other, the same seventeen.</p>
+<p>Bank 6 came out at 99.969%. Ten bytes remain, at <code>$892E</code>, between two traced code runs
+with no reader and no clean disassembly &mdash; and they are worth saying out loud rather than
+rounding away, because 99.969% displays as 100.0% and this project has been caught by a rounded figure
+before.</p>""")
+
+    # --- 23. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1201,7 +1256,7 @@ both of those are data problems rather than reachability problems.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>22</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>23</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
@@ -1212,11 +1267,11 @@ because a single indirect jump had been hiding eighteen handlers and everything 
 remaining third is hard; it sits there because one mechanism is unresolved, and the bytes it accounts
 for all look like unrelated gaps until it is. The right question about a stalled bank is not which gap
 to attack next but what is still unexplained about how the bank is entered and read.</p>
-<p>Two banks are complete, bank 0 is past nine tenths, and three more are past three quarters. What is
-left is concentrated in bank 6 and bank 1, and both are data rather than reachability: sheets and
-tables whose readers are known or nearly so. Bank 0's remainder is now the smaller problem it always
-should have been &mdash; code that is proven executable and unnamed, which has to be read rather than
-looked up.</p>
+<p>Two banks are complete, bank 6 is ten bytes short of it, bank 0 is past nine tenths, and the rest
+are past four fifths. What is left is bank 1 and bank 7, and the honest thing to say about them is that
+nobody yet knows whether they are hard. That was said about bank 0 and about bank 6, and both times it
+was wrong: each turned out to be one unresolved mechanism whose bytes had been scattered across the gap
+list looking like a dozen separate problems.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

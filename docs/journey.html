@@ -75,10 +75,10 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>86.2%</b><span>documented</span></div>
-  <div><b>760</b><span>regions</span></div>
+  <div><b>90.0%</b><span>documented</span></div>
+  <div><b>766</b><span>regions</span></div>
   <div><b>52 KB</b><span>identified as code</span></div>
-  <div><b>84 KB</b><span>identified as graphics</span></div>
+  <div><b>86 KB</b><span>identified as graphics</span></div>
 </div>
 <p>This is the story half of the project. The
 <a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
@@ -351,7 +351,7 @@ table, an economy. Worth 96 bytes to someone in 1990.</p></div>
 table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
 32,768 of 32,768 bytes.</p>
 <h2><span class='num'>07</span>The same trick, seven more times</h2>
-<p class='sub'>Six banks, one codec, 84 KB of graphics</p>
+<p class='sub'>Six banks, one codec, 86 KB of graphics</p>
 <p>Bank 5 was solved by reading one loader. The obvious question was whether the other banks worked
 the same way, and the cheapest test was to look for the decompressor's own shape &mdash;
 <code>LDA ($04),Y / TAX / BMI</code>, the three instructions that fetch a control byte and branch on
@@ -1217,9 +1217,71 @@ unreachability gives them nothing to attack.</p></div>
 <p>Bank 0 went from 69.6% to 93.0% on this one mechanism, and the shape of what is left changed with
 it. The engine bank is no longer the hard one. What remains is concentrated in bank 6 and bank 1, and
 both of those are data problems rather than reachability problems.</p>
-<h2><span class='num'>22</span>Where it stands</h2>
-<p class='sub'>226,071 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>30,458</td><td><div class='bar'><i style='width:93.0%;background:var(--good)'></i></div></td><td class='n'>93.0%</td></tr><tr><td class='n'>1</td><td class='n'>23,608</td><td><div class='bar'><i style='width:72.0%;background:var(--good)'></i></div></td><td class='n'>72.0%</td></tr><tr><td class='n'>2</td><td class='n'>27,543</td><td><div class='bar'><i style='width:84.1%;background:var(--good)'></i></div></td><td class='n'>84.1%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>23,011</td><td><div class='bar'><i style='width:70.2%;background:var(--good)'></i></div></td><td class='n'>70.2%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
+<h2><span class='num'>22</span>What a silent tool is telling you</h2>
+<p class='sub'>Bank 6, 73% to 99.969%</p>
+<p>The tool that found most of the tables on this page is <code>find-readers.py</code>: it looks for an
+absolute-indexed load whose base falls in unclaimed bytes, because that instruction is reading a table
+and the base is where the table starts. Run against bank 6 with 9,757 bytes still in gaps, it returns
+this:</p>
+<pre><code>bank 6: 9,757 unclaimed bytes, 0 table bases with a reader</code></pre>
+<p>That reads like a dead end and is actually a result. It says the remaining data is <em>not</em>
+reached by an indexed load &mdash; and since something plainly reads it, it must be reached the other
+way this ROM has, through a pointer assembled from immediates. <code>find-readers</code> searches for
+the address. Nothing in bank 6's graphics path ever writes one down.</p>
+<p>The shape to look for instead is the call itself. Every graphics upload in this ROM is the same six
+instructions, and not one of them mentions an address:</p>
+<pre><code><span class='a'>$86A9</span>  <span class='h'>A2 20   </span>  LDX #$20
+<span class='a'>$86AB</span>  <span class='h'>A0 00   </span>  LDY #$00
+<span class='a'>$86AD</span>  <span class='h'>20 19 85</span>  JSR $8519
+<span class='a'>$86B0</span>  <span class='h'>A9 00   </span>  LDA #$00
+<span class='a'>$86B2</span>  <span class='h'>85 08   </span>  STA $08
+<span class='a'>$86B4</span>  <span class='h'>A9 D5   </span>  LDA #$D5
+<span class='a'>$86B6</span>  <span class='h'>85 04   </span>  STA $04
+<span class='a'>$86B8</span>  <span class='h'>A9 DA   </span>  LDA #$DA
+<span class='a'>$86BA</span>  <span class='h'>A2 C4   </span>  LDX #$C4
+<span class='a'>$86BC</span>  <span class='h'>A0 00   </span>  LDY #$00</code></pre>
+<p class='cap'>Destination in X and Y, source low byte through $04, source high byte in A, length in X
+and Y again. Walk the traced code remembering the last immediate loaded into each, and every call site
+gives up its block.</p>
+<h3>Two variants, and one of them had already caused a wrong answer</h3>
+<p>Fifteen of bank 6's sixteen calls use <code>LDA #lo / STA $04</code>. One does not:</p>
+<pre><code>$8688  A2 99     LDX #$99
+$868A  86 04     STX $04
+$868C  A9 DB     LDA #$DB</code></pre>
+<p><code>STX</code>, not <code>STA</code>. A scan watching only for <code>STA $04</code> resolves the
+other fifteen cleanly and skips this one in silence &mdash; and it was hiding a 931-byte block at
+<code>$DB99</code> that ends flush against the next known block at <code>$DF3C</code>.</p>
+<div class='finding'><b>The same variant had already produced a published wrong address</b><p>Skipping
+is the mild failure. The damaging one is that a tracker watching only <code>STA $04</code> does not
+lose its value when it meets an <code>STX $04</code> &mdash; it <em>keeps the previous call's low
+byte</em> and pairs it with the new call's high byte. Bank 2's blocks at <code>$80E3</code> and
+<code>$80F0</code> sit back to back: the first loads <code>#$EA</code> the usual way, the second
+overwrites <code>$04</code> with <code>LDX #$46 / STX $04</code>. Carry the stale <code>$EA</code> into the
+second's <code>LDA #$D5</code> and you get <code>$D5EA</code>, which is precisely what this project
+published, citing the correct call site while reading the wrong source. The real address is
+<code>$D546</code>, and the tell was there all along: <code>$D5EA</code> did not start where the
+previous region ended, and <code>$D546</code> does. <b>A wrong answer assembled from two real halves
+looks exactly like a right one.</b> The guard is cheap &mdash; a block whose source is not flush with
+its neighbour deserves a second look before it is written down.</p></div>
+<h3>The stride is the record size</h3>
+<p>Two of bank 6's blocks are not handed a length at all. Their loaders compute a record base from an
+index, and the arithmetic is the answer: <code>$AF76 + n*288</code>, built as <em>n</em> times nine
+shifted left five times, and <code>$EB43 + n*272</code>, built as <em>n</em> times sixteen plus
+<em>n</em> times 256. Divide each gap by its stride and the count falls out &mdash; 17 records of 288
+and 13 of 272 &mdash; with the division exact and the last record ending precisely where the next
+claimed block begins.</p>
+<p>The seventeen got a second, independent confirmation. The index is RAM <code>$68</code>, and bank 0
+copies it into <code>$04</code> before far-calling bank 6 &mdash; then, eighteen instructions later,
+uses the same <code>$68</code> doubled to read a table of byte pairs at <code>$D599</code>. That table
+runs to the end of its gap: 34 bytes, seventeen pairs. Two banks, two structures with nothing to do
+with each other, the same seventeen.</p>
+<p>Bank 6 came out at 99.969%. Ten bytes remain, at <code>$892E</code>, between two traced code runs
+with no reader and no clean disassembly &mdash; and they are worth saying out loud rather than
+rounding away, because 99.969% displays as 100.0% and this project has been caught by a rounded figure
+before.</p>
+<h2><span class='num'>23</span>Where it stands</h2>
+<p class='sub'>235,852 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>30,492</td><td><div class='bar'><i style='width:93.1%;background:var(--good)'></i></div></td><td class='n'>93.1%</td></tr><tr><td class='n'>1</td><td class='n'>23,608</td><td><div class='bar'><i style='width:72.0%;background:var(--good)'></i></div></td><td class='n'>72.0%</td></tr><tr><td class='n'>2</td><td class='n'>27,543</td><td><div class='bar'><i style='width:84.1%;background:var(--good)'></i></div></td><td class='n'>84.1%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>32,758</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step
@@ -1228,11 +1290,11 @@ because a single indirect jump had been hiding eighteen handlers and everything 
 remaining third is hard; it sits there because one mechanism is unresolved, and the bytes it accounts
 for all look like unrelated gaps until it is. The right question about a stalled bank is not which gap
 to attack next but what is still unexplained about how the bank is entered and read.</p>
-<p>Two banks are complete, bank 0 is past nine tenths, and three more are past three quarters. What is
-left is concentrated in bank 6 and bank 1, and both are data rather than reachability: sheets and
-tables whose readers are known or nearly so. Bank 0's remainder is now the smaller problem it always
-should have been &mdash; code that is proven executable and unnamed, which has to be read rather than
-looked up.</p>
+<p>Two banks are complete, bank 6 is ten bytes short of it, bank 0 is past nine tenths, and the rest
+are past four fifths. What is left is bank 1 and bank 7, and the honest thing to say about them is that
+nobody yet knows whether they are hard. That was said about bank 0 and about bank 6, and both times it
+was wrong: each turned out to be one unresolved mechanism whose bytes had been scattered across the gap
+list looking like a dozen separate problems.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

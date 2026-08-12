@@ -246,15 +246,15 @@
       "description": "889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 56 tiles plus 1 spare byte, an overrun the next upload covers."
     },
     {
-      "id": "bank2.gfx_D5EA",
-      "offset": 87546,
+      "id": "bank2.gfx_D546",
+      "offset": 87382,
       "size": 598,
       "kind": "graphics",
-      "name": "Graphics block $D5EA (bank 2)",
+      "name": "Graphics block $D546 (bank 2)",
       "bank": 2,
-      "cpu_addr": 54762,
-      "sha1": "894ab005f811b55f2e59d6317bc4aa594f42c7d2",
-      "description": "598 bytes decoding to 1065, uploaded to a PPU address the caller sets from $80F0. Resolved by interpreting the constants the call site loads."
+      "cpu_addr": 54598,
+      "sha1": "750775b4247e849132628d24a1d1f3fd116e84b9",
+      "description": "598 bytes uploaded from the call site at $80F0, which sets the PPU address itself. CORRECTION: this block was published at $D5EA and its source is $D546. The call site is LDX #$46 / STX $04 / LDA #$D5 / LDX #$56 / LDY #$02 / JMP $9500, and no reading of those bytes gives $D5EA. The wrong value came from the call immediately before it, at $80E3, which loads its low byte the usual way - LDA #$EA / STA $04 - and then this one overwrites $04 with STX instead of STA. A reader watching only for STA $04 keeps the stale $EA and pairs it with this call's LDA #$D5, which is exactly $D5EA. Two call sites, one low byte carried across the boundary between them. The corrected extent starts where the previous claimed region ends, which the wrong one did not."
     },
     {
       "id": "bank2.gfx_DA02",
@@ -1146,6 +1146,17 @@
       "description": "2834 bytes decoding to 3072, uploaded to PPU $0000 from $860F. That is 192 tiles exactly. Resolved by interpreting the constants the call site loads."
     },
     {
+      "id": "bank6.gfx_AE56",
+      "offset": 208486,
+      "size": 288,
+      "kind": "graphics",
+      "name": "Eighteen tiles every screen gets",
+      "bank": 6,
+      "cpu_addr": 44630,
+      "sha1": "fca5a31e5fcca7df1af77194fa4171c99c665b29",
+      "description": "Eighteen uncompressed tiles uploaded to PPU $1810 by bank 6 entry 0 at $84C4, which loads the pointer as LDA #$56 / STA $04 / LDA #$AE / STA $05 and passes a tile count of $12 to the raw uploader at $852A. The count fixes the extent, and $AE56 + 288 is $AF76 - exactly the base the same routine then computes for its indexed set, so the fixed block tiles into the table with nothing between them. This one is loaded whatever the index is; the eighteen tiles that follow depend on it. That is 18 tiles exactly."
+    },
+    {
       "id": "bank6.gfx_C296",
       "offset": 213670,
       "size": 526,
@@ -1210,6 +1221,17 @@
       "cpu_addr": 56021,
       "sha1": "12773fa8958ffb3ce83ccb3d94f2d3f3c07b0479",
       "description": "196 bytes decoding to 751, uploaded to PPU $2000 from $86BE. Resolved by interpreting the constants the call site loads."
+    },
+    {
+      "id": "bank6.gfx_DB99",
+      "offset": 220073,
+      "size": 931,
+      "kind": "graphics",
+      "name": "Graphics block $DB99 (bank 6)",
+      "bank": 6,
+      "cpu_addr": 56217,
+      "sha1": "162d82ad8b5eaf8be0b8ff64d67faaaff0b312dd",
+      "description": "931 bytes of RLE decoding to 993, uploaded to PPU $1800 by the loader at $867D. The call site is LDX #$99 / STX $04 / LDA #$DB / LDX #$A3 / LDY #$03 / JSR $8544, with the PPU address set two instructions earlier by LDX #$18 / LDY #$00 / JSR $8519. It uses STX $04 where bank 6's other fifteen calls use STA $04, which is the only reason it was missed - a scan for the usual shape resolves the other fifteen and silently skips this one. Both edges are pinned without guessing: $DB99 is exactly where the previous claimed region ends, and $DB99 + 931 is $DF3C, exactly where the next claimed block begins. The output is 993 bytes, 62 tiles plus one spare byte, the same overrun several other blocks in this ROM leave for the next upload to cover. That is 62 tiles plus 1 spare byte, an overrun the next upload covers."
     },
     {
       "id": "bank6.gfx_DF3C",

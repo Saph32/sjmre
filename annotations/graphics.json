@@ -28,6 +28,10 @@
     "rle_bank6": {
       "routine": 34116,
       "description": "Bank 6 $8544, another copy of the bank 5 RLE. PPUADDR setter at $8519."
+    },
+    "raw_bank6": {
+      "routine": 34090,
+      "description": "Bank 6 $852A. A straight copy of 16 bytes per tile to PPUDATA with the tile count in X, advancing the pointer in $04/$05 as it goes, so the count fixes a block's extent exactly. Bank 6's PPUADDR setter at $8519 falls straight into it, which is why the two read as one routine."
     }
   },
   "table_sets": [
@@ -288,12 +292,12 @@
       "dest": 4816
     },
     {
-      "id": "bank2.gfx_D5EA",
+      "id": "bank2.gfx_D546",
       "bank": 2,
-      "src": 54762,
+      "src": 54598,
       "len": 598,
       "codec": "rle_bank2",
-      "description": "598 bytes decoding to 1065, uploaded to a PPU address the caller sets from $80F0. Resolved by interpreting the constants the call site loads.",
+      "description": "598 bytes uploaded from the call site at $80F0, which sets the PPU address itself. CORRECTION: this block was published at $D5EA and its source is $D546. The call site is LDX #$46 / STX $04 / LDA #$D5 / LDX #$56 / LDY #$02 / JMP $9500, and no reading of those bytes gives $D5EA. The wrong value came from the call immediately before it, at $80E3, which loads its low byte the usual way - LDA #$EA / STA $04 - and then this one overwrites $04 with STX instead of STA. A reader watching only for STA $04 keeps the stale $EA and pairs it with this call's LDA #$D5, which is exactly $D5EA. Two call sites, one low byte carried across the boundary between them. The corrected extent starts where the previous claimed region ends, which the wrong one did not.",
       "kind": "graphics"
     },
     {
@@ -674,6 +678,25 @@
       "name": "Info panel layout, entry 5",
       "dest": 8192,
       "kind": "nametable"
+    },
+    {
+      "id": "bank6.gfx_DB99",
+      "bank": 6,
+      "src": 56217,
+      "len": 931,
+      "codec": "rle_bank6",
+      "description": "931 bytes of RLE decoding to 993, uploaded to PPU $1800 by the loader at $867D. The call site is LDX #$99 / STX $04 / LDA #$DB / LDX #$A3 / LDY #$03 / JSR $8544, with the PPU address set two instructions earlier by LDX #$18 / LDY #$00 / JSR $8519. It uses STX $04 where bank 6's other fifteen calls use STA $04, which is the only reason it was missed - a scan for the usual shape resolves the other fifteen and silently skips this one. Both edges are pinned without guessing: $DB99 is exactly where the previous claimed region ends, and $DB99 + 931 is $DF3C, exactly where the next claimed block begins. The output is 993 bytes, 62 tiles plus one spare byte, the same overrun several other blocks in this ROM leave for the next upload to cover.",
+      "dest": 6144
+    },
+    {
+      "id": "bank6.gfx_AE56",
+      "bank": 6,
+      "src": 44630,
+      "len": 288,
+      "codec": "raw_bank6",
+      "dest": 6160,
+      "name": "Eighteen tiles every screen gets",
+      "description": "Eighteen uncompressed tiles uploaded to PPU $1810 by bank 6 entry 0 at $84C4, which loads the pointer as LDA #$56 / STA $04 / LDA #$AE / STA $05 and passes a tile count of $12 to the raw uploader at $852A. The count fixes the extent, and $AE56 + 288 is $AF76 - exactly the base the same routine then computes for its indexed set, so the fixed block tiles into the table with nothing between them. This one is loaded whatever the index is; the eighteen tiles that follow depend on it."
     }
   ],
   "identified": [
