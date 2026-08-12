@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sjm.disasm import Bank
-from sjm.gfx import decompress, png_data_uri
+from sjm.gfx import decompress, png_data_uri, rgb_png_uri
 from sjm.model import load
-from sjm.site import NAV
+from sjm.site import NAV, NES_RGB
 from sjm.text import decode as decode_text
 
 SYMBOLS = {
@@ -950,7 +950,125 @@ off the end. The size, the code and the geometry all name the same number.</p></
 amplitudes and three periods across three sine tables, plus a fourth table that is not a sine at all.
 Following readers found all four without knowing any of that in advance.</p>""")
 
-    # --- 19. where it stands ---------------------------------------------------------
+    # --- 19. the intro animation -----------------------------------------------------
+    # Everything here is rebuilt from the ROM: frames from bank 6's tile-number grids,
+    # palette per cell from the attribute bytes, colours from the palette set bank 0
+    # loads. The wrong-sheet render is produced the same way, using the sheet the first
+    # attempt used, so the page shows the actual mistake rather than describing it.
+    b6j = prg[6 * 32768 : 7 * 32768]
+    b0j = prg[0 * 32768 : 32768]
+    early = decompress(b6j, 0x8973 - 0x8000, 3781)
+    late = decompress(b6j, 0x9838 - 0x8000, 2834)
+    pal_raw = b0j[0xF676 - 0x8000 : 0xF676 - 0x8000 + 31]
+    slots = [0x0F] * 32
+    for k, v in enumerate(pal_raw):
+        if 1 + k < 32:
+            slots[1 + k] = v
+    bg_pal = [[slots[0]] + slots[p * 4 + 1 : p * 4 + 4] for p in range(4)]
+
+    def jet_attrs(f):
+        grid = [[3] * 16 for _ in range(12)]
+        for row in range(3):
+            base = 0xAADA - 0x8000 + (f * 3 + row) * 4
+            for bi, byte in enumerate(b6j[base : base + 4]):
+                for quad, (dy, dx) in enumerate(((0, 0), (0, 2), (2, 0), (2, 2))):
+                    v = (byte >> (quad * 2)) & 3
+                    for yy in range(2):
+                        for xx in range(2):
+                            grid[row * 4 + dy + yy][bi * 4 + dx + xx] = v
+        return grid
+
+    def jet_frame(f, sheet=None, colour=True):
+        sh = sheet if sheet is not None else (early if f < 8 else late)
+        A = jet_attrs(f)
+        out = [[None] * (16 * 8) for _ in range(11 * 8)]
+        for i in range(16 * 11):
+            t = b6j[0xA34A - 0x8000 + f * 176 + i]
+            o, cx, cy = t * 16, (i % 16) * 8, (i // 16) * 8
+            entry = bg_pal[A[i // 16][i % 16]]
+            for y in range(8):
+                for x in range(8):
+                    v = 0 if o + 16 > len(sh) else (((sh[o + y] >> (7 - x)) & 1)
+                                                    | (((sh[o + 8 + y] >> (7 - x)) & 1) << 1))
+                    out[cy + y][cx + x] = (
+                        tuple(int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+                        if colour else (v, v, v))
+        return out
+
+    def jet_strip(frames, sheet=None, scale=2):
+        rows_px = [[] for _ in range(11 * 8)]
+        for f in frames:
+            img = jet_frame(f, sheet)
+            for y in range(11 * 8):
+                rows_px[y].extend(img[y])
+        return rgb_png_uri(rows_px, scale)
+
+    jet_all = jet_strip(range(11))
+    jet_wrong = jet_strip([8, 9, 10], sheet=early)
+    jet_right = jet_strip([8, 9, 10])
+
+    A(f"""<h2><span class='num'>19</span>An animation, and three wrong readings of it</h2>
+<p class='sub'>Bank 6 &mdash; and the most corrected thing on this site</p>
+<p>A 2,072-byte gap in bank 6 gave itself up easily. Bank 6's entry 8 multiplies <code>$0C</code> by
+eleven, shifts it left four times and adds <code>$A34A</code>, so the data is 176-byte records indexed
+by <code>$0C</code>. The bytes are mostly <code>$00</code> with short ascending runs &mdash;
+<code>$E6,$E7,$E8,$E9</code> &mdash; which is what tile <em>numbers</em> look like when one object spans
+several tiles. Sixteen wide by eleven tall is 176. Drawing them against this bank's own tile sheet
+produced a recognisable astronaut immediately.</p>
+<p>Everything after that was wrong three times, and the sequence is worth reading because each error
+was a different kind.</p>
+<figure><img alt='All eleven frames in colour' src='{jet_all}' style='width:100%'></figure>
+<p class='cap'>What it actually is, drawn as the PPU would draw it: tiles, attributes and palette all
+from the ROM. Jetman's jetpack backfires.</p>
+<h3>Wrong once: the subject</h3>
+<p>I published it as Jetman being killed. It is the comic sequence the game plays after the title
+screen &mdash; his jetpack misfiring, ending with him singed and sheepish. The project owner named it.
+No amount of staring at greyscale tiles was going to produce that, and I should have said the subject
+was unidentified rather than picking the first story that fitted.</p>
+<h3>Wrong twice: the count, and a circular argument for it</h3>
+<p>I said eleven frames because 1,936 divided by 176 is eleven. Nothing in the code bounds
+<code>$0C</code> &mdash; entry 8 will compute an address for any frame number you hand it &mdash; so the
+gap boundary was never evidence. Then I made it worse by citing the neighbouring table at
+<code>$AADA</code> as agreement: thirty-three records is eleven times three. But the eleven had come
+from the gap, and the thirty-three was then offered as confirming it while the eleven was offered as
+explaining the thirty-three. Two guesses propping each other up read exactly like corroboration.</p>
+<div class='finding'><b>The count was right anyway</b><p>Which is the uncomfortable part. A worthless
+argument reached a true conclusion, and there was no way to tell from inside it. The only fix is to ask
+what would have to be true for each claim to be wrong <em>separately</em>.</p></div>
+<h3>Wrong three times: withdrawing a correct finding</h3>
+<p>Told that the last three frames looked garbled, I cut the animation to eight frames. I had tried five
+widths and two whole-block layouts, all against one tile sheet, and treated the failure as evidence
+about the data. It was evidence about the sheet. The animation changes tile set at frame 8:</p>
+<div class='pair'>
+<figure><img alt='frames 8 to 10 against the wrong sheet' src='{jet_wrong}'>
+<figcaption>Frames 8&ndash;10 against <code>$8973</code>, the sheet the first eight frames use. This is
+what I called garbled, and cut.</figcaption></figure>
+<figure><img alt='frames 8 to 10 against the right sheet' src='{jet_right}'>
+<figcaption>The same three frames against <code>$9838</code>. Identical bytes.</figcaption></figure>
+</div>
+<p>My own note at the time had said a different tile set was the likeliest explanation, and then
+discarded the frames anyway. Correcting a right answer for a bad reason is still a regression, and a
+correction that removes a finding deserves the same scrutiny as the finding did.</p>
+<h3>What the corrections were worth</h3>
+<p>Through all of that, <code>$AADA</code> sat unexplained &mdash; recorded first as bit patterns of
+unknown purpose, then guessed at as a dissolve mask. It took a question I had not thought to ask, about
+which palette and attributes each frame uses, to see it. The other half of the loop is in bank 0:</p>
+{listing(banks[0], 0x851A, 0x8533, SYMBOLS)}
+<p class='cap'>$23C0 is built rather than written literally: <code>$0D</code> masked and doubled for
+the low byte, <code>#$23</code> for the high. $23C0 is the attribute table, and the four bytes are
+$E1-$E4, which bank 6 filled from $AADA.</p>
+<p>Four bytes is sixteen tiles wide, three rows covers twelve tile rows, and the frame is sixteen by
+eleven. Decoding a byte the way the PPU does &mdash; two bits per two-by-two cell &mdash; puts palette 3
+over the whole figure in the early frames and switches cells to palettes 1 and 2 exactly where the
+exhaust appears. That alignment is the confirmation, and it is why the strip at the top of this section
+can be drawn in colour at all: the flame is <code>$30/$16/$06</code> and <code>$28/$16/$06</code>, the
+suit is <code>$30/$00/$0F</code>, the smoke is <code>$30/$10/$00</code>, all from palette set
+<code>$13</code> that bank 0 loads from <code>$F676</code>.</p>
+<p>The table that resisted three readings was answered by a question about something else entirely.
+That is the argument for writing down what you cannot explain, in the annotation, in the words you would
+use if someone were about to check it.</p>""")
+
+    # --- 20. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -960,7 +1078,7 @@ Following readers found all four without knowing any of that in advance.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>19</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>20</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
