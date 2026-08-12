@@ -818,7 +818,37 @@ blind: it came from arithmetic, two table bases 15 apart inside a 30-byte gap. K
 turned a shape into a name. The annotation records that it was found before it was understood, because
 the order is the interesting part.</p></div>""")
 
-    # --- 17. where it stands ---------------------------------------------------------
+    # --- 17. controls ----------------------------------------------------------------
+    A(f"""<h2><span class='num'>17</span>What a manual cannot tell you</h2>
+<p class='sub'>The controller read</p>
+<p>The manual lists what the buttons do. Left and right rotate the pod, up and down raise and lower
+shields, A fires, B thrusts, and Select modifies A or B into a special weapon or a power thrust. Useful,
+and not once does it say which bit is which &mdash; it has no reason to.</p>
+<p>The ROM has the other half. Bank 0 strobes the port and then reads both pads, and the way it does it
+is worth a look:</p>
+{listing(banks[0], 0x9601, 0x9620, SYMBOLS)}
+<p class='cap'>Eight of these, written out in full. There is no loop.</p>
+<p>The whole read is unrolled &mdash; the same six instructions repeated eight times for two
+controllers, where a loop would have been a dozen bytes. On a routine that runs every frame, the
+counter and the branch are the expense worth removing.</p>
+<p><code>ROR A</code> drops the next button into carry and <code>ROL $04</code> shifts it into the
+buffer from the bottom, so the <em>first</em> bit read ends up in bit 7 after eight rounds. That fixes
+the layout without needing to look it up:</p>
+<table><tr><th>Bit</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th>
+<th>0</th></tr>
+<tr><td>Button</td><td>A</td><td>B</td><td>Select</td><td>Start</td><td>Up</td><td>Down</td>
+<td>Left</td><td>Right</td></tr></table>
+<div class='finding'><b>Neither half alone</b><p>The manual gives meanings and no bits. The ROM gives
+bits and no meanings. Together they say that <code>AND #$A0</code> is the test for Select and A, and
+<code>AND #$60</code> for Select and B &mdash; and those are patterns that can now be recognised in
+code that has not been read yet. The same shape as the planet names and the wormhole screens: an
+outside source and the bytes, each supplying what the other cannot.</p></div>
+<p>One thing the manual said turned out to explain something already annotated. Shields are not a
+toggle &mdash; up and down set and clear them separately &mdash; and the tractor beam engages whenever
+shields are down. That is not two rules but one: lowering the shields <em>is</em> how you pick things
+up.</p>""")
+
+    # --- 18. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -828,7 +858,7 @@ the order is the interesting part.</p></div>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>17</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>18</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
