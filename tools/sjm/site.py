@@ -933,7 +933,7 @@ def build_graphics(rm: RomMap, root) -> str:
                         px[dy - y0 + y][dx - x0 + x] = (tuple(
                             int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
                             if sp else v)
-        uri = rgb_png_uri(px, 3) if sp else pixels_png_uri(px, 3)
+        uri = rgb_png_uri(px, 2) if sp else pixels_png_uri(px, 2)
         sprite_scenes.append(
             f"<figure><img alt='{h(item['label'])}' src='{uri}'>"
             f"<figcaption><b style='color:var(--fg)'>{h(item['label'])}</b><br>{h(item['note'])}<br>"
