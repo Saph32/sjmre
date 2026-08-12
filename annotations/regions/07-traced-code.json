@@ -69,13 +69,24 @@
     {
       "id": "bank0.code_89A2",
       "offset": 2482,
-      "size": 343,
+      "size": 134,
       "kind": "code",
       "name": "Bank 0 code at $89A2",
       "bank": 0,
       "cpu_addr": 35234,
-      "sha1": "3c16d3afe8fb7adbc3a1182682cad0219eea3577",
-      "description": "343 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "f342cd848e6b914d834a75b7b11878765bf911fe",
+      "description": "134 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_8A28",
+      "offset": 2616,
+      "size": 209,
+      "kind": "code",
+      "name": "Place the graphics set's object",
+      "bank": 0,
+      "cpu_addr": 35368,
+      "sha1": "761efc53fa141ca3642114f85a5366b82ac7536a",
+      "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set. The region runs to $8AF8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_9003",
@@ -179,13 +190,24 @@
     {
       "id": "bank0.code_9DD0",
       "offset": 7648,
-      "size": 203,
+      "size": 5,
       "kind": "code",
       "name": "Bank 0 code at $9DD0",
       "bank": 0,
       "cpu_addr": 40400,
-      "sha1": "ff095940eff5cb2ffc2c7e932bb6d3a69230ad6b",
-      "description": "203 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "8901fa8fc04cd782d87131d35fb734430e254fad",
+      "description": "5 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_9DD5",
+      "offset": 7653,
+      "size": 198,
+      "kind": "code",
+      "name": "Two-key lookup",
+      "bank": 0,
+      "cpu_addr": 40405,
+      "sha1": "d93fb6977b65f6f4b41ecd5fbbaa902a6c969cc6",
+      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9E9A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_9EFE",
@@ -278,13 +300,24 @@
     {
       "id": "bank0.code_AA92",
       "offset": 10914,
-      "size": 261,
+      "size": 28,
       "kind": "code",
       "name": "Bank 0 code at $AA92",
       "bank": 0,
       "cpu_addr": 43666,
-      "sha1": "0f82e7ae728ac7f4d0d2ea8d1ed39e47013ff2ce",
-      "description": "261 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "a5d518ad7cddfd7ae98a2a8c479a1cae011301fc",
+      "description": "28 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_AAAE",
+      "offset": 10942,
+      "size": 233,
+      "kind": "code",
+      "name": "Expand a colour into a ramp",
+      "bank": 0,
+      "cpu_addr": 43694,
+      "sha1": "99de778e831cf57bec33fda6235b0fbe8689fc2b",
+      "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades. The region runs to $AB96: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_AC04",

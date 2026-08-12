@@ -1,0 +1,59 @@
+{
+  "regions": [
+    {
+      "id": "bank0.tbl_8AF9",
+      "offset": 2825,
+      "size": 42,
+      "kind": "data",
+      "name": "Per-graphics-set setup",
+      "bank": 0,
+      "cpu_addr": 35577,
+      "sha1": "2cc1350c1ca91e71a9f5ad81675026d95db17c99",
+      "description": "Six parallel 7-byte arrays read with one index at $8A28, and the index is $05FF - the graphics set. Each array goes somewhere different: $8AF9 into the OAM buffer at $0703, $8B00 and $8B07 into $0C and $0D, $8B0E into object slot 11's Y low byte and $8B15 into the same slot's sprite ID. So loading a graphics set also places one particular object. Seven entries is the number of graphics sets."
+    },
+    {
+      "id": "bank0.tbl_9DBA",
+      "offset": 7626,
+      "size": 22,
+      "kind": "data",
+      "name": "Two-key lookup table",
+      "bank": 0,
+      "cpu_addr": 40378,
+      "sha1": "6c07d7b143ae15a2c684614f324cd8c7985f93b5",
+      "description": "Three arrays searched together at $9DD5: a key in $9DBA compared against $DB, a second key in $9DC2 compared against the screen selector $3B, and the answer in $9DC9. The loop walks until both match, and stops on a negative byte in the first array - the $FF at $9DC1. Seven records plus that terminator makes 8, 7 and 7 bytes, which is the 22-byte gap exactly. Matching on two keys at once is unusual for this ROM; everything else indexes."
+    },
+    {
+      "id": "bank0.tbl_A9B7",
+      "offset": 10695,
+      "size": 12,
+      "kind": "palette",
+      "name": "Palette triples",
+      "bank": 0,
+      "cpu_addr": 43447,
+      "sha1": "40af7ee58f4f0fa83126a26d01c3a4305d5f4c01",
+      "description": "Four three-colour palettes at a stride of three, read at $A9A7 into $7F, $80 and $81 - inside the palette buffer. Every byte is $3F or below."
+    },
+    {
+      "id": "bank0.tbl_AA82",
+      "offset": 10898,
+      "size": 16,
+      "kind": "palette",
+      "name": "Colour ramp",
+      "bank": 0,
+      "cpu_addr": 43650,
+      "sha1": "faeb5874c2bc52dab68aa9e66948e53c990f1af2",
+      "description": "Sixteen single bytes that become sixteen three-colour palettes. The reader at $AAAE stores the byte into $81, then ORs it with $20 for $80 and with $30 for $7F. The NES palette is four rows of sixteen hues, so setting those bits picks the same hue two and three rows brighter: one stored byte gives a shading ramp for free. The values themselves climb $03 to $0B and come back down to $04, so read in order they sweep a hue up and back - a colour cycle in sixteen bytes."
+    },
+    {
+      "id": "bank0.tbl_ABF2",
+      "offset": 11266,
+      "size": 18,
+      "kind": "palette",
+      "name": "Three-array palette set",
+      "bank": 0,
+      "cpu_addr": 44018,
+      "sha1": "77f076a61629a825a5cb1f1c07376f945a6005a9",
+      "description": "Three 6-byte arrays at $ABF2, $ABF8 and $ABFE, read together at $AD2E into $7F, $80 and $81. Six three-colour palettes stored as columns rather than rows. Every entry begins $0F, the NES black, so the first array is the shared darkest colour."
+    }
+  ]
+}

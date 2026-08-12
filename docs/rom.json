@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193659,
-    "undocumented": 68501,
-    "fraction": 0.738705
+    "documented": 193769,
+    "undocumented": 68391,
+    "fraction": 0.739125
   },
   "symbols": [
     {
@@ -903,14 +903,40 @@
     {
       "id": "bank0.code_89A2",
       "offset": 2482,
-      "size": 343,
+      "size": 134,
       "kind": "code",
       "name": "Bank 0 code at $89A2",
       "bank": 0,
       "cpu_addr": 35234,
-      "sha1": "3c16d3afe8fb7adbc3a1182682cad0219eea3577",
-      "description": "343 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "f342cd848e6b914d834a75b7b11878765bf911fe",
+      "description": "134 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 2616,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_8A28",
+      "offset": 2616,
+      "size": 209,
+      "kind": "code",
+      "name": "Place the graphics set's object",
+      "bank": 0,
+      "cpu_addr": 35368,
+      "sha1": "761efc53fa141ca3642114f85a5366b82ac7536a",
+      "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set. The region runs to $8AF8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 2825,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_8AF9",
+      "offset": 2825,
+      "size": 42,
+      "kind": "data",
+      "name": "Per-graphics-set setup",
+      "bank": 0,
+      "cpu_addr": 35577,
+      "sha1": "2cc1350c1ca91e71a9f5ad81675026d95db17c99",
+      "description": "Six parallel 7-byte arrays read with one index at $8A28, and the index is $05FF - the graphics set. Each array goes somewhere different: $8AF9 into the OAM buffer at $0703, $8B00 and $8B07 into $0C and $0D, $8B0E into object slot 11's Y low byte and $8B15 into the same slot's sprite ID. So loading a graphics set also places one particular object. Seven entries is the number of graphics sets.",
+      "end": 2867,
       "fields": []
     },
     {
@@ -1165,15 +1191,41 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_9DBA",
+      "offset": 7626,
+      "size": 22,
+      "kind": "data",
+      "name": "Two-key lookup table",
+      "bank": 0,
+      "cpu_addr": 40378,
+      "sha1": "6c07d7b143ae15a2c684614f324cd8c7985f93b5",
+      "description": "Three arrays searched together at $9DD5: a key in $9DBA compared against $DB, a second key in $9DC2 compared against the screen selector $3B, and the answer in $9DC9. The loop walks until both match, and stops on a negative byte in the first array - the $FF at $9DC1. Seven records plus that terminator makes 8, 7 and 7 bytes, which is the 22-byte gap exactly. Matching on two keys at once is unusual for this ROM; everything else indexes.",
+      "end": 7648,
+      "fields": []
+    },
+    {
       "id": "bank0.code_9DD0",
       "offset": 7648,
-      "size": 203,
+      "size": 5,
       "kind": "code",
       "name": "Bank 0 code at $9DD0",
       "bank": 0,
       "cpu_addr": 40400,
-      "sha1": "ff095940eff5cb2ffc2c7e932bb6d3a69230ad6b",
-      "description": "203 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "8901fa8fc04cd782d87131d35fb734430e254fad",
+      "description": "5 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 7653,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9DD5",
+      "offset": 7653,
+      "size": 198,
+      "kind": "code",
+      "name": "Two-key lookup",
+      "bank": 0,
+      "cpu_addr": 40405,
+      "sha1": "d93fb6977b65f6f4b41ecd5fbbaa902a6c969cc6",
+      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9E9A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 7851,
       "fields": []
     },
@@ -2123,6 +2175,19 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_A9B7",
+      "offset": 10695,
+      "size": 12,
+      "kind": "palette",
+      "name": "Palette triples",
+      "bank": 0,
+      "cpu_addr": 43447,
+      "sha1": "40af7ee58f4f0fa83126a26d01c3a4305d5f4c01",
+      "description": "Four three-colour palettes at a stride of three, read at $A9A7 into $7F, $80 and $81 - inside the palette buffer. Every byte is $3F or below.",
+      "end": 10707,
+      "fields": []
+    },
+    {
       "id": "bank0.code_A9C3",
       "offset": 10707,
       "size": 191,
@@ -2136,16 +2201,55 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_AA82",
+      "offset": 10898,
+      "size": 16,
+      "kind": "palette",
+      "name": "Colour ramp",
+      "bank": 0,
+      "cpu_addr": 43650,
+      "sha1": "faeb5874c2bc52dab68aa9e66948e53c990f1af2",
+      "description": "Sixteen single bytes that become sixteen three-colour palettes. The reader at $AAAE stores the byte into $81, then ORs it with $20 for $80 and with $30 for $7F. The NES palette is four rows of sixteen hues, so setting those bits picks the same hue two and three rows brighter: one stored byte gives a shading ramp for free. The values themselves climb $03 to $0B and come back down to $04, so read in order they sweep a hue up and back - a colour cycle in sixteen bytes.",
+      "end": 10914,
+      "fields": []
+    },
+    {
       "id": "bank0.code_AA92",
       "offset": 10914,
-      "size": 261,
+      "size": 28,
       "kind": "code",
       "name": "Bank 0 code at $AA92",
       "bank": 0,
       "cpu_addr": 43666,
-      "sha1": "0f82e7ae728ac7f4d0d2ea8d1ed39e47013ff2ce",
-      "description": "261 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "a5d518ad7cddfd7ae98a2a8c479a1cae011301fc",
+      "description": "28 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 10942,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_AAAE",
+      "offset": 10942,
+      "size": 233,
+      "kind": "code",
+      "name": "Expand a colour into a ramp",
+      "bank": 0,
+      "cpu_addr": 43694,
+      "sha1": "99de778e831cf57bec33fda6235b0fbe8689fc2b",
+      "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades. The region runs to $AB96: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 11175,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_ABF2",
+      "offset": 11266,
+      "size": 18,
+      "kind": "palette",
+      "name": "Three-array palette set",
+      "bank": 0,
+      "cpu_addr": 44018,
+      "sha1": "77f076a61629a825a5cb1f1c07376f945a6005a9",
+      "description": "Three 6-byte arrays at $ABF2, $ABF8 and $ABFE, read together at $AD2E into $7F, $80 and $81. Six three-colour palettes stored as columns rather than rows. Every entry begins $0F, the NES black, so the first array is the shared darkest colour.",
+      "end": 11284,
       "fields": []
     },
     {
@@ -17806,11 +17910,11 @@
       "cpu_addr": 35033
     },
     {
-      "offset": 2825,
-      "size": 1290,
+      "offset": 2867,
+      "size": 1248,
       "end": 4115,
       "bank": 0,
-      "cpu_addr": 35577
+      "cpu_addr": 35619
     },
     {
       "offset": 4440,
@@ -17862,13 +17966,6 @@
       "cpu_addr": 39364
     },
     {
-      "offset": 7626,
-      "size": 22,
-      "end": 7648,
-      "bank": 0,
-      "cpu_addr": 40378
-    },
-    {
       "offset": 7851,
       "size": 99,
       "end": 7950,
@@ -17911,23 +18008,9 @@
       "cpu_addr": 43118
     },
     {
-      "offset": 10695,
-      "size": 12,
-      "end": 10707,
-      "bank": 0,
-      "cpu_addr": 43447
-    },
-    {
-      "offset": 10898,
-      "size": 16,
-      "end": 10914,
-      "bank": 0,
-      "cpu_addr": 43650
-    },
-    {
       "offset": 11175,
-      "size": 109,
-      "end": 11284,
+      "size": 91,
+      "end": 11266,
       "bank": 0,
       "cpu_addr": 43927
     },

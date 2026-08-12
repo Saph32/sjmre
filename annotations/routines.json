@@ -312,6 +312,24 @@
       "addr": 38399,
       "name": "Read the controllers",
       "description": "Strobes $4016 with LDX #$01 / STX / DEX / STX, then reads both pads eight times over with the loop written out in full rather than looped - LDA $4016 / ROR A / ROL $04 for controller 1 and the same through $4017 into $05. Unrolling costs bytes and saves the loop overhead on a routine that runs every frame. Because the first bit shifted in ends up in bit 7, the buffers take the standard NES order: A, B, Select, Start, Up, Down, Left, Right from bit 7 down."
+    },
+    {
+      "bank": 0,
+      "addr": 35368,
+      "name": "Place the graphics set's object",
+      "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set."
+    },
+    {
+      "bank": 0,
+      "addr": 40405,
+      "name": "Two-key lookup",
+      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found."
+    },
+    {
+      "bank": 0,
+      "addr": 43694,
+      "name": "Expand a colour into a ramp",
+      "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades."
     }
   ]
 }
