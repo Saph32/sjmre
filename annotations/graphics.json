@@ -42,7 +42,7 @@
       "len_lo": 33067,
       "len_hi": 33074,
       "loader": 32807,
-      "description": "Per-planet tile data for pattern table 1 ($1000), the background/terrain set."
+      "description": "Per-planet tile data for pattern table 1 ($1000), the background/terrain set. On a landing screen these draw the rows above the sprite 0 split at row 16; $8139 draws below. One picture spread across two pattern tables, the same trick the ending screen uses."
     },
     {
       "id": "bank5.gfx_table_pattern0",
@@ -55,7 +55,7 @@
       "len_lo": 33095,
       "len_hi": 33102,
       "loader": 32854,
-      "description": "Per-planet tile data for pattern table 0 ($0000), the sprite set."
+      "description": "Per-planet tile data for pattern table 0 ($0000). On a landing screen these draw the rows below the sprite 0 split; the set at $811D draws the rows above. Bank 0's $8A23 places sprite 0 at Y $7C, scanline 124, so the hit falls in tile row 15 and the switch takes effect at the row 16 boundary. Its X comes from $8AF9 indexed by the graphics set, so the split is triggered at a different column on each planet - wherever that planet's art has a solid pixel for sprite 0 to collide with."
     },
     {
       "id": "bank5.nametable_table",
@@ -68,7 +68,7 @@
       "len_lo": 33123,
       "len_hi": 33130,
       "loader": 32921,
-      "description": "Per-planet nametable, 960 bytes each - a full 32x30 screen. Also read piecemeal by $80D5, which copies one 32-byte row at a time into $0102 using the offset in $08/$09."
+      "description": "Per-planet nametable, 960 bytes each - a full 32x30 screen - written raw to PPU $2000. Also read piecemeal by $80D5, which copies one 32-byte row at a time into $0102 using the offset in $08/$09. These are the planet landing screens: composed with the attributes at $8171, the two pattern-table sets at $811D and $8139 and the palette bank 0 loads at $89FC, each slot draws one alien landscape."
     },
     {
       "id": "bank5.attribute_table",
@@ -126,7 +126,7 @@
       "len_lo": 33871,
       "len_hi": 33873,
       "loader": 33841,
-      "description": "The graphics bank 5 cannot supply itself. When a slot in bank 5's pattern-table sets holds $FF, its loader sets PPUADDR and far-calls bank 7 entry 0 or entry 1, which pick slot 0 or slot 1 here and decompress. PPUADDR is hardware state, so it survives the bank switch and bank 7 never sets it. Slot 0 fills CHR $1000 with 154 tiles and slot 1 fills CHR $0000 with 256 tiles - a complete pattern table, exactly 4 KB."
+      "description": "The graphics bank 5 cannot supply itself. When a slot in bank 5's pattern-table sets holds $FF, its loader sets PPUADDR and far-calls bank 7 entry 0 or entry 1, which pick slot 0 or slot 1 here and decompress. Only graphics set 6 does this, and it needs both: $905A for the rows above the landing screen's split and $97EF for the rows below. That is why $97EF reads as a landscape when drawn as a plain 16-by-16 tile sheet - it is the bottom half of one picture, stored in screen order."
     },
     {
       "id": "bank2.gfx_table_94E4",
@@ -829,5 +829,29 @@
       },
       "note": "The ending, and the only screen here that needs two pattern tables. Bank 7's entry $2D at $D300 uploads six blocks: the nametable at $D379 to $2000, $D663 and $E1BF into the background table at $1000 and $1DC0, $E3CE and $EED8 into the other table at $0000 and $0D60, and the attributes at $F11D to $23C0. Bank 0 far-calls it from $DE6D and loads palette set $16 straight after. One picture is spread across both pattern tables and the game switches between them part way down the screen on a sprite 0 hit - sprite 0 is placed at $DEE0 with Y $82, scanline 130, and the switch takes effect at the next row boundary, scanline 136. Composed with that split the halves join: Jetman sitting with his feet up on the golden warpship. Split row confirmed by the project owner; rendering either half against the wrong table garbles it, which is how the switch was noticed at all."
     }
-  ]
+  ],
+  "planet_screens": {
+    "tables": {
+      "bank": 5,
+      "pt1": 33053,
+      "pt0": 33081,
+      "nametable": 33109,
+      "attributes": 33137,
+      "count": 7
+    },
+    "fallback": {
+      "bank": 7,
+      "pt1": {
+        "addr": 36954,
+        "length": 1941
+      },
+      "pt0": {
+        "addr": 38895,
+        "length": 3137
+      }
+    },
+    "palette_base": 12,
+    "split_row": 16,
+    "note": "The six landing screens, one per graphics set, each composed from four blocks bank 5's loader selects together: a raw 960-byte nametable, a raw 64-byte attribute table, and two compressed tile sets. Both tile sets are needed because one picture is spread across both pattern tables and the game switches between them on a sprite 0 hit - bank 0's $8A23 puts sprite 0 at Y $7C, scanline 124, so the switch lands on the row 16 boundary, and its X comes from $8AF9 per graphics set. The palette is set $0C plus the graphics set, loaded by bank 0 at $89FC. Slot 6's tiles are the two blocks bank 5 cannot hold, far-called out of bank 7: $905A above the split and $97EF below. Slot 3 is empty. Identified by the project owner from $97EF."
+  }
 }

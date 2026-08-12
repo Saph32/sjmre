@@ -69,13 +69,24 @@
     {
       "id": "bank0.code_89A2",
       "offset": 2482,
-      "size": 134,
+      "size": 84,
       "kind": "code",
       "name": "Bank 0 code at $89A2",
       "bank": 0,
       "cpu_addr": 35234,
-      "sha1": "f342cd848e6b914d834a75b7b11878765bf911fe",
-      "description": "134 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "ff380ee5e613a81c103c763c94c92664853b2b2f",
+      "description": "84 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_89F6",
+      "offset": 2566,
+      "size": 50,
+      "kind": "code",
+      "name": "Load a planet's palette and split",
+      "bank": 0,
+      "cpu_addr": 35318,
+      "sha1": "381ba8c8bf387b03ee3ef1ee9068160cd8529587",
+      "description": "Loads palette set $0C plus the graphics set in $05FF - one palette per landing screen - then copies twelve bytes from $F48A indexed by currentMapId times twelve, and places sprite 0 at $8A23 with Y $7C and an X taken from $8AF9 by graphics set. That sprite 0 is what splits the landing screen: its hit at scanline 124 falls inside tile row 15, so the background pattern table switches at the row 16 boundary and the picture continues out of the other table. The per-set X puts the sprite wherever that planet's art has something solid for it to collide with. The region runs to $8A27: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_8A28",

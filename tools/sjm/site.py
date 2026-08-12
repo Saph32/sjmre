@@ -880,6 +880,65 @@ def build_graphics(rm: RomMap, root) -> str:
             f"{h(item['note'])}</figcaption></figure>")
     screens = ("<h2>A screen, put back together</h2>" + "".join(screen_blocks)) if screen_blocks else ""
 
+    # --- the planet landing screens, driven by bank 5's four parallel tables ---------
+    planets = ""
+    ps = spec.get("planet_screens")
+    if ps:
+        t, fb = ps["tables"], ps["fallback"]
+        pbank = rm.rom[rm.meta["banks"][t["bank"]]["offset"] :][:32768]
+        fbank = rm.rom[rm.meta["banks"][fb["bank"]]["offset"] :][:32768]
+
+        def slot_entry(base, i):
+            o = base - 0x8000
+            return (pbank[o + i] | (pbank[o + 7 + i] << 8),
+                    pbank[o + 14 + i] | (pbank[o + 21 + i] << 8))
+
+        figs = []
+        for i in range(t["count"]):
+            nsrc, _ = slot_entry(t["nametable"], i)
+            asrc, _ = slot_entry(t["attributes"], i)
+            if nsrc in (0x0000, 0xFFFF):
+                continue                       # slot 3 is empty
+            nt = pbank[nsrc - 0x8000 : nsrc - 0x8000 + 960]
+            at = pbank[asrc - 0x8000 : asrc - 0x8000 + 64]
+            pair = []   # not 'sheets': that name is the tile-sheet figures list above
+            for key, fbk in (("pt1", fb["pt1"]), ("pt0", fb["pt0"])):
+                src, ln = slot_entry(t[key], i)
+                pair.append(decompress(fbank, fbk["addr"] - 0x8000, fbk["length"])
+                            if src == 0xFFFF else decompress(pbank, src - 0x8000, ln))
+            above, below = pair
+            pal_i = ps["palette_base"] + i
+            praw = rm.rom[rm.meta["banks"][0]["offset"] :][:32768]
+            psrc = praw[0xF71E - 0x8000 + pal_i * 2] | (praw[0xF71F - 0x8000 + pal_i * 2] << 8)
+            pdest, plen = praw[0xF756 - 0x8000 + pal_i], praw[0xF772 - 0x8000 + pal_i]
+            slots = [0x0F] * 32
+            for k, v in enumerate(praw[psrc - 0x8000 : psrc - 0x8000 + plen]):
+                if pdest + k < 32:
+                    slots[pdest + k] = v
+            bgp = [[slots[0]] + slots[p * 4 + 1 : p * 4 + 4] for p in range(4)]
+
+            px = [[(0, 0, 0)] * (32 * 8) for _ in range(30 * 8)]
+            for n in range(960):
+                tn, tx, ty = nt[n], n % 32, n // 32
+                sheet = below if ty >= ps["split_row"] else above
+                o = tn * 16
+                cell = at[(ty // 4) * 8 + (tx // 4)]
+                quad = ((ty % 4) // 2) * 2 + ((tx % 4) // 2)
+                entry = bgp[(cell >> (quad * 2)) & 3]
+                for y in range(8):
+                    for x in range(8):
+                        v = 0 if o + 16 > len(sheet) else (((sheet[o + y] >> (7 - x)) & 1)
+                                                           | (((sheet[o + 8 + y] >> (7 - x)) & 1) << 1))
+                        px[ty * 8 + y][tx * 8 + x] = tuple(
+                            int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+            figs.append(f"<figure><img alt='graphics set {i}' src='{rgb_png_uri(px, 1)}'>"
+                        f"<figcaption>set {i} &middot; palette ${pal_i:02X}</figcaption></figure>")
+        planets = ("<h2>The planet landing screens</h2>"
+                   f"<p class='cap'>{h(ps['note'])}</p>"
+                   f"<div class='tiles' style='grid-template-columns:repeat(auto-fill,minmax(270px,1fr))'>"
+                   f"{''.join(figs)}</div>")
+
+
 
     pal_regions = [r for r in rm.regions if r["kind"] == "palette"]
     palettes = ""
@@ -935,6 +994,7 @@ an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 {metasprites}
 {nametables}
 {screens}
+{planets}
 {palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in

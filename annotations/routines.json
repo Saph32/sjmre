@@ -21,6 +21,12 @@
     },
     {
       "bank": 0,
+      "addr": 35318,
+      "name": "Load a planet's palette and split",
+      "description": "Loads palette set $0C plus the graphics set in $05FF - one palette per landing screen - then copies twelve bytes from $F48A indexed by currentMapId times twelve, and places sprite 0 at $8A23 with Y $7C and an X taken from $8AF9 by graphics set. That sprite 0 is what splits the landing screen: its hit at scanline 124 falls inside tile row 15, so the background pattern table switches at the row 16 boundary and the picture continues out of the other table. The per-set X puts the sprite wherever that planet's art has something solid for it to collide with."
+    },
+    {
+      "bank": 0,
       "addr": 35368,
       "name": "Place the graphics set's object",
       "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set."

@@ -948,13 +948,26 @@
     {
       "id": "bank0.code_89A2",
       "offset": 2482,
-      "size": 134,
+      "size": 84,
       "kind": "code",
       "name": "Bank 0 code at $89A2",
       "bank": 0,
       "cpu_addr": 35234,
-      "sha1": "f342cd848e6b914d834a75b7b11878765bf911fe",
-      "description": "134 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "ff380ee5e613a81c103c763c94c92664853b2b2f",
+      "description": "84 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 2566,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_89F6",
+      "offset": 2566,
+      "size": 50,
+      "kind": "code",
+      "name": "Load a planet's palette and split",
+      "bank": 0,
+      "cpu_addr": 35318,
+      "sha1": "381ba8c8bf387b03ee3ef1ee9068160cd8529587",
+      "description": "Loads palette set $0C plus the graphics set in $05FF - one palette per landing screen - then copies twelve bytes from $F48A indexed by currentMapId times twelve, and places sprite 0 at $8A23 with Y $7C and an X taken from $8AF9 by graphics set. That sprite 0 is what splits the landing screen: its hit at scanline 124 falls inside tile row 15, so the background pattern table switches at the row 16 boundary and the picture continues out of the other table. The per-set X puts the sprite wherever that planet's art has something solid for it to collide with. The region runs to $8A27: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 2616,
       "fields": []
     },
@@ -14675,7 +14688,7 @@
       "bank": 5,
       "cpu_addr": 33053,
       "sha1": "cfe45ba2394b34d6efb3fd04d43fb1d63ef30dd8",
-      "description": "Per-planet tile data for pattern table 1 ($1000), the background/terrain set. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8027 and decoded with the rle routine.",
+      "description": "Per-planet tile data for pattern table 1 ($1000), the background/terrain set. On a landing screen these draw the rows above the sprite 0 split at row 16; $8139 draws below. One picture spread across two pattern tables, the same trick the ending screen uses. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8027 and decoded with the rle routine.",
       "fields": [
         {
           "offset": 0,
@@ -14759,7 +14772,7 @@
       "bank": 5,
       "cpu_addr": 33081,
       "sha1": "c9ef7a7a747c8389d44f53dbac61ac53d1187230",
-      "description": "Per-planet tile data for pattern table 0 ($0000), the sprite set. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8056 and decoded with the rle routine.",
+      "description": "Per-planet tile data for pattern table 0 ($0000). On a landing screen these draw the rows below the sprite 0 split; the set at $811D draws the rows above. Bank 0's $8A23 places sprite 0 at Y $7C, scanline 124, so the hit falls in tile row 15 and the switch takes effect at the row 16 boundary. Its X comes from $8AF9 indexed by the graphics set, so the split is triggered at a different column on each planet - wherever that planet's art has a solid pixel for sprite 0 to collide with. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8056 and decoded with the rle routine.",
       "fields": [
         {
           "offset": 0,
@@ -14843,7 +14856,7 @@
       "bank": 5,
       "cpu_addr": 33109,
       "sha1": "eaffce15c194334f3af8069be77df2acb6fb2bab",
-      "description": "Per-planet nametable, 960 bytes each - a full 32x30 screen. Also read piecemeal by $80D5, which copies one 32-byte row at a time into $0102 using the offset in $08/$09. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8099 and decoded with the raw routine.",
+      "description": "Per-planet nametable, 960 bytes each - a full 32x30 screen - written raw to PPU $2000. Also read piecemeal by $80D5, which copies one 32-byte row at a time into $0102 using the offset in $08/$09. These are the planet landing screens: composed with the attributes at $8171, the two pattern-table sets at $811D and $8139 and the palette bank 0 loads at $89FC, each slot draws one alien landscape. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $8099 and decoded with the raw routine.",
       "fields": [
         {
           "offset": 0,
@@ -17093,7 +17106,7 @@
       "bank": 7,
       "cpu_addr": 33867,
       "sha1": "a4d666ca748aef0d3822c30b91e32cb296ec1129",
-      "description": "The graphics bank 5 cannot supply itself. When a slot in bank 5's pattern-table sets holds $FF, its loader sets PPUADDR and far-calls bank 7 entry 0 or entry 1, which pick slot 0 or slot 1 here and decompress. PPUADDR is hardware state, so it survives the bank switch and bank 7 never sets it. Slot 0 fills CHR $1000 with 154 tiles and slot 1 fills CHR $0000 with 256 tiles - a complete pattern table, exactly 4 KB. Four parallel 2-byte arrays - source low, source high, length low, length high - read by the loader at $8431 and decoded with the rle_bank7 routine.",
+      "description": "The graphics bank 5 cannot supply itself. When a slot in bank 5's pattern-table sets holds $FF, its loader sets PPUADDR and far-calls bank 7 entry 0 or entry 1, which pick slot 0 or slot 1 here and decompress. Only graphics set 6 does this, and it needs both: $905A for the rows above the landing screen's split and $97EF for the rows below. That is why $97EF reads as a landscape when drawn as a plain 16-by-16 tile sheet - it is the bottom half of one picture, stored in screen order. Four parallel 2-byte arrays - source low, source high, length low, length high - read by the loader at $8431 and decoded with the rle_bank7 routine.",
       "fields": [
         {
           "offset": 0,
