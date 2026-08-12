@@ -54,6 +54,61 @@
       "cpu_addr": 44018,
       "sha1": "77f076a61629a825a5cb1f1c07376f945a6005a9",
       "description": "Three 6-byte arrays at $ABF2, $ABF8 and $ABFE, read together at $AD2E into $7F, $80 and $81. Six three-colour palettes stored as columns rather than rows. Every entry begins $0F, the NES black, so the first array is the shared darkest colour."
+    },
+    {
+      "id": "bank0.tbl_CA53",
+      "offset": 19043,
+      "size": 64,
+      "kind": "data",
+      "name": "Sine quarter table",
+      "bank": 0,
+      "cpu_addr": 51795,
+      "sha1": "e4cec797a96b3e6a1a6a23b718e9d70a7df0cb55",
+      "description": "A quarter of a sine, 0 to $20, read by the four-quadrant routine at $A548. That routine takes the angle in $69 and splits it on $20, $40 and $60 - four quadrants of 32 - masking the index with $1F and reading twice, once at Y and once at $1F-Y, which is how one quarter table yields both a sine and a cosine. Two of the four quadrants negate the result with EOR #$FF plus one. Entry 0 is 00 and entry $1F is $20, exactly what a quarter of a sine of amplitude 32 should be. This is the second thing in the ROM to say that $69 is an angle running 0 to 127: bank 0's $C948 advances it and masks it with $7F, and here 128 is four quadrants of 32. The 32 bytes from $CA73 continue the same curve back down, and nothing in bank 0 reads them - every path through $A548 masks the index to $1F. They are claimed with this table because the shape is continuous and the next table's base pins the end, not because a reader was found for them."
+    },
+    {
+      "id": "bank0.tbl_CA93",
+      "offset": 19107,
+      "size": 16,
+      "kind": "data",
+      "name": "Sprite ID remap",
+      "bank": 0,
+      "cpu_addr": 51859,
+      "sha1": "0f7e004a621f1801e71ea0f43e11facde78f1ede",
+      "description": "Sixteen bytes read at $CB53 with the index taken from the object's own sprite ID at $0374 masked with $0F, the result written straight back to $0374. The values are $18,$18,$1B,$1B,$1E,$1E,$21,$21,$24,$21,$21,$1E,$1E,$1B,$1B,$18 - four IDs three apart, held two frames each and played out and back. Sixteen entries is the index range exactly."
+    },
+    {
+      "id": "bank0.tbl_CAA3",
+      "offset": 19123,
+      "size": 32,
+      "kind": "data",
+      "name": "Descending ramp in steps of nine",
+      "bank": 0,
+      "cpu_addr": 51875,
+      "sha1": "68471915a8d9073903a3c2ce2759de4135887db9",
+      "description": "Twenty-five bytes descending from $E0 to $08 in steps of nine, then seven zeroes. The step is exact with no rounding anywhere, so this is $E0 minus nine times the index rather than a sampled curve. Nine is a row height in scanlines and $E0 is the bottom of the screen, which is what a list of twenty-five evenly spaced rows counted upwards would look like, but that is a guess: no reader has been found for this table. find-readers turns up an absolute-indexed load for every other base in this 160-byte gap and none for this one, so whatever reads it does so through a pointer. The extent is pinned by the bases either side of it, not by a reader."
+    },
+    {
+      "id": "bank0.tbl_CAC3",
+      "offset": 19155,
+      "size": 40,
+      "kind": "data",
+      "name": "Circle table, radius ten",
+      "bank": 0,
+      "cpu_addr": 51907,
+      "sha1": "ecb9b502c39d65ba645beca93b8b6c0d8c0c2829",
+      "description": "One circle serving both axes. Read at $CB78 as $CACB,Y for an X offset and at $CB9A as $CAC3,Y for a Y offset - two bases eight apart, which by this ROM's habit means eight entries, except that here it means a quarter-turn phase shift instead. The values run $0A down through 0 to $F6 and back to $0A over 32 entries: a circle of radius 10 walked in 32 steps, signed, which both readers treat as signed by branching on BMI to pick the borrow. Reading the same table eight entries along is a quarter of 32, so the second read is the cosine of the first. The last eight bytes repeat the first eight so the shifted read never runs off the end, which is why the block is 40 bytes and not 32."
+    },
+    {
+      "id": "bank0.tbl_CAEB",
+      "offset": 19195,
+      "size": 8,
+      "kind": "data",
+      "name": "Animation frame offset",
+      "bank": 0,
+      "cpu_addr": 51947,
+      "sha1": "343f88ad9f019aec76a8c69568f883a8806c1642",
+      "description": "Eight bytes, 0,1,2,1,0,1,2,1 - a three-frame animation played out and back. $CC24 indexes it with the frame counter, either bits 1-3 shifted down for eight steps or bits 1-2 for a faster four, chosen by whether an upgrade bit in $DC is set. The value is stored in the object's $03B2 and then added to its sprite ID at $0374, so $03B2 here is a frame offset rather than a type. Eight bytes is the index range exactly, and it closes this gap: 64, 16, 32, 40 and 8 is 160."
     }
   ]
 }
