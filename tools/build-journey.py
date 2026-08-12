@@ -1295,7 +1295,60 @@ has two possible faults, not one. The length can be wrong &mdash; which is where
 but so can the first index, and nothing about a failing entry tells you which. <b>Try moving the start
 before abandoning the table.</b></p>""")
 
-    # --- 24. where it stands ---------------------------------------------------------
+    # --- 24. bank 4 -------------------------------------------------------------------
+    A(f"""<h2><span class='num'>24</span>Records that bound themselves</h2>
+<p class='sub'>Bank 4, 85% to 100%, off five columns and a chain</p>
+<p>The largest single gap left in the ROM was 4,272 bytes at bank 4 <code>$8417</code>. It fell to the
+oldest tool on this page, used the way it was meant to be. <code>find-readers</code> reported five
+table bases in a 210-byte gap, sitting <em>exactly 42 apart</em> — and 42 is the screen count this ROM
+uses everywhere. Five arrays of 42 is 210, which is the gap to the byte, so the extent was settled
+before a single value had been looked at.</p>
+{listing(banks[4], 0x8024, 0x8042, SYMBOLS)}
+<p class='cap'>LDY $3B is the screen selector. Five reads with one index, and the code names what each
+column is for: $8171/$819B assemble into a pointer, $8147 becomes a length and immediately bounds the
+copy loop as CPY $BC, and $80F3/$811D assemble into a second pointer.</p>
+<h3>Nothing records where a record ends</h3>
+<p>The five columns give 42 pointers into the big block and 42 lengths, but the length belongs to a
+<em>sub-block</em> that gets copied to the item list at <code>$0460</code> — it is not the size of the
+record. Nothing in the ROM stores that. Normally this is where a boundary gets guessed at.</p>
+<p>It does not have to be. The second pointer is the answer: for every screen, its <code>$BE/$BF</code>
+value is exactly the previous record's last byte plus one. Sort the 42 entries by that pointer and walk
+them, checking each against the end of the one before:</p>
+<pre><code>$8417..$8444   46 B   copy $843C+9    screen 0
+$8445..$844F   11 B   copy $844E+2    screen 13
+$8450..$857E  303 B   copy $8538+71   screen 3
+$857F..$86EB  365 B   copy $869E+78   screen 6
+    ...
+$94BB..$94C0    6 B   copy $94C0+1    screen 28
+$94C1..$94C6    6 B   copy $94C6+1    screens 29-41</code></pre>
+<p>Thirty records, no gap and no overlap anywhere in 4,272 bytes, and the last one ends at
+<code>$94C7</code> — which is where bank 4's copy of the RLE decompressor begins. A chain that closes
+over that distance is not a coincidence anyone needs to argue about. It also explains the count without
+being asked: thirteen screens share the six-byte record at <code>$94C1</code>, which is why there are
+thirty records for forty-two screens.</p>
+<p>The order is worth noting for whoever works on the screen-to-planet mapping. The records do not sit
+in screen order — they run 0, 13, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12, then 16, 19, 17, 18, 14, 21,
+15, 20 and upward. Whatever produced this file emitted the screens in some other sequence.</p>
+<div class='finding'><b>What the format is has not been decoded, and that is fine</b><p>Every byte of
+those 4,272 is now accounted for and none of it is understood. The records are read as a stream of byte
+pairs through <code>$81F3</code> with a cursor that persists across calls; the sub-block copied to
+<code>$0460</code> is an item list, because bank 2 entry <code>$30</code> walks the collected-item
+bitmap at <code>$0626</code> and zeroes the entries already taken. Beyond that the annotation says the
+format is not decoded and makes no attempt at it. Bank 3 reached 100% the same way. Accounting for a
+byte and understanding it are different claims, and running them together is how a map starts lying.</p></div>
+<p>Two smaller tables finished the bank. One is the pair of 97-entry arrays at <code>$A25E</code> whose
+type column supplied the object types that unlocked bank 7's dispatch two sections ago. The other, at
+<code>$A847</code>, is sixty-one 16-bit values descending from <code>$06AE</code>; the ratio between
+consecutive entries is 2^(1/12) and entry 1 over entry 13 is 2.0023, so it is five octaves of
+equal-tempered note periods, settled by arithmetic rather than by what it looks like.</p>
+<p>What was left was one byte: a <code>$60</code>, an RTS, stranded after a <code>JMP $FFAC</code> tail
+call that never falls through. Nothing in the bank branches or jumps to it and it is in no entry table.
+The annotation says the likeliest reading is a leftover from when the routine ended
+<code>JSR</code>/<code>RTS</code> — and then says, in as many words, that this project has claimed
+eight times that nothing reaches a piece of code and been wrong eight times, so what it records is the
+list of mechanisms tested rather than the conclusion. Bank 4 is at 100.000%.</p>""")
+
+    # --- 25. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1305,7 +1358,7 @@ before abandoning the table.</b></p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>24</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>25</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
@@ -1313,12 +1366,13 @@ consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to
 because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step
 because a single indirect jump had been hiding eighteen handlers and everything behind them.</p>
 <p>Bank 7 then did it a third time, going 85.2% to 95.4% when one dispatch table's starting index was
-corrected. Three banks, three single mechanisms. A bank does not sit at two thirds because the remaining
+corrected, and bank 4 a fourth, going 85.4% to 100% off five parallel arrays. Four banks, four single
+mechanisms. A bank does not sit at two thirds because the remaining
 third is hard; it sits there because one mechanism is unresolved, and the bytes that mechanism accounts
 for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
 gap to attack next but what is still unexplained about how it is entered and read.</p>
-<p>Two banks are complete, bank 6 is ten bytes short of it, bank 7 and bank 0 are past nine tenths, and
-bank 2 and bank 4 are past four fifths. Bank 1 is the outlier at 72%, and it is the one bank where this
+<p>Three banks are complete, bank 6 is ten bytes short of it, bank 7 and bank 0 are past nine tenths,
+and bank 2 is past four fifths. Bank 1 is the outlier at 72%, and it is the one bank where this
 pattern has not yet paid: its indirect jumps are both resolved, every call to its two uploaders lands on
 a block already claimed, and there is no immediate anywhere in the bank holding the high byte of either
 960-byte block still open. Which is itself a finding &mdash; those blocks are not addressed by a

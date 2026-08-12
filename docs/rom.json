@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 239172,
-    "undocumented": 22988,
-    "fraction": 0.912313
+    "documented": 243971,
+    "undocumented": 18189,
+    "fraction": 0.930619
   },
   "symbols": [
     {
@@ -10141,6 +10141,19 @@
       "fields": []
     },
     {
+      "id": "bank4.stranded_rts",
+      "offset": 131174,
+      "size": 1,
+      "kind": "code",
+      "name": "A stranded RTS",
+      "bank": 4,
+      "cpu_addr": 32854,
+      "sha1": "7e15bb5c01e7dd56499e37c634cf791d3a519aee",
+      "description": "One byte, $60, an RTS. It sits immediately after the JMP $FFAC that ends the routine at $8024, and a JMP is a tail call - control never falls through it - so nothing reaches this byte that way. Scanning every address in the bank for a branch, JSR or JMP that targets $8056 finds none, and it is in no entry table. The likeliest reading is that the routine once ended JSR $FFAC / RTS and was shortened to a tail call, leaving the RTS behind. That reading is offered and not asserted. This project has claimed eight times that nothing reaches a stretch of code and been wrong eight times, so what is recorded here is the test rather than the conclusion: the mechanisms checked are fall-through, branch, JSR, JMP and the bank's entry table. It has not been checked against a pointer assembled in RAM, which is what defeated every one of those eight. One byte is claimed because it is an instruction and the bytes either side are instructions; what runs it, if anything does, is open.",
+      "end": 131175,
+      "fields": []
+    },
+    {
       "id": "bank4.code_8057",
       "offset": 131175,
       "size": 156,
@@ -10154,6 +10167,19 @@
       "fields": []
     },
     {
+      "id": "bank4.tbl_80F3",
+      "offset": 131331,
+      "size": 210,
+      "kind": "data",
+      "name": "Five parallel arrays, one entry per screen",
+      "bank": 4,
+      "cpu_addr": 33011,
+      "sha1": "6c744a9f48d1b2ffe724dfe72dbfcdb710ba2116",
+      "description": "Five 42-byte arrays read with one index at $8024, and the index is LDY $3B - the screen selector, the same 42 screens bank 0 dispatches on and bank 3 keeps layouts for. The five bases sit exactly 42 apart, which is this ROM's signature for parallel arrays and fixes both the entry count and the extent: 5 * 42 is 210, and the unclaimed stretch here is 210 bytes. Each array has a visible role in the reader. $8171 and $819B are a split pointer, low bytes then high, assembled into $10/$11; $8147 is a length, and it bounds the copy loop directly as CPY $BC; $80F3 and $811D are a second split pointer, into $BE/$BF. The routine copies length bytes from the first pointer to $0460 and far-calls bank 2 entry $30, which walks the collected-item bitmap at $0626 and zeroes the entries already taken - so $0460 is the screen's item list and $8147 is how many it has. The second pointer is walked as a stream of byte pairs by $81F3, with $C3 as a cursor that persists across calls. Screens 29 to 41 all hold the same entry, which is why the records they point at number 30 and not 42.",
+      "end": 131541,
+      "fields": []
+    },
+    {
       "id": "bank4.code_81C5",
       "offset": 131541,
       "size": 594,
@@ -10164,6 +10190,19 @@
       "sha1": "aaadd19f32919f6663d678736a7aa7a24422ec3a",
       "description": "594 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 132135,
+      "fields": []
+    },
+    {
+      "id": "bank4.tbl_8417",
+      "offset": 132135,
+      "size": 4272,
+      "kind": "data",
+      "name": "Thirty per-screen records",
+      "bank": 4,
+      "cpu_addr": 33815,
+      "sha1": "ffa3dc78747b70de456d886d101a45cf94594333",
+      "description": "The data the five arrays at $80F3 point into: thirty records, one per distinct screen entry, filling $8417 to $94C6 end to end. Nothing in the ROM records a record length, and none is needed - the records tile. Each screen's $BE/$BF pointer is exactly the previous record's last byte plus one, walking the whole block in a fixed order, and the last record ends at $94C7, which is where bank 4's copy of the RLE decompressor begins. Sorting the 42 entries by that pointer and checking each against the end of the one before it leaves no gap and no overlap anywhere in 4,272 bytes. That is the only evidence for the boundaries and it is sufficient on its own; the record count of thirty falls out of the same sort, thirteen screens sharing the six-byte record at $94C1. The order the records sit in is not screen order: it runs 0, 13, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12, then 16, 19, 17, 18, 14, 21, 15, 20, 22 upward. Whatever produced this file emitted the screens in some other sequence, which is worth knowing if anyone tries to relate it to the screen-to-planet mapping in GAME.md section 9. Each record contains, somewhere inside itself, the sub-block the $8171 pointer names and the $8147 array gives the length of - between 1 and 85 bytes, copied to the item list at $0460. The rest of the record is read as a stream of byte pairs through $81F3. Neither the byte format of the pairs nor that of the item list is decoded here, and no attempt is made to guess at them.",
+      "end": 136407,
       "fields": []
     },
     {
@@ -10325,6 +10364,19 @@
       "sha1": "6265d7a2ccb6c6710b6bf29ce1ee07e0aef5499a",
       "description": "831 bytes decoding to exactly 960 - a full 32 by 30 screen - decompressed to PPU $2000 by bank 4's $9579 after $9568 sets the address. The tile numbers index the background pattern table that bank 7 $F15F fills. Nine hundred and sixty exactly is the strongest thing that can be said about a block like this before drawing it, and drawing it gives the launch bay.",
       "end": 139886,
+      "fields": []
+    },
+    {
+      "id": "bank4.tbl_A25E",
+      "offset": 139886,
+      "size": 194,
+      "kind": "data",
+      "name": "Two 97-entry arrays: sprite ID and object type",
+      "bank": 4,
+      "cpu_addr": 41566,
+      "sha1": "8b73043c5ea220fb1e294b835ae0b952d154e208",
+      "description": "Two parallel arrays read with one index at $836D and $8373, the first into an object's sprite ID at $0374,X and the second into its type at $0317,X. The bases the reader names are $A25D and $A2BE, which are 97 apart, and the unclaimed stretch is 194 bytes - two arrays of 97 with nothing over. The bases sit one byte below the region because the index starts at 1, not 0: $A25D is the last byte of the graphics block before this, whose 831-byte extent comes from a table length and decodes to exactly 960, so it is not in doubt. The type array is worth more than its own extent. It holds a clean run of $86 to $A9 with $96 missing, and those are negative object types - the values that index bank 7's dispatch at $AA9D. That table was recorded as unresolvable until the set of types in use was known, and this array is where the set came from; it needed no screen data decoded at all. The array also holds $FF in fifteen places, which is what an unused slot looks like here.",
+      "end": 140080,
       "fields": []
     },
     {
@@ -10634,6 +10686,19 @@
       "sha1": "1abbe70c3f55c0ddf0f9656344efbb40513949ad",
       "description": "438 bytes of instructions, reached by following control flow from bank 4's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 141399,
+      "fields": []
+    },
+    {
+      "id": "bank4.tbl_A847",
+      "offset": 141399,
+      "size": 122,
+      "kind": "data",
+      "name": "Sixty-one note periods",
+      "bank": 4,
+      "cpu_addr": 43079,
+      "sha1": "20b190335e6b73a4714c4c34af8ea3459d96d244",
+      "description": "Sixty-one 16-bit periods, little-endian, read a byte at a time at $A3F2 into $065A,X and $065B,X. Entry 0 is $0000 - silence - and entries 1 to 60 descend from $06AE to $0038. What they are is settled by arithmetic rather than by resemblance: the ratio between consecutive entries is 2^(1/12) to within a rounding unit over most of the range, and the octave check is exact where it matters - entry 1 over entry 13 is 2.0023 and entry 13 over entry 25 is 2.0000. Twelve entries to an octave, five octaves, equal temperament. The eight consecutive ratios that miss by more than 0.4% are all at the top, where the period is under $50 and one integer unit is already more than a percent; that is rounding, not a different table. 122 bytes is 61 words exactly, and the region runs from the end of the routine before it to the start of the sound-effect table at $A8C1.",
+      "end": 141521,
       "fields": []
     },
     {
@@ -20760,41 +20825,6 @@
       "end": 96986,
       "bank": 2,
       "cpu_addr": 63146
-    },
-    {
-      "offset": 131174,
-      "size": 1,
-      "end": 131175,
-      "bank": 4,
-      "cpu_addr": 32854
-    },
-    {
-      "offset": 131331,
-      "size": 210,
-      "end": 131541,
-      "bank": 4,
-      "cpu_addr": 33011
-    },
-    {
-      "offset": 132135,
-      "size": 4272,
-      "end": 136407,
-      "bank": 4,
-      "cpu_addr": 33815
-    },
-    {
-      "offset": 139886,
-      "size": 194,
-      "end": 140080,
-      "bank": 4,
-      "cpu_addr": 41566
-    },
-    {
-      "offset": 141399,
-      "size": 122,
-      "end": 141521,
-      "bank": 4,
-      "cpu_addr": 43079
     },
     {
       "offset": 198974,

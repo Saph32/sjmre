@@ -86,6 +86,17 @@ Knowing these saves hours:
   `$D546` came to be published as `$D5EA`, `$EA` being the low byte of the call before. Track `STX` and
   `STY` into `$04` as well, and treat a source that does not start where the previous region ends as a
   warning.
+- **Five bases a fixed distance apart is five parallel arrays, and the distance is the entry count.**
+  Bank 4 `$80F3` is the cleanest instance in the ROM: `find-readers` reports five bases exactly 42
+  apart, the reader is `LDY $3B` — the screen selector — and 5 x 42 is 210, which is the gap to the
+  byte. The roles then read straight off the code: two of the arrays are a split pointer, one is a
+  length that bounds the copy loop as `CPY $BC`, and the other two are a second split pointer.
+- **Records with no length field can still be exactly bounded, if they chain.** Bank 4's 4,272-byte
+  block at `$8417` records nothing about where one record ends. It does not need to: each screen's
+  second pointer is the previous record's last byte plus one. Sort the 42 entries by that pointer,
+  check each against the end of the one before, and the whole block partitions with no gap and no
+  overlap — 30 records, the last ending exactly where the bank's RLE decompressor begins. **A chain
+  that closes over thousands of bytes is not a coincidence you have to argue about.**
 - **Blocks are not always handed the length.** Some are uploaded by a loop with the tile count in `X`
   (`$852A` in bank 6), some by a record stride computed from an index — bank 6 `$AF76` is `n*288`
   built as `n*9` shifted five times, and `$EB43` is `n*272` built as `n*16 + n*256`. The arithmetic
@@ -149,21 +160,20 @@ Knowing these saves hours:
 
 ## Where it stands
 
-91.2% documented, 764 regions. Banks 3 and 5 are complete; bank 6 is **ten bytes** short of complete
-at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 4 85%, bank 2 84%,
+93.1% documented, 769 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 2 84%,
 bank 1 72%.
 
-**Every jump table in the ROM is now resolved** — `annotations/dispatch.json` has an empty `unresolved`
-list for the first time.
+Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.
 
-Three banks fell in quick succession and for the same reason. Bank 0 went 69.6% -> 93.1% when the NMI
-vector was resolved, bank 6 went 70.2% -> 99.969% when its last two graphics loaders were read, and
-bank 7 went 85.2% -> 95.4% when one dispatch table's starting index was corrected. None was a hard
-bank. Each was one unresolved mechanism, and every byte it explained had been sitting in the gap list
-looking like a separate problem.
+Four banks fell in quick succession and for the same reason. Bank 0 went 69.6% -> 93.1% when the NMI
+vector was resolved; bank 6 went 70.2% -> 99.969% when its last two graphics loaders were read; bank 7
+went 85.2% -> 95.4% when one dispatch table's starting index was corrected; bank 4 went 85.4% -> 100%
+off five parallel arrays at `$80F3`. Not one was a hard bank. Each was a single unresolved mechanism
+whose bytes had been scattered across the gap list looking like a dozen separate problems.
 
-Bank 1 is now the least documented by a wide margin, and it is the one bank where this pattern has *not*
-yet produced anything — see the next-targets list for what has been ruled out there, which is a lot.
+**Bank 1 is the outlier at 72%**, and it is the only bank where this pattern has not paid. The
+next-targets list records what has been ruled out there, which is a lot; read it before starting.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
