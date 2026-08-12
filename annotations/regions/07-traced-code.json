@@ -1752,13 +1752,57 @@
     {
       "id": "bank6.code_E05A",
       "offset": 221290,
-      "size": 239,
+      "size": 20,
       "kind": "code",
-      "name": "Bank 6 code at $E05A",
+      "name": "Upload the info panel tileset",
       "bank": 6,
       "cpu_addr": 57434,
-      "sha1": "cfcc16810728a7c8560fea65c421a78f1f6744dc",
-      "description": "239 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "99ebb67d0b95257ac327cadc3f435c6d1c507de5",
+      "description": "Sets PPUADDR to $1000 and decompresses the 64-tile panel set at $E84F. Entries 3, 4 and 5 all start by calling this; entry 2 instead calls $E061 after pointing PPUADDR somewhere else, so the same tiles land at a moving address. The region runs to $E06D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_E06E",
+      "offset": 221310,
+      "size": 72,
+      "kind": "code",
+      "name": "Build an info panel at a moving tile base",
+      "bank": 6,
+      "cpu_addr": 57454,
+      "sha1": "5d555f868bef4434438efea991bfd43e3404afcd",
+      "description": "Bank 6's entry 2, and the only one of the four panel builders that does not use a fixed CHR address. It multiplies $A0 by 16 into a 16-bit value, adds $1000, and uploads the panel tileset there; then writes the layout at $E149 to $2000 through the codec entry at $854A that preserves the bias, with $A0 as the bias so the tile numbers follow the upload. Attributes from $E2F2 to $23C0. Bank 0's caller at $DF02 increments $A0 by two before each call. The region runs to $E0B5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_E0B6",
+      "offset": 221382,
+      "size": 43,
+      "kind": "code",
+      "name": "Build an info panel from row 4",
+      "bank": 6,
+      "cpu_addr": 57526,
+      "sha1": "d3fe1d5063ad7dd61f18b102e651d628a209f465",
+      "description": "Bank 6's entry 3. Uploads the panel tileset flat at $1000, writes the layout at $E788 to PPU $2080 - four rows down - and its attributes at $E839 to $23C8. The region runs to $E0E0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_E0E1",
+      "offset": 221425,
+      "size": 52,
+      "kind": "code",
+      "name": "Build an info panel, full screen (variant)",
+      "bank": 6,
+      "cpu_addr": 57569,
+      "sha1": "b6371486e47bd294a3e036f3a698df6e5ca4e024",
+      "description": "Bank 6's entry 5. Uploads the panel tileset flat at $1000, writes the 24-row layout at $E316 to $2000, then copies 48 attribute bytes from $E758 to $23C0 inline. Bank 0 far-calls it from $9BD6 after loading palette set $1A. The region runs to $E114: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_E115",
+      "offset": 221477,
+      "size": 52,
+      "kind": "code",
+      "name": "Build an info panel, full screen",
+      "bank": 6,
+      "cpu_addr": 57621,
+      "sha1": "df52c32c20d0903d1769cc8c4aeec4155337dad9",
+      "description": "Bank 6's entry 4. Uploads the panel tileset flat at $1000, writes the 24-row layout at $E540 to $2000, then copies 48 attribute bytes from $E728 to $23C0 with an inline loop rather than through the codec. The region runs to $E148: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_EACB",

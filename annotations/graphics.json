@@ -486,8 +486,9 @@
       "src": 59471,
       "len": 636,
       "codec": "rle_bank6",
-      "description": "636 bytes decoding to 1025, uploaded to PPU $0000 from $E06B. That is 64 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
-      "dest": 0
+      "description": "636 bytes decoding to 1025 - 64 tiles plus a spare byte - and the shared furniture of the game's information screens. Bank 6's entries 2, 3, 4 and 5 each upload it and then lay a different panel out of it: entry 2 to a moving CHR address with a matching nametable bias, the others to $1000 flat. Composed, each layout draws a frame and no words, because the text is written into the panel afterwards by the message renderer rather than stored in the nametable - which is how one tileset and four layouts serve many more screens than four. The project owner names six that use it: Analysis, Map, Golden Warpship piece collection, Equipment found, Storing crystal and Fuel collected.",
+      "dest": 0,
+      "name": "Info panel tileset"
     },
     {
       "id": "bank7.gfx_A430",
@@ -596,6 +597,72 @@
       "kind": "nametable",
       "name": "Title-screen nametable",
       "description": "274 bytes decoding to 448 - fourteen rows of 32 - decompressed to PPU $2000 by bank 2's $A2B2. This is the one caller found that uses the codec's bias: $A2A4 stores $64 into $08 first, and every byte the decompressor emits has $08 added to it, so the stored tile numbers start from zero and land on the title tiles uploaded at PPU $1640, which is tile $64 of pattern table 1. The codec's own note says every caller found so far zeroed the bias; this is the exception, and it is why the block is only fourteen rows - the logo occupies the top of the screen and nothing writes the rest. Palette set $05, which bank 0 loads at $812C on the way in, lights only background palette 3 - and the four attribute cells that select palette 3 form one 4x4 tile square at tiles (12,2) to (15,5), exactly where the O of SOLAR sits. So the screen as first drawn is a sun alone on black. The project owner describes the sequence: the sun circles around and settles as the O, then the lettering fades in. The fade itself has not been traced."
+    },
+    {
+      "id": "bank6.nt_E149",
+      "bank": 6,
+      "src": 57673,
+      "len": 425,
+      "codec": "rle_bank6",
+      "description": "425 bytes decoding to 769, written to PPU $2000 by bank 6's entry 2 at $E06E with the codec bias set to $A0. Entry 2 is the one that moves: it uploads the panel tileset at $E84F to $1000 plus $A0 times 16 rather than to a fixed address, and biases this nametable by the same $A0 so the tile numbers follow. Bank 0's caller at $DF02 increments $A0 by two before each call.",
+      "name": "Info panel layout, entry 2",
+      "dest": 8192,
+      "kind": "nametable"
+    },
+    {
+      "id": "bank6.at_E2F2",
+      "bank": 6,
+      "src": 58098,
+      "len": 36,
+      "codec": "rle_bank6",
+      "description": "36 bytes decoding to 48, written to PPU $23C0 by bank 6's $E0B3.",
+      "name": "Info panel attributes, entry 2",
+      "dest": 9152,
+      "kind": "attributes"
+    },
+    {
+      "id": "bank6.nt_E788",
+      "bank": 6,
+      "src": 59272,
+      "len": 177,
+      "codec": "rle_bank6",
+      "description": "177 bytes decoding to 576 - eighteen rows - written to PPU $2080 by bank 6's entry 3 at $E0B6, so it starts four rows down the screen.",
+      "name": "Info panel layout, entry 3",
+      "dest": 8320,
+      "kind": "nametable"
+    },
+    {
+      "id": "bank6.at_E839",
+      "bank": 6,
+      "src": 59449,
+      "len": 22,
+      "codec": "rle_bank6",
+      "description": "22 bytes decoding to 40, written to PPU $23C8 by bank 6's $E0DE.",
+      "name": "Info panel attributes, entry 3",
+      "dest": 9160,
+      "kind": "attributes"
+    },
+    {
+      "id": "bank6.nt_E540",
+      "bank": 6,
+      "src": 58688,
+      "len": 488,
+      "codec": "rle_bank6",
+      "description": "488 bytes decoding to 768 - 24 rows - written to PPU $2000 by bank 6's entry 4 at $E115.",
+      "name": "Info panel layout, entry 4",
+      "dest": 8192,
+      "kind": "nametable"
+    },
+    {
+      "id": "bank6.nt_E316",
+      "bank": 6,
+      "src": 58134,
+      "len": 554,
+      "codec": "rle_bank6",
+      "description": "554 bytes decoding to 768 - 24 rows - written to PPU $2000 by bank 6's entry 5 at $E0E1. Bank 0 far-calls entry 5 from $9BD6 after loading palette set $1A.",
+      "name": "Info panel layout, entry 5",
+      "dest": 8192,
+      "kind": "nametable"
     }
   ],
   "identified": [

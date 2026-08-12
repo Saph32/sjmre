@@ -392,6 +392,36 @@
       "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set."
     },
     {
+      "bank": 6,
+      "addr": 57434,
+      "name": "Upload the info panel tileset",
+      "description": "Sets PPUADDR to $1000 and decompresses the 64-tile panel set at $E84F. Entries 3, 4 and 5 all start by calling this; entry 2 instead calls $E061 after pointing PPUADDR somewhere else, so the same tiles land at a moving address."
+    },
+    {
+      "bank": 6,
+      "addr": 57454,
+      "name": "Build an info panel at a moving tile base",
+      "description": "Bank 6's entry 2, and the only one of the four panel builders that does not use a fixed CHR address. It multiplies $A0 by 16 into a 16-bit value, adds $1000, and uploads the panel tileset there; then writes the layout at $E149 to $2000 through the codec entry at $854A that preserves the bias, with $A0 as the bias so the tile numbers follow the upload. Attributes from $E2F2 to $23C0. Bank 0's caller at $DF02 increments $A0 by two before each call."
+    },
+    {
+      "bank": 6,
+      "addr": 57526,
+      "name": "Build an info panel from row 4",
+      "description": "Bank 6's entry 3. Uploads the panel tileset flat at $1000, writes the layout at $E788 to PPU $2080 - four rows down - and its attributes at $E839 to $23C8."
+    },
+    {
+      "bank": 6,
+      "addr": 57569,
+      "name": "Build an info panel, full screen (variant)",
+      "description": "Bank 6's entry 5. Uploads the panel tileset flat at $1000, writes the 24-row layout at $E316 to $2000, then copies 48 attribute bytes from $E758 to $23C0 inline. Bank 0 far-calls it from $9BD6 after loading palette set $1A."
+    },
+    {
+      "bank": 6,
+      "addr": 57621,
+      "name": "Build an info panel, full screen",
+      "description": "Bank 6's entry 4. Uploads the panel tileset flat at $1000, writes the 24-row layout at $E540 to $2000, then copies 48 attribute bytes from $E728 to $23C0 with an inline loop rather than through the codec."
+    },
+    {
       "bank": 7,
       "addr": 33450,
       "name": "Build the globe screen",
