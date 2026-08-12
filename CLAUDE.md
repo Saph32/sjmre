@@ -94,8 +94,8 @@ Knowing these saves hours:
 
 ## Where it stands
 
-81.7% documented, 735 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
-bank 1 79%, bank 0 69%, bank 6 63%.
+82.7% documented, 739 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%,
+bank 2 83%, bank 1 79%, bank 0 69%, bank 6 69%.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —

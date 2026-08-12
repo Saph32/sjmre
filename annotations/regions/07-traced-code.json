@@ -1620,13 +1620,35 @@
     {
       "id": "bank6.code_8544",
       "offset": 197972,
-      "size": 299,
+      "size": 206,
       "kind": "code",
       "name": "RLE decompressor",
       "bank": 6,
       "cpu_addr": 34116,
-      "sha1": "db3fda049ac04de67a2be8873e36a40539670d0f",
-      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $866E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "62c66e01ac34fdd261fca52924f01c4f759ff0d4",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $8611: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_8612",
+      "offset": 198178,
+      "size": 62,
+      "kind": "code",
+      "name": "Point at an animation frame",
+      "bank": 6,
+      "cpu_addr": 34322,
+      "sha1": "0e8b6c8140a5c9b680cc610d15b2b2818ca1deed",
+      "description": "Bank 6's entry 8. Multiplies the frame number in $0C by eleven with a shift-and-add, shifts the result left four times into a 16-bit value in $10/$11, and adds $A34A - so the pointer is $A34A plus 176 times the frame, one 16-by-11 grid of tile numbers per frame. The region runs to $864F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_8650",
+      "offset": 198240,
+      "size": 31,
+      "kind": "code",
+      "name": "Fetch a frame's four-byte record",
+      "bank": 6,
+      "cpu_addr": 34384,
+      "sha1": "b088295910962372fa77faff541db5d4f94e53fe",
+      "description": "Indexes the table at $AADA with twelve times $0C plus $0D masked with $FC, and copies four bytes into $E1-$E4. Twelve times the frame plus a multiple of four is three records per frame. The region runs to $866E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_867D",

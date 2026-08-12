@@ -741,6 +741,37 @@ def build_graphics(rm: RomMap, root) -> str:
         "fragments. The greys are colour indices, not game colours.</p>"
         + "".join(ms_groups))
 
+    # --- nametable animations: tile numbers drawn against their own bank's tiles ----
+    nt_blocks = []
+    for item in spec.get("nametable_sheets", []):
+        r = next((x for x in rm.regions if x["id"] == item["id"]), None)
+        if not r:
+            continue
+        src = item["tile_source"]
+        tiles = decompress(rm.rom[rm.meta["banks"][src["bank"]]["offset"] :][:32768],
+                           src["addr"] - 0x8000, src["length"])
+        nums = rm.rom[r["offset"] : r["end"]]
+        w, hgt, nframes = item["width"], item["height"], item["frames"]
+        figs = []
+        for f in range(nframes):
+            px = [[0] * (w * 8) for _ in range(hgt * 8)]
+            for i in range(w * hgt):
+                t = nums[f * w * hgt + i]
+                o = t * 16
+                if o + 16 > len(tiles):
+                    continue
+                cx, cy = (i % w) * 8, (i // w) * 8
+                for y in range(8):
+                    for x in range(8):
+                        px[cy + y][cx + x] = (((tiles[o + y] >> (7 - x)) & 1)
+                                              | (((tiles[o + 8 + y] >> (7 - x)) & 1) << 1))
+            figs.append(f"<figure><img alt='frame {f}' src='{pixels_png_uri(px, 2)}'>"
+                        f"<figcaption>{f}</figcaption></figure>")
+        nt_blocks.append(
+            f"<h3>{h(item['label'])}</h3><p class='cap'>{h(item['note'])}</p>"
+            f"<div class='msgrid'>{''.join(figs)}</div>")
+    nametables = ("<h2>Drawn out of background tiles</h2>" + "".join(nt_blocks)) if nt_blocks else ""
+
     pal_regions = [r for r in rm.regions if r["kind"] == "palette"]
     palettes = ""
     if pal_regions:
@@ -793,6 +824,7 @@ an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 {identified}
 {uncompressed}
 {metasprites}
+{nametables}
 {palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in

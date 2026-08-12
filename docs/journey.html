@@ -75,10 +75,10 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>81.9%</b><span>documented</span></div>
-  <div><b>736</b><span>regions</span></div>
+  <div><b>82.7%</b><span>documented</span></div>
+  <div><b>741</b><span>regions</span></div>
   <div><b>44 KB</b><span>identified as code</span></div>
-  <div><b>81 KB</b><span>identified as graphics</span></div>
+  <div><b>83 KB</b><span>identified as graphics</span></div>
 </div>
 <p>This is the story half of the project. The
 <a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
@@ -351,7 +351,7 @@ table, an economy. Worth 96 bytes to someone in 1990.</p></div>
 table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
 32,768 of 32,768 bytes.</p>
 <h2><span class='num'>07</span>The same trick, seven more times</h2>
-<p class='sub'>Six banks, one codec, 81 KB of graphics</p>
+<p class='sub'>Six banks, one codec, 83 KB of graphics</p>
 <p>Bank 5 was solved by reading one loader. The obvious question was whether the other banks worked
 the same way, and the cheapest test was to look for the decompressor's own shape &mdash;
 <code>LDA ($04),Y / TAX / BMI</code>, the three instructions that fetch a control byte and branch on
@@ -996,8 +996,8 @@ off the end. The size, the code and the geometry all name the same number.</p></
 amplitudes and three periods across three sine tables, plus a fourth table that is not a sine at all.
 Following readers found all four without knowing any of that in advance.</p>
 <h2><span class='num'>19</span>Where it stands</h2>
-<p class='sub'>214,757 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>22,562</td><td><div class='bar'><i style='width:68.9%;background:var(--good)'></i></div></td><td class='n'>68.9%</td></tr><tr><td class='n'>1</td><td class='n'>22,961</td><td><div class='bar'><i style='width:70.1%;background:var(--good)'></i></div></td><td class='n'>70.1%</td></tr><tr><td class='n'>2</td><td class='n'>27,269</td><td><div class='bar'><i style='width:83.2%;background:var(--good)'></i></div></td><td class='n'>83.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>20,514</td><td><div class='bar'><i style='width:62.6%;background:var(--good)'></i></div></td><td class='n'>62.6%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
+<p class='sub'>216,829 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>22,562</td><td><div class='bar'><i style='width:68.9%;background:var(--good)'></i></div></td><td class='n'>68.9%</td></tr><tr><td class='n'>1</td><td class='n'>22,961</td><td><div class='bar'><i style='width:70.1%;background:var(--good)'></i></div></td><td class='n'>70.1%</td></tr><tr><td class='n'>2</td><td class='n'>27,269</td><td><div class='bar'><i style='width:83.2%;background:var(--good)'></i></div></td><td class='n'>83.2%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>22,586</td><td><div class='bar'><i style='width:68.9%;background:var(--good)'></i></div></td><td class='n'>68.9%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>

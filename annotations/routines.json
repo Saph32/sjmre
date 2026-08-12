@@ -345,6 +345,18 @@
     },
     {
       "bank": 6,
+      "addr": 34322,
+      "name": "Point at an animation frame",
+      "description": "Bank 6's entry 8. Multiplies the frame number in $0C by eleven with a shift-and-add, shifts the result left four times into a 16-bit value in $10/$11, and adds $A34A - so the pointer is $A34A plus 176 times the frame, one 16-by-11 grid of tile numbers per frame."
+    },
+    {
+      "bank": 6,
+      "addr": 34384,
+      "name": "Fetch a frame's four-byte record",
+      "description": "Indexes the table at $AADA with twelve times $0C plus $0D masked with $FC, and copies four bytes into $E1-$E4. Twelve times the frame plus a multiple of four is three records per frame."
+    },
+    {
+      "bank": 6,
       "addr": 34534,
       "name": "Draw the planet name",
       "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off."

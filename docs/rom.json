@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 214757,
-    "undocumented": 47403,
-    "fraction": 0.819183
+    "documented": 216829,
+    "undocumented": 45331,
+    "fraction": 0.827087
   },
   "symbols": [
     {
@@ -16157,13 +16157,39 @@
     {
       "id": "bank6.code_8544",
       "offset": 197972,
-      "size": 299,
+      "size": 206,
       "kind": "code",
       "name": "RLE decompressor",
       "bank": 6,
       "cpu_addr": 34116,
-      "sha1": "db3fda049ac04de67a2be8873e36a40539670d0f",
-      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $866E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "sha1": "62c66e01ac34fdd261fca52924f01c4f759ff0d4",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $8611: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 198178,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_8612",
+      "offset": 198178,
+      "size": 62,
+      "kind": "code",
+      "name": "Point at an animation frame",
+      "bank": 6,
+      "cpu_addr": 34322,
+      "sha1": "0e8b6c8140a5c9b680cc610d15b2b2818ca1deed",
+      "description": "Bank 6's entry 8. Multiplies the frame number in $0C by eleven with a shift-and-add, shifts the result left four times into a 16-bit value in $10/$11, and adds $A34A - so the pointer is $A34A plus 176 times the frame, one 16-by-11 grid of tile numbers per frame. The region runs to $864F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 198240,
+      "fields": []
+    },
+    {
+      "id": "bank6.code_8650",
+      "offset": 198240,
+      "size": 31,
+      "kind": "code",
+      "name": "Fetch a frame's four-byte record",
+      "bank": 6,
+      "cpu_addr": 34384,
+      "sha1": "b088295910962372fa77faff541db5d4f94e53fe",
+      "description": "Indexes the table at $AADA with twelve times $0C plus $0D masked with $FC, and copies four bytes into $E1-$E4. Twelve times the frame plus a multiple of four is three records per frame. The region runs to $866E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 198271,
       "fields": []
     },
@@ -16282,6 +16308,45 @@
       "sha1": "f4a6b177bf23be2fdc263998af4d24b1af05fc44",
       "description": "2834 bytes decoding to 3072, uploaded to PPU $0000 from $860F. That is 192 tiles exactly. Resolved by interpreting the constants the call site loads.",
       "end": 205658,
+      "fields": []
+    },
+    {
+      "id": "bank6.nt_A34A",
+      "offset": 205658,
+      "size": 1936,
+      "kind": "nametable",
+      "name": "Jetman animation, eleven frames",
+      "bank": 6,
+      "cpu_addr": 41802,
+      "sha1": "758238b9363fa1261a832e5ba22402b52e88a496",
+      "description": "Eleven frames of 176 tile numbers each, 16 wide by 11 tall. Bank 6's entry 8 at $8612 builds the address as $A34A plus 176 times $0C - eleven multiplied by sixteen, done as a shift-and-add followed by four ASL/ROL pairs into a 16-bit pointer - so $0C is the frame. The bytes are tile numbers, not pixels: mostly $00 with short ascending runs like $E6,$E7,$E8,$E9 where one object spans several tiles. Drawing them with this bank's own tile set at $8973 settles what they are - an astronaut in a helmet, intact in the first frames and progressively breaking apart in the last, which is Jetman being killed. That is the same character as the eighteen sprite tiles at bank 1 $F185, drawn here at a much larger size out of background tiles rather than sprites, which is what a full-screen death sequence would need. Eleven frames times 176 bytes, plus the 132 bytes at $AADA and the four at $AB5E, fill this gap exactly.",
+      "end": 207594,
+      "fields": []
+    },
+    {
+      "id": "bank6.tbl_AADA",
+      "offset": 207594,
+      "size": 132,
+      "kind": "data",
+      "name": "Three four-byte records per frame",
+      "bank": 6,
+      "cpu_addr": 43738,
+      "sha1": "8d0af698c263048052acac5f73a1b0976d093dab",
+      "description": "Thirty-three four-byte records, read at $8663 into $E1-$E4 with the index built at $8650 as twelve times $0C plus $0D masked with $FC - three records per animation frame, selected by $0D. Eleven frames times three is thirty-three, which agrees with the eleven frames the animation itself has. The values are bit patterns rather than numbers, and their density tells the same story the frames do: counted as set bits out of 32 they run 32, 32, 32 for the first frame and fall to 18, 24, 31 by frame 8 before returning to 32 for the last. Something thins out in step with the figure coming apart. What consumes $E1-$E4 afterwards has not been traced - the address is reused by unrelated code in bank 0 - so the reading of these as a dissolve mask is a description of their shape, not an established purpose.",
+      "end": 207726,
+      "fields": []
+    },
+    {
+      "id": "bank6.tbl_AB5E",
+      "offset": 207726,
+      "size": 4,
+      "kind": "data",
+      "name": "Frame-rate masks",
+      "bank": 6,
+      "cpu_addr": 43870,
+      "sha1": "13107e0776dd919a49ad4a0b177234eede9fe780",
+      "description": "Four bytes, $0F, $07, $03, $01, read at $AC08 and immediately ANDed with the frame counter. Each is one bit shorter than the last, so the four select an action on every 16th, 8th, 4th or 2nd frame - the usual way this ROM expresses an animation speed. Four bytes ends the gap exactly.",
+      "end": 207730,
       "fields": []
     },
     {
@@ -19384,13 +19449,6 @@
       "end": 198984,
       "bank": 6,
       "cpu_addr": 35118
-    },
-    {
-      "offset": 205658,
-      "size": 2072,
-      "end": 207730,
-      "bank": 6,
-      "cpu_addr": 41802
     },
     {
       "offset": 208486,
