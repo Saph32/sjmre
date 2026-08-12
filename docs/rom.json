@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193873,
-    "undocumented": 68287,
-    "fraction": 0.739522
+    "documented": 193885,
+    "undocumented": 68275,
+    "fraction": 0.739567
   },
   "symbols": [
     {
@@ -15533,6 +15533,19 @@
       "fields": []
     },
     {
+      "id": "bank6.tbl_84C0",
+      "offset": 197840,
+      "size": 4,
+      "kind": "data",
+      "name": "Four-entry lookup",
+      "bank": 6,
+      "cpu_addr": 33984,
+      "sha1": "d70fcbf16dd6be22c5ce75864fef62fa7319f1b4",
+      "description": "Read at $84A1 with the index in $13, returning the entry in A. The routine saves and restores Y around it, so it is a helper called from somewhere that needs Y kept. Four bytes is the gap exactly.",
+      "end": 197844,
+      "fields": []
+    },
+    {
       "id": "bank6.code_84C4",
       "offset": 197844,
       "size": 85,
@@ -15621,6 +15634,19 @@
       "sha1": "e6faf964c664d1e6a6663b8e1e55d42d0e992728",
       "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set. The region runs to $88E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 198902,
+      "fields": []
+    },
+    {
+      "id": "bank6.tbl_88E6",
+      "offset": 198902,
+      "size": 8,
+      "kind": "data",
+      "name": "Two four-entry arrays",
+      "bank": 6,
+      "cpu_addr": 35046,
+      "sha1": "cfe448aa69e6128bf2afb962080770297d7791dc",
+      "description": "Two arrays of four, read at $88F2 and $88EE. The first is indirect: its entry becomes the index for a second lookup into the byte-pair table at $866F, so one value selects another table's row. Eight bytes is the gap exactly.",
+      "end": 198910,
       "fields": []
     },
     {
@@ -18567,20 +18593,6 @@
       "end": 141521,
       "bank": 4,
       "cpu_addr": 43079
-    },
-    {
-      "offset": 197840,
-      "size": 4,
-      "end": 197844,
-      "bank": 6,
-      "cpu_addr": 33984
-    },
-    {
-      "offset": 198902,
-      "size": 8,
-      "end": 198910,
-      "bank": 6,
-      "cpu_addr": 35046
     },
     {
       "offset": 198974,

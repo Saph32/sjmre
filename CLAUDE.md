@@ -63,7 +63,9 @@ Knowing these saves hours:
 - **Six banks carry their own copy** of the RLE decompressor rather than sharing one.
 - **Tables are found by their readers.** When a bank has no unresolved dispatcher left,
   `tools/find-readers.py` looks for absolute-indexed loads whose base falls in unclaimed bytes, keeping
-  only readers that are themselves traced code. A base where the gap *starts* at that exact address is
+  only readers that are themselves traced code. It walks instructions rather than scanning bytes —
+  scanning finds `CMP $A502,Y` inside the operand of `STA $02D9,X`, and dropping that class of false
+  positive cut the candidate lists by roughly a third. A base where the gap *starts* at that exact address is
   the strongest hit, because both edges are then pinned. Parallel arrays show up as bases a fixed
   distance apart, and the distance is the entry count.
 - **Blocks are bounded by the next pointer.** Nothing records lengths. This is only safe when the

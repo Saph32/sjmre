@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from sjm.disasm import Bank
 from sjm.model import load
 
 # Absolute-indexed reads. These are the shapes a table lookup takes.
@@ -56,16 +57,28 @@ def main() -> int:
     def in_gap(a):
         return any(lo <= a < hi for lo, hi in gaps)
 
+    # Walk each traced run instruction by instruction rather than scanning every byte
+    # offset. Scanning finds "CMP $A502,Y" inside the operand of STA $02D9,X, which is
+    # not an instruction at all - a whole class of false positive that alignment removes.
+    bank_img = Bank(data)
     found: dict[int, list[tuple[int, str]]] = {}
-    for op, name in OPCODES.items():
-        for m in re.finditer(bytes([op]) + rb"(.)(.)", data):
-            reader = 0x8000 + m.start()
-            base = m.group(1)[0] | (m.group(2)[0] << 8)
-            if base < 0x8000 or not in_gap(base):
-                continue
-            if not args.all and not in_code(reader):
-                continue
-            found.setdefault(base, []).append((reader, name))
+
+    if args.all:
+        spans = [(0x8000, 0x10000)]
+    else:
+        spans = code
+
+    for lo, hi in spans:
+        addr = lo
+        while addr < hi:
+            insn = bank_img.at(addr)
+            if insn.size == 0:
+                break
+            if insn.raw and insn.raw[0] in OPCODES and insn.operand is not None:
+                base = insn.operand
+                if base >= 0x8000 and in_gap(base):
+                    found.setdefault(base, []).append((addr, OPCODES[insn.raw[0]]))
+            addr += insn.size
 
     total = sum(g["size"] for g in rm.gaps if g["bank"] == args.bank)
     print(f"bank {args.bank}: {total:,} unclaimed bytes, {len(found)} table bases with a reader\n")
