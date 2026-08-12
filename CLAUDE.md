@@ -83,8 +83,8 @@ Knowing these saves hours:
 
 ## Where it stands
 
-74.0% documented, 684 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 78%, bank 2 74%,
-banks 0 and 6 63%, bank 1 28%.
+74.2% documented, 689 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 78%, bank 2 74%,
+banks 0 and 6 63%, bank 1 30%.
 
 The working loop that produced the last several hundred regions: run
 `python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each
