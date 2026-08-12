@@ -952,6 +952,26 @@
         "set": 20
       },
       "note": "Sixty-two hardware sprites in one shape, 64 by 72 pixels. Bank 0's $83E3 uploads the tiles from bank 6 $D7C3 to PPU $0C00, clears OAM, then places an object in slot $0B with sprite ID $9D; because the slot is below $0F the renderer reads bank 1's low-slot table, whose record at $BE47 lists tiles $C0 to $FD in order. Palette set $14. Eight sprites wide and nine rows deep is 72 cells for 62 sprites, so nothing exceeds the eight-per-scanline limit. Identified by the project owner."
+    },
+    {
+      "label": "GAME OVER",
+      "record": {
+        "bank": 1,
+        "table_lo": 43161,
+        "table_hi": 43354,
+        "sprite_id": [
+          183,
+          184
+        ]
+      },
+      "tiles": {
+        "bank": 1,
+        "addr": 63150,
+        "length": 416,
+        "codec": "raw",
+        "at": 0
+      },
+      "note": "Two objects, sixteen hardware sprites each, drawn here at the same position - which is where the game starts them before the bob moves them apart. Bank 0 $941A spawns object slots $17 and $18 with sprite IDs $B7 and $B8; both are at or above $0F, so the renderer reads bank 1's high-slot table at $A899, reaching records $C45A and $C49B. The tiles are the 416 uncompressed bytes at bank 1 $F6AE, streamed to PPU $0000 two tiles a frame over the thirteen frames before the objects appear. Between them the thirty-two sprites use tiles $00-$19 and no others. Two letters are shared: the E of GAME and the E of OVER are the same four tiles, and the O borrows the G's left half, adding only two tiles of its own - which is how twenty-six tiles cover eight letters. Identified by the project owner; the metasprite records were decoded afterwards and agree. The palette this screen loads has not been traced, so it is drawn in the placeholder greys."
     }
   ]
 }
