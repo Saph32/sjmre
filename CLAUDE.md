@@ -94,8 +94,12 @@ Knowing these saves hours:
 
 ## Where it stands
 
-82.7% documented, 739 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%,
-bank 2 83%, bank 1 79%, bank 0 69%, bank 6 69%.
+82.7% documented, 741 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%,
+bank 2 83%, bank 1 70%, bank 0 69%, bank 6 69%.
+
+Measure these before writing them. The bank 1 figure read 79% for two commits because it was typed
+from an impression rather than computed; it was 70%. The overall percentage comes from
+`build.py` and has always been right, but the per-bank line is hand-written and has no check on it.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
