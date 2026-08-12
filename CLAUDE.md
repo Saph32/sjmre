@@ -150,6 +150,11 @@ Good next targets:
 - Assumed every graphics table stores sources before lengths. Bank 2's does not.
 - Labelled the object arrays from what the code did with them without knowing which axis was which.
   Data Crystal's RAM map named them: $023E/$025D/$027C is a 24-bit Y position, not a 16-bit one.
+- Divided a gap by a record size, took the quotient as the number of records, and then cited a
+  neighbouring table's entry count as independent agreement — while citing the record count to explain
+  the table. Bank 6's animation is 8 frames, not the 11 the gap allows; nothing in the code bounds the
+  frame index, so the gap boundary was never evidence. Two guesses propping each other up read exactly
+  like corroboration. Ask what would have to be true for each to be wrong *separately*.
 - Published bank 1 `$F185` as towed-item pictures with "unmistakable crystal shapes" at the crystal
   IDs. It is the Jetman animation, and the shapes are thruster flames. Two errors stacked: an untraced
   assumption about which base a far caller reaches, and identification by resemblance through a
