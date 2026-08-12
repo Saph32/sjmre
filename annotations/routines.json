@@ -81,9 +81,39 @@
     },
     {
       "bank": 0,
+      "addr": 45238,
+      "name": "Vblank handler that switches bank",
+      "description": "Installed into the NMI vector at $050A/$050B by the LDX #$B6 / LDY #$B0 / JSR $D80B at $9142. Nothing in bank 0 calls it: the NMI stub at $FFE3 reaches every handler through JMP ($050A), which no static trace can follow, and this block was previously recorded as code nothing reaches. Blanks PPUCTRL and PPUMASK, does the OAM DMA from page $07, then writes $10 to $FFDB and $00 to $FFCB - the two bank latch tables - so this is the handler for a mode that swaps banks inside vblank."
+    },
+    {
+      "bank": 0,
       "addr": 45710,
       "name": "Write sixteen tiles to PPUDATA",
       "description": "Copies sixteen bytes from $0102,X straight to PPUDATA, which is one row of the 16-wide animation frames bank 6 supplies. The caller sets PPUADDR first."
+    },
+    {
+      "bank": 0,
+      "addr": 45883,
+      "name": "Vblank handler: the buffered write and a tile run",
+      "description": "Installed into the NMI vector by the LDX #$3B / LDY #$B3 / JSR $D80B at $B056. Runs the usual openers, then if $52 is non-zero clears it, points PPUADDR at $55/$56 and writes an ascending run starting at tile $A0."
+    },
+    {
+      "bank": 0,
+      "addr": 46283,
+      "name": "Vblank handler: the full one, with scroll",
+      "description": "Installed into the NMI vector by the LDX #$CB / LDY #$B4 / JSR $D7F5 at $95A9. $D7F5 is a second installer alongside $D80B - same two stores to $050A/$050B, but it sets PPUCTRL to $10 first and leaves interrupts disabled - which is why a search for callers of $D80B alone misses this handler. Runs the openers, restores PPUCTRL, uploads palettes and OAM unless bit 7 of $9B is set, reads the controllers, then rewrites both PPUSCROLL bytes from $02/$03 and restores PPUCTRL and PPUMASK, which is the shape of a handler for a mode that scrolls."
+    },
+    {
+      "bank": 0,
+      "addr": 46541,
+      "name": "Vblank handler for the screen after GAME OVER",
+      "description": "Installed into the NMI vector by the LDX #$CD / LDY #$B5 / JSR $D80B at $94C8, which is in the GAME OVER teardown - so this handler takes over as that sequence ends. Six calls and then PLP / LDX #$FF / TXS / JMP $94DE, which is the resume point of the mode that follows."
+    },
+    {
+      "bank": 0,
+      "addr": 46805,
+      "name": "Vblank handler: OAM DMA and the buffered PPU write",
+      "description": "Written straight into the NMI vector at $8AE2 - LDX #$D5 / LDY #$B6 / STX $050A / STY $050B - rather than through the installer at $D80B. Clears bit 7 of PPUCTRL and bits 3 and 4 of PPUMASK, does the OAM DMA from page $07, then sets PPUADDR from $55/$56 for whatever buffered write is pending."
     },
     {
       "bank": 0,

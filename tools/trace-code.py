@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sjm.disasm import Bank
+from sjm.entries import nmi_graph
 from sjm.model import load, read_dispatch
 
 GENERATED = {"06-dispatch-tables.json", "07-traced-code.json"}
@@ -71,9 +72,14 @@ def main() -> int:
             entries.extend(read_dispatch(bank, t))
         # A hand-named routine is an entry point the project has already argued for, so seed
         # the trace with it. Nearly all of them sit inside code the trace reaches anyway and
-        # this changes nothing; the ones that matter are resume points an NMI handler jumps
-        # to instead of returning, which no static walk of the bank can follow.
+        # this changes nothing.
         entries.extend(r["addr"] for r in named.get(b, []))
+        # The NMI goes through a RAM vector, which a recursive-descent trace cannot follow.
+        # sjm/entries.py recovers the handlers from how they are installed and checks each
+        # against the resume point it jumps to; see that module for why both halves matter.
+        graph = nmi_graph(bank)
+        entries.extend(graph["handlers"])
+        entries.extend(graph["resumes"])
 
         offsets = sorted({foff(b, a) for a in bank.trace(entries)["covered"]} - claimed)
         runs: list[list[int]] = []

@@ -1138,7 +1138,60 @@ Nobody checked that, and it was not true. A template that narrates its own outpu
 output in exactly the same voice, and the fluency is what keeps anyone from looking twice. Generated
 sentences are claims, and they need the same evidence as written ones.</p></div>""")
 
-    # --- 21. where it stands ---------------------------------------------------------
+    # --- 21. the NMI vector ----------------------------------------------------------
+    A(f"""<h2><span class='num'>21</span>The jump nobody could follow</h2>
+<p class='sub'>Bank 0, 69.6% to 93.0%, and four findings withdrawn</p>
+<p>Every technique on this page so far starts from an address that something names. A trace follows
+calls and jumps; a table is found by the instruction that reads it; a block is bounded by the pointer
+after it. All of that needs the address to exist somewhere in the ROM. Bank 0 sat at 69.6% for a long
+time, and the reason turned out to be one instruction where it does not:</p>
+{listing(banks[0], 0xFFE3, 0xFFEB, SYMBOLS)}
+<p class='cap'>Bank 0's NMI stub. The other seven banks are identical up to $FFE6 &mdash; and that store
+switches the mapper to bank 0, so the <code>4C FF FF</code> sitting at their own $FFE9 is never executed.
+Bank 0 owns every vblank handler in the ROM.</p>
+<p>A recursive-descent trace stops dead at <code>JMP ($050A)</code>. Behind it were eighteen handlers,
+packed end to end in <code>$B0B6</code>&ndash;<code>$B87F</code>, and behind <em>those</em> was every
+mode body they serve &mdash; because a handler here does not return. It ends like this:</p>
+<pre><code>$B658  28        PLP
+$B659  A2 FF     LDX #$FF
+$B65B  9A        TXS
+$B65C  4C 1A 94  JMP $941A</code></pre>
+<p>It resets the stack and jumps. The mode body re-enters at the top once a frame and spins waiting for
+the next one, so nothing in the bank ever calls it. That is why <code>$941A</code>, the GAME OVER
+sequence in the section before this one, was 180 bytes sitting in a gap looking like data.</p>
+<h3>Two shapes, each checking the other</h3>
+<p>Handlers are installed as <code>LDX #lo / LDY #hi</code> handed to a routine that stores X and Y into
+the vector. That is recoverable &mdash; but every narrow version of the search gives a partial answer
+that looks complete. There are three installer routines, not one, and <code>$D82B</code> is nothing but
+<code>JSR $D80B / JMP $9570</code>, so a test that only looks at what a routine does itself misses it.
+The hand-off is a <code>JSR</code> at twelve sites and a <code>JMP</code> at seven. One handler skips
+all three installers and stores the vector inline. Searching for <code>JSR $D80B</code> alone finds
+three of eighteen &mdash; a small, tidy, plausible-looking result that would have been published.</p>
+<p>What makes the answer checkable is that the resume tail is a second, independent signature. Scanning
+the whole bank for the install shape gives candidates; keeping only those whose own run reaches exactly
+one <code>PLP / LDX #$FF / TXS / JMP</code> rejects coincidences. The two agree exactly: eighteen
+candidates, eighteen kept, one tail each, and between them they account for all eighteen tails in the
+bank with none left over. Neither half would have done it alone &mdash; scanning only the code already
+reached misses <code>$B50C</code>, because the only place it is installed from is inside a mode body
+that is itself only reachable through <code>$B50C</code>.</p>
+<div class='finding'><b>Four findings withdrawn at once</b><p>This site carried a section called
+&ldquo;code nobody calls&rdquo;: eight blocks, 3,359 bytes, that decode end to end with no illegal
+opcode and that no <code>JSR</code>, <code>JMP</code>, branch or fall-through reaches. Half of that
+argument still stands &mdash; those bytes are instructions, and the odds against a run that long
+decoding legally by accident are astronomical. The other half is gone. <b>All four bank 0 blocks are
+reached through the NMI vector</b>: <code>$B0B6</code> is a handler, and <code>$88D9</code>,
+<code>$D8A3</code> and <code>$DB23</code> are mode bodies that handlers jump to instead of returning.
+Each entry had offered two readings, &ldquo;a routine entered through a pointer assembled in RAM, or
+code nothing calls any more&rdquo;, and every time it was the first. The sweep was not sloppy; it was
+complete against the four mechanisms it tested, and the ROM had a fifth. The lesson is narrow and
+useful: <b>when you assert that something is unreachable, record which mechanisms you tested, not just
+the conclusion</b> &mdash; because that list is what a later reader has to extend, and a bare claim of
+unreachability gives them nothing to attack.</p></div>
+<p>Bank 0 went from 69.6% to 93.0% on this one mechanism, and the shape of what is left changed with
+it. The engine bank is no longer the hard one. What remains is concentrated in bank 6 and bank 1, and
+both of those are data problems rather than reachability problems.</p>""")
+
+    # --- 22. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1148,16 +1201,22 @@ sentences are claims, and they need the same evidence as written ones.</p></div>
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>21</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>22</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
-because one loader explained all 30,615 bytes at once.</p>
-<p>Two banks are complete and three more are past three quarters. What is left is concentrated in
-bank 1, bank 6 and bank 0 &mdash; and bank 0 is the awkward one, because it is the engine: its
-remaining bytes are mostly code that is proven executable but unnamed, which no table lookup will
-solve. That has to be read.</p>
+because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step
+because a single indirect jump had been hiding eighteen handlers and everything behind them.</p>
+<p>Both of those are the same lesson from opposite ends. A bank does not sit at two thirds because the
+remaining third is hard; it sits there because one mechanism is unresolved, and the bytes it accounts
+for all look like unrelated gaps until it is. The right question about a stalled bank is not which gap
+to attack next but what is still unexplained about how the bank is entered and read.</p>
+<p>Two banks are complete, bank 0 is past nine tenths, and three more are past three quarters. What is
+left is concentrated in bank 6 and bank 1, and both are data rather than reachability: sheets and
+tables whose readers are known or nearly so. Bank 0's remainder is now the smaller problem it always
+should have been &mdash; code that is proven executable and unnamed, which has to be read rather than
+looked up.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

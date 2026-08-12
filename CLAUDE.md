@@ -75,20 +75,40 @@ Knowing these saves hours:
   count in `X`. `find-readers.py` cannot see those, and a search for the address as an operand will
   report the block unreferenced — which this project published once. When a block looks unreachable,
   grep the high byte as an immediate before believing it.
-- **Some code is entered by a resume point, not a call.** A vblank handler here can end with `PLP /
+- **The NMI goes through a RAM vector, and that hid a quarter of bank 0.** Bank 0's stub at `$FFE3`
+  ends `JMP ($050A)`; every other bank's stub switches to bank 0 two instructions earlier, so its own
+  `4C FF FF` there is never executed and bank 0 owns **every vblank handler in the ROM** — eighteen of
+  them, packed into `$B0B6`-`$B87F`. No static trace can follow that indirect jump, so none of the
+  handlers was reachable and neither was anything downstream. Three routines install the vector —
+  `$D80B`, `$D7F5` and `$D82B`, the last being nothing but `JSR $D80B / JMP $9570` — and callers hand
+  the address over as `LDX #lo / LDY #hi` followed by a `JSR` (twelve sites) *or* a `JMP` (seven). One
+  handler, `$B6D5`, skips all three and stores the vector inline at `$8AEC`. Miss any of those variants
+  and you get a partial answer that looks complete: `JSR $D80B` alone finds three of eighteen.
+- **Some code is entered by a resume point, not a call.** A vblank handler here ends with `PLP /
   LDX #$FF / TXS / JMP $xxxx` instead of `RTI`: it resets the stack and jumps to a fixed address, so the
   mode body re-enters at the top once a frame and spins waiting for the next one. Nothing in the bank
-  `JSR`s or `JMP`s to that address, so a recursive-descent trace never reaches it and the bytes sit in a
-  gap looking like data. Bank 0 `$941A` was 180 bytes of exactly this. The tail of every NMI handler is
-  worth reading for that shape. `trace-code.py` now seeds its trace with every address in
-  `routines.json`, so naming such a routine by hand is enough to make the tracer claim its run —
-  that alone also fixed three regions in bank 0 that had been starting mid-routine.
-- **Some gaps are code nobody calls.** Sweeping every gap of 200 bytes or more, decoding it linearly and
-  counting illegal opcodes, found eight blocks in banks 0 and 7 — 3,359 bytes — that decode end to end
-  with none. Only 179 of 256 opcodes are legal, so even the smallest of them has odds near 1 in 10^16 of
-  being data that happens to decode. None is the target of any `JSR`, `JMP` or branch in its own bank,
-  none is fallen into, and no bank can be entered from outside except through its `$8000` table. Do not
-  go looking for tables in those ranges; `annotations/regions/26-unreferenced-code.json` lists them.
+  `JSR`s or `JMP`s there, so the bytes sit in a gap looking like data — bank 0 `$941A` was 180 bytes of
+  exactly this. These come for free once the handlers are reachable, because the tail is a plain
+  `JMP abs` the tracer already follows.
+- **Those two idioms check each other, and that is what makes the answer trustworthy.** Scanning the
+  whole bank for the install shape gives candidates; keeping only those whose own run reaches exactly
+  one resume tail rejects coincidences. On this ROM they agree exactly: 18 candidates, 18 kept, one
+  tail each, and together they account for all 18 tails in the bank with none left over. Neither half
+  alone would do — scanning only *covered* code misses `$B50C`, whose install site sits inside a mode
+  body that is itself only reachable through `$B50C`. `sjm/entries.py` runs it and `trace-code.py`
+  seeds from it; `tools/find-entries.py` prints the working. Bank 0 went 69.6% -> 93.0%.
+- **Some gaps are code nobody calls — but check what "nobody" was measured against.** Sweeping every gap
+  of 200 bytes or more, decoding it linearly and counting illegal opcodes, found eight blocks in banks 0
+  and 7 — 3,359 bytes — that decode end to end with none. Only 179 of 256 opcodes are legal, so even the
+  smallest has odds near 1 in 10^16 of being data that happens to decode. That half held and still does.
+  The reachability half collapsed: **all four bank 0 blocks are reached through the NMI vector** — one
+  is a handler, three are resume points — and the file's own wording had offered "a routine entered
+  through a pointer assembled in RAM" as one of two readings for each. It tested `JSR`, `JMP`, branch
+  and fall-through; the ROM had a fifth way in that none of those four could see. Four bank 7 blocks
+  remain in `annotations/regions/26-unreferenced-code.json`, and they are not vulnerable to this
+  particular mistake because only bank 0's stub carries the indirect jump — but that is the same kind
+  of claim that was made about the bank 0 four. **When you assert something is unreachable, write down
+  which mechanisms you tested, not just the conclusion.**
 
 ## Verifying, in order of strength
 
@@ -102,8 +122,13 @@ Knowing these saves hours:
 
 ## Where it stands
 
-83.3% documented, 757 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 85%,
-bank 2 84%, bank 1 72%, bank 6 70%, bank 0 70%.
+86.2% documented, 760 regions. Banks 3 and 5 are complete; bank 0 is 93%, bank 4 85%,
+bank 7 85%, bank 2 84%, bank 1 72%, bank 6 70%.
+
+Bank 0 was the awkward one for a long time and no longer is. It went 69.6% -> 93.0% in a single
+step when the NMI vector was resolved, and the shape of what is left has changed with it: bank 6
+and bank 1 are now the least documented, and both of those are data problems rather than
+reachability problems.
 
 Measure these before writing them. The bank 1 figure read 79% for two commits because it was typed
 from an impression rather than computed; it was 70%. The overall percentage comes from
@@ -130,7 +155,7 @@ rest of the patch branching at `$87AF`/`$87B6` and the destinations at `$15C0` a
 
 Good next targets:
 
-- **Bank 1**, still the least documented after bank 0, and its reader is already known — the message
+- **Bank 1**, now the second least documented, and its reader is already known — the message
   renderer at `$9B61`.
   The 451-byte gap at `$805D` is now closed and is worth reading as a worked example: two uncompressed
   tile blocks and their padding, found from the unrolled PPUDATA writes at `$93A0` and the pointer
@@ -144,6 +169,11 @@ Good next targets:
 - **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
   in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
   context than most unnamed routines in bank 0 do.
+- **Naming the eighteen vblank handlers and the modes they serve.** `tools/find-entries.py` prints
+  each handler, where it is installed and which resume point it jumps to; five are named so far. The
+  install site is the useful end - it sits in whatever sets that mode up, so each pair names a mode.
+  This is the cheapest naming work left in the ROM, because the structure is already established and
+  only the meaning is missing.
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.

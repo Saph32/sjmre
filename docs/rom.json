@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 218432,
-    "undocumented": 43728,
-    "fraction": 0.833201
+    "documented": 226071,
+    "undocumented": 36089,
+    "fraction": 0.86234
   },
   "symbols": [
     {
@@ -920,42 +920,29 @@
       "fields": []
     },
     {
-      "id": "bank0.code_867D",
-      "offset": 1677,
-      "size": 407,
+      "id": "bank0.code_8587",
+      "offset": 1431,
+      "size": 653,
       "kind": "code",
-      "name": "Bank 0 code at $867D",
+      "name": "Bank 0 code at $8587",
       "bank": 0,
-      "cpu_addr": 34429,
-      "sha1": "b0837929d1e1265c85c47708864c4fdf89d99c98",
-      "description": "407 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 34183,
+      "sha1": "4e45d19110b8d474697b23677f618bf1e3fb25f4",
+      "description": "653 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 2084,
       "fields": []
     },
     {
       "id": "bank0.code_8814",
       "offset": 2084,
-      "size": 197,
+      "size": 386,
       "kind": "code",
       "name": "Load a colour triple",
       "bank": 0,
       "cpu_addr": 34836,
-      "sha1": "c0c5a9f36af7624cc13ac0208f4260b9da15f06c",
-      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background. The region runs to $88D8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 2281,
-      "fields": []
-    },
-    {
-      "id": "bank0.orphan_88D9",
-      "offset": 2281,
-      "size": 201,
-      "kind": "code",
-      "name": "Unreferenced code at $88D9",
-      "bank": 0,
-      "cpu_addr": 35033,
-      "sha1": "be95a683e0c31b631460bbeda38ed51dc7fd3b1f",
-      "description": "201 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 101 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^16; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning.",
-      "end": 2482,
+      "sha1": "d5196e091b977abf3e07d607cd92435acde05866",
+      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background. The region runs to $8995: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 2470,
       "fields": []
     },
     {
@@ -1011,29 +998,68 @@
       "fields": []
     },
     {
+      "id": "bank0.code_8B34",
+      "offset": 2884,
+      "size": 303,
+      "kind": "code",
+      "name": "Bank 0 code at $8B34",
+      "bank": 0,
+      "cpu_addr": 35636,
+      "sha1": "921f481a49a9e46d049baf3508d130a3745cc0ed",
+      "description": "303 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 3187,
+      "fields": []
+    },
+    {
       "id": "bank0.code_8C63",
       "offset": 3187,
-      "size": 11,
+      "size": 27,
       "kind": "code",
       "name": "Wait for sprite 0, then split",
       "bank": 0,
       "cpu_addr": 35939,
-      "sha1": "8150a2eb175589bca912b802c98cc200f23acf10",
-      "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2. The region runs to $8C6D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 3198,
+      "sha1": "616b982620737a0e3253ed393004cd56f585db46",
+      "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2. The region runs to $8C7D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 3214,
       "fields": []
     },
     {
-      "id": "bank0.code_9003",
-      "offset": 4115,
-      "size": 325,
+      "id": "bank0.code_8CA1",
+      "offset": 3249,
+      "size": 77,
       "kind": "code",
-      "name": "Bank 0 code at $9003",
+      "name": "Bank 0 code at $8CA1",
       "bank": 0,
-      "cpu_addr": 36867,
-      "sha1": "0070be9db537d4e6bf603b60afe41ce1404306fe",
-      "description": "325 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 4440,
+      "cpu_addr": 36001,
+      "sha1": "bb25b53f92351d0172d333c58d19915dae499193",
+      "description": "77 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 3326,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_8D00",
+      "offset": 3344,
+      "size": 1452,
+      "kind": "code",
+      "name": "Bank 0 code at $8D00",
+      "bank": 0,
+      "cpu_addr": 36096,
+      "sha1": "71b92e1df388560b7bad7d2e9efffdce95646b49",
+      "description": "1452 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 4796,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_92C4",
+      "offset": 4820,
+      "size": 342,
+      "kind": "code",
+      "name": "Bank 0 code at $92C4",
+      "bank": 0,
+      "cpu_addr": 37572,
+      "sha1": "50f9a65f75eb3bdfdfe21dbefa5f5e02d27969df",
+      "description": "342 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 5162,
       "fields": []
     },
     {
@@ -1063,28 +1089,15 @@
       "fields": []
     },
     {
-      "id": "bank0.code_9570",
-      "offset": 5504,
-      "size": 3,
+      "id": "bank0.code_94DE",
+      "offset": 5358,
+      "size": 272,
       "kind": "code",
-      "name": "Bank 0 code at $9570",
+      "name": "Bank 0 code at $94DE",
       "bank": 0,
-      "cpu_addr": 38256,
-      "sha1": "ab9a28921b394a0b1526e38e89722dd2acb8b636",
-      "description": "3 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 5507,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_95C6",
-      "offset": 5590,
-      "size": 40,
-      "kind": "code",
-      "name": "Bank 0 code at $95C6",
-      "bank": 0,
-      "cpu_addr": 38342,
-      "sha1": "44551137d27fa3817c3357e0bb6b985fe5ba227b",
-      "description": "40 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 38110,
+      "sha1": "5d747b8a41b00dddefb9c3ed9c6c83ef3638b1e0",
+      "description": "272 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 5630,
       "fields": []
     },
@@ -1249,15 +1262,15 @@
       "fields": []
     },
     {
-      "id": "bank0.code_96E6",
-      "offset": 5878,
-      "size": 129,
+      "id": "bank0.code_96A7",
+      "offset": 5815,
+      "size": 192,
       "kind": "code",
-      "name": "Bank 0 code at $96E6",
+      "name": "Bank 0 code at $96A7",
       "bank": 0,
-      "cpu_addr": 38630,
-      "sha1": "db6635b2128f923c11a7162565c193fcab526b81",
-      "description": "129 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 38567,
+      "sha1": "02c127fa76bfcb46616533f08a4ddc02e5407d4c",
+      "description": "192 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 6007,
       "fields": []
     },
@@ -1277,26 +1290,13 @@
     {
       "id": "bank0.code_997B",
       "offset": 6539,
-      "size": 73,
+      "size": 1087,
       "kind": "code",
       "name": "Bank 0 code at $997B",
       "bank": 0,
       "cpu_addr": 39291,
-      "sha1": "af45d56c3ff8e43516b818328f6a92919c03042a",
-      "description": "73 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 6612,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_9A26",
-      "offset": 6710,
-      "size": 916,
-      "kind": "code",
-      "name": "Bank 0 code at $9A26",
-      "bank": 0,
-      "cpu_addr": 39462,
-      "sha1": "40b0e684ccfb413ca4a38be5485ad434a75abdbf",
-      "description": "916 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "1fd392c2fb71fcbb4ca65cb1245b1c71821ec7fe",
+      "description": "1087 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 7626,
       "fields": []
     },
@@ -1329,27 +1329,40 @@
     {
       "id": "bank0.code_9DD5",
       "offset": 7653,
-      "size": 198,
+      "size": 274,
       "kind": "code",
       "name": "Two-key lookup",
       "bank": 0,
       "cpu_addr": 40405,
-      "sha1": "d93fb6977b65f6f4b41ecd5fbbaa902a6c969cc6",
-      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9E9A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 7851,
+      "sha1": "25f0873b863ac9498e10ce16559d6b7444e2d554",
+      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9EE6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 7927,
       "fields": []
     },
     {
-      "id": "bank0.code_9EFE",
-      "offset": 7950,
-      "size": 20,
+      "id": "bank0.code_9EEB",
+      "offset": 7931,
+      "size": 39,
       "kind": "code",
-      "name": "Bank 0 code at $9EFE",
+      "name": "Bank 0 code at $9EEB",
       "bank": 0,
-      "cpu_addr": 40702,
-      "sha1": "fc4593545260f3bbf2430dea67e681e0fddc5cd5",
-      "description": "20 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 40683,
+      "sha1": "d62987bb240b4f6a27f709570b8734cd554c417c",
+      "description": "39 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 7970,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_A00B",
+      "offset": 8219,
+      "size": 263,
+      "kind": "code",
+      "name": "Bank 0 code at $A00B",
+      "bank": 0,
+      "cpu_addr": 40971,
+      "sha1": "1915759229d0ed44549b907f17b113360595bf14",
+      "description": "263 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 8482,
       "fields": []
     },
     {
@@ -1366,41 +1379,28 @@
       "fields": []
     },
     {
+      "id": "bank0.code_A14D",
+      "offset": 8541,
+      "size": 1000,
+      "kind": "code",
+      "name": "Bank 0 code at $A14D",
+      "bank": 0,
+      "cpu_addr": 41293,
+      "sha1": "ab1bc047db01d22e34c6b2cc49e643e0223e514b",
+      "description": "1000 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 9541,
+      "fields": []
+    },
+    {
       "id": "bank0.code_A548",
       "offset": 9560,
-      "size": 122,
+      "size": 719,
       "kind": "code",
       "name": "Bank 0 code at $A548",
       "bank": 0,
       "cpu_addr": 42312,
-      "sha1": "318007e0545eb26d30479095a507c404bdc9beac",
-      "description": "122 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 9682,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_A5F0",
-      "offset": 9728,
-      "size": 55,
-      "kind": "code",
-      "name": "Bank 0 code at $A5F0",
-      "bank": 0,
-      "cpu_addr": 42480,
-      "sha1": "524ef8039d6f0008bb3649112862f23e72e2b0b2",
-      "description": "55 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 9783,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_A635",
-      "offset": 9797,
-      "size": 482,
-      "kind": "code",
-      "name": "Bank 0 code at $A635",
-      "bank": 0,
-      "cpu_addr": 42549,
-      "sha1": "a2276ecf636f8c4bfa4d69e59bec178041e99b4e",
-      "description": "482 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "affbb7613a6be2f23a7e5bc94ebc960c697ae216",
+      "description": "719 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 10279,
       "fields": []
     },
@@ -2376,6 +2376,19 @@
       "fields": []
     },
     {
+      "id": "bank0.code_AE96",
+      "offset": 11942,
+      "size": 285,
+      "kind": "code",
+      "name": "Bank 0 code at $AE96",
+      "bank": 0,
+      "cpu_addr": 44694,
+      "sha1": "9b8f91cdd9a6800f087ac2675f444a59b89e3f19",
+      "description": "285 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 12227,
+      "fields": []
+    },
+    {
       "id": "bank0.code_AFD3",
       "offset": 12259,
       "size": 227,
@@ -2389,29 +2402,107 @@
       "fields": []
     },
     {
-      "id": "bank0.orphan_B0B6",
+      "id": "bank0.code_B0B6",
       "offset": 12486,
       "size": 472,
       "kind": "code",
-      "name": "Unreferenced code at $B0B6",
+      "name": "Vblank handler that switches bank",
       "bank": 0,
       "cpu_addr": 45238,
       "sha1": "f65178f5893980365a3b73fa7c2041a6aeac3f97",
-      "description": "472 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 229 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^36; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning.",
+      "description": "Installed into the NMI vector at $050A/$050B by the LDX #$B6 / LDY #$B0 / JSR $D80B at $9142. Nothing in bank 0 calls it: the NMI stub at $FFE3 reaches every handler through JMP ($050A), which no static trace can follow, and this block was previously recorded as code nothing reaches. Blanks PPUCTRL and PPUMASK, does the OAM DMA from page $07, then writes $10 to $FFDB and $00 to $FFCB - the two bank latch tables - so this is the handler for a mode that swaps banks inside vblank. The region runs to $B28D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 12958,
       "fields": []
     },
     {
       "id": "bank0.code_B28E",
       "offset": 12958,
-      "size": 12,
+      "size": 173,
       "kind": "code",
       "name": "Write sixteen tiles to PPUDATA",
       "bank": 0,
       "cpu_addr": 45710,
-      "sha1": "f3f2b1f5bd4769dcd0c798b0ee9864501c25148f",
-      "description": "Copies sixteen bytes from $0102,X straight to PPUDATA, which is one row of the 16-wide animation frames bank 6 supplies. The caller sets PPUADDR first. The region runs to $B299: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 12970,
+      "sha1": "b21c8e6f64be86e62323dca72aed67171f26450a",
+      "description": "Copies sixteen bytes from $0102,X straight to PPUDATA, which is one row of the 16-wide animation frames bank 6 supplies. The caller sets PPUADDR first. The region runs to $B33A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 13131,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B33B",
+      "offset": 13131,
+      "size": 125,
+      "kind": "code",
+      "name": "Vblank handler: the buffered write and a tile run",
+      "bank": 0,
+      "cpu_addr": 45883,
+      "sha1": "bd9922350edf10f70476260e24bf238a9fba5ee1",
+      "description": "Installed into the NMI vector by the LDX #$3B / LDY #$B3 / JSR $D80B at $B056. Runs the usual openers, then if $52 is non-zero clears it, points PPUADDR at $55/$56 and writes an ascending run starting at tile $A0. The region runs to $B3B7: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 13256,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B466",
+      "offset": 13430,
+      "size": 101,
+      "kind": "code",
+      "name": "Bank 0 code at $B466",
+      "bank": 0,
+      "cpu_addr": 46182,
+      "sha1": "54ba55b3c98986c2d9b0604409c6680d588c618d",
+      "description": "101 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 13531,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B4CB",
+      "offset": 13531,
+      "size": 258,
+      "kind": "code",
+      "name": "Vblank handler: the full one, with scroll",
+      "bank": 0,
+      "cpu_addr": 46283,
+      "sha1": "ef30bb7f94fe33f652fb44f647dead52b966e351",
+      "description": "Installed into the NMI vector by the LDX #$CB / LDY #$B4 / JSR $D7F5 at $95A9. $D7F5 is a second installer alongside $D80B - same two stores to $050A/$050B, but it sets PPUCTRL to $10 first and leaves interrupts disabled - which is why a search for callers of $D80B alone misses this handler. Runs the openers, restores PPUCTRL, uploads palettes and OAM unless bit 7 of $9B is set, reads the controllers, then rewrites both PPUSCROLL bytes from $02/$03 and restores PPUCTRL and PPUMASK, which is the shape of a handler for a mode that scrolls. The region runs to $B5CC: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 13789,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B5CD",
+      "offset": 13789,
+      "size": 264,
+      "kind": "code",
+      "name": "Vblank handler for the screen after GAME OVER",
+      "bank": 0,
+      "cpu_addr": 46541,
+      "sha1": "c95bd7fb8e3582ef846c781285b94642e2094624",
+      "description": "Installed into the NMI vector by the LDX #$CD / LDY #$B5 / JSR $D80B at $94C8, which is in the GAME OVER teardown - so this handler takes over as that sequence ends. Six calls and then PLP / LDX #$FF / TXS / JMP $94DE, which is the resume point of the mode that follows. The region runs to $B6D4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 14053,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B6D5",
+      "offset": 14053,
+      "size": 254,
+      "kind": "code",
+      "name": "Vblank handler: OAM DMA and the buffered PPU write",
+      "bank": 0,
+      "cpu_addr": 46805,
+      "sha1": "d72292c33d3cf708177d8f4f1d775d00152f7cbe",
+      "description": "Written straight into the NMI vector at $8AE2 - LDX #$D5 / LDY #$B6 / STX $050A / STY $050B - rather than through the installer at $D80B. Clears bit 7 of PPUCTRL and bits 3 and 4 of PPUMASK, does the OAM DMA from page $07, then sets PPUADDR from $55/$56 for whatever buffered write is pending. The region runs to $B7D2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 14307,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_B7D6",
+      "offset": 14310,
+      "size": 281,
+      "kind": "code",
+      "name": "Bank 0 code at $B7D6",
+      "bank": 0,
+      "cpu_addr": 47062,
+      "sha1": "a9b5bd84f7dcf9867419371aac52657839c13b80",
+      "description": "281 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 14591,
       "fields": []
     },
     {
@@ -2443,26 +2534,13 @@
     {
       "id": "bank0.code_B94D",
       "offset": 14685,
-      "size": 101,
+      "size": 410,
       "kind": "code",
       "name": "Upload the background palettes",
       "bank": 0,
       "cpu_addr": 47437,
-      "sha1": "6dedecc4d188671a1909291adf9e26e0a0676994",
-      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped. The region runs to $B9B1: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 14786,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_B9F5",
-      "offset": 14853,
-      "size": 242,
-      "kind": "code",
-      "name": "Bank 0 code at $B9F5",
-      "bank": 0,
-      "cpu_addr": 47605,
-      "sha1": "961c9b7d5b7fa21541cd966107dad31740ac9236",
-      "description": "242 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "a5a4732e8fb6b03ad3f00e48dd121998c16a00f0",
+      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped. The region runs to $BAE6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 15095,
       "fields": []
     },
@@ -2508,26 +2586,13 @@
     {
       "id": "bank0.code_BC36",
       "offset": 15430,
-      "size": 12,
+      "size": 213,
       "kind": "code",
       "name": "Bank 0 code at $BC36",
       "bank": 0,
       "cpu_addr": 48182,
-      "sha1": "24752aacda658ab017847b8d256f1f625cd0b0ad",
-      "description": "12 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 15442,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_BC4E",
-      "offset": 15454,
-      "size": 189,
-      "kind": "code",
-      "name": "Bank 0 code at $BC4E",
-      "bank": 0,
-      "cpu_addr": 48206,
-      "sha1": "646719cf4b3764482f9cb70e3d8957dc385a9233",
-      "description": "189 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "cf633f53e53d7dd6e1dc7671b7e471f77a4dbc57",
+      "description": "213 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 15643,
       "fields": []
     },
@@ -2792,6 +2857,19 @@
       "fields": []
     },
     {
+      "id": "bank0.code_BE3C",
+      "offset": 15948,
+      "size": 164,
+      "kind": "code",
+      "name": "Bank 0 code at $BE3C",
+      "bank": 0,
+      "cpu_addr": 48700,
+      "sha1": "048e8139f93c89a1871b7f4dd1b10dd6e3dc0dcd",
+      "description": "164 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 16112,
+      "fields": []
+    },
+    {
       "id": "bank0.code_BEE0",
       "offset": 16112,
       "size": 1406,
@@ -2909,41 +2987,28 @@
       "fields": []
     },
     {
+      "id": "bank0.code_CFC4",
+      "offset": 20436,
+      "size": 477,
+      "kind": "code",
+      "name": "Bank 0 code at $CFC4",
+      "bank": 0,
+      "cpu_addr": 53188,
+      "sha1": "b5863a1959fb1ca9d9e29c7322542e78156d2834",
+      "description": "477 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 20913,
+      "fields": []
+    },
+    {
       "id": "bank0.code_D33C",
       "offset": 21324,
-      "size": 95,
+      "size": 177,
       "kind": "code",
       "name": "Bank 0 code at $D33C",
       "bank": 0,
       "cpu_addr": 54076,
-      "sha1": "9315e907dbcfa208ac2ab60d150849996e77f084",
-      "description": "95 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 21419,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_D3A4",
-      "offset": 21428,
-      "size": 31,
-      "kind": "code",
-      "name": "Bank 0 code at $D3A4",
-      "bank": 0,
-      "cpu_addr": 54180,
-      "sha1": "4c64b719adecba27e73dab19420fe0b7e8e8a167",
-      "description": "31 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 21459,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_D3D2",
-      "offset": 21474,
-      "size": 27,
-      "kind": "code",
-      "name": "Bank 0 code at $D3D2",
-      "bank": 0,
-      "cpu_addr": 54226,
-      "sha1": "e99db015fee3ec3b1a6b902e0ae8fd72559517c2",
-      "description": "27 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "7f0bf9c726f633052c622830e52a23b39421115a",
+      "description": "177 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 21501,
       "fields": []
     },
@@ -3002,79 +3067,40 @@
     {
       "id": "bank0.code_D5BB",
       "offset": 21963,
-      "size": 76,
+      "size": 460,
       "kind": "code",
       "name": "Bank 0 code at $D5BB",
       "bank": 0,
       "cpu_addr": 54715,
-      "sha1": "ac9a22cc754aa85e02d4dae72a2055452cad430a",
-      "description": "76 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 22039,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_D640",
-      "offset": 22096,
-      "size": 18,
-      "kind": "code",
-      "name": "Bank 0 code at $D640",
-      "bank": 0,
-      "cpu_addr": 54848,
-      "sha1": "5f89183f530df75b3c806a7f25b2f3781e8bed41",
-      "description": "18 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 22114,
+      "sha1": "77d15c9a82e15dc25815ebc9408c623541594a6a",
+      "description": "460 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 22423,
       "fields": []
     },
     {
       "id": "bank0.code_D7C3",
       "offset": 22483,
-      "size": 50,
+      "size": 122,
       "kind": "code",
       "name": "Bank 0 code at $D7C3",
       "bank": 0,
       "cpu_addr": 55235,
-      "sha1": "6d5b52d853e5a5549861eb3bf4bba6a394aaff69",
-      "description": "50 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 22533,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_D80B",
-      "offset": 22555,
-      "size": 50,
-      "kind": "code",
-      "name": "Bank 0 code at $D80B",
-      "bank": 0,
-      "cpu_addr": 55307,
-      "sha1": "ef05001c6bc19123dcd4f57ab3b5a09eccb8978f",
-      "description": "50 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "98ce34f7979884cd9d6aa30d2098cd0c65a50998",
+      "description": "122 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 22605,
       "fields": []
     },
     {
       "id": "bank0.code_D850",
       "offset": 22624,
-      "size": 83,
+      "size": 383,
       "kind": "code",
       "name": "Screen-setup stubs",
       "bank": 0,
       "cpu_addr": 55376,
-      "sha1": "c90353d747d4d9ae847622fae223d84f4b1efaea",
-      "description": "Seven two- or three-instruction stubs, each ending in a branch to the shared far call at $D882. A stub optionally loads a palette set and then names a bank and entry: $D850 patches palette $19 and calls bank 6 entry 4; $D85B patches $18 and calls bank 6 entry 3; $D866 calls bank 6 entry 3 with no palette change at all; the rest call bank 1 entries 1, 3 and $21 and bank 2 entry 3. This is how one panel layout appears in several colour schemes. Sets $18 and $19 are three-colour patches over $3F09-$3F0F - background palettes 2 and 3 only - and set $1A, used by the other panel caller at $9BD3, patches just $3F0D-$3F0F, one palette. The layouts and the tileset are unchanged; only a handful of palette bytes differ. The project owner reports Equipment found, Storing crystal and Fuel collected sharing one appearance with the Golden Warpship piece screen differing only in colour, which is exactly what this table does. The region runs to $D8A2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 22707,
-      "fields": []
-    },
-    {
-      "id": "bank0.orphan_D8A3",
-      "offset": 22707,
-      "size": 314,
-      "kind": "code",
-      "name": "Unreferenced code at $D8A3",
-      "bank": 0,
-      "cpu_addr": 55459,
-      "sha1": "79872d9547142baf38fcef613f686bdbacd3b83d",
-      "description": "314 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 153 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^24; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning.",
-      "end": 23021,
+      "sha1": "f06e3f55a45910faceaa6591c1b5503f36163549",
+      "description": "Seven two- or three-instruction stubs, each ending in a branch to the shared far call at $D882. A stub optionally loads a palette set and then names a bank and entry: $D850 patches palette $19 and calls bank 6 entry 4; $D85B patches $18 and calls bank 6 entry 3; $D866 calls bank 6 entry 3 with no palette change at all; the rest call bank 1 entries 1, 3 and $21 and bank 2 entry 3. This is how one panel layout appears in several colour schemes. Sets $18 and $19 are three-colour patches over $3F09-$3F0F - background palettes 2 and 3 only - and set $1A, used by the other panel caller at $9BD3, patches just $3F0D-$3F0F, one palette. The layouts and the tileset are unchanged; only a handful of palette bytes differ. The project owner reports Equipment found, Storing crystal and Fuel collected sharing one appearance with the Golden Warpship piece screen differing only in colour, which is exactly what this table does. The region runs to $D9CE: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 23007,
       "fields": []
     },
     {
@@ -3091,15 +3117,15 @@
       "fields": []
     },
     {
-      "id": "bank0.code_DA4C",
-      "offset": 23132,
-      "size": 184,
+      "id": "bank0.code_DA30",
+      "offset": 23104,
+      "size": 212,
       "kind": "code",
-      "name": "Bank 0 code at $DA4C",
+      "name": "Bank 0 code at $DA30",
       "bank": 0,
-      "cpu_addr": 55884,
-      "sha1": "ec951339534d47f6d1b42d03ff6827cb8afbf8f6",
-      "description": "184 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 55856,
+      "sha1": "5a1160f1eb160c4595641a5d720e155ce9df917d",
+      "description": "212 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 23316,
       "fields": []
     },
@@ -3130,41 +3156,54 @@
       "fields": []
     },
     {
-      "id": "bank0.orphan_DB23",
+      "id": "bank0.code_DB23",
       "offset": 23347,
-      "size": 789,
+      "size": 466,
       "kind": "code",
-      "name": "Unreferenced code at $DB23",
+      "name": "Bank 0 code at $DB23",
       "bank": 0,
       "cpu_addr": 56099,
-      "sha1": "8033cb3f9aa4a296f6f21cef67a80cda8916c6b9",
-      "description": "789 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 414 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^64; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning.",
-      "end": 24136,
+      "sha1": "50466d30a2e68ccfad9dc553272b26327adaa106",
+      "description": "466 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 23813,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_DD1A",
+      "offset": 23850,
+      "size": 282,
+      "kind": "code",
+      "name": "Bank 0 code at $DD1A",
+      "bank": 0,
+      "cpu_addr": 56602,
+      "sha1": "79a597dd6f1d83db0e10c795abcac9fa1911eac4",
+      "description": "282 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 24132,
       "fields": []
     },
     {
       "id": "bank0.code_DE38",
       "offset": 24136,
-      "size": 11,
+      "size": 138,
       "kind": "code",
       "name": "Bank 0 code at $DE38",
       "bank": 0,
       "cpu_addr": 56888,
-      "sha1": "d607a42980588bd1d35c4c88feb8406c780c637d",
-      "description": "11 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 24147,
+      "sha1": "25278df9fc8210fa7ae93f73bcc92ed07d8e1d9c",
+      "description": "138 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 24274,
       "fields": []
     },
     {
-      "id": "bank0.code_E138",
-      "offset": 24904,
-      "size": 144,
+      "id": "bank0.code_DEE4",
+      "offset": 24308,
+      "size": 740,
       "kind": "code",
-      "name": "Bank 0 code at $E138",
+      "name": "Bank 0 code at $DEE4",
       "bank": 0,
-      "cpu_addr": 57656,
-      "sha1": "b673a6679bac4dfe1882c3bd67ff8e10e9817d3a",
-      "description": "144 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 57060,
+      "sha1": "2d4cc06603e43cd8deb99c68b4822ebb8401f9f6",
+      "description": "740 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 25048,
       "fields": []
     },
@@ -3917,14 +3956,14 @@
     {
       "id": "bank0.code_F2B0",
       "offset": 29376,
-      "size": 116,
+      "size": 188,
       "kind": "code",
       "name": "Bank 0 code at $F2B0",
       "bank": 0,
       "cpu_addr": 62128,
-      "sha1": "f6ed2a2aa080ba123041b51f502a7d01b73ff414",
-      "description": "116 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
-      "end": 29492,
+      "sha1": "a0753dc0f50c1b34825bddbeab42ae861038d27e",
+      "description": "188 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 29564,
       "fields": []
     },
     {
@@ -3941,15 +3980,15 @@
       "fields": []
     },
     {
-      "id": "bank0.code_F40D",
-      "offset": 29725,
-      "size": 60,
+      "id": "bank0.code_F3A6",
+      "offset": 29622,
+      "size": 163,
       "kind": "code",
-      "name": "Bank 0 code at $F40D",
+      "name": "Bank 0 code at $F3A6",
       "bank": 0,
-      "cpu_addr": 62477,
-      "sha1": "260d9c747c4e13e812ab34be8aac978fcb296183",
-      "description": "60 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 62374,
+      "sha1": "b1e4324a299aee0d680d5c40550c495f7ec54a7c",
+      "description": "163 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 29785,
       "fields": []
     },
@@ -19086,45 +19125,45 @@
     },
     {
       "offset": 1418,
-      "size": 259,
-      "end": 1677,
+      "size": 13,
+      "end": 1431,
       "bank": 0,
       "cpu_addr": 34170
     },
     {
+      "offset": 2470,
+      "size": 12,
+      "end": 2482,
+      "bank": 0,
+      "cpu_addr": 35222
+    },
+    {
       "offset": 2867,
-      "size": 320,
-      "end": 3187,
+      "size": 17,
+      "end": 2884,
       "bank": 0,
       "cpu_addr": 35619
     },
     {
-      "offset": 3198,
-      "size": 917,
-      "end": 4115,
+      "offset": 3214,
+      "size": 35,
+      "end": 3249,
       "bank": 0,
-      "cpu_addr": 35950
+      "cpu_addr": 35966
     },
     {
-      "offset": 4440,
-      "size": 722,
-      "end": 5162,
+      "offset": 3326,
+      "size": 18,
+      "end": 3344,
       "bank": 0,
-      "cpu_addr": 37192
+      "cpu_addr": 36078
     },
     {
-      "offset": 5358,
-      "size": 146,
-      "end": 5504,
+      "offset": 4796,
+      "size": 24,
+      "end": 4820,
       "bank": 0,
-      "cpu_addr": 38110
-    },
-    {
-      "offset": 5507,
-      "size": 83,
-      "end": 5590,
-      "bank": 0,
-      "cpu_addr": 38259
+      "cpu_addr": 37548
     },
     {
       "offset": 5646,
@@ -19135,8 +19174,8 @@
     },
     {
       "offset": 5775,
-      "size": 103,
-      "end": 5878,
+      "size": 40,
+      "end": 5815,
       "bank": 0,
       "cpu_addr": 38527
     },
@@ -19155,46 +19194,39 @@
       "cpu_addr": 39283
     },
     {
-      "offset": 6612,
-      "size": 98,
-      "end": 6710,
+      "offset": 7927,
+      "size": 4,
+      "end": 7931,
       "bank": 0,
-      "cpu_addr": 39364
-    },
-    {
-      "offset": 7851,
-      "size": 99,
-      "end": 7950,
-      "bank": 0,
-      "cpu_addr": 40603
+      "cpu_addr": 40679
     },
     {
       "offset": 7970,
-      "size": 520,
-      "end": 8490,
+      "size": 249,
+      "end": 8219,
       "bank": 0,
       "cpu_addr": 40722
     },
     {
+      "offset": 8482,
+      "size": 8,
+      "end": 8490,
+      "bank": 0,
+      "cpu_addr": 41234
+    },
+    {
       "offset": 8531,
-      "size": 1029,
-      "end": 9560,
+      "size": 10,
+      "end": 8541,
       "bank": 0,
       "cpu_addr": 41283
     },
     {
-      "offset": 9682,
-      "size": 46,
-      "end": 9728,
+      "offset": 9541,
+      "size": 19,
+      "end": 9560,
       "bank": 0,
-      "cpu_addr": 42434
-    },
-    {
-      "offset": 9783,
-      "size": 14,
-      "end": 9797,
-      "bank": 0,
-      "cpu_addr": 42535
+      "cpu_addr": 42293
     },
     {
       "offset": 10366,
@@ -19212,17 +19244,38 @@
     },
     {
       "offset": 11922,
-      "size": 337,
-      "end": 12259,
+      "size": 20,
+      "end": 11942,
       "bank": 0,
       "cpu_addr": 44674
     },
     {
-      "offset": 12970,
-      "size": 1637,
+      "offset": 12227,
+      "size": 32,
+      "end": 12259,
+      "bank": 0,
+      "cpu_addr": 44979
+    },
+    {
+      "offset": 13256,
+      "size": 174,
+      "end": 13430,
+      "bank": 0,
+      "cpu_addr": 46008
+    },
+    {
+      "offset": 14307,
+      "size": 3,
+      "end": 14310,
+      "bank": 0,
+      "cpu_addr": 47059
+    },
+    {
+      "offset": 14591,
+      "size": 16,
       "end": 14607,
       "bank": 0,
-      "cpu_addr": 45722
+      "cpu_addr": 47343
     },
     {
       "offset": 14632,
@@ -19230,13 +19283,6 @@
       "end": 14676,
       "bank": 0,
       "cpu_addr": 47384
-    },
-    {
-      "offset": 14786,
-      "size": 67,
-      "end": 14853,
-      "bank": 0,
-      "cpu_addr": 47538
     },
     {
       "offset": 15238,
@@ -19260,13 +19306,6 @@
       "cpu_addr": 48168
     },
     {
-      "offset": 15442,
-      "size": 12,
-      "end": 15454,
-      "bank": 0,
-      "cpu_addr": 48194
-    },
-    {
       "offset": 15643,
       "size": 10,
       "end": 15653,
@@ -19282,8 +19321,8 @@
     },
     {
       "offset": 15945,
-      "size": 167,
-      "end": 16112,
+      "size": 3,
+      "end": 15948,
       "bank": 0,
       "cpu_addr": 48697
     },
@@ -19303,24 +19342,17 @@
     },
     {
       "offset": 20272,
-      "size": 1052,
-      "end": 21324,
+      "size": 164,
+      "end": 20436,
       "bank": 0,
       "cpu_addr": 53024
     },
     {
-      "offset": 21419,
-      "size": 9,
-      "end": 21428,
+      "offset": 20913,
+      "size": 411,
+      "end": 21324,
       "bank": 0,
-      "cpu_addr": 54171
-    },
-    {
-      "offset": 21459,
-      "size": 15,
-      "end": 21474,
-      "bank": 0,
-      "cpu_addr": 54211
+      "cpu_addr": 53665
     },
     {
       "offset": 21534,
@@ -19344,25 +19376,11 @@
       "cpu_addr": 54573
     },
     {
-      "offset": 22039,
-      "size": 57,
-      "end": 22096,
-      "bank": 0,
-      "cpu_addr": 54791
-    },
-    {
-      "offset": 22114,
-      "size": 369,
+      "offset": 22423,
+      "size": 60,
       "end": 22483,
       "bank": 0,
-      "cpu_addr": 54866
-    },
-    {
-      "offset": 22533,
-      "size": 22,
-      "end": 22555,
-      "bank": 0,
-      "cpu_addr": 55285
+      "cpu_addr": 55175
     },
     {
       "offset": 22605,
@@ -19372,18 +19390,39 @@
       "cpu_addr": 55357
     },
     {
+      "offset": 23007,
+      "size": 14,
+      "end": 23021,
+      "bank": 0,
+      "cpu_addr": 55759
+    },
+    {
       "offset": 23080,
-      "size": 52,
-      "end": 23132,
+      "size": 24,
+      "end": 23104,
       "bank": 0,
       "cpu_addr": 55832
     },
     {
-      "offset": 24147,
-      "size": 757,
-      "end": 24904,
+      "offset": 23813,
+      "size": 37,
+      "end": 23850,
       "bank": 0,
-      "cpu_addr": 56899
+      "cpu_addr": 56565
+    },
+    {
+      "offset": 24132,
+      "size": 4,
+      "end": 24136,
+      "bank": 0,
+      "cpu_addr": 56884
+    },
+    {
+      "offset": 24274,
+      "size": 34,
+      "end": 24308,
+      "bank": 0,
+      "cpu_addr": 57026
     },
     {
       "offset": 26105,
@@ -19407,16 +19446,16 @@
       "cpu_addr": 62124
     },
     {
-      "offset": 29492,
-      "size": 80,
+      "offset": 29564,
+      "size": 8,
       "end": 29572,
       "bank": 0,
-      "cpu_addr": 62244
+      "cpu_addr": 62316
     },
     {
       "offset": 29619,
-      "size": 106,
-      "end": 29725,
+      "size": 3,
+      "end": 29622,
       "bank": 0,
       "cpu_addr": 62371
     },
