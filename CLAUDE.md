@@ -83,7 +83,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-74.2% documented, 689 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 78%, bank 2 74%,
+75.3% documented, 699 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 2 83%, bank 7 78%,
 banks 0 and 6 63%, bank 1 30%.
 
 The working loop that produced the last several hundred regions: run
@@ -100,10 +100,11 @@ Good next targets:
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
-- **What the `$0F` object under tow is.** The award question is answered — `$0C` comes from the run
-  counter `$6E`, the eight values are credits paid for successive awards in one run, and the ninth is a
-  life instead (GAME.md §4). What remains is the game-level identity of the towed object type `$0F` that
-  gates the whole path, and what sets the high nibble of `$69` to `$40` and `$70`.
+- **Which screens belong to which planet.** Bank 2's screen table is now read (GAME.md §3): 42 records
+  of 27 bytes at `$95C8`, each pointing at one of 29 item lists at `$9A36`. Nothing found so far groups
+  those 42 screens into the 13 planets, and that grouping would let the per-planet numbers in GAME.md §1
+  be checked against the ROM wholesale rather than one column at a time. The remaining undecoded fields
+  of the 27-byte record are the place to look.
 - **The screen layout format** in bank 3. Decoding it would also resolve the one jump table still
   recorded as unresolved, in bank 7, which needs the set of object type bytes that actually occur.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so

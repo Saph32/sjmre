@@ -375,10 +375,10 @@
     {
       "addr": 946,
       "size": 31,
-      "name": "objectScratch",
+      "name": "objectItemId",
       "group": "object",
       "source": "this project",
-      "description": "One byte per object slot whose meaning depends on the object. It is not a type tag: bank 0's $CC24 writes an animation frame offset into it and immediately adds it to the sprite ID at $0374; $C05E accumulates a velocity in it; $C2CC and $C34B decrement and increment it as a counter; and the immediate values stored across the ROM run 0, 1, 2, 4, 5, $0B, $0C, $10, $18, $1E, $70, $BC and $FF with no pattern between them. Bank 7's $AF81 gates the bonus run on this byte reading $0F for the towed object, which is why the object type that earns the run has not been named from the ROM: no code stores $0F here as an immediate, so whatever sets it does so from data that is not yet decoded. Named for what it is rather than what any one use makes of it."
+      "description": "For an item, the item ID. Correction: this entry first said the byte was not a type tag, on the grounds that bank 0's $CC24 writes an animation frame offset into it and adds it to the sprite ID, that $C05E accumulates a velocity in it, and that the immediate values stored across the ROM follow no pattern. Those observations stand, but they were the wrong ones to generalise from. The item lists in bank 2 at $9A36 end each five-byte record with an ID, and those IDs are what this byte holds for an item object: $01 extra life, $03 shield, $04 booster, $0A fuel, $0B fuel tank, $0F orange crystal, $10 blue crystal, $12 the warp to the golden ship, $13 a Warpship piece, $15/$16/$18 the mothership, $1B the minigame warp, among others. So the meaning does depend on the object - it is a per-slot byte the handlers read as they like - but for the objects placed from a screen's item list it is the ID, and that is the reading the bonus run uses. Bank 7's $AF81 requires it to be $0F, the orange crystal; when the run reaches its ninth award $AFBA writes $10 into it, turning the orange crystal into a blue one so it cannot be spun again. The ID meanings come from the SJ-rando project and are checked here against the item lists themselves."
     },
     {
       "addr": 1089,

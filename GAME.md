@@ -285,7 +285,7 @@ Known value strings, all **Confirmed** in bank 1:
 
 **Award values, Confirmed.** Bank 7 `$B037` holds eight 16-bit BCD values — **25, 50, 100, 200, 400,
 1000, 2000, 5000** — fetched by `$AFDB` with an index doubled from `$0C`. BCD rather than binary,
-which fits the score being stored as decimal digits. What each step is awarded for is not established.
+which fits the score being stored as decimal digits. What earns each step is now known: see §4.
 
 | Value | Context in ROM |
 | --- | --- |
@@ -294,6 +294,61 @@ which fits the score being stored as decimal digits. What each step is awarded f
 | 1000 | `FANCY ALIEN ITEMS` / `VERY RARE` / `VALUE 1000` |
 
 **Expect** a per-item value table alongside the name table.
+
+### Where the items are: bank 2's screen table
+
+*Status: **Confirmed**.* Bank 2 `$9A36` holds **340 item placements** in five-byte records: X as a 16-bit
+little-endian word, Y the same, then a one-byte **item ID**. They are grouped into 29 lists, one per area,
+and each list is found through the screen table:
+
+| What | Where | Shape |
+| --- | --- | --- |
+| Screen record pointers | `$956E` | Split table, 42 low bytes then 42 high bytes |
+| Screen records | `$95C8` | 42 records of 27 bytes |
+| Item lists | `$9A36` | 340 records of 5 bytes, in 29 lists |
+| Graphics set lookup | `$9567` | 7 bytes, six distinct values |
+
+Bytes 25–26 of a screen record point at that screen's item list; a list runs to the next list's start,
+and the whole arrangement tiles `$9567-$A0D9` — 97 + 1134 + 1700 bytes — with nothing left over. Forty-two
+screens is the number bank 0's per-screen dispatch already gave, reached there by a different route.
+
+**This answers §10's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
+the result goes straight into `$05FF`, the graphics set. The six distinct values in that table are the six
+tile sets. The mapping is a field in the screen's own record — not anything derived from the planet number,
+which is why looking for a planet-to-tile-set table found nothing.
+
+Bytes 4–7 are two 16-bit values stored high byte first, and on **13 of the 42 screens** they repeat the
+position of the first item in that screen's list — an item whose ID is `$15`, `$16` or `$18`. Those are the
+mothership. Thirteen screens with a mothership, thirteen planets.
+
+**Item IDs.** The meanings below come from the [SJ-rando project](https://github.com/GB127/SJ-rando), whose
+randomizer patches these same bytes; every offset of its that was spot-checked against this ROM matched.
+The IDs marked **Confirmed** are the ones this project has since checked independently.
+
+| ID | Item | | ID | Item |
+| --- | --- | --- | --- | --- |
+| `$01` | Extra life (26×) | | `$10` | **Blue crystal** (58×) — *Confirmed* |
+| `$03` | Shield | | `$11` | Warp for a towed item (49×) |
+| `$04` | Booster | | `$12` | Warp to the golden ship (26×) |
+| `$05` | Points | | `$13` | Warpship piece (13×) |
+| `$06` | Map | | `$14` | *not named by SJ-rando* (5×) |
+| `$09` | Points item (29×) | | `$15` | Mothership — *Confirmed* |
+| `$0A` | Fuel (50×) | | `$16` | Mothership — *Confirmed* |
+| `$0B` | Fuel tank (26×) | | `$18` | Mothership — *Confirmed* |
+| `$0C` | Radioactive points item (22×) | | `$1A` | Warp, planet 2 middle section |
+| `$0F` | **Orange crystal** (13×) — *Confirmed* | | `$1B` | Minigame warp |
+
+**How the two crystals were told apart, Confirmed.** SJ-rando lists `$0F` and `$10` both as "Crystal"
+without saying which is which. Counting IDs in each labelled planet's list reproduces the blue and orange
+columns of the StrategyWiki table in §1 — a table not derived from this data — for five of the six planets
+whose lists are labelled, including the two rows that are distinctive: **planet 1 has one `$10` and no
+`$0F`**, and the table gives it one blue and no orange; **planet 2 has two `$0F` and no `$10`**, and the
+table gives it two orange and no blue. The orange column sums to 13 across all planets and `$0F` occurs
+exactly 13 times in the ROM. Planet 6 counts four `$10` where the table says three blue, which is the one
+disagreement and is not resolved here.
+
+That settles what the bonus run is spun from: bank 7 gates it on the towed object's ID being `$0F`, the
+orange crystal. See §4.
 
 ## 4. Crystals, cyberzones and bonuses
 
@@ -327,14 +382,17 @@ which fits the score being stored as decimal digits. What each step is awarded f
   order, which is why the amounts escalate as you keep spinning. *Status: **Confirmed** for the
   mechanism.*
 
-  That the object is the **orange crystal** comes from outside the ROM — [a TASvideos submission for this
-  game](https://tasvideos.org/4188S) describes spinning the orange crystal and getting 25, 50, 100, 200,
-  400, 1000, 2000, 5000 and then a 1-up, and says blue crystals and other objects do not behave this way.
-  *Status: **Lead** for the identification.* The ROM agrees with everything about that account that the
-  ROM can speak to: the nine steps in that order, one per revolution, and a gate on the towed object's
-  `$03B2` entry being **`$0F`** so that exactly one object type qualifies. What has not been checked here
-  is that type `$0F` is the orange crystal rather than some other single type — that needs the object-type
-  numbering, which is not yet decoded.
+- **The object is the orange crystal.** *Status: **Confirmed**.* This began as a Lead from outside the ROM:
+  [a TASvideos submission](https://tasvideos.org/4188S) describes spinning the orange crystal for 25, 50,
+  100, 200, 400, 1000, 2000, 5000 and then a 1-up, and says blue crystals and other objects do not behave
+  this way. The ROM now confirms all of it. The gate at `$AF81` requires the towed object's `$03B2` to read
+  **`$0F`**, and `$03B2` for a placed object is its **item ID** from bank 2's item lists (§3), where `$0F`
+  is the orange crystal and `$10` the blue — told apart by counting IDs per planet against a published
+  crystal table. Exactly one object type qualifies, and it is the orange one.
+
+  The neatest detail is what happens after the 1-up: `$AFBA` writes **`$10`** into the crystal's ID,
+  turning the orange crystal into a blue one. The same byte that admitted it to the run now excludes it,
+  so a crystal can be spun through the sequence once and never again.
 - **The award graphics confirm the sequence a second time.** *Status: **Confirmed**.* Bank 1 `$8100` holds
   nine 16×8 graphics, two tiles each, uploaded to CHR RAM by `$92AB` at `$8100 + n*32` where `n` comes from
   the low bits of `$D2` — the byte bank 7 sets from the run count at `$B020`. Drawn out they read **25, 50,
@@ -537,12 +595,18 @@ uniform block of map data.
    than through any text engine. Bank 7 entry 2 at `$82AA` builds a screen out of **meter segments and
    shaded planet globes**, which looks like the star map, but the two have not been connected: no traced
    path runs from that screen to bank 0's drawing code. *Status: **Lead**.*
-5. **What maps a planet to a screen, or to a graphics set?** Only 6 tile sets exist for 13 planets, selected by `$05FF`.
-   The table that turns a planet number into that index has not been found.
+5. **What maps a screen to a planet?** The graphics-set half of this is answered — see §3: byte `$0B` of a
+   screen record picks the tile set directly, so no planet-to-tile-set table was ever needed. What remains
+   is the other direction: which of the 42 screens belong to which planet. The item lists are labelled by
+   planet in SJ-rando's notes but nothing in the ROM has yet been found that groups screens into planets.
 
 ### Answered since first writing
 
 - *What are ZANDOR / FROBOF / MUGRIM / SHOBAS / XEXORM?* Star system names, three planets each. See §1.
+- *What earns each of the eight awards?* Spinning an orange crystal, one award per revolution, with a
+  1-up on the ninth. See §4.
+- *How does a screen pick its tile set?* A field in the screen's own record. See §3.
+- *Where are the items placed?* Bank 2 `$9A36`, 340 five-byte records in 29 lists. See §3.
 
 ## Sources
 

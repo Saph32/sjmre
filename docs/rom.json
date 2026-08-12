@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 194590,
-    "undocumented": 67570,
-    "fraction": 0.742257
+    "documented": 197521,
+    "undocumented": 64639,
+    "fraction": 0.753437
   },
   "symbols": [
     {
@@ -470,10 +470,10 @@
     {
       "addr": 946,
       "size": 31,
-      "name": "objectScratch",
+      "name": "objectItemId",
       "group": "object",
       "source": "this project",
-      "description": "One byte per object slot whose meaning depends on the object. It is not a type tag: bank 0's $CC24 writes an animation frame offset into it and immediately adds it to the sprite ID at $0374; $C05E accumulates a velocity in it; $C2CC and $C34B decrement and increment it as a counter; and the immediate values stored across the ROM run 0, 1, 2, 4, 5, $0B, $0C, $10, $18, $1E, $70, $BC and $FF with no pattern between them. Bank 7's $AF81 gates the bonus run on this byte reading $0F for the towed object, which is why the object type that earns the run has not been named from the ROM: no code stores $0F here as an immediate, so whatever sets it does so from data that is not yet decoded. Named for what it is rather than what any one use makes of it."
+      "description": "For an item, the item ID. Correction: this entry first said the byte was not a type tag, on the grounds that bank 0's $CC24 writes an animation frame offset into it and adds it to the sprite ID, that $C05E accumulates a velocity in it, and that the immediate values stored across the ROM follow no pattern. Those observations stand, but they were the wrong ones to generalise from. The item lists in bank 2 at $9A36 end each five-byte record with an ID, and those IDs are what this byte holds for an item object: $01 extra life, $03 shield, $04 booster, $0A fuel, $0B fuel tank, $0F orange crystal, $10 blue crystal, $12 the warp to the golden ship, $13 a Warpship piece, $15/$16/$18 the mothership, $1B the minigame warp, among others. So the meaning does depend on the object - it is a per-slot byte the handlers read as they like - but for the objects placed from a screen's item list it is the ID, and that is the reading the bonus run uses. Bank 7's $AF81 requires it to be $0F, the orange crystal; when the run reaches its ninth award $AFBA writes $10 into it, turning the orange crystal into a blue one so it cannot be spun again. The ID meanings come from the SJ-rando project and are checked here against the item lists themselves."
     },
     {
       "addr": 1089,
@@ -7712,6 +7712,71 @@
       "sha1": "0198dee15e28ffd6b1f013149b51424b1e326626",
       "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 2. The region runs to $9566: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 71031,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_9567",
+      "offset": 71031,
+      "size": 7,
+      "kind": "data",
+      "name": "Graphics set per screen",
+      "bank": 2,
+      "cpu_addr": 38247,
+      "sha1": "48a7f9b99b22ac964a137172160e121b0f70a1a6",
+      "description": "Seven bytes, 01 02 00 04 05 00 06, read at $8401 with the index taken from byte $0B of the screen record masked with $07, and stored straight into $05FF - the graphics set. Six distinct values, 0, 1, 2, 4, 5 and 6, which is exactly the six tile sets this ROM is known to have; two screens' worth of index share set 0. This answers how a screen picks its tiles, a question that had been open: the answer is a field in the screen's own record rather than anything derived from the planet number. The mask allows an index of 7, which would read the first byte of the pointer table that follows; no record in the ROM has that value in those bits.",
+      "end": 71038,
+      "fields": []
+    },
+    {
+      "id": "bank2.ptr_956E",
+      "offset": 71038,
+      "size": 84,
+      "kind": "pointer_table",
+      "name": "Screen record pointers",
+      "bank": 2,
+      "cpu_addr": 38254,
+      "sha1": "4f7035a8c4ae0089241f4157f770d45cd762993c",
+      "description": "A split pointer table in this ROM's usual shape: 42 low bytes at $956E, then 42 high bytes at $9598. $83E6 reads both into $10/$11, after which the whole screen record is read through ($10),Y. Forty-two is the screen count this project already had from bank 0's per-screen dispatch, arrived at there by a different route. The targets run $95C8 to $9A35 at a stride of 27 with no gaps, which is what fixes the record size.",
+      "end": 71122,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_95C2",
+      "offset": 71122,
+      "size": 6,
+      "kind": "data",
+      "name": "Two three-entry arrays",
+      "bank": 2,
+      "cpu_addr": 38338,
+      "sha1": "6774b3a0054a47772e2f01017a243fdcaede357b",
+      "description": "Two parallel arrays of three bytes, $96,$EC,$40 at $95C2 and $F7,$F6,$F8 at $95C5, read together at $8503 and $8508 into $9D and $9E. The index is the graphics set masked with $03. Read as a pair the entries are $F796, $F6EC and $F840 - addresses in the top of this bank, so this is a third pointer form, low bytes and high bytes three apart. The mask allows an index of 3, which would read one byte past each array; only three graphics sets can reach here, so whether that fourth slot is ever used has not been established.",
+      "end": 71128,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_95C8",
+      "offset": 71128,
+      "size": 1134,
+      "kind": "data",
+      "name": "Screen records",
+      "bank": 2,
+      "cpu_addr": 38344,
+      "sha1": "243a6f747f554dede177a8c644bb392ee25e73e0",
+      "description": "Forty-two records of 27 bytes, one per screen, reached through the pointer table at $956E and read field by field with ($10),Y. Fields established so far: bytes 0 and 1 go to $4D and $4C, the scroll position; byte $0B carries two things, its low three bits indexing the graphics-set table at $9567 into $05FF and its top five bits going to $6F; and bytes 25-26 are a little-endian pointer to that screen's item list. Bytes 4-7 are two 16-bit values stored high byte first, and on 13 of the 42 screens they repeat the position of the first entry in that screen's item list - an entry whose ID is $15, $16 or $18, the mothership. Thirteen screens with a mothership and thirteen planets agree. The remaining fields are not decoded. Forty-two times 27 tiles the range from $95C8 to $9A35 exactly, which is where the item lists begin.",
+      "end": 72262,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_9A36",
+      "offset": 72262,
+      "size": 1700,
+      "kind": "data",
+      "name": "Item placement lists",
+      "bank": 2,
+      "cpu_addr": 39478,
+      "sha1": "3477b477108135eb773f723e5ca6e2b7e1d18a17",
+      "description": "Three hundred and forty records of five bytes: X as a 16-bit little-endian word, Y the same, then an item ID. Each screen record points at the first record of its own list and the lists tile this range end to end - 29 distinct lists, every one a whole number of five-byte records, the last ending exactly where traced code resumes at $A0DA. Nothing stores a length; a list runs to the next list's start, which is the usual arrangement here and is safe because the result tiles. The IDs occurring are $01, $03-$06, $09-$0C, $0F-$16, $18, $1A and $1B. Two of them are the crystals: $0F appears 13 times and $10 appears 58 times. $0F is the orange crystal and $10 the blue, which is checkable against a published per-planet crystal table that was not derived from this data - counting IDs in each planet's list reproduces that table's blue and orange columns for five of the six planets whose lists are labelled, including the two distinctive rows, planet 1 with one blue and no orange and planet 2 with two orange and no blue. Planet 6 counts four blue where the table says three. That identification is what names the object the bonus run is spun from: bank 7 gates it on the towed object's ID being $0F.",
+      "end": 73962,
       "fields": []
     },
     {
@@ -18711,13 +18776,6 @@
       "end": 69741,
       "bank": 2,
       "cpu_addr": 36949
-    },
-    {
-      "offset": 71031,
-      "size": 2931,
-      "end": 73962,
-      "bank": 2,
-      "cpu_addr": 38247
     },
     {
       "offset": 74254,
