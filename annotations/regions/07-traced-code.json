@@ -1774,13 +1774,24 @@
     {
       "id": "bank7.code_8BA8",
       "offset": 232376,
-      "size": 204,
+      "size": 77,
       "kind": "code",
       "name": "Bank 7 code at $8BA8",
       "bank": 7,
       "cpu_addr": 35752,
-      "sha1": "acf122d85e9c3f10d3c79bd46728a0671c61baf3",
-      "description": "204 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "58eef2c9d6fc343f4d9428692de531fa5b7cd25e",
+      "description": "77 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank7.code_8BF5",
+      "offset": 232453,
+      "size": 127,
+      "kind": "code",
+      "name": "Multiply by table of squares",
+      "bank": 7,
+      "cpu_addr": 35829,
+      "sha1": "cb881ffb6585503433ab39195a7ed2d8908fc855",
+      "description": "Multiplies $04 by $05 into $06/$07 without a multiply instruction. It forms X = (a-b)/2 and Y = X+b, then subtracts the 16-bit squares at $8CF4/$8DF4 - squares[Y] minus squares[X] - which is ((a+b)/2) squared minus ((a-b)/2) squared, and that is a*b. Four variants follow in $8C00-$8C63, one per combination of signs, chosen by the borrow out of the initial subtraction. The region runs to $8C73: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_8EFC",
