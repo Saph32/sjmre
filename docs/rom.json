@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193769,
-    "undocumented": 68391,
-    "fraction": 0.739125
+    "documented": 193873,
+    "undocumented": 68287,
+    "fraction": 0.739522
   },
   "symbols": [
     {
@@ -330,6 +330,14 @@
       "group": "other",
       "source": "this project",
       "description": "A 32-byte buffer holding one row of nametable tiles. Bank 5's $80D5 copies a row of the planet nametable into it, and bank 7's status-row animation writes here too."
+    },
+    {
+      "addr": 382,
+      "size": 5,
+      "name": "decimalDigits",
+      "group": "page1",
+      "source": "this project",
+      "description": "Five decimal digits, most significant first, written by the converter at bank 1 $975D. It sits in page 1 between the row buffer and the object X fraction array, in the stretch that was previously unclaimed."
     },
     {
       "addr": 407,
@@ -5495,6 +5503,19 @@
       "fields": []
     },
     {
+      "id": "bank1.tbl_89B8",
+      "offset": 35272,
+      "size": 4,
+      "kind": "data",
+      "name": "Four-entry lookup",
+      "bank": 1,
+      "cpu_addr": 35256,
+      "sha1": "04ccca2b678659be32310ef94e6493cc8224762a",
+      "description": "Read at $8996 with the index formed by subtracting 4 from a value, so the four entries cover a range starting at 4. The result goes into $04. Four bytes is the gap exactly.",
+      "end": 35276,
+      "fields": []
+    },
+    {
       "id": "bank1.dispatch_89BC",
       "offset": 35276,
       "size": 14,
@@ -5662,6 +5683,19 @@
       "fields": []
     },
     {
+      "id": "bank1.tbl_8AF9",
+      "offset": 35593,
+      "size": 24,
+      "kind": "data",
+      "name": "Six four-entry arrays",
+      "bank": 1,
+      "cpu_addr": 35577,
+      "sha1": "6d53b5ac64e11de6651d7404c31388ce0a459e65",
+      "description": "Six parallel arrays of four bytes, read together at $8ACE-$8AE9 and scattered into six object arrays at $0293, $02D1, $030F, $034D and $036C. Every value is 0 to 3, and the first array counts 0,1,2,3 while the second counts back down - the shape of a direction or quadrant table. Six times four is the 24-byte gap exactly.",
+      "end": 35617,
+      "fields": []
+    },
+    {
       "id": "bank1.code_8B11",
       "offset": 35617,
       "size": 1294,
@@ -5688,6 +5722,19 @@
       "fields": []
     },
     {
+      "id": "bank1.tbl_9081",
+      "offset": 37009,
+      "size": 16,
+      "kind": "data",
+      "name": "Sprite tile numbers",
+      "bank": 1,
+      "cpu_addr": 36993,
+      "sha1": "5a8c76d2dc73e9599d877a14c0e51bccb8485037",
+      "description": "Sixteen bytes read at $9064 straight into $0702,X - the tile-number byte of an OAM entry. The first eight are $20 to $23 twice over, which is a four-tile object in two arrangements; the rest are $C6, $DE and $FF. Sixteen bytes is the gap exactly.",
+      "end": 37025,
+      "fields": []
+    },
+    {
       "id": "bank1.code_9091",
       "offset": 37025,
       "size": 14,
@@ -5701,6 +5748,19 @@
       "fields": []
     },
     {
+      "id": "bank1.tbl_909F",
+      "offset": 37039,
+      "size": 18,
+      "kind": "pointer_table",
+      "name": "Sprite tiles and a split pointer pair",
+      "bank": 1,
+      "cpu_addr": 37023,
+      "sha1": "7a947000593958c9dc1d622b027e323c9c23ce5e",
+      "description": "Three arrays filling their 18-byte gap: eight bytes at $909F read into the OAM tile byte at $0701,Y, then five low bytes at $90AC and five high bytes at $90A7 forming pointers into $04/$05. The index for the pointer pair comes from the tile byte itself with bit 7 masked off and one subtracted, so the top bit of an entry is a flag and the rest selects the pointer.",
+      "end": 37057,
+      "fields": []
+    },
+    {
       "id": "bank1.code_90B1",
       "offset": 37057,
       "size": 858,
@@ -5711,6 +5771,19 @@
       "sha1": "0d5964bb1f7ebb92197aeab45074d848c3c4ee32",
       "description": "858 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 37915,
+      "fields": []
+    },
+    {
+      "id": "bank1.tbl_940B",
+      "offset": 37915,
+      "size": 32,
+      "kind": "data",
+      "name": "Two sixteen-entry arrays",
+      "bank": 1,
+      "cpu_addr": 37899,
+      "sha1": "f44f18af250f678de72b15409a28f39ff53f4269",
+      "description": "Two 16-byte arrays read with one index at $938B and $939C. The index is a value masked with $3F and shifted right twice, so it runs 0 to 15. The first array supplies a sprite ID for object slot 2 at $0376; the second is used as an index in turn. Four bytes of the 36-byte gap are left over and not claimed here.",
+      "end": 37947,
       "fields": []
     },
     {
@@ -5753,15 +5826,41 @@
       "fields": []
     },
     {
+      "id": "bank1.tbl_9753",
+      "offset": 38755,
+      "size": 10,
+      "kind": "data",
+      "name": "Powers of ten",
+      "bank": 1,
+      "cpu_addr": 38739,
+      "sha1": "4ba15f2717defa7db725007cf4788fe45bb96772",
+      "description": "Five 16-bit constants as a split table - low bytes at $9753, high bytes at $9758 - holding 10000, 1000, 100, 10 and 1. This is the divisor table for turning a binary number into decimal digits, and it is what makes the score display possible: the game stores score as digits, but anything computed in binary has to come through here first. Ten bytes is the gap exactly.",
+      "end": 38765,
+      "fields": []
+    },
+    {
       "id": "bank1.code_975D",
       "offset": 38765,
-      "size": 89,
+      "size": 25,
       "kind": "code",
-      "name": "Bank 1 code at $975D",
+      "name": "Convert to decimal digits",
       "bank": 1,
       "cpu_addr": 38749,
-      "sha1": "bd82f46e18f72ce8d9d83989384d91cc03fb83df",
-      "description": "89 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "f9470a32b3bee8f651a0e141ddba08d57d8bc2d9",
+      "description": "Turns the 16-bit value in $04/$05 into five decimal digits at $017E. For each of the five powers of ten in the table at $9753 it calls the divide at $9776 and stores the quotient. This is the missing half of the score display: the score itself is kept as digits, but anything the game computes in binary has to be converted before it can be drawn. The region runs to $9775: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 38790,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9776",
+      "offset": 38790,
+      "size": 64,
+      "kind": "code",
+      "name": "Divide by repeated subtraction",
+      "bank": 1,
+      "cpu_addr": 38774,
+      "sha1": "4de5754d6f5f0801f7dd95f4c4f2ddf78b7ca753",
+      "description": "Divides the 16-bit value in $04/$05 by the 16-bit divisor in $06/$07, leaving the quotient in X and the remainder in $04/$05. Counts subtractions until the borrow comes out, then adds the divisor back once and decrements X - the standard way to divide on a processor with no divide instruction, and cheap here because the quotient is never more than nine. The region runs to $97B5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 38854,
       "fields": []
     },
@@ -18274,20 +18373,6 @@
       "cpu_addr": 34437
     },
     {
-      "offset": 35272,
-      "size": 4,
-      "end": 35276,
-      "bank": 1,
-      "cpu_addr": 35256
-    },
-    {
-      "offset": 35593,
-      "size": 24,
-      "end": 35617,
-      "bank": 1,
-      "cpu_addr": 35577
-    },
-    {
       "offset": 36911,
       "size": 4,
       "end": 36915,
@@ -18295,25 +18380,11 @@
       "cpu_addr": 36895
     },
     {
-      "offset": 37009,
-      "size": 16,
-      "end": 37025,
-      "bank": 1,
-      "cpu_addr": 36993
-    },
-    {
-      "offset": 37039,
-      "size": 18,
-      "end": 37057,
-      "bank": 1,
-      "cpu_addr": 37023
-    },
-    {
-      "offset": 37915,
-      "size": 36,
+      "offset": 37947,
+      "size": 4,
       "end": 37951,
       "bank": 1,
-      "cpu_addr": 37899
+      "cpu_addr": 37931
     },
     {
       "offset": 38314,
@@ -18328,13 +18399,6 @@
       "end": 38695,
       "bank": 1,
       "cpu_addr": 38647
-    },
-    {
-      "offset": 38755,
-      "size": 10,
-      "end": 38765,
-      "bank": 1,
-      "cpu_addr": 38739
     },
     {
       "offset": 42332,

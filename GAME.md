@@ -387,7 +387,15 @@ sprite in step with it.
 > clamps slot 0's value between `$10` and `$F0`, the bounds of a screen coordinate. The routine that
 > writes it sets an object's position, not a hardware sprite, and has been renamed.
 
-**Still expected:** the code that converts fuel and score into meter tiles and digits.
+**Half of it is now found.** Bank 1 `$975D` converts a 16-bit value into five decimal digits at
+`$017E`, dividing by each of 10000, 1000, 100, 10 and 1 from the table at `$9753` using repeated
+subtraction at `$9776`. That is the number-to-digits half. *Status: **Confirmed**.*
+
+The score is stored as digits already (`$CB`-`$D0`), so this converter exists for the quantities that
+are computed in binary — a bonus, a total, a fuel reading — before they can be drawn.
+
+**Still expected:** the code that turns a fuel or weapon level into a run of meter tiles, which is a
+different problem from digits.
 
 ## 7. Enemies
 

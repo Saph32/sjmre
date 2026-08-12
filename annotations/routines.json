@@ -330,6 +330,18 @@
       "addr": 43694,
       "name": "Expand a colour into a ramp",
       "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades."
+    },
+    {
+      "bank": 1,
+      "addr": 38749,
+      "name": "Convert to decimal digits",
+      "description": "Turns the 16-bit value in $04/$05 into five decimal digits at $017E. For each of the five powers of ten in the table at $9753 it calls the divide at $9776 and stores the quotient. This is the missing half of the score display: the score itself is kept as digits, but anything the game computes in binary has to be converted before it can be drawn."
+    },
+    {
+      "bank": 1,
+      "addr": 38774,
+      "name": "Divide by repeated subtraction",
+      "description": "Divides the 16-bit value in $04/$05 by the 16-bit divisor in $06/$07, leaving the quotient in X and the remainder in $04/$05. Counts subtractions until the borrow comes out, then adds the divisor back once and decrements X - the standard way to divide on a processor with no divide instruction, and cheap here because the quotient is never more than nine."
     }
   ]
 }

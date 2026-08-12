@@ -905,13 +905,24 @@
     {
       "id": "bank1.code_975D",
       "offset": 38765,
-      "size": 89,
+      "size": 25,
       "kind": "code",
-      "name": "Bank 1 code at $975D",
+      "name": "Convert to decimal digits",
       "bank": 1,
       "cpu_addr": 38749,
-      "sha1": "bd82f46e18f72ce8d9d83989384d91cc03fb83df",
-      "description": "89 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "f9470a32b3bee8f651a0e141ddba08d57d8bc2d9",
+      "description": "Turns the 16-bit value in $04/$05 into five decimal digits at $017E. For each of the five powers of ten in the table at $9753 it calls the divide at $9776 and stores the quotient. This is the missing half of the score display: the score itself is kept as digits, but anything the game computes in binary has to be converted before it can be drawn. The region runs to $9775: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9776",
+      "offset": 38790,
+      "size": 64,
+      "kind": "code",
+      "name": "Divide by repeated subtraction",
+      "bank": 1,
+      "cpu_addr": 38774,
+      "sha1": "4de5754d6f5f0801f7dd95f4c4f2ddf78b7ca753",
+      "description": "Divides the 16-bit value in $04/$05 by the 16-bit divisor in $06/$07, leaving the quotient in X and the remainder in $04/$05. Counts subtractions until the borrow comes out, then adds the divisor back once and decrements X - the standard way to divide on a processor with no divide instruction, and cheap here because the quotient is never more than nine. The region runs to $97B5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_97B6",

@@ -1,0 +1,70 @@
+{
+  "regions": [
+    {
+      "id": "bank1.tbl_89B8",
+      "offset": 35272,
+      "size": 4,
+      "kind": "data",
+      "name": "Four-entry lookup",
+      "bank": 1,
+      "cpu_addr": 35256,
+      "sha1": "04ccca2b678659be32310ef94e6493cc8224762a",
+      "description": "Read at $8996 with the index formed by subtracting 4 from a value, so the four entries cover a range starting at 4. The result goes into $04. Four bytes is the gap exactly."
+    },
+    {
+      "id": "bank1.tbl_8AF9",
+      "offset": 35593,
+      "size": 24,
+      "kind": "data",
+      "name": "Six four-entry arrays",
+      "bank": 1,
+      "cpu_addr": 35577,
+      "sha1": "6d53b5ac64e11de6651d7404c31388ce0a459e65",
+      "description": "Six parallel arrays of four bytes, read together at $8ACE-$8AE9 and scattered into six object arrays at $0293, $02D1, $030F, $034D and $036C. Every value is 0 to 3, and the first array counts 0,1,2,3 while the second counts back down - the shape of a direction or quadrant table. Six times four is the 24-byte gap exactly."
+    },
+    {
+      "id": "bank1.tbl_9081",
+      "offset": 37009,
+      "size": 16,
+      "kind": "data",
+      "name": "Sprite tile numbers",
+      "bank": 1,
+      "cpu_addr": 36993,
+      "sha1": "5a8c76d2dc73e9599d877a14c0e51bccb8485037",
+      "description": "Sixteen bytes read at $9064 straight into $0702,X - the tile-number byte of an OAM entry. The first eight are $20 to $23 twice over, which is a four-tile object in two arrangements; the rest are $C6, $DE and $FF. Sixteen bytes is the gap exactly."
+    },
+    {
+      "id": "bank1.tbl_909F",
+      "offset": 37039,
+      "size": 18,
+      "kind": "pointer_table",
+      "name": "Sprite tiles and a split pointer pair",
+      "bank": 1,
+      "cpu_addr": 37023,
+      "sha1": "7a947000593958c9dc1d622b027e323c9c23ce5e",
+      "description": "Three arrays filling their 18-byte gap: eight bytes at $909F read into the OAM tile byte at $0701,Y, then five low bytes at $90AC and five high bytes at $90A7 forming pointers into $04/$05. The index for the pointer pair comes from the tile byte itself with bit 7 masked off and one subtracted, so the top bit of an entry is a flag and the rest selects the pointer."
+    },
+    {
+      "id": "bank1.tbl_940B",
+      "offset": 37915,
+      "size": 32,
+      "kind": "data",
+      "name": "Two sixteen-entry arrays",
+      "bank": 1,
+      "cpu_addr": 37899,
+      "sha1": "f44f18af250f678de72b15409a28f39ff53f4269",
+      "description": "Two 16-byte arrays read with one index at $938B and $939C. The index is a value masked with $3F and shifted right twice, so it runs 0 to 15. The first array supplies a sprite ID for object slot 2 at $0376; the second is used as an index in turn. Four bytes of the 36-byte gap are left over and not claimed here."
+    },
+    {
+      "id": "bank1.tbl_9753",
+      "offset": 38755,
+      "size": 10,
+      "kind": "data",
+      "name": "Powers of ten",
+      "bank": 1,
+      "cpu_addr": 38739,
+      "sha1": "4ba15f2717defa7db725007cf4788fe45bb96772",
+      "description": "Five 16-bit constants as a split table - low bytes at $9753, high bytes at $9758 - holding 10000, 1000, 100, 10 and 1. This is the divisor table for turning a binary number into decimal digits, and it is what makes the score display possible: the game stores score as digits, but anything computed in binary has to come through here first. Ten bytes is the gap exactly."
+    }
+  ]
+}

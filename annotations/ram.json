@@ -237,6 +237,14 @@
       "description": "A 32-byte buffer holding one row of nametable tiles. Bank 5's $80D5 copies a row of the planet nametable into it, and bank 7's status-row animation writes here too."
     },
     {
+      "addr": 382,
+      "size": 5,
+      "name": "decimalDigits",
+      "group": "page1",
+      "source": "this project",
+      "description": "Five decimal digits, most significant first, written by the converter at bank 1 $975D. It sits in page 1 between the row buffer and the object X fraction array, in the stretch that was previously unclaimed."
+    },
+    {
       "addr": 407,
       "size": 31,
       "name": "objectXFrac",
