@@ -91,10 +91,14 @@ Knowing these saves hours:
 
 80.1% documented, 720 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
 bank 0 69%, bank 6 63%, bank 1 56%. Bank 1's remaining bulk is the $C980 gap: three tile sets at
-$CBC5/$CFC5/$D785 selected by pod type, index range not pinned — the reader is entry 21 at $8B84,
-and the open question is what sets bit 7 of $05 before each call, which decides whether a caller
-reaches these or the Jetman strip at $F185. The $F185 identification went wrong once already by
-skipping exactly that trace; see the mistakes list.
+$CBC5/$CFC5/$D785 selected by pod type ($DC AND $03), read through entry 21 at $8B84. The bit 7 of
+$05 question is now traced and answered — the ROM's only caller of that entry, bank 0 $C31C, always
+sets $05 to $80, so it always takes a pod-type base, and the alternative store at $C305 is
+unreachable. The consequence is the new question: **nothing traced reaches the Jetman strip at
+$F185**, so what draws Jetman is unknown. A prediction worth recording as falsified — if the pod
+sets were per-item pictures, indices $0F and $10 would draw crystals; they draw fragments of one
+larger continuous image, so they are not item icons, and the routine's habit of leaving $55/$56 one
+tile on suggests callers walk several pairs to build a bigger figure.
 
 The working loop that produced the last several hundred regions: run
 `python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each
