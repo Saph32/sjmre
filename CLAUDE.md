@@ -94,6 +94,9 @@ base, and keep only the tables whose shape the reader actually accounts for. Bas
 Good next targets:
 
 - **Bank 1**, the least documented, and its reader is already known — the message renderer at `$9B61`.
+  The 451-byte gap at `$805D` is now closed and is worth reading as a worked example: two uncompressed
+  tile blocks and their padding, found from the unrolled PPUDATA writes at `$93A0` and the pointer
+  arithmetic at `$92B1`, and confirmed by drawing them.
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.

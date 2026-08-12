@@ -861,13 +861,35 @@
     {
       "id": "bank1.code_90B1",
       "offset": 37057,
-      "size": 858,
+      "size": 506,
       "kind": "code",
       "name": "Bank 1 code at $90B1",
       "bank": 1,
       "cpu_addr": 37041,
-      "sha1": "0d5964bb1f7ebb92197aeab45074d848c3c4ee32",
-      "description": "858 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "bf345f80894fc093f6d85cf3b67df9568fb3833f",
+      "description": "506 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_92AB",
+      "offset": 37563,
+      "size": 166,
+      "kind": "code",
+      "name": "Upload an award graphic",
+      "bank": 1,
+      "cpu_addr": 37547,
+      "sha1": "958f198633faafefae48dfc01c040b9cf3bc5d4a",
+      "description": "Uploads one of the nine 16x8 bonus-run graphics at $8100. The index is in the low bits of $D2, which bank 7 sets at $B020 from the run count: four RORs and AND #$E0 put its bottom three bits at the top of the low pointer byte, and bit 3 falls out as the carry that ADC #$00 adds to the fixed high byte $81, so record n sits at $8100 + n*32. Records 0 to 7 read 25, 50, 100, 200, 400, 1000, 2000 and 5000 and record 8 reads 1UP. $92BB clears the flag bits it consumed from $D2. The region runs to $9350: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9351",
+      "offset": 37729,
+      "size": 186,
+      "kind": "code",
+      "name": "Upload the tow-line tile",
+      "bank": 1,
+      "cpu_addr": 37713,
+      "sha1": "8205ee13ea56fb2cbb37305430b33e3d25c87d04",
+      "description": "Reached by JMP from $9192, inside the timed chain of PPU writes that runs around $9195. If bit 6 of $D2 is set it hands off to $92AB, the award graphics; otherwise it needs carriedObject ($66) non-zero and that object's $0422 entry zero, and then points PPUADDR at $0CF0 - tile $CF of pattern table 0 - and falls into the unrolled run at $93A0 that pushes one 16-byte tile from $805D into PPUDATA. The record is chosen by angle: $69 masked with $3F and shifted right twice gives sixteen directions, $941B supplies a sprite ID for $0376, $940B turns the same index into the record offset, and $9399 stores a flip flag taken from bit 5 of the angle. Both exits jump back into the timed chain, at $9195 or through the delay loop at $9403. The region runs to $940A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_942F",
@@ -1798,11 +1820,11 @@
       "offset": 241643,
       "size": 92,
       "kind": "code",
-      "name": "Fetch an award value",
+      "name": "Pay bonus-run award",
       "bank": 7,
       "cpu_addr": 45019,
       "sha1": "f088b2191183c37a182c20e885a980fd9f67702f",
-      "description": "Doubles $0C and reads a 16-bit value from the table at $B037, high byte first, into $04/$05. The eight values read as 25, 50, 100, 200, 400, 1000, 2000 and 5000 in decimal, so they are BCD - which is what the rest of the game expects, since the score lives at $CB-$D0 as decimal digits. The region runs to $B036: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "description": "Pays one step of the bonus run. $0C holds the run count kept in $6E; it is doubled to index the eight 16-bit BCD values at $B037, high byte first, into $04/$05, and the far call to bank 0 entry $07 ($DA62) adds them to the money digits at $CB-$D0 - so the values 25, 50, 100, 200, 400, 1000, 2000 and 5000 are credits paid for successive awards in one run. It then takes the first free slot scanning $0317 from index $0A down to $03, sets that object's sprite id to $FF and its type to 6, and stores the run count's low nibble in $0393, so the spawned object knows which award it stands for. Reached only by falling out of the counter at $AF9F; nothing calls it. The region runs to $B036: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_B047",

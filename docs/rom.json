@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 193979,
-    "undocumented": 68181,
-    "fraction": 0.739926
+    "documented": 194430,
+    "undocumented": 67730,
+    "fraction": 0.741646
   },
   "symbols": [
     {
@@ -5485,6 +5485,45 @@
       "end": 32877
     },
     {
+      "id": "bank1.gfx_805D",
+      "offset": 32877,
+      "size": 144,
+      "kind": "data",
+      "name": "Tow-line tile, nine rotations",
+      "bank": 1,
+      "cpu_addr": 32861,
+      "sha1": "d62849195b6c86f16a6c56d133e40f9c705f6aaa",
+      "description": "Nine 8x8 tiles in the usual two-plane NES format, 16 bytes each, uploaded to CHR RAM rather than drawn from a nametable. $936B sets PPUADDR to $0CF0 - tile $CF of pattern table 0 - and $93A0-$93FD is a fully unrolled run of sixteen LDA $805D,Y ... LDA $806C,Y pairs, each storing to PPUDATA, so one record goes up per call. Y is the record base and comes from $940B, whose entries are multiples of $10 topping out at $80: nine records, 144 bytes, and the block ends exactly where a run of $FF bytes begins at $80ED. Drawing them settles what they are: a straight line pivoting from vertical in tile 0 to horizontal in tile 8 in nine even steps. $940B's entries ping-pong 0,1..8,7..1 across sixteen directions and $9399 stores a flip flag taken from bit 5 of the angle, which is how nine drawn tiles cover every direction. The whole path is entered only when carriedObject ($66) is non-zero, so this is the line drawn to the object under tow.",
+      "end": 33021,
+      "fields": []
+    },
+    {
+      "id": "bank1.pad_80ED",
+      "offset": 33021,
+      "size": 19,
+      "kind": "data",
+      "name": "Padding to $8100",
+      "bank": 1,
+      "cpu_addr": 33005,
+      "sha1": "2dbf1d413547e64a08fc7fb987ef7f58a5906efb",
+      "description": "Nineteen bytes of $FF between the nine tow-line tiles ending at $80EC and the award graphics starting at $8100. They are padding, and the alignment is what they buy: the reader at $92B1 builds its pointer as $8100 plus the award index times 32 by masking three bits into the top of a byte and taking the fourth as a carry into a fixed high byte of $81, which only works if the table starts on a page boundary. Claiming these closes the gap: 144 tile bytes, 19 of padding and 288 of graphics is the 451-byte gap exactly.",
+      "end": 33040,
+      "fields": []
+    },
+    {
+      "id": "bank1.gfx_8100",
+      "offset": 33040,
+      "size": 288,
+      "kind": "data",
+      "name": "Bonus-run award graphics",
+      "bank": 1,
+      "cpu_addr": 33024,
+      "sha1": "f28e056d6cebf88a8fd6f39dcd58c567dabaa6cd",
+      "description": "Nine 16x8 graphics, two 8x8 tiles each in the usual two-plane format, 32 bytes per record. $92AB reads them: $D2's low bits give the award index, four RORs and AND #$E0 put its bottom three bits at the top of a byte for the low half of the pointer, and bit 3 falls out as the carry that ADC #$00 adds to the fixed high byte $81 - so record n is at $8100 + n*32 and nine records reach $821F, where traced code begins. Drawing them decides what they are, and the answer confirms the bonus run from a source that has nothing to do with it: records 0 to 7 read 25, 50, 100, 200, 400, 1000, 2000 and 5000, the same eight amounts in the same order as the BCD values at bank 7 $B037, and record 8 reads 1UP. Bank 7's counter pays those eight and then grants a life on the ninth; here are the nine pictures for it. The index reaches bank 1 through $D2, which bank 7 sets at $B020 from the run count with bit 6 as the flag that something is to be shown.",
+      "end": 33328,
+      "fields": []
+    },
+    {
       "id": "bank1.code_8220",
       "offset": 33328,
       "size": 1125,
@@ -5771,13 +5810,39 @@
     {
       "id": "bank1.code_90B1",
       "offset": 37057,
-      "size": 858,
+      "size": 506,
       "kind": "code",
       "name": "Bank 1 code at $90B1",
       "bank": 1,
       "cpu_addr": 37041,
-      "sha1": "0d5964bb1f7ebb92197aeab45074d848c3c4ee32",
-      "description": "858 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "bf345f80894fc093f6d85cf3b67df9568fb3833f",
+      "description": "506 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 37563,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_92AB",
+      "offset": 37563,
+      "size": 166,
+      "kind": "code",
+      "name": "Upload an award graphic",
+      "bank": 1,
+      "cpu_addr": 37547,
+      "sha1": "958f198633faafefae48dfc01c040b9cf3bc5d4a",
+      "description": "Uploads one of the nine 16x8 bonus-run graphics at $8100. The index is in the low bits of $D2, which bank 7 sets at $B020 from the run count: four RORs and AND #$E0 put its bottom three bits at the top of the low pointer byte, and bit 3 falls out as the carry that ADC #$00 adds to the fixed high byte $81, so record n sits at $8100 + n*32. Records 0 to 7 read 25, 50, 100, 200, 400, 1000, 2000 and 5000 and record 8 reads 1UP. $92BB clears the flag bits it consumed from $D2. The region runs to $9350: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 37729,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_9351",
+      "offset": 37729,
+      "size": 186,
+      "kind": "code",
+      "name": "Upload the tow-line tile",
+      "bank": 1,
+      "cpu_addr": 37713,
+      "sha1": "8205ee13ea56fb2cbb37305430b33e3d25c87d04",
+      "description": "Reached by JMP from $9192, inside the timed chain of PPU writes that runs around $9195. If bit 6 of $D2 is set it hands off to $92AB, the award graphics; otherwise it needs carriedObject ($66) non-zero and that object's $0422 entry zero, and then points PPUADDR at $0CF0 - tile $CF of pattern table 0 - and falls into the unrolled run at $93A0 that pushes one 16-byte tile from $805D into PPUDATA. The record is chosen by angle: $69 masked with $3F and shifted right twice gives sixteen directions, $941B supplies a sprite ID for $0376, $940B turns the same index into the record offset, and $9399 stores a flip flag taken from bit 5 of the angle. Both exits jump back into the timed chain, at $9195 or through the delay loop at $9403. The region runs to $940A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 37915,
       "fields": []
     },
@@ -5786,11 +5851,11 @@
       "offset": 37915,
       "size": 32,
       "kind": "data",
-      "name": "Two sixteen-entry arrays",
+      "name": "Tow-line frame index and sprite IDs",
       "bank": 1,
       "cpu_addr": 37899,
       "sha1": "f44f18af250f678de72b15409a28f39ff53f4269",
-      "description": "Two 16-byte arrays read with one index at $938B and $939C. The index is a value masked with $3F and shifted right twice, so it runs 0 to 15. The first array supplies a sprite ID for object slot 2 at $0376; the second is used as an index in turn. Four bytes of the 36-byte gap are left over and not claimed here.",
+      "description": "Two 16-byte arrays read with one index at $938B and $939C. The index is an angle masked with $3F and shifted right twice, so it runs 0 to 15. Correction: an earlier reading here had the two arrays the wrong way round. $941B is the array read into the sprite ID at $0376; $940B is the one used as an index in turn, and its entries are 00,10,20..80,70..10 - multiples of $10 that ping-pong up and back. Those are record offsets into the nine 16-byte tow-line tiles at $805D, which is what pins that table's length. $941B ping-pongs the same way, 38,6F,39,70..3C and back. Four bytes of the 36-byte gap are left over and not claimed here.",
       "end": 37947,
       "fields": []
     },
@@ -17466,11 +17531,11 @@
       "offset": 241643,
       "size": 92,
       "kind": "code",
-      "name": "Fetch an award value",
+      "name": "Pay bonus-run award",
       "bank": 7,
       "cpu_addr": 45019,
       "sha1": "f088b2191183c37a182c20e885a980fd9f67702f",
-      "description": "Doubles $0C and reads a 16-bit value from the table at $B037, high byte first, into $04/$05. The eight values read as 25, 50, 100, 200, 400, 1000, 2000 and 5000 in decimal, so they are BCD - which is what the rest of the game expects, since the score lives at $CB-$D0 as decimal digits. The region runs to $B036: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "description": "Pays one step of the bonus run. $0C holds the run count kept in $6E; it is doubled to index the eight 16-bit BCD values at $B037, high byte first, into $04/$05, and the far call to bank 0 entry $07 ($DA62) adds them to the money digits at $CB-$D0 - so the values 25, 50, 100, 200, 400, 1000, 2000 and 5000 are credits paid for successive awards in one run. It then takes the first free slot scanning $0317 from index $0A down to $03, sets that object's sprite id to $FF and its type to 6, and stores the run count's low nibble in $0393, so the spawned object knows which award it stands for. Reached only by falling out of the counter at $AF9F; nothing calls it. The region runs to $B036: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 241735,
       "fields": []
     },
@@ -18482,13 +18547,6 @@
       "end": 30813,
       "bank": 0,
       "cpu_addr": 63411
-    },
-    {
-      "offset": 32877,
-      "size": 451,
-      "end": 33328,
-      "bank": 1,
-      "cpu_addr": 32861
     },
     {
       "offset": 34453,

@@ -77,6 +77,13 @@ a{color:var(--accent)}
 .tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
            image-rendering:pixelated;background:#1a1a2e}
 .tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}

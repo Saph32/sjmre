@@ -588,5 +588,27 @@
       "note": "The second shop upgrade."
     }
   ],
-  "identified_note": "Most blocks in this ROM are known by where they go rather than by what they show. These are the exceptions - blocks whose subject has been pinned down from the code that selects them. The three pods are chosen by bank 4's entry 11 at $952E, which indexes its table with $DC AND $03, the pod type; slot order therefore gives the names. All three are 23 tiles, which is what three variants of one object should look like."
+  "identified_note": "Most blocks in this ROM are known by where they go rather than by what they show. These are the exceptions - blocks whose subject has been pinned down from the code that selects them. The three pods are chosen by bank 4's entry 11 at $952E, which indexes its table with $DC AND $03, the pod type; slot order therefore gives the names. All three are 23 tiles, which is what three variants of one object should look like.",
+  "raw_sheets_note": "Not every tile block in this ROM is compressed. These two are stored as plain two-plane tile data and sent to CHR RAM a record at a time, which is why they do not appear among the codec blocks above. Both are drawn here straight from the ROM bytes with no decoding step at all.",
+  "raw_sheets": [
+    {
+      "id": "bank1.gfx_805D",
+      "label": "The tow line",
+      "columns": 9,
+      "scale": 4,
+      "index_table": {
+        "bank": 1,
+        "addr": 37899,
+        "count": 16
+      },
+      "note": "The line drawn from the Jetpod to whatever it is towing. Nine 8x8 tiles hold one line pivoting from vertical to horizontal in even steps, and only one of them is ever in the pattern table at a time: $936B points PPUADDR at $0CF0 - tile $CF of pattern table 0 - and the unrolled run at $93A0 pushes sixteen bytes into PPUDATA, so the tile itself is rewritten as the angle changes rather than the sprite being pointed at a different tile. The angle comes from $69, masked to $3F and shifted right twice to give sixteen directions; $940B turns that into the record offset, and $9399 stores a flip flag taken from bit 5 of the angle. Nine drawn tiles, mirrored and played out and back, cover every direction. None of this runs unless carriedObject ($66) is non-zero."
+    },
+    {
+      "id": "bank1.gfx_8100",
+      "label": "Bonus-run awards",
+      "columns": 2,
+      "scale": 4,
+      "note": "Nine 16x8 graphics, two tiles each, uploaded the same way by $92AB. Read down the column: 25, 50, 100, 200, 400, 1000, 2000, 5000, and then 1UP. That is the bonus run - bank 7 pays those eight amounts for successive awards without letting go of the towed object, and grants a life on the ninth. The amounts here were drawn by an artist and the amounts at bank 7 $B037 are BCD constants read by the adder that moves them into the money digits; neither was derived from the other, and they agree entry for entry."
+    }
+  ]
 }

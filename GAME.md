@@ -321,6 +321,20 @@ which fits the score being stored as decimal digits. What each step is awarded f
   entry being `$0F`. Bank 0 `$A64D` and bank 7 `$BDA6` both branch on the count reaching 3.
   *What the `$0F` object is in the game's own terms is not established* — the ROM says only that this is
   a towed object of that type, collected repeatedly without letting go.
+- **The award graphics confirm the sequence a second time.** *Status: **Confirmed**.* Bank 1 `$8100` holds
+  nine 16×8 graphics, two tiles each, uploaded to CHR RAM by `$92AB` at `$8100 + n*32` where `n` comes from
+  the low bits of `$D2` — the byte bank 7 sets from the run count at `$B020`. Drawn out they read **25, 50,
+  100, 200, 400, 1000, 2000, 5000** and then **1UP**: the same eight amounts in the same order as the BCD
+  constants at bank 7 `$B037`, plus a picture for the extra life on the ninth. Two sources that were not
+  derived from each other, agreeing entry for entry. Both blocks are drawn on the
+  [graphics page](docs/graphics.html), under *Blocks that are not compressed*.
+- **The tow line is one tile, rewritten as it turns.** *Status: **Confirmed**.* Bank 1 `$805D` holds nine
+  8×8 tiles of a line pivoting from vertical to horizontal. `$936B` points PPUADDR at `$0CF0` — tile `$CF`
+  of pattern table 0 — and the unrolled run at `$93A0` pushes sixteen bytes into PPUDATA, so the tile in
+  the pattern table is rewritten as the angle changes rather than the sprite being pointed somewhere else.
+  The angle in `$69` is masked to `$3F` and shifted right twice for sixteen directions; `$940B` maps that
+  to a record offset and `$9399` stores a flip flag from bit 5, so nine drawn tiles cover every direction.
+  Nothing runs unless `carriedObject` (`$66`) is non-zero, which is what makes it the tow line.
 
 **Expect:** a crystal threshold table or constant, a $100 crystal value, a $1,000 all-crystals bonus, and a
 warpzone destination table.

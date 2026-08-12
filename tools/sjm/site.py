@@ -136,6 +136,13 @@ a{color:var(--accent)}
 .tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
            image-rendering:pixelated;background:#1a1a2e}
 .tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -523,6 +530,54 @@ def build_graphics(rm: RomMap, root) -> str:
             f"<a href='bank{r['bank']}.html#{h(r['id'])}'>bank {r['bank']} ${r['cpu_addr']:04X}</a>"
             f" &middot; {r['size']:,} B &rarr; {tiles} tiles</figcaption></figure>")
 
+    # Tile blocks that are not compressed, so they are drawn from the ROM bytes as they lie.
+    # A block with an index table gets that table's own entries turned into the frame order,
+    # which keeps the animation on the page honest: it is the sequence the ROM plays.
+    raw = []
+    for item in spec.get("raw_sheets", []):
+        r = next((x for x in rm.regions if x["id"] == item["id"]), None)
+        if not r:
+            continue
+        data = rm.rom[r["offset"] : r["end"]]
+        tiles = len(data) // 16
+        cols = item.get("columns", 16)
+        scale = item.get("scale", 3)
+        strip = (f"<img alt='{h(item['label'])}' src='{png_data_uri(data, cols, scale)}'>")
+
+        anim = ""
+        idx = item.get("index_table")
+        if idx:
+            src = next((x for x in rm.regions if x["bank"] == idx["bank"]
+                        and x["cpu_addr"] == idx["addr"]), None)
+            if src:
+                order = [b // 16 for b in rm.rom[src["offset"] : src["offset"] + idx["count"]]]
+                # One frame per step, walked by shifting the strip under a one-tile window.
+                steps = "".join(
+                    f"{i * 100 / len(order):.4f}%{{background-position:-{f * 8 * scale}px 0}}"
+                    for i, f in enumerate(order))
+                name = f"anim{r['offset']}"
+                anim = (
+                    f"<style>@keyframes {name}{{{steps}}}"
+                    f".{name}{{width:{8 * scale}px;height:{8 * scale}px;"
+                    f"background-image:url({png_data_uri(data, tiles, scale)});"
+                    f"image-rendering:pixelated;"
+                    f"animation:{name} 1.6s steps(1,end) infinite}}</style>"
+                    f"<div class='animbox'><div class='{name}'></div>"
+                    f"{len(order)} steps<br>of ${idx['addr']:04X}</div>")
+
+        raw.append(
+            f"<figure><div class='rawsheet'>{strip}{anim}</div>"
+            f"<figcaption><b style='color:var(--fg)'>{h(item['label'])}</b><br>{h(item['note'])}<br>"
+            f"<a href='bank{r['bank']}.html#{h(r['id'])}'>bank {r['bank']} ${r['cpu_addr']:04X}</a>"
+            f" &middot; {r['size']:,} B &rarr; {tiles} tiles, uncompressed</figcaption></figure>")
+
+    uncompressed = ""
+    if raw:
+        uncompressed = (
+            "<h2>Blocks that are not compressed</h2>"
+            f"<p>{h(spec.get('raw_sheets_note', ''))}</p>"
+            f"<div class='tiles rawtiles'>{''.join(raw)}</div>")
+
     pal_regions = [r for r in rm.regions if r["kind"] == "palette"]
     palettes = ""
     if pal_regions:
@@ -573,6 +628,7 @@ produce noise, this one produces recognisable ships and terrain. Four of the sev
 an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 <code>$828A-$FA20</code> end to end with no gaps at all.</p></div>
 {identified}
+{uncompressed}
 {palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in

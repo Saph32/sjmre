@@ -9,15 +9,87 @@
     },
     {
       "bank": 0,
-      "addr": 54253,
-      "name": "Clear object slot",
-      "description": "Writes zero to the same index X of ten parallel per-object arrays: $0197, $023E, $029B, $02BA, $02D9, $02F8, $0336, $0355, $0393 and $03B2. Those arrays are spaced $1F apart in pairs, so the object table holds 31 slots. This is how a slot is freed."
+      "addr": 33723,
+      "name": "Nudge sprite 0 by 16 lines",
+      "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide."
+    },
+    {
+      "bank": 0,
+      "addr": 34836,
+      "name": "Load a colour triple",
+      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background."
+    },
+    {
+      "bank": 0,
+      "addr": 35368,
+      "name": "Place the graphics set's object",
+      "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set."
+    },
+    {
+      "bank": 0,
+      "addr": 35939,
+      "name": "Wait for sprite 0, then split",
+      "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2."
+    },
+    {
+      "bank": 0,
+      "addr": 38382,
+      "name": "Mode dispatch",
+      "description": "Loads the handler for the current mode from the split table at $95F1/$95F8 and enters it with JMP ($0010). The table is indexed from 1 rather than 0, because the byte its code names as the base is the last byte of this instruction."
+    },
+    {
+      "bank": 0,
+      "addr": 38399,
+      "name": "Read the controllers",
+      "description": "Strobes $4016 with LDX #$01 / STX / DEX / STX, then reads both pads eight times over with the loop written out in full rather than looped - LDA $4016 / ROR A / ROL $04 for controller 1 and the same through $4017 into $05. Unrolling costs bytes and saves the loop overhead on a routine that runs every frame. Because the first bit shifted in ends up in bit 7, the buffers take the standard NES order: A, B, Select, Start, Up, Down, Left, Right from bit 7 down."
+    },
+    {
+      "bank": 0,
+      "addr": 40405,
+      "name": "Two-key lookup",
+      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found."
+    },
+    {
+      "bank": 0,
+      "addr": 43031,
+      "name": "Screen dispatch",
+      "description": "The 42-way jump table entry point, indexed by the screen selector $3B. The largest dispatch in the ROM and the counterpart to bank 3's 42-entry layout table."
+    },
+    {
+      "bank": 0,
+      "addr": 43694,
+      "name": "Expand a colour into a ramp",
+      "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades."
+    },
+    {
+      "bank": 0,
+      "addr": 47359,
+      "name": "Upload the sprite palettes",
+      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop."
+    },
+    {
+      "bank": 0,
+      "addr": 47437,
+      "name": "Upload the background palettes",
+      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped."
     },
     {
       "bank": 0,
       "addr": 47847,
       "name": "Object motion step",
       "description": "Bank 0's entry 4. For object X, subtracts the 16-bit velocity in $02D9/$02F8 from the 16-bit position in $023E/$025D with a borrow through $027C, having first checked bit 0 of the object's flags in $0355. The per-frame physics update for one object."
+    },
+    {
+      "bank": 0,
+      "addr": 48864,
+      "name": "Player behaviour dispatch",
+      "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7."
+    },
+    {
+      "bank": 0,
+      "addr": 54253,
+      "name": "Clear object slot",
+      "description": "Writes zero to the same index X of ten parallel per-object arrays: $0197, $023E, $029B, $02BA, $02D9, $02F8, $0336, $0355, $0393 and $03B2. Those arrays are spaced $1F apart in pairs, so the object table holds 31 slots. This is how a slot is freed."
     },
     {
       "bank": 0,
@@ -38,16 +110,64 @@
       "description": "Bank 0's entry 5. Uses $04 to index a table of 16-bit pointers at $F71E into $10/$11, and the same index into two byte tables at $F756 and $F772. Three parallel arrays read with one index - the shape the ROM uses everywhere for record lookup."
     },
     {
-      "bank": 0,
-      "addr": 38382,
-      "name": "Mode dispatch",
-      "description": "Loads the handler for the current mode from the split table at $95F1/$95F8 and enters it with JMP ($0010). The table is indexed from 1 rather than 0, because the byte its code names as the base is the last byte of this instruction."
+      "bank": 1,
+      "addr": 37547,
+      "name": "Upload an award graphic",
+      "description": "Uploads one of the nine 16x8 bonus-run graphics at $8100. The index is in the low bits of $D2, which bank 7 sets at $B020 from the run count: four RORs and AND #$E0 put its bottom three bits at the top of the low pointer byte, and bit 3 falls out as the carry that ADC #$00 adds to the fixed high byte $81, so record n sits at $8100 + n*32. Records 0 to 7 read 25, 50, 100, 200, 400, 1000, 2000 and 5000 and record 8 reads 1UP. $92BB clears the flag bits it consumed from $D2."
     },
     {
-      "bank": 0,
-      "addr": 43031,
-      "name": "Screen dispatch",
-      "description": "The 42-way jump table entry point, indexed by the screen selector $3B. The largest dispatch in the ROM and the counterpart to bank 3's 42-entry layout table."
+      "bank": 1,
+      "addr": 37713,
+      "name": "Upload the tow-line tile",
+      "description": "Reached by JMP from $9192, inside the timed chain of PPU writes that runs around $9195. If bit 6 of $D2 is set it hands off to $92AB, the award graphics; otherwise it needs carriedObject ($66) non-zero and that object's $0422 entry zero, and then points PPUADDR at $0CF0 - tile $CF of pattern table 0 - and falls into the unrolled run at $93A0 that pushes one 16-byte tile from $805D into PPUDATA. The record is chosen by angle: $69 masked with $3F and shifted right twice gives sixteen directions, $941B supplies a sprite ID for $0376, $940B turns the same index into the record offset, and $9399 stores a flip flag taken from bit 5 of the angle. Both exits jump back into the timed chain, at $9195 or through the delay loop at $9403."
+    },
+    {
+      "bank": 1,
+      "addr": 38749,
+      "name": "Convert to decimal digits",
+      "description": "Turns the 16-bit value in $04/$05 into five decimal digits at $017E. For each of the five powers of ten in the table at $9753 it calls the divide at $9776 and stores the quotient. This is the missing half of the score display: the score itself is kept as digits, but anything the game computes in binary has to be converted before it can be drawn."
+    },
+    {
+      "bank": 1,
+      "addr": 38774,
+      "name": "Divide by repeated subtraction",
+      "description": "Divides the 16-bit value in $04/$05 by the 16-bit divisor in $06/$07, leaving the quotient in X and the remainder in $04/$05. Counts subtractions until the borrow comes out, then adds the divisor back once and decrements X - the standard way to divide on a processor with no divide instruction, and cheap here because the quotient is never more than nine."
+    },
+    {
+      "bank": 1,
+      "addr": 38838,
+      "name": "Pack two nibbles",
+      "description": "Returns (A << 4) | Y. Four shifts and an ORA, called five times by the password encoder to build each of its six bytes from a pair of fields."
+    },
+    {
+      "bank": 1,
+      "addr": 38847,
+      "name": "Split a byte into nibbles",
+      "description": "Puts the low nibble in Y and leaves the high nibble in A, then compares each against 10. The inverse of $97B6, used where a packed byte has to be checked as two decimal digits."
+    },
+    {
+      "bank": 1,
+      "addr": 38863,
+      "name": "Build the password",
+      "description": "Bank 1's entry 25, and the whole password encoder. It packs the save state into six bytes at $04-$09: lives from $3E with the thousands digit, the units digit with ten-thousands, the level shifted left twice with the two map flags from $060C and $060D, the hundreds digit with the equipment nibble shuffled out of $DC, and the tens digit with hundred-thousands. $07 is the checksum. It then splits all six bytes into nibbles and writes them through the alphabet at $98E1 into $06EE and $06F4 - the high nibbles of the six bytes become password letters 0 to 5 and the low nibbles letters 6 to 11, which is why the score digits appear scattered across the password."
+    },
+    {
+      "bank": 1,
+      "addr": 39085,
+      "name": "Unpack password nibble 8",
+      "description": "One nibble of the password carries three separate things and this unpacks all of them. The low two bits are the map type: 3 is invalid and returns with X set to 1 for error, otherwise bit 0 becomes the Mapping Device flag at $060D and bit 1 the Super Mapping Device flag at $060C. The remaining two bits shift down into $3B, contributing the low half of the level number."
+    },
+    {
+      "bank": 1,
+      "addr": 39125,
+      "name": "Password letter to value",
+      "description": "Walks the 16-letter alphabet at $98E1 backwards from index 15 comparing against A, and returns the index in A. If the letter is in none of the sixteen, Y falls to $FF and that is what comes back - the check that rejects a mistyped password."
+    },
+    {
+      "bank": 1,
+      "addr": 39681,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 1."
     },
     {
       "bank": 1,
@@ -74,70 +194,10 @@
       "description": "Bank 1's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 1's PPUADDR setter is at $9B01."
     },
     {
-      "bank": 1,
-      "addr": 39681,
-      "name": "Set PPU address",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 1."
-    },
-    {
       "bank": 2,
-      "addr": 38144,
-      "name": "RLE decompressor",
-      "description": "Bank 2's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 2's PPUADDR setter is at $9556."
-    },
-    {
-      "bank": 2,
-      "addr": 38230,
-      "name": "Set PPU address",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 2."
-    },
-    {
-      "bank": 4,
-      "addr": 38087,
-      "name": "RLE decompressor",
-      "description": "Bank 4's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 4's PPUADDR setter is at $951D."
-    },
-    {
-      "bank": 4,
-      "addr": 38173,
-      "name": "Set PPU address",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 4."
-    },
-    {
-      "bank": 5,
-      "addr": 33303,
-      "name": "RLE decompressor",
-      "description": "Bank 5's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 5's PPUADDR setter is at $81E9."
-    },
-    {
-      "bank": 5,
-      "addr": 33257,
-      "name": "Set PPU address",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 5."
-    },
-    {
-      "bank": 6,
-      "addr": 34116,
-      "name": "RLE decompressor",
-      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519."
-    },
-    {
-      "bank": 6,
-      "addr": 34073,
-      "name": "Set PPU address",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 6."
-    },
-    {
-      "bank": 7,
-      "addr": 33875,
-      "name": "RLE decompressor",
-      "description": "Bank 7's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 7's PPUADDR setter is at $84A9."
-    },
-    {
-      "bank": 7,
-      "addr": 33961,
-      "name": "Set PPU address",
-      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 7."
+      "addr": 33180,
+      "name": "Apply a preset velocity",
+      "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities."
     },
     {
       "bank": 2,
@@ -153,6 +213,18 @@
     },
     {
       "bank": 2,
+      "addr": 38144,
+      "name": "RLE decompressor",
+      "description": "Bank 2's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 2's PPUADDR setter is at $9556."
+    },
+    {
+      "bank": 2,
+      "addr": 38230,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 2."
+    },
+    {
+      "bank": 2,
       "addr": 41605,
       "name": "Do-nothing entry",
       "description": "A single RTS exported as entry 15 of bank 2's jump table, immediately before the real routine at $A286. Callers can invoke this slot unconditionally when a screen needs no work of this kind, instead of testing first."
@@ -164,10 +236,28 @@
       "description": "Bank 2's entry 14, sitting one byte after the do-nothing entry. Sets PPUADDR to $1640 and decompresses the 2,235-byte block at $A2DE into it - 156 tiles exactly."
     },
     {
+      "bank": 2,
+      "addr": 44281,
+      "name": "Fetch a 4-byte record",
+      "description": "Indexes the 12-byte array at $AD69 with $0D for a single byte, then multiplies the same index by four and copies the matching 4-byte record from $AD75 into $08-$0B. The index array and the records together fill their gap exactly, which is what fixes the record count at twelve."
+    },
+    {
       "bank": 4,
-      "addr": 41859,
-      "name": "Sound tick",
-      "description": "The per-frame sound update, and the only thing the shared NMI body does besides counting frames: it switches to bank 4 and calls this through entry 5. Adds the current song's tempo in $F9 to the accumulator in $F8 so the carry paces playback, then walks the four APU channels with X stepping 0, 4, 8, 12, servicing a music track if $0638,X is non-zero and a sound effect if $0648,X is."
+      "addr": 38087,
+      "name": "RLE decompressor",
+      "description": "Bank 4's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 4's PPUADDR setter is at $951D."
+    },
+    {
+      "bank": 4,
+      "addr": 38173,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 4."
+    },
+    {
+      "bank": 4,
+      "addr": 38190,
+      "name": "Load the pod's tile set",
+      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Reads the pod type from $DC AND $03 at $9535 and uses it to pick one of three tile blocks from the tables at $9590-$959B, uploading it to CHR $0000, then a fixed block at $998E, a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle."
     },
     {
       "bank": 4,
@@ -177,15 +267,27 @@
     },
     {
       "bank": 4,
+      "addr": 41859,
+      "name": "Sound tick",
+      "description": "The per-frame sound update, and the only thing the shared NMI body does besides counting frames: it switches to bank 4 and calls this through entry 5. Adds the current song's tempo in $F9 to the accumulator in $F8 so the carry paces playback, then walks the four APU channels with X stepping 0, 4, 8, 12, servicing a music track if $0638,X is non-zero and a sound effect if $0648,X is."
+    },
+    {
+      "bank": 4,
       "addr": 42360,
       "name": "Start sound effect",
       "description": "Bank 4's entries 7 to 10 are the same routine entered with X preset to 0, 4, 8 or 12, one per APU channel; they converge at $A58E. The effect number in $FD is compared with what is already playing on that channel, masked with $FE and used to index the interleaved pointer table at $A8C1, and the resulting track pointer goes in $FB/$FC."
     },
     {
-      "bank": 4,
-      "addr": 38190,
-      "name": "Load the pod's tile set",
-      "description": "Bank 4's entry 11, and the only graphics in a bank otherwise given over to sound. Reads the pod type from $DC AND $03 at $9535 and uses it to pick one of three tile blocks from the tables at $9590-$959B, uploading it to CHR $0000, then a fixed block at $998E, a nametable at $9F1F and an attribute table at $9EFC. It far-calls bank 7 entry 16 in the middle."
+      "bank": 5,
+      "addr": 33257,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 5."
+    },
+    {
+      "bank": 5,
+      "addr": 33303,
+      "name": "RLE decompressor",
+      "description": "Bank 5's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 5's PPUADDR setter is at $81E9."
     },
     {
       "bank": 6,
@@ -195,81 +297,21 @@
     },
     {
       "bank": 6,
-      "addr": 34671,
-      "name": "Select by graphics set",
-      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set."
-    },
-    {
-      "bank": 7,
-      "addr": 48469,
-      "name": "Object type dispatch loop",
-      "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots."
-    },
-    {
-      "bank": 7,
-      "addr": 48415,
-      "name": "Apply per-type limit",
-      "description": "Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - and raises the value to the ceiling if it is below. Falls straight into the dispatch loop at $BD55."
-    },
-    {
-      "bank": 7,
-      "addr": 33450,
-      "name": "Build the globe screen",
-      "description": "Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed, decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and copies parameters into zero page. Nothing has yet been traced from here to the system names in bank 0, so calling it the star map remains a guess."
-    },
-    {
-      "bank": 0,
-      "addr": 48864,
-      "name": "Player behaviour dispatch",
-      "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7."
-    },
-    {
-      "bank": 1,
-      "addr": 39125,
-      "name": "Password letter to value",
-      "description": "Walks the 16-letter alphabet at $98E1 backwards from index 15 comparing against A, and returns the index in A. If the letter is in none of the sixteen, Y falls to $FF and that is what comes back - the check that rejects a mistyped password."
-    },
-    {
-      "bank": 1,
-      "addr": 39085,
-      "name": "Unpack password nibble 8",
-      "description": "One nibble of the password carries three separate things and this unpacks all of them. The low two bits are the map type: 3 is invalid and returns with X set to 1 for error, otherwise bit 0 becomes the Mapping Device flag at $060D and bit 1 the Super Mapping Device flag at $060C. The remaining two bits shift down into $3B, contributing the low half of the level number."
-    },
-    {
-      "bank": 0,
-      "addr": 35939,
-      "name": "Wait for sprite 0, then split",
-      "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2."
-    },
-    {
-      "bank": 0,
-      "addr": 33723,
-      "name": "Nudge sprite 0 by 16 lines",
-      "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide."
-    },
-    {
-      "bank": 1,
-      "addr": 38838,
-      "name": "Pack two nibbles",
-      "description": "Returns (A << 4) | Y. Four shifts and an ORA, called five times by the password encoder to build each of its six bytes from a pair of fields."
-    },
-    {
-      "bank": 1,
-      "addr": 38847,
-      "name": "Split a byte into nibbles",
-      "description": "Puts the low nibble in Y and leaves the high nibble in A, then compares each against 10. The inverse of $97B6, used where a packed byte has to be checked as two decimal digits."
-    },
-    {
-      "bank": 1,
-      "addr": 38863,
-      "name": "Build the password",
-      "description": "Bank 1's entry 25, and the whole password encoder. It packs the save state into six bytes at $04-$09: lives from $3E with the thousands digit, the units digit with ten-thousands, the level shifted left twice with the two map flags from $060C and $060D, the hundreds digit with the equipment nibble shuffled out of $DC, and the tens digit with hundred-thousands. $07 is the checksum. It then splits all six bytes into nibbles and writes them through the alphabet at $98E1 into $06EE and $06F4 - the high nibbles of the six bytes become password letters 0 to 5 and the low nibbles letters 6 to 11, which is why the score digits appear scattered across the password."
-    },
-    {
-      "bank": 6,
       "addr": 33627,
       "name": "Direction to vector",
       "description": "Turns the 4-bit direction in the low nibble of an object's sprite ID at $0374 into a pair of magnitudes, by reading the sine table at $83C5 at that index and at the index minus 8. The signs are applied separately by exclusive-ORing the velocity sign flags at $0336, which is why the table holds no negative values."
+    },
+    {
+      "bank": 6,
+      "addr": 34073,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 6."
+    },
+    {
+      "bank": 6,
+      "addr": 34116,
+      "name": "RLE decompressor",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519."
     },
     {
       "bank": 6,
@@ -278,70 +320,16 @@
       "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off."
     },
     {
-      "bank": 2,
-      "addr": 33180,
-      "name": "Apply a preset velocity",
-      "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities."
+      "bank": 6,
+      "addr": 34671,
+      "name": "Select by graphics set",
+      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set."
     },
     {
-      "bank": 2,
-      "addr": 44281,
-      "name": "Fetch a 4-byte record",
-      "description": "Indexes the 12-byte array at $AD69 with $0D for a single byte, then multiplies the same index by four and copies the matching 4-byte record from $AD75 into $08-$0B. The index array and the records together fill their gap exactly, which is what fixes the record count at twelve."
-    },
-    {
-      "bank": 0,
-      "addr": 47359,
-      "name": "Upload the sprite palettes",
-      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop."
-    },
-    {
-      "bank": 0,
-      "addr": 47437,
-      "name": "Upload the background palettes",
-      "description": "Points PPUADDR at $3F01 and writes the palette buffer entries one at a time, unrolled rather than looped."
-    },
-    {
-      "bank": 0,
-      "addr": 34836,
-      "name": "Load a colour triple",
-      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background."
-    },
-    {
-      "bank": 0,
-      "addr": 38399,
-      "name": "Read the controllers",
-      "description": "Strobes $4016 with LDX #$01 / STX / DEX / STX, then reads both pads eight times over with the loop written out in full rather than looped - LDA $4016 / ROR A / ROL $04 for controller 1 and the same through $4017 into $05. Unrolling costs bytes and saves the loop overhead on a routine that runs every frame. Because the first bit shifted in ends up in bit 7, the buffers take the standard NES order: A, B, Select, Start, Up, Down, Left, Right from bit 7 down."
-    },
-    {
-      "bank": 0,
-      "addr": 35368,
-      "name": "Place the graphics set's object",
-      "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set."
-    },
-    {
-      "bank": 0,
-      "addr": 40405,
-      "name": "Two-key lookup",
-      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found."
-    },
-    {
-      "bank": 0,
-      "addr": 43694,
-      "name": "Expand a colour into a ramp",
-      "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades."
-    },
-    {
-      "bank": 1,
-      "addr": 38749,
-      "name": "Convert to decimal digits",
-      "description": "Turns the 16-bit value in $04/$05 into five decimal digits at $017E. For each of the five powers of ten in the table at $9753 it calls the divide at $9776 and stores the quotient. This is the missing half of the score display: the score itself is kept as digits, but anything the game computes in binary has to be converted before it can be drawn."
-    },
-    {
-      "bank": 1,
-      "addr": 38774,
-      "name": "Divide by repeated subtraction",
-      "description": "Divides the 16-bit value in $04/$05 by the 16-bit divisor in $06/$07, leaving the quotient in X and the remainder in $04/$05. Counts subtractions until the borrow comes out, then adds the divisor back once and decrements X - the standard way to divide on a processor with no divide instruction, and cheap here because the quotient is never more than nine."
+      "bank": 7,
+      "addr": 33450,
+      "name": "Build the globe screen",
+      "description": "Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed, decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and copies parameters into zero page. Nothing has yet been traced from here to the system names in bank 0, so calling it the star map remains a guess."
     },
     {
       "bank": 7,
@@ -351,9 +339,33 @@
     },
     {
       "bank": 7,
+      "addr": 33875,
+      "name": "RLE decompressor",
+      "description": "Bank 7's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 7's PPUADDR setter is at $84A9."
+    },
+    {
+      "bank": 7,
+      "addr": 33961,
+      "name": "Set PPU address",
+      "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 7."
+    },
+    {
+      "bank": 7,
       "addr": 45019,
       "name": "Pay bonus-run award",
       "description": "Pays one step of the bonus run. $0C holds the run count kept in $6E; it is doubled to index the eight 16-bit BCD values at $B037, high byte first, into $04/$05, and the far call to bank 0 entry $07 ($DA62) adds them to the money digits at $CB-$D0 - so the values 25, 50, 100, 200, 400, 1000, 2000 and 5000 are credits paid for successive awards in one run. It then takes the first free slot scanning $0317 from index $0A down to $03, sets that object's sprite id to $FF and its type to 6, and stores the run count's low nibble in $0393, so the spawned object knows which award it stands for. Reached only by falling out of the counter at $AF9F; nothing calls it."
+    },
+    {
+      "bank": 7,
+      "addr": 48415,
+      "name": "Apply per-type limit",
+      "description": "Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - and raises the value to the ceiling if it is below. Falls straight into the dispatch loop at $BD55."
+    },
+    {
+      "bank": 7,
+      "addr": 48469,
+      "name": "Object type dispatch loop",
+      "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots."
     }
   ]
 }
