@@ -1,0 +1,49 @@
+{
+  "comment": "Bank 1's sprite system: three split pointer tables and the metasprite records they point into, filling $A859-$C88B of the large gap. Found from the readers at $8C6D and $8E96/$8EA2; verified by the records tiling to the exact end of the gap.",
+  "regions": [
+    {
+      "id": "bank1.ptr_A859",
+      "offset": 43113,
+      "size": 64,
+      "kind": "pointer_table",
+      "name": "Metasprite pointers, reversed set",
+      "bank": 1,
+      "cpu_addr": 43097,
+      "sha1": "c9d90c11751fa8fcec3aed0a76b3454a2adce296",
+      "description": "A split pointer pair of 32 entries: low bytes at $A859, high bytes at $A879. The reader at $8C6D indexes it with $20 minus the object's sprite ID, so IDs $01 to $20 count backwards through it. Every entry lands in the metasprite records at $ABCF."
+    },
+    {
+      "id": "bank1.ptr_A899",
+      "offset": 43177,
+      "size": 386,
+      "kind": "pointer_table",
+      "name": "Metasprite pointers for high object slots",
+      "bank": 1,
+      "cpu_addr": 43161,
+      "sha1": "0634517d1f6f58dcb2dd6a8890e3fb7bc30e2b9c",
+      "description": "A split pointer pair of 193 entries: low bytes at $A899, high bytes at $A95A. Selected at $8E73 when the object slot is $0F or above, with the sprite ID at $0374 as the index. Eight entries are $0000 - sprite IDs with no shape - and the rest land in the records at $ABCF."
+    },
+    {
+      "id": "bank1.ptr_AA1B",
+      "offset": 43563,
+      "size": 436,
+      "kind": "pointer_table",
+      "name": "Metasprite pointers for low object slots",
+      "bank": 1,
+      "cpu_addr": 43547,
+      "sha1": "ca6f1db84a0b9e7fd1e50f70088f95d6c9e4e837",
+      "description": "A split pointer pair whose arrays sit 218 bytes apart: low bytes at $AA1B, high bytes at $AAF5. Selected for object slots below $0F - the pod, its shots and the towed object. Forty-six of the 218 slots hold values that are not pointers into the record block (runs at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space the fixed 218-byte stride makes unavoidable. Every used entry lands in the records at $ABCF."
+    },
+    {
+      "id": "bank1.tbl_ABCF",
+      "offset": 43999,
+      "size": 7357,
+      "kind": "data",
+      "name": "Metasprite records",
+      "bank": 1,
+      "cpu_addr": 43983,
+      "sha1": "0488bdd70892aa4976bf4079c3799d5d8a00a88f",
+      "description": "The shape of every sprite in the game: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object."
+    }
+  ]
+}

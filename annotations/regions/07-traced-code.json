@@ -839,13 +839,24 @@
     {
       "id": "bank1.code_8B11",
       "offset": 35617,
-      "size": 1294,
+      "size": 845,
       "kind": "code",
       "name": "Bank 1 code at $8B11",
       "bank": 1,
       "cpu_addr": 35601,
-      "sha1": "34cf9428183a77aaac166ab5d1f3ac847d9b3668",
-      "description": "1294 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "55724557d55a1e58446d81b54e270dfc73cc8e47",
+      "description": "845 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_8E5E",
+      "offset": 36462,
+      "size": 449,
+      "kind": "code",
+      "name": "Draw an object's metasprite",
+      "bank": 1,
+      "cpu_addr": 36446,
+      "sha1": "32678c4dcd2bae1a25bd214835839236beb14538",
+      "description": "Builds the OAM entries for one object from its metasprite record. Gathers flip flags into $17 - bit 7 of $0355 and a bit shifted out of $4A - then selects the pointer table by slot: objects $0F and up index $A899/$A95A with their sprite ID, lower slots use $AA1B/$AAF5, with special cases at $8E77 for slots below 3 and for the carried object. The record walker adds each entry's signed offsets to the object position with sign extension, negating the X offset when bit 6 of $17 is set, so a flipped object reuses the same shape mirrored. The region runs to $901E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_9023",

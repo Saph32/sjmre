@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 201538,
-    "undocumented": 60622,
-    "fraction": 0.76876
+    "documented": 209781,
+    "undocumented": 52379,
+    "fraction": 0.800202
   },
   "symbols": [
     {
@@ -5904,13 +5904,26 @@
     {
       "id": "bank1.code_8B11",
       "offset": 35617,
-      "size": 1294,
+      "size": 845,
       "kind": "code",
       "name": "Bank 1 code at $8B11",
       "bank": 1,
       "cpu_addr": 35601,
-      "sha1": "34cf9428183a77aaac166ab5d1f3ac847d9b3668",
-      "description": "1294 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "55724557d55a1e58446d81b54e270dfc73cc8e47",
+      "description": "845 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 36462,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_8E5E",
+      "offset": 36462,
+      "size": 449,
+      "kind": "code",
+      "name": "Draw an object's metasprite",
+      "bank": 1,
+      "cpu_addr": 36446,
+      "sha1": "32678c4dcd2bae1a25bd214835839236beb14538",
+      "description": "Builds the OAM entries for one object from its metasprite record. Gathers flip flags into $17 - bit 7 of $0355 and a bit shifted out of $4A - then selects the pointer table by slot: objects $0F and up index $A899/$A95A with their sprite ID, lower slots use $AA1B/$AAF5, with special cases at $8E77 for slots below 3 and for the carried object. The record walker adds each entry's signed offsets to the object position with sign extension, negating the X offset when bit 6 of $17 is set, so a flipped object reuses the same shape mirrored. The region runs to $901E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 36911,
       "fields": []
     },
@@ -6958,6 +6971,58 @@
       "sha1": "0a10ecc3e93d709797113d17760b32162bf7cf0e",
       "description": "Bank 1's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 1's PPUADDR setter is at $9B01. The region runs to $A54B: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 42332,
+      "fields": []
+    },
+    {
+      "id": "bank1.ptr_A859",
+      "offset": 43113,
+      "size": 64,
+      "kind": "pointer_table",
+      "name": "Metasprite pointers, reversed set",
+      "bank": 1,
+      "cpu_addr": 43097,
+      "sha1": "c9d90c11751fa8fcec3aed0a76b3454a2adce296",
+      "description": "A split pointer pair of 32 entries: low bytes at $A859, high bytes at $A879. The reader at $8C6D indexes it with $20 minus the object's sprite ID, so IDs $01 to $20 count backwards through it. Every entry lands in the metasprite records at $ABCF.",
+      "end": 43177,
+      "fields": []
+    },
+    {
+      "id": "bank1.ptr_A899",
+      "offset": 43177,
+      "size": 386,
+      "kind": "pointer_table",
+      "name": "Metasprite pointers for high object slots",
+      "bank": 1,
+      "cpu_addr": 43161,
+      "sha1": "0634517d1f6f58dcb2dd6a8890e3fb7bc30e2b9c",
+      "description": "A split pointer pair of 193 entries: low bytes at $A899, high bytes at $A95A. Selected at $8E73 when the object slot is $0F or above, with the sprite ID at $0374 as the index. Eight entries are $0000 - sprite IDs with no shape - and the rest land in the records at $ABCF.",
+      "end": 43563,
+      "fields": []
+    },
+    {
+      "id": "bank1.ptr_AA1B",
+      "offset": 43563,
+      "size": 436,
+      "kind": "pointer_table",
+      "name": "Metasprite pointers for low object slots",
+      "bank": 1,
+      "cpu_addr": 43547,
+      "sha1": "ca6f1db84a0b9e7fd1e50f70088f95d6c9e4e837",
+      "description": "A split pointer pair whose arrays sit 218 bytes apart: low bytes at $AA1B, high bytes at $AAF5. Selected for object slots below $0F - the pod, its shots and the towed object. Forty-six of the 218 slots hold values that are not pointers into the record block (runs at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space the fixed 218-byte stride makes unavoidable. Every used entry lands in the records at $ABCF.",
+      "end": 43999,
+      "fields": []
+    },
+    {
+      "id": "bank1.tbl_ABCF",
+      "offset": 43999,
+      "size": 7357,
+      "kind": "data",
+      "name": "Metasprite records",
+      "bank": 1,
+      "cpu_addr": 43983,
+      "sha1": "0488bdd70892aa4976bf4079c3799d5d8a00a88f",
+      "description": "The shape of every sprite in the game: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object.",
+      "end": 51356,
       "fields": []
     },
     {
@@ -18891,8 +18956,8 @@
     },
     {
       "offset": 42332,
-      "size": 9024,
-      "end": 51356,
+      "size": 781,
+      "end": 43113,
       "bank": 1,
       "cpu_addr": 42316
     },
