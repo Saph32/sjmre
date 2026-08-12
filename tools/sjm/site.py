@@ -138,6 +138,10 @@ a{color:var(--accent)}
 .tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
 /* The uncompressed blocks get their own column: the strips are wide and their captions long. */
 .rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Sprite scenes are drawn at a fixed 2x and must stay there. The .tiles img rule stretches an
+   image to its column, which on a full-width column blew a 128px logo up to the page width. */
+.scenes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.scenes img{width:auto;max-width:100%}
 .msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
 .msgrid figure{margin:0;text-align:center}
 .msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
@@ -941,8 +945,8 @@ def build_graphics(rm: RomMap, root) -> str:
             f"{'' if sp else ' &middot; palette not traced, drawn in placeholder greys'}"
             f"</figcaption></figure>")
     sprites_section = (("<h2>Drawn entirely from sprites</h2>"
-                        f"<div class='tiles' style='grid-template-columns:minmax(0,1fr)'>"
-                        f"{''.join(sprite_scenes)}</div>") if sprite_scenes else "")
+                        f"<div class='tiles scenes'>{''.join(sprite_scenes)}</div>")
+                       if sprite_scenes else "")
 
     planets = ""
     ps = spec.get("planet_screens")
