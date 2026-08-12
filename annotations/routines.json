@@ -435,6 +435,12 @@
     },
     {
       "bank": 7,
+      "addr": 54016,
+      "name": "Build the ending screen",
+      "description": "Bank 7's entry $2D. Six uploads: the nametable at $D379 to PPU $2000, $D663 and $E1BF into the background pattern table at $1000 and $1DC0, $E3CE and $EED8 into the other table at $0000 and $0D60, and the attribute table at $F11D to $23C0. Two pattern tables because the picture is too big for one: the game switches between them part way down the screen on a sprite 0 hit, with sprite 0 placed from $DEE0 at Y $82 and the switch landing on the row boundary at scanline 136. Bank 0 far-calls this from $DE6D and loads palette set $16 immediately after."
+    },
+    {
+      "bank": 7,
       "addr": 61771,
       "name": "Upload the launch-screen tiles",
       "description": "Bank 7's entry 16. Sets PPUADDR to $1000 through $84A9 and decompresses the 3609-byte block at $F15F into the background pattern table. Its only caller is bank 4's $9561, inside the launch-screen builder at $952E."

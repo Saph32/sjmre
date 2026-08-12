@@ -522,8 +522,9 @@
       "src": 54137,
       "len": 746,
       "codec": "rle_bank7",
-      "description": "746 bytes decoding to 961, uploaded to PPU $2000 from $D311. Resolved by interpreting the constants the call site loads.",
-      "dest": 8192
+      "description": "746 bytes decoding to 961 - one byte over a nametable's 960 - decompressed to PPU $2000 by bank 7's $D311. One screen of tile numbers, read against two different pattern tables depending on the scanline.",
+      "dest": 8192,
+      "name": "Ending nametable"
     },
     {
       "id": "bank7.gfx_D663",
@@ -531,8 +532,9 @@
       "src": 54883,
       "len": 2908,
       "codec": "rle_bank7",
-      "description": "2908 bytes decoding to 3489, uploaded to PPU $1000 from $D325. That is 218 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
-      "dest": 4096
+      "description": "2908 bytes decoding to 3489 - 218 tiles plus a spare byte the next upload covers - into the background pattern table at PPU $1000 by bank 7's $D325. The ending picture is spread across both pattern tables: these draw the rows above the sprite 0 split, and $E3CE draws the rows below.",
+      "dest": 4096,
+      "name": "Ending tiles, upper half"
     },
     {
       "id": "bank7.gfx_E1BF",
@@ -540,8 +542,9 @@
       "src": 57791,
       "len": 527,
       "codec": "rle_bank7",
-      "description": "527 bytes decoding to 577, uploaded to PPU $1DC0 from $D339. That is 36 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
-      "dest": 7616
+      "description": "527 bytes to PPU $1DC0 by bank 7's $D339, filling the top of the background pattern table above what $D663 supplies.",
+      "dest": 7616,
+      "name": "Ending tiles, upper half tail"
     },
     {
       "id": "bank7.gfx_E3CE",
@@ -549,8 +552,9 @@
       "src": 58318,
       "len": 2826,
       "codec": "rle_bank7",
-      "description": "2826 bytes decoding to 3408, uploaded to PPU $0000 from $D34D. That is 213 tiles exactly. Resolved by interpreting the constants the call site loads.",
-      "dest": 0
+      "description": "2826 bytes decoding to 3408 - 213 tiles exactly - into the other pattern table at PPU $0000 by bank 7's $D34D. Used for the rows below the sprite 0 split; $D663 covers the rows above. Rendering either half against the wrong table garbles it, which is how the switch was found.",
+      "dest": 0,
+      "name": "Ending tiles, lower half"
     },
     {
       "id": "bank7.gfx_EED8",
@@ -558,8 +562,9 @@
       "src": 61144,
       "len": 581,
       "codec": "rle_bank7",
-      "description": "581 bytes decoding to 672, uploaded to PPU $0D60 from $D361. That is 42 tiles exactly. Resolved by interpreting the constants the call site loads.",
-      "dest": 3424
+      "description": "581 bytes to PPU $0D60 by bank 7's $D361, filling the top of the pattern table that $E3CE supplies.",
+      "dest": 3424,
+      "name": "Ending tiles, lower half tail"
     },
     {
       "id": "bank7.gfx_F11D",
@@ -567,8 +572,9 @@
       "src": 61725,
       "len": 46,
       "codec": "rle_bank7",
-      "description": "46 bytes decoding to 64, uploaded to PPU $23C0 from $D375. Resolved by interpreting the constants the call site loads.",
-      "dest": 9152
+      "description": "46 bytes decoding to exactly 64, decompressed to PPU $23C0 by bank 7's $D375 - the attribute table for the ending screen, selecting among the four background palettes of set $16.",
+      "dest": 9152,
+      "name": "Ending attribute table"
     },
     {
       "id": "bank7.gfx_F15F",
@@ -782,6 +788,46 @@
       "rows": 14,
       "label": "The same screen, tiles alone",
       "note": "The same four blocks with no palette applied, so the lettering the fade brings up is legible. The greys are colour indices, not game colours. Note the O of SOLAR is a filled disc in the background tiles - the sun settles onto it."
+    },
+    {
+      "label": "The ending",
+      "nametable": {
+        "bank": 7,
+        "addr": 54137,
+        "length": 746
+      },
+      "attributes": {
+        "bank": 7,
+        "addr": 61725,
+        "length": 46
+      },
+      "tiles": {
+        "bank": 7,
+        "addr": 54883,
+        "length": 2908,
+        "second": {
+          "addr": 57791,
+          "length": 527,
+          "at": 3520
+        }
+      },
+      "tiles_below": {
+        "bank": 7,
+        "addr": 58318,
+        "length": 2826,
+        "second": {
+          "addr": 61144,
+          "length": 581,
+          "at": 3424
+        }
+      },
+      "split_row": 17,
+      "palette": {
+        "bank": 0,
+        "addr": 63172,
+        "first_index": 1
+      },
+      "note": "The ending, and the only screen here that needs two pattern tables. Bank 7's entry $2D at $D300 uploads six blocks: the nametable at $D379 to $2000, $D663 and $E1BF into the background table at $1000 and $1DC0, $E3CE and $EED8 into the other table at $0000 and $0D60, and the attributes at $F11D to $23C0. Bank 0 far-calls it from $DE6D and loads palette set $16 straight after. One picture is spread across both pattern tables and the game switches between them part way down the screen on a sprite 0 hit - sprite 0 is placed at $DEE0 with Y $82, scanline 130, and the switch takes effect at the next row boundary, scanline 136. Composed with that split the halves join: Jetman sitting with his feet up on the golden warpship. Split row confirmed by the project owner; rendering either half against the wrong table garbles it, which is how the switch was noticed at all."
     }
   ]
 }

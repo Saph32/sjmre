@@ -840,6 +840,10 @@ def build_graphics(rm: RomMap, root) -> str:
                 return bytes(buf)
             return out[b["skip"]:] if "skip" in b else out
         nt, at, tl = blk("nametable"), blk("attributes"), blk("tiles")
+        # A screen may switch the background pattern table part way down, on a sprite 0
+        # hit. Rows from split_row use the second table.
+        tl_below = blk("tiles_below") if "tiles_below" in item else None
+        split_row = item.get("split_row", 99)
         # A screen whose palette has not been traced is drawn in the placeholder greys
         # rather than in a colour scheme nobody has established.
         pb = item.get("palette")
@@ -861,10 +865,11 @@ def build_graphics(rm: RomMap, root) -> str:
             cell = at[(ty // 4) * 8 + (tx // 4)] if (ty // 4) * 8 + (tx // 4) < len(at) else 0
             quad = ((ty % 4) // 2) * 2 + ((tx % 4) // 2)
             entry = bgp[(cell >> (quad * 2)) & 3] if bgp else None
+            sheet = tl_below if (tl_below is not None and ty >= split_row) else tl
             for y in range(8):
                 for x in range(8):
-                    v = 0 if o + 16 > len(tl) else (((tl[o + y] >> (7 - x)) & 1)
-                                                    | (((tl[o + 8 + y] >> (7 - x)) & 1) << 1))
+                    v = 0 if o + 16 > len(sheet) else (((sheet[o + y] >> (7 - x)) & 1)
+                                                       | (((sheet[o + 8 + y] >> (7 - x)) & 1) << 1))
                     px[ty * 8 + y][tx * 8 + x] = (tuple(
                         int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
                         if bgp else v)

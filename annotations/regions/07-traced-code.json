@@ -2183,11 +2183,11 @@
       "offset": 250640,
       "size": 121,
       "kind": "code",
-      "name": "Bank 7 code at $D300",
+      "name": "Build the ending screen",
       "bank": 7,
       "cpu_addr": 54016,
       "sha1": "d4a6f858ca3852814c9f08ae2c47ae2e38d9dae9",
-      "description": "121 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 7's entry $2D. Six uploads: the nametable at $D379 to PPU $2000, $D663 and $E1BF into the background pattern table at $1000 and $1DC0, $E3CE and $EED8 into the other table at $0000 and $0D60, and the attribute table at $F11D to $23C0. Two pattern tables because the picture is too big for one: the game switches between them part way down the screen on a sprite 0 hit, with sprite 0 placed from $DEE0 at Y $82 and the switch landing on the row boundary at scanline 136. Bank 0 far-calls this from $DE6D and loads palette set $16 immediately after. The region runs to $D378: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_F14B",
