@@ -118,3 +118,30 @@ def png_data_uri(chr_data: bytes, columns: int = 16, scale: int = 2) -> str:
     """A tile sheet as a data: URI, so pages stay self-contained."""
     return "data:image/png;base64," + base64.b64encode(
         png_bytes(chr_data, columns, scale)).decode()
+
+
+def rgb_rows_to_png(rows: list[list[tuple[int, int, int]]], scale: int = 2) -> bytes:
+    """Encode a grid of explicit RGB triples. For blocks whose own palette is known, so
+    they can be drawn in the colours the PPU would actually produce rather than in the
+    placeholder greys the tile sheets use."""
+    height, width = len(rows), len(rows[0])
+
+    raw = bytearray()
+    for row in rows:
+        for _ in range(scale):
+            raw.append(0)
+            for rgb in row:
+                raw.extend(bytes(rgb) * scale)
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        return (struct.pack(">I", len(payload)) + kind + payload
+                + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
+
+    header = struct.pack(">IIBBBBB", width * scale, height * scale, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+
+
+def rgb_png_uri(rows, scale: int = 2) -> str:
+    """An RGB pixel grid as a data: URI."""
+    return "data:image/png;base64," + base64.b64encode(rgb_rows_to_png(rows, scale)).decode()

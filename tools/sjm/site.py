@@ -21,7 +21,7 @@ import html
 import json
 
 from .disasm import Bank
-from .gfx import decompress, pixels_png_uri, png_data_uri
+from .gfx import decompress, pixels_png_uri, png_data_uri, rgb_png_uri
 from .model import KINDS, RomMap
 from . import text as textmod
 
@@ -757,12 +757,46 @@ def build_graphics(rm: RomMap, root) -> str:
                          seg["addr"]))
         nums = rm.rom[r["offset"] : r["end"]]
         w, hgt, nframes = item["width"], item["height"], item["frames"]
+
+        # The block's own attributes and palette, so the frames can be drawn in the
+        # colours the PPU would produce rather than in the placeholder greys.
+        att, pal = item.get("attributes"), item.get("palette")
+        attr_bank = rm.rom[rm.meta["banks"][att["bank"]]["offset"] :][:32768] if att else None
+        pal_bank = rm.rom[rm.meta["banks"][pal["bank"]]["offset"] :][:32768] if pal else None
+        bgpal = None
+        if pal:
+            raw = pal_bank[pal["addr"] - 0x8000 : pal["addr"] - 0x8000 + 32]
+            # The set is copied into the palette buffer starting at first_index, which
+            # mirrors PPU $3F00; $3F00 itself is written elsewhere, so black stands in.
+            slots = [0x0F] * 32
+            for k, v in enumerate(raw):
+                if pal["first_index"] + k < 32:
+                    slots[pal["first_index"] + k] = v
+            bgpal = [[slots[0]] + slots[p * 4 + 1 : p * 4 + 4] for p in range(4)]
+
+        def frame_attrs(f):
+            grid = [[3] * w for _ in range(hgt + 1)]
+            if not att:
+                return grid
+            for row in range(att["rows_per_frame"]):
+                base = att["addr"] - 0x8000 + (f * att["rows_per_frame"] + row) * 4
+                for bi, byte in enumerate(attr_bank[base : base + 4]):
+                    for quad, (dy, dx) in enumerate(((0, 0), (0, 2), (2, 0), (2, 2))):
+                        v = (byte >> (quad * 2)) & 3
+                        for yy in range(2):
+                            for xx in range(2):
+                                ty, tx = row * 4 + dy + yy, bi * 4 + dx + xx
+                                if ty < len(grid) and tx < w:
+                                    grid[ty][tx] = v
+            return grid
+
         figs = []
         for f in range(nframes):
             tiles = next((t for lo, hi, t, _ in segs if lo <= f <= hi), None)
             src_addr = next((a for lo, hi, _, a in segs if lo <= f <= hi), None)
             if tiles is None:
                 continue
+            A = frame_attrs(f)
             px = [[0] * (w * 8) for _ in range(hgt * 8)]
             for i in range(w * hgt):
                 t = nums[f * w * hgt + i]
@@ -770,11 +804,16 @@ def build_graphics(rm: RomMap, root) -> str:
                 if o + 16 > len(tiles):
                     continue
                 cx, cy = (i % w) * 8, (i // w) * 8
+                entry = bgpal[A[i // w][i % w]] if bgpal else None
                 for y in range(8):
                     for x in range(8):
-                        px[cy + y][cx + x] = (((tiles[o + y] >> (7 - x)) & 1)
-                                              | (((tiles[o + 8 + y] >> (7 - x)) & 1) << 1))
-            figs.append(f"<figure><img alt='frame {f}' src='{pixels_png_uri(px, 2)}'>"
+                        v = (((tiles[o + y] >> (7 - x)) & 1)
+                             | (((tiles[o + 8 + y] >> (7 - x)) & 1) << 1))
+                        px[cy + y][cx + x] = (
+                            tuple(int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+                            if entry else v)
+            uri = rgb_png_uri(px, 2) if bgpal else pixels_png_uri(px, 2)
+            figs.append(f"<figure><img alt='frame {f}' src='{uri}'>"
                         f"<figcaption>{f}<br><span style='opacity:.6'>"
                         f"${src_addr:04X}</span></figcaption></figure>")
         nt_blocks.append(

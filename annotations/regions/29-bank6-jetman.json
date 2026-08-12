@@ -17,11 +17,11 @@
       "offset": 207594,
       "size": 132,
       "kind": "data",
-      "name": "Three four-byte records per frame",
+      "name": "Attribute bytes, three rows per frame",
       "bank": 6,
       "cpu_addr": 43738,
       "sha1": "8d0af698c263048052acac5f73a1b0976d093dab",
-      "description": "Thirty-three four-byte records, read at $8663 into $E1-$E4 with the index built at $8650 as twelve times $0C plus $0D masked with $FC - three records per frame, selected by $0D. Eleven frames times three is thirty-three, and the animation is now known to be eleven frames from drawing all of them, so the agreement is real. It is worth saying how it was nearly ruined twice. The first version of this note offered the thirty-three as confirming a frame count that had itself been guessed by dividing the neighbouring gap by 176 - each cited to support the other, which is no support at all. The second overcorrected to eight frames and declared the agreement broken. Only the drawing settles it, and it does. The values are bit patterns rather than numbers; counted as set bits out of 32 they run 32,32,32 for the first group and fall to 18,24,31 by the ninth, which tracks the exhaust growing. What consumes $E1-$E4 has not been traced - the address is reused by unrelated code in bank 0 - so no purpose is claimed."
+      "description": "The attribute table for each animation frame: eleven frames of three four-byte rows. Bank 6's $8650 indexes it as twelve times $0C plus $0D masked with $FC and copies four bytes into $E1-$E4; bank 0's loop at $84EF-$8539 then writes those four bytes to PPUADDR $23C0 plus ($0D AND $FC) times two, which is the attribute table. Four bytes is sixteen tiles wide, three rows covers twelve tile rows, and the frame is sixteen by eleven - the arithmetic and the picture agree. Decoding a byte the way the PPU does, two bits per two-by-two tile cell, puts palette 3 over the whole figure in the first frames and switches cells to palettes 1 and 2 exactly where the exhaust appears, which is what confirms the reading. Earlier versions of this note called the values bit patterns of unknown purpose, then guessed at a dissolve mask; both are superseded. The colours themselves come from palette set $13, loaded by bank 0's $F790 at $84CE from $F676: background palette 3 is $30/$00/$0F, white through grey to black for the suit, palettes 1 and 2 are $30/$16/$06 and $28/$16/$06, white and orange and brown for the flame, and palette 0 is $30/$10/$00, the greys the smoke uses."
     },
     {
       "id": "bank6.tbl_AB5E",

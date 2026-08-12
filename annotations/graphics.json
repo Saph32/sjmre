@@ -642,7 +642,18 @@
           "length": 2834
         }
       ],
-      "note": "Eleven frames of 16x11 tile numbers at bank 6 $A34A, the comic sequence shown after the title screen. Entry 8 at $8612 builds the pointer as $A34A plus 176 times the frame in $0C. These are background tiles, not sprites, which is how the game draws a figure this large - the same character the eighteen sprite tiles at bank 1 $F185 draw small. The animation switches tile set part way: frames 0-7 come from the block at $8973, frames 8-10 from $9838, where the exhaust becomes a cloud of smoke. Subject and tile change both identified by the project owner."
+      "note": "Eleven frames of 16x11 tile numbers at bank 6 $A34A, the comic sequence shown after the title screen. Entry 8 at $8612 builds the pointer as $A34A plus 176 times the frame in $0C, and bank 0's loop at $84EF writes each row to the nametable and then four attribute bytes to $23C0. Drawn here exactly as the PPU would: tiles from the block each frame names, palette per two-by-two cell from the attribute bytes at $AADA, and colours from palette set $13 at bank 0 $F676. The animation switches tile set part way - frames 0-7 from $8973, frames 8-10 from $9838. Subject and tile change both identified by the project owner.",
+      "attributes": {
+        "bank": 6,
+        "addr": 43738,
+        "rows_per_frame": 3
+      },
+      "palette": {
+        "bank": 0,
+        "addr": 63094,
+        "first_index": 1,
+        "note": "palette set $13, loaded by $F790 at $84CE"
+      }
     }
   ]
 }

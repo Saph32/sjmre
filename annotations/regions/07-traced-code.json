@@ -346,11 +346,11 @@
       "offset": 12958,
       "size": 12,
       "kind": "code",
-      "name": "Bank 0 code at $B28E",
+      "name": "Write sixteen tiles to PPUDATA",
       "bank": 0,
       "cpu_addr": 45710,
       "sha1": "f3f2b1f5bd4769dcd0c798b0ee9864501c25148f",
-      "description": "12 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Copies sixteen bytes from $0102,X straight to PPUDATA, which is one row of the 16-wide animation frames bank 6 supplies. The caller sets PPUADDR first. The region runs to $B299: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_B903",
@@ -795,13 +795,24 @@
     {
       "id": "bank0.code_F78E",
       "offset": 30622,
-      "size": 37,
+      "size": 2,
       "kind": "code",
       "name": "Indexed record lookup",
       "bank": 0,
       "cpu_addr": 63374,
-      "sha1": "e3704f4811b6026a883dfd7773021c0d38b53a27",
-      "description": "Bank 0's entry 5. Uses $04 to index a table of 16-bit pointers at $F71E into $10/$11, and the same index into two byte tables at $F756 and $F772. Three parallel arrays read with one index - the shape the ROM uses everywhere for record lookup. The region runs to $F7B2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "8dead1a49317c1ab049bbbdd311d7ea4f1ed4b62",
+      "description": "Bank 0's entry 5. Uses $04 to index a table of 16-bit pointers at $F71E into $10/$11, and the same index into two byte tables at $F756 and $F772. Three parallel arrays read with one index - the shape the ROM uses everywhere for record lookup. The region runs to $F78F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_F790",
+      "offset": 30624,
+      "size": 35,
+      "kind": "code",
+      "name": "Load a palette set",
+      "bank": 0,
+      "cpu_addr": 63376,
+      "sha1": "72cf046e8a24844b35e461c7a0a99dfbee112fa2",
+      "description": "Copies one of the palette sets into the buffer at $76, which mirrors PPU $3F00. A selects the set: the source comes from the split pointer pair at $F71E/$F71F, the length from $F772,X and the offset into the buffer from $F756,X. Set $13 is the one the jetpack animation uses, 31 bytes from $F676 into buffer $01, which fills every background and sprite palette but the universal colour. The region runs to $F7B2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_8220",

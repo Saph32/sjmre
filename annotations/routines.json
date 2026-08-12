@@ -63,6 +63,12 @@
     },
     {
       "bank": 0,
+      "addr": 45710,
+      "name": "Write sixteen tiles to PPUDATA",
+      "description": "Copies sixteen bytes from $0102,X straight to PPUDATA, which is one row of the 16-wide animation frames bank 6 supplies. The caller sets PPUADDR first."
+    },
+    {
+      "bank": 0,
       "addr": 47359,
       "name": "Upload the sprite palettes",
       "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop."
@@ -114,6 +120,12 @@
       "addr": 63374,
       "name": "Indexed record lookup",
       "description": "Bank 0's entry 5. Uses $04 to index a table of 16-bit pointers at $F71E into $10/$11, and the same index into two byte tables at $F756 and $F772. Three parallel arrays read with one index - the shape the ROM uses everywhere for record lookup."
+    },
+    {
+      "bank": 0,
+      "addr": 63376,
+      "name": "Load a palette set",
+      "description": "Copies one of the palette sets into the buffer at $76, which mirrors PPU $3F00. A selects the set: the source comes from the split pointer pair at $F71E/$F71F, the length from $F772,X and the offset into the buffer from $F756,X. Set $13 is the one the jetpack animation uses, 31 bytes from $F676 into buffer $01, which fills every background and sprite palette but the universal colour."
     },
     {
       "bank": 1,
