@@ -70,6 +70,12 @@ Knowing these saves hours:
   distance apart, and the distance is the entry count.
 - **Blocks are bounded by the next pointer.** Nothing records lengths. This is only safe when the
   result tiles exactly — check that it does, and say so in the description.
+- **Some gaps are code nobody calls.** Sweeping every gap of 200 bytes or more, decoding it linearly and
+  counting illegal opcodes, found eight blocks in banks 0 and 7 — 3,359 bytes — that decode end to end
+  with none. Only 179 of 256 opcodes are legal, so even the smallest of them has odds near 1 in 10^16 of
+  being data that happens to decode. None is the target of any `JSR`, `JMP` or branch in its own bank,
+  none is fallen into, and no bank can be entered from outside except through its `$8000` table. Do not
+  go looking for tables in those ranges; `annotations/regions/26-unreferenced-code.json` lists them.
 
 ## Verifying, in order of strength
 
@@ -83,8 +89,8 @@ Knowing these saves hours:
 
 ## Where it stands
 
-75.6% documented, 703 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 2 83%, bank 7 80%,
-banks 0 and 6 63%, bank 1 30%.
+76.9% documented, 713 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
+bank 0 69%, bank 6 63%, bank 1 30%.
 
 The working loop that produced the last several hundred regions: run
 `python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each

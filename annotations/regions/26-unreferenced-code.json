@@ -1,0 +1,93 @@
+{
+  "comment": "Blocks that disassemble end to end with no illegal opcode and that no static reference reaches. Found by sweeping every gap of 200 bytes or more, decoding it linearly, and then checking every JSR, JMP, branch and fall-through in the same bank. Eight blocks in banks 0 and 7, 3,359 bytes. Claiming them says what the bytes are, not what they do.",
+  "regions": [
+    {
+      "id": "bank0.orphan_88D9",
+      "offset": 2281,
+      "size": 201,
+      "kind": "code",
+      "name": "Unreferenced code at $88D9",
+      "bank": 0,
+      "cpu_addr": 35033,
+      "sha1": "be95a683e0c31b631460bbeda38ed51dc7fd3b1f",
+      "description": "201 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 101 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^16; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank0.orphan_B0B6",
+      "offset": 12486,
+      "size": 472,
+      "kind": "code",
+      "name": "Unreferenced code at $B0B6",
+      "bank": 0,
+      "cpu_addr": 45238,
+      "sha1": "f65178f5893980365a3b73fa7c2041a6aeac3f97",
+      "description": "472 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 229 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^36; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank0.orphan_D8A3",
+      "offset": 22707,
+      "size": 314,
+      "kind": "code",
+      "name": "Unreferenced code at $D8A3",
+      "bank": 0,
+      "cpu_addr": 55459,
+      "sha1": "79872d9547142baf38fcef613f686bdbacd3b83d",
+      "description": "314 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 153 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^24; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank0.orphan_DB23",
+      "offset": 23347,
+      "size": 789,
+      "kind": "code",
+      "name": "Unreferenced code at $DB23",
+      "bank": 0,
+      "cpu_addr": 56099,
+      "sha1": "8033cb3f9aa4a296f6f21cef67a80cda8916c6b9",
+      "description": "789 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 414 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^64; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 0's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank7.orphan_BB98",
+      "offset": 244648,
+      "size": 270,
+      "kind": "code",
+      "name": "Unreferenced code at $BB98",
+      "bank": 7,
+      "cpu_addr": 48024,
+      "sha1": "f3b9abc8df619842bddf798f9ccb13e1b7bfc495",
+      "description": "270 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 122 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^19; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 7's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank7.orphan_BFBC",
+      "offset": 245708,
+      "size": 574,
+      "kind": "code",
+      "name": "Unreferenced code at $BFBC",
+      "bank": 7,
+      "cpu_addr": 49084,
+      "sha1": "aa1b31da6578d740d75eab2f7fedf686507ea240",
+      "description": "574 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 268 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^42; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 7's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank7.orphan_CC2A",
+      "offset": 248890,
+      "size": 256,
+      "kind": "code",
+      "name": "Unreferenced code at $CC2A",
+      "bank": 7,
+      "cpu_addr": 52266,
+      "sha1": "eb507b3467e320c0cd0decb2d6a9c89fcd047149",
+      "description": "256 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 111 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^17; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 7's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    },
+    {
+      "id": "bank7.orphan_D0EB",
+      "offset": 250107,
+      "size": 483,
+      "kind": "code",
+      "name": "Unreferenced code at $D0EB",
+      "bank": 7,
+      "cpu_addr": 53483,
+      "sha1": "d2a86fc25cd3fcec0096c0cf9f6648a6d933d674",
+      "description": "483 bytes that are certainly code and that nothing reaches. Disassembled straight through they give 208 instructions with not one illegal opcode. Only 179 of the 256 opcodes are legal, so a run this long staying legal by accident has odds of about 1 in 10^32; these bytes are instructions, not data that happens to decode. What cannot be shown is who runs them. No JSR, JMP or branch anywhere in bank 7's traced code targets any address inside this block, the region before it ends on a terminator so nothing falls in, every dispatch table in this ROM is resolved and none points here, and another bank can only enter through this bank's entry table at $8000. That leaves two readings and this project cannot separate them: a routine entered through a pointer assembled in RAM, which a static trace will never follow, or code that nothing calls any more. It is claimed as code because that is what it is; it is not claimed as understood, and no instruction in it has been read for meaning."
+    }
+  ]
+}
