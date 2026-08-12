@@ -622,6 +622,11 @@ uniform block of map data.
   — cheat passwords
 - [GameFAQs — walkthrough by The_Vic_Viper](https://gamefaqs.gamespot.com/nes/587633-solar-jetman-hunt-for-the-golden-warpship/faqs/29438)
   — shop prices (via search summary; not read directly)
+- [SJ-rando](https://github.com/GB127/SJ-rando) — a randomizer by Niamek. Its `infos.py` carries a list of
+  ROM offsets with meanings: the item ID list, per-planet item placements, and constants for fuel, speed,
+  acceleration, palettes and weapon usage. Relayed to this project by the author. Every offset spot-checked
+  against this ROM matched, which is what made it worth following into bank 2 — see §3. Its item ID list is
+  the source for the names in that table; the two crystals it leaves undistinguished were separated here.
 - [TASvideos submission 4188S](https://tasvideos.org/4188S) — spinning the orange crystal for 25, 50, 100,
   200, 400, 1000, 2000, 5000 and a 1-up, and that no other object does it. Relayed to this project by the
   author rather than fetched here. See §4: the ROM independently confirms the nine steps, the order and

@@ -121,5 +121,9 @@ Good next targets:
 - Assumed every graphics table stores sources before lengths. Bank 2's does not.
 - Labelled the object arrays from what the code did with them without knowing which axis was which.
   Data Crystal's RAM map named them: $023E/$025D/$027C is a 24-bit Y position, not a 16-bit one.
+- Declared `$03B2` "not a type tag" after surveying every immediate stored into it and finding no
+  pattern. The survey was right and the conclusion was wrong: for objects placed from a screen's item
+  list the byte *is* the item ID, and the immediates came from handlers that reuse the slot. Looking at
+  every write and never at the data that feeds it.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.
