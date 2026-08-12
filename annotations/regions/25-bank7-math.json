@@ -1,0 +1,49 @@
+{
+  "comment": "Bank 7's math tables and one animation list, filling the 648-byte gap at $8C74. Found from their readers: eleven sine call sites, four multiply call sites reading the squares pair, and one animation reader. The sine and squares are checked entry by entry against the functions they claim to be.",
+  "regions": [
+    {
+      "id": "bank7.tbl_8C74",
+      "offset": 232580,
+      "size": 128,
+      "kind": "data",
+      "name": "Sine table",
+      "bank": 7,
+      "cpu_addr": 35956,
+      "sha1": "9f92a0063e03c6a5c3e98913d1f53ee041179d5d",
+      "description": "A half sine of amplitude $80 in 128 steps: entry 0 is 0, entry $40 is $80, and every entry matches round(128 * sin(pi * i / 128)) to within 1, which is as close as a byte gets. Eleven call sites read it, all as LDA $8C74,Y. $8BB7 shows the convention: the angle goes in signed, and a negative one is negated before indexing so the table only ever needs the positive half, with the caller applying the sign. The same routine reads it again at angle+$40 for a cosine. An index of $80 is possible and reads the first byte of the squares table that follows, which is 0 - the right answer for sin at $80, so the overlap is harmless whether or not it was intended. That overlap is why this block is 128 bytes and not 129."
+    },
+    {
+      "id": "bank7.tbl_8CF4",
+      "offset": 232708,
+      "size": 256,
+      "kind": "data",
+      "name": "Squares, low bytes",
+      "bank": 7,
+      "cpu_addr": 36084,
+      "sha1": "6d486ac7330ab42faec3ae799547de9a51d85c33",
+      "description": "The low byte of i*i for i = 0 to 255, checked against every entry. Read together with the high bytes at $8DF4 by the multiply routine at $8BF5."
+    },
+    {
+      "id": "bank7.tbl_8DF4",
+      "offset": 232964,
+      "size": 256,
+      "kind": "data",
+      "name": "Squares, high bytes",
+      "bank": 7,
+      "cpu_addr": 36340,
+      "sha1": "2fcfc1e203c6c6d8ca82343164144d427d11cdf7",
+      "description": "The high byte of i*i for i = 0 to 255, checked against every entry. The pair with $8CF4 gives a 16-bit table of squares, and $8BF5 uses it to multiply without a multiply: it forms X = (a-b)/2 and Y = X+b, then computes squares[Y] - squares[X] as a 16-bit subtraction into $06/$07. Those are ((a+b)/2) squared minus ((a-b)/2) squared, which is a*b exactly - the quarter-square trick, with the division by four absorbed into halving each operand. Four separate call sites in $8C00-$8C63 do this, one per sign combination."
+    },
+    {
+      "id": "bank7.tbl_8EF4",
+      "offset": 233220,
+      "size": 8,
+      "kind": "data",
+      "name": "Sprite IDs for an eight-frame animation",
+      "bank": 7,
+      "cpu_addr": 36596,
+      "sha1": "da4325bbefe52d5c95532eda763fad30e2f847aa",
+      "description": "Eight sprite IDs, $B3,$B3,$B6,$B5,$B6,$B3,$B3,$B4, read at $8F3F into $0374,X. The index is the high nibble of the object's $0422 counter, which the code increments and masks with $0F, so it could in principle reach 15; what bounds it at 8 is the CMP #$B4 immediately after the load, testing for this table's last entry. Eight bytes closes the gap: 128 of sine, 256 and 256 of squares, and these."
+    }
+  ]
+}
