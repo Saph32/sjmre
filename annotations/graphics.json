@@ -217,8 +217,9 @@
       "src": 41694,
       "len": 2235,
       "codec": "rle_bank2",
-      "description": "2235 bytes decoding to 2496, uploaded to PPU $1640 from $A29A. That is 156 tiles exactly. Resolved by interpreting the constants the call site loads.",
-      "dest": 5696
+      "description": "2235 bytes decoding to 2496 - 156 tiles exactly - uploaded to PPU $1640 by bank 2's $A29A, which is tile $64 of pattern table 1. These are the letters of SOLAR JETMAN. The routine that loads them, reached from this bank's entry $2A, then decompresses the nametable at $AB99 to $2000 with the codec bias set to $64 so its tile numbers line up with this upload, and the attributes at $ACAB to $23C0. The tiles below $1640 come from $AFFD. Subject identified by the project owner.",
+      "dest": 5696,
+      "name": "Title-screen logo tiles"
     },
     {
       "id": "bank2.gfx_ACAB",
@@ -226,8 +227,9 @@
       "src": 44203,
       "len": 16,
       "codec": "rle_bank2",
-      "description": "16 bytes decoding to 32, uploaded to PPU $23C0 from $A2C6. Resolved by interpreting the constants the call site loads.",
-      "dest": 9152
+      "description": "16 bytes decoding to 32, decompressed to PPU $23C0 by bank 2's $A2C6. Thirty-two attribute bytes is four rows of eight, covering the top sixteen tile rows - enough for the fourteen rows of nametable the title writes. The cells select background palettes 0, 1 and 2 for the logo with a little of 3.",
+      "dest": 9152,
+      "name": "Title-screen attribute table"
     },
     {
       "id": "bank2.gfx_ADA5",
@@ -244,8 +246,9 @@
       "src": 45053,
       "len": 882,
       "codec": "rle_bank2",
-      "description": "882 bytes decoding to 1009, uploaded to PPU $1000 from $A2DB. That is 63 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
-      "dest": 4096
+      "description": "882 bytes decoding to 1009 - 63 tiles - uploaded to PPU $1000 by bank 2's $A2DB, filling the start of pattern table 1 below the logo tiles that $A2DE puts at $1640.",
+      "dest": 4096,
+      "name": "Title-screen tiles below the logo"
     },
     {
       "id": "bank2.gfx_CCA3",
@@ -576,6 +579,17 @@
       "description": "3609 bytes uploaded to PPU $1000 by bank 7's entry 16 at $F14B, which bank 4 far-calls from $9561 in the middle of the routine that builds the Jetpod launch screen - the sequence shown before landing on a planet. These fill the background pattern table; bank 4's $9F1F supplies the nametable that arranges them. Rendering nametable, attributes and tiles together draws the launch bay, gantries and fuel towers with the pod nose in the foreground, which confirms all four blocks at once. Subject identified by the project owner.",
       "dest": 4096,
       "name": "Launch-screen background tiles"
+    },
+    {
+      "id": "bank2.gfx_AB99",
+      "bank": 2,
+      "src": 43929,
+      "len": 274,
+      "codec": "rle_bank2",
+      "dest": 8192,
+      "kind": "nametable",
+      "name": "Title-screen nametable",
+      "description": "274 bytes decoding to 448 - fourteen rows of 32 - decompressed to PPU $2000 by bank 2's $A2B2. This is the one caller found that uses the codec's bias: $A2A4 stores $64 into $08 first, and every byte the decompressor emits has $08 added to it, so the stored tile numbers start from zero and land on the title tiles uploaded at PPU $1640, which is tile $64 of pattern table 1. The codec's own note says every caller found so far zeroed the bias; this is the exception, and it is why the block is only fourteen rows - the logo occupies the top of the screen and nothing writes the rest. Palette set $05, which bank 0 loads at $812C on the way in, lights only background palette 3 - and the four attribute cells that select palette 3 form one 4x4 tile square at tiles (12,2) to (15,5), exactly where the O of SOLAR sits. So the screen as first drawn is a sun alone on black. The project owner describes the sequence: the sun circles around and settles as the O, then the lettering fades in. The fade itself has not been traced."
     }
   ],
   "identified": [
@@ -711,6 +725,63 @@
         "first_index": 1
       },
       "note": "The splash shown on entering a cyberzone. Bank 6's entry 6 at $85AE loads sprite tiles, then falls into the run that puts $C4A4 in the background pattern table and $C296 at $2000. That second block decodes to exactly 1024 bytes, so it fills the nametable and runs straight on into the attribute table behind it - one upload for both, which is why the routine has no separate attribute call. Palette set $15 comes from bank 0 $F6B5, loaded at $C17D just before the far call. Identified by the project owner."
+    },
+    {
+      "nametable": {
+        "bank": 2,
+        "addr": 43929,
+        "length": 274,
+        "bias": 100
+      },
+      "attributes": {
+        "bank": 2,
+        "addr": 44203,
+        "length": 16
+      },
+      "tiles": {
+        "bank": 2,
+        "addr": 45053,
+        "length": 882,
+        "second": {
+          "addr": 41694,
+          "length": 2235,
+          "at": 1600
+        }
+      },
+      "rows": 14,
+      "label": "The title, as it first appears",
+      "palette": {
+        "bank": 0,
+        "addr": 62856,
+        "first_index": 1
+      },
+      "note": "The title screen at the moment it is drawn. Bank 2's entry $2A puts 63 tiles at PPU $1000 and the 156 logo tiles at $1640, then decompresses the nametable at $AB99 to $2000 and the attributes at $ACAB to $23C0. Bank 0 loads palette set $05 at $812C on the way in, and that set is almost entirely black: only background palette 3 is lit, at $38/$28/$17. The four attribute cells that select palette 3 form one 4x4 tile square at tiles (12,2) to (15,5) - which is where the O of SOLAR sits. So this is the sun, alone on a black screen, before the lettering fades in. The sun circles around and comes to rest as the O; the fade that brings up the other three palettes has not been traced. Sequence described by the project owner."
+    },
+    {
+      "nametable": {
+        "bank": 2,
+        "addr": 43929,
+        "length": 274,
+        "bias": 100
+      },
+      "attributes": {
+        "bank": 2,
+        "addr": 44203,
+        "length": 16
+      },
+      "tiles": {
+        "bank": 2,
+        "addr": 45053,
+        "length": 882,
+        "second": {
+          "addr": 41694,
+          "length": 2235,
+          "at": 1600
+        }
+      },
+      "rows": 14,
+      "label": "The same screen, tiles alone",
+      "note": "The same four blocks with no palette applied, so the lettering the fade brings up is legible. The greys are colour indices, not game colours. Note the O of SOLAR is a filled disc in the background tiles - the sun settles onto it."
     }
   ]
 }

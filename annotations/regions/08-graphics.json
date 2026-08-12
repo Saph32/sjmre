@@ -129,22 +129,33 @@
       "offset": 74478,
       "size": 2235,
       "kind": "graphics",
-      "name": "Graphics block $A2DE (bank 2)",
+      "name": "Title-screen logo tiles",
       "bank": 2,
       "cpu_addr": 41694,
       "sha1": "af12b92f125d2d54b445487e8174ac50614537c9",
-      "description": "2235 bytes decoding to 2496, uploaded to PPU $1640 from $A29A. That is 156 tiles exactly. Resolved by interpreting the constants the call site loads. That is 156 tiles exactly."
+      "description": "2235 bytes decoding to 2496 - 156 tiles exactly - uploaded to PPU $1640 by bank 2's $A29A, which is tile $64 of pattern table 1. These are the letters of SOLAR JETMAN. The routine that loads them, reached from this bank's entry $2A, then decompresses the nametable at $AB99 to $2000 with the codec bias set to $64 so its tile numbers line up with this upload, and the attributes at $ACAB to $23C0. The tiles below $1640 come from $AFFD. Subject identified by the project owner. That is 156 tiles exactly."
+    },
+    {
+      "id": "bank2.gfx_AB99",
+      "offset": 76713,
+      "size": 274,
+      "kind": "nametable",
+      "name": "Title-screen nametable",
+      "bank": 2,
+      "cpu_addr": 43929,
+      "sha1": "5f4260010fc909f5f80e36ae7c615b00dcaf9e59",
+      "description": "274 bytes decoding to 448 - fourteen rows of 32 - decompressed to PPU $2000 by bank 2's $A2B2. This is the one caller found that uses the codec's bias: $A2A4 stores $64 into $08 first, and every byte the decompressor emits has $08 added to it, so the stored tile numbers start from zero and land on the title tiles uploaded at PPU $1640, which is tile $64 of pattern table 1. The codec's own note says every caller found so far zeroed the bias; this is the exception, and it is why the block is only fourteen rows - the logo occupies the top of the screen and nothing writes the rest. Palette set $05, which bank 0 loads at $812C on the way in, lights only background palette 3 - and the four attribute cells that select palette 3 form one 4x4 tile square at tiles (12,2) to (15,5), exactly where the O of SOLAR sits. So the screen as first drawn is a sun alone on black. The project owner describes the sequence: the sun circles around and settles as the O, then the lettering fades in. The fade itself has not been traced."
     },
     {
       "id": "bank2.gfx_ACAB",
       "offset": 76987,
       "size": 16,
       "kind": "attributes",
-      "name": "Graphics block $ACAB (bank 2)",
+      "name": "Title-screen attribute table",
       "bank": 2,
       "cpu_addr": 44203,
       "sha1": "6498a1ff4a00eb22b8c3006edf58657aa6b383fc",
-      "description": "16 bytes decoding to 32, uploaded to PPU $23C0 from $A2C6. Resolved by interpreting the constants the call site loads."
+      "description": "16 bytes decoding to 32, decompressed to PPU $23C0 by bank 2's $A2C6. Thirty-two attribute bytes is four rows of eight, covering the top sixteen tile rows - enough for the fourteen rows of nametable the title writes. The cells select background palettes 0, 1 and 2 for the logo with a little of 3."
     },
     {
       "id": "bank2.gfx_ADA5",
@@ -162,11 +173,11 @@
       "offset": 77837,
       "size": 882,
       "kind": "graphics",
-      "name": "Graphics block $AFFD (bank 2)",
+      "name": "Title-screen tiles below the logo",
       "bank": 2,
       "cpu_addr": 45053,
       "sha1": "4d2570c9dbbb8c5d9465317ea802f6ab7abd9934",
-      "description": "882 bytes decoding to 1009, uploaded to PPU $1000 from $A2DB. That is 63 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 63 tiles plus 1 spare byte, an overrun the next upload covers."
+      "description": "882 bytes decoding to 1009 - 63 tiles - uploaded to PPU $1000 by bank 2's $A2DB, filling the start of pattern table 1 below the logo tiles that $A2DE puts at $1640. That is 63 tiles plus 1 spare byte, an overrun the next upload covers."
     },
     {
       "id": "bank2.gfx_B36F",

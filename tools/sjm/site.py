@@ -829,34 +829,48 @@ def build_graphics(rm: RomMap, root) -> str:
             # the end of $2000's 960 bytes lands in the attribute table at $23C0, so a
             # spec entry may name the same block twice with a skip.
             b = item[key]
-            out = decompress(rm.rom[rm.meta["banks"][b["bank"]]["offset"] :][:32768],
-                             b["addr"] - 0x8000, b["length"])
+            data = rm.rom[rm.meta["banks"][b["bank"]]["offset"] :][:32768]
+            out = decompress(data, b["addr"] - 0x8000, b["length"], b.get("bias", 0))
+            if "second" in b:   # a pattern table filled by two uploads at different addresses
+                extra = decompress(data, b["second"]["addr"] - 0x8000, b["second"]["length"])
+                buf = bytearray(0x1000)
+                buf[: len(out)] = out[:0x1000]
+                at = b["second"]["at"]
+                buf[at : at + len(extra)] = extra[: 0x1000 - at]
+                return bytes(buf)
             return out[b["skip"]:] if "skip" in b else out
         nt, at, tl = blk("nametable"), blk("attributes"), blk("tiles")
-        pb = item["palette"]
-        raw = rm.rom[rm.meta["banks"][pb["bank"]]["offset"] :][:32768]
-        raw = raw[pb["addr"] - 0x8000 : pb["addr"] - 0x8000 + 32]
-        slots = [0x0F] * 32
-        for k, v in enumerate(raw):
-            if pb["first_index"] + k < 32:
-                slots[pb["first_index"] + k] = v
-        bgp = [[slots[0]] + slots[p * 4 + 1 : p * 4 + 4] for p in range(4)]
+        # A screen whose palette has not been traced is drawn in the placeholder greys
+        # rather than in a colour scheme nobody has established.
+        pb = item.get("palette")
+        bgp = None
+        if pb:
+            raw = rm.rom[rm.meta["banks"][pb["bank"]]["offset"] :][:32768]
+            raw = raw[pb["addr"] - 0x8000 : pb["addr"] - 0x8000 + 32]
+            slots = [0x0F] * 32
+            for k, v in enumerate(raw):
+                if pb["first_index"] + k < 32:
+                    slots[pb["first_index"] + k] = v
+            bgp = [[slots[0]] + slots[p * 4 + 1 : p * 4 + 4] for p in range(4)]
+        rows_shown = item.get("rows", 30)
 
-        px = [[(0, 0, 0)] * (32 * 8) for _ in range(30 * 8)]
-        for i in range(min(960, len(nt))):
+        px = [[(0, 0, 0) if bgp else 0] * (32 * 8) for _ in range(rows_shown * 8)]
+        for i in range(min(rows_shown * 32, len(nt))):
             t, tx, ty = nt[i], i % 32, i // 32
             o = t * 16
             cell = at[(ty // 4) * 8 + (tx // 4)] if (ty // 4) * 8 + (tx // 4) < len(at) else 0
             quad = ((ty % 4) // 2) * 2 + ((tx % 4) // 2)
-            entry = bgp[(cell >> (quad * 2)) & 3]
+            entry = bgp[(cell >> (quad * 2)) & 3] if bgp else None
             for y in range(8):
                 for x in range(8):
                     v = 0 if o + 16 > len(tl) else (((tl[o + y] >> (7 - x)) & 1)
                                                     | (((tl[o + 8 + y] >> (7 - x)) & 1) << 1))
-                    px[ty * 8 + y][tx * 8 + x] = tuple(
+                    px[ty * 8 + y][tx * 8 + x] = (tuple(
                         int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+                        if bgp else v)
+        uri = rgb_png_uri(px, 2) if bgp else pixels_png_uri(px, 2)
         screen_blocks.append(
-            f"<figure><img alt='{h(item['label'])}' src='{rgb_png_uri(px, 2)}' style='width:100%'>"
+            f"<figure><img alt='{h(item['label'])}' src='{uri}' style='width:100%'>"
             f"<figcaption><b style='color:var(--fg)'>{h(item['label'])}</b><br>"
             f"{h(item['note'])}</figcaption></figure>")
     screens = ("<h2>A screen, put back together</h2>" + "".join(screen_blocks)) if screen_blocks else ""
