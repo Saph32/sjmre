@@ -7985,7 +7985,7 @@
       "bank": 2,
       "cpu_addr": 38116,
       "sha1": "10a82acedd262d15a02432bf5bdc946fa7832d51",
-      "description": "Seven slots indexed by $09, read by bank 2's entry 0 at $9458. Unusually the length arrays come first, at $94E4 and $94EB, with the source arrays after them at $94F2 and $94F9. Only three distinct blocks: slots 1 and 6 share one, 0 and 4 another, and 2, 3 and 5 the third. The loader does not set PPUADDR itself, so the destination comes from whoever calls it. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $9458 and decoded with the rle_bank2 routine.",
+      "description": "Seven slots indexed by $09, read by bank 2's entry 0 at $9458. Unusually the length arrays come first, at $94E4 and $94EB, with the source arrays after them at $94F2 and $94F9. Only three distinct blocks fill the seven slots. The destination is PPU $1000 - pattern table 1 - which was unknown when this was first recorded and is now traced: entry 0 has no far caller anywhere in the ROM, and its one call site is bank 2's own screen loader at $87B3, which sets PPUADDR from the $10 it has just written to PPUCTRL and then a $00, so the block lands at $1000. That matters for reading sprites: bank 2's $926C sets PPUCTRL to $1A, whose bit 3 points the sprite fetch at pattern table 1, so on a play screen the sprites are drawn from this block rather than from anything at $0000. The loader then patches the table further - $D1CD to $12D0, or $CCA3 to $12A0 and $CE8E to $1820, chosen by the graphics set in $09 and by currentMapId - so the finished table is a composite, not any one block. Four parallel 7-byte arrays - source low, source high, length low, length high - read by the loader at $9458 and decoded with the rle_bank2 routine.",
       "fields": [
         {
           "offset": 14,
@@ -8316,7 +8316,7 @@
       "bank": 2,
       "cpu_addr": 45935,
       "sha1": "197ab2513a45383f6e0c783c3c09a704663f7ffd",
-      "description": "3549 bytes of RLE_BANK2 data expanding to 4096 bytes at RAM. Referenced by gfx_table_94E4 slot 1, gfx_table_94E4 slot 6. Shared by several planets.",
+      "description": "3549 bytes of RLE_BANK2 data expanding to 4096 bytes at PPU $1000. Referenced by gfx_table_94E4 slot 1, gfx_table_94E4 slot 6. Shared by several planets. That is 256 tiles exactly.",
       "end": 82268,
       "fields": []
     },
@@ -8329,7 +8329,7 @@
       "bank": 2,
       "cpu_addr": 49484,
       "sha1": "2c7dd4c37dcd2eb9c47b8a89daf706dde0010f0b",
-      "description": "2903 bytes of RLE_BANK2 data expanding to 2897 bytes at RAM. Referenced by gfx_table_94E4 slot 0, gfx_table_94E4 slot 4. Shared by several planets.",
+      "description": "2903 bytes of RLE_BANK2 data expanding to 2897 bytes at PPU $1000. Referenced by gfx_table_94E4 slot 0, gfx_table_94E4 slot 4. Shared by several planets. That is 181 tiles plus 1 spare byte, an overrun the next upload covers.",
       "end": 85171,
       "fields": []
     },
@@ -8420,7 +8420,7 @@
       "bank": 2,
       "cpu_addr": 58944,
       "sha1": "22fc9d08259c1596474efe8f1ade6199ffb25056",
-      "description": "2841 bytes of RLE_BANK2 data expanding to 3057 bytes at RAM. Referenced by gfx_table_94E4 slot 2, gfx_table_94E4 slot 3, gfx_table_94E4 slot 5. Shared by several planets.",
+      "description": "2841 bytes of RLE_BANK2 data expanding to 3057 bytes at PPU $1000. Referenced by gfx_table_94E4 slot 2, gfx_table_94E4 slot 3, gfx_table_94E4 slot 5. Shared by several planets. That is 191 tiles plus 1 spare byte, an overrun the next upload covers.",
       "end": 94569,
       "fields": []
     },

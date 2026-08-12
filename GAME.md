@@ -521,6 +521,32 @@ No per-enemy score values were found in any source. **Expect** a score table ind
 note the ROM already has a **42-way object behaviour dispatch** at bank 0 `$A81A` (*Confirmed*), indexed by
 the object type in `$3B`. If a per-type score table exists, 42 entries is a good length to look for.
 
+### What tile sheet the world-object sprites are drawn from
+
+> **Checked, absent.** The metasprite records in bank 1 store tile *numbers*, so drawing them means
+> knowing which pattern table those numbers index. For the world-object table at `$A899` — object slots
+> `$0F` and up — that sheet has not been found. What was tried, and what it ruled out:
+>
+> - **All 28 decoded graphics blocks** in the ROM of 64 tiles or more, each used as the sheet. The
+>   project owner judged every one wrong by eye.
+> - **The obvious wrong-pattern-table theory, ruled in and then out.** Sprites really are fetched from
+>   pattern table 1 on a play screen: bank 2 `$926C` sets PPUCTRL to `$1A`, whose bit 3 selects `$1000`
+>   for sprites. So the sheet *is* the per-screen block bank 2 loads there — but composing against those
+>   blocks is still wrong.
+> - **The composite, rebuilt by replaying the loader.** Bank 2's screen loader does not just decompress
+>   one block: it patches the table afterwards at `$12D0` from `$D1CD`, or at `$12A0` and `$1820` from
+>   `$CCA3` and `$CE8E`, chosen by the graphics set in `$09` and by `currentMapId`. Six composites — three
+>   graphics sets times two patch paths — were built by replaying that sequence. All still wrong.
+> - **Three things ruled out in the code rather than by eye.** The renderer writes the record's tile byte
+>   to OAM unmodified at `$8CE2`, so no base is added to it; the game runs 8×8 sprites, not 8×16, since
+>   the dominant PPUCTRL value is `$10` and the records space rows 8 apart; and the OAM attribute is only
+>   ever altered for flip and palette.
+>
+> What that leaves: the patch path branches further than the six combinations tried — `$87AF` tests `$9B`
+> and `$87B6` tests `currentMapId`, and two more destinations at `$15C0` and `$1B00` appear later in the
+> same routine. Either one of those untried combinations is the answer, or the `$A899` records are not
+> enemies at all and are being drawn on a screen whose table is built somewhere else entirely.
+
 ## 8. Password system
 
 - **12 letters**, A–Z, entered by moving left/right between positions and up/down to change the letter.

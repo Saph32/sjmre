@@ -110,6 +110,12 @@ The working loop that produced the last several hundred regions: run
 base, and keep only the tables whose shape the reader actually accounts for. Bases where the gap
 *starts* at that address are worth doing first.
 
+Set aside, with the attempts recorded: **which sheet the world-object metasprites are drawn from**
+(GAME.md §7). Sprites do come from pattern table 1 — bank 2 `$926C` sets PPUCTRL `$1A` — and bank 2's
+screen loader builds that table from a per-screen block plus patches. Twenty-eight standalone blocks and
+six replayed composites were all judged wrong by eye. Do not re-run those; the untried ground is the
+rest of the patch branching at `$87AF`/`$87B6` and the destinations at `$15C0` and `$1B00`.
+
 Good next targets:
 
 - **Bank 1**, the least documented, and its reader is already known — the message renderer at `$9B61`.

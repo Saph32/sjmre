@@ -690,9 +690,12 @@ def build_graphics(rm: RomMap, root) -> str:
 
     ms_groups = []
     for label, note, ptrs, sheet in [
-        ("World objects", "the table at $A899, read for object slots $0F and up, drawn "
-         "against a planet's sprite set because that is what these records index - 71% of "
-         "their tile numbers fall in $00-$07, which the planet set fills",
+        ("World objects", "the table at $A899, read for object slots $0F and up. The sheet "
+         "these index has not been found: sprites are fetched from pattern table 1, which "
+         "bank 2 builds per screen, but neither those blocks nor any of the 28 decoded "
+         "graphics blocks composes into recognisable art. Drawn here against a planet "
+         "sprite set so the shapes are visible at all - the outlines are right, the pixels "
+         "are not. See GAME.md section 7",
          ms_split(0xA899, 0xA95A, 0xC1), planet_chr),
         ("The pod's own slots", "the table at $AA1B, read for slots below $0F, drawn against "
          "the pattern table bank 1's own loader builds. The early records are the pod "

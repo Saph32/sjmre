@@ -139,7 +139,8 @@
       "len_lo": 38116,
       "len_hi": 38123,
       "loader": 37976,
-      "description": "Seven slots indexed by $09, read by bank 2's entry 0 at $9458. Unusually the length arrays come first, at $94E4 and $94EB, with the source arrays after them at $94F2 and $94F9. Only three distinct blocks: slots 1 and 6 share one, 0 and 4 another, and 2, 3 and 5 the third. The loader does not set PPUADDR itself, so the destination comes from whoever calls it."
+      "description": "Seven slots indexed by $09, read by bank 2's entry 0 at $9458. Unusually the length arrays come first, at $94E4 and $94EB, with the source arrays after them at $94F2 and $94F9. Only three distinct blocks fill the seven slots. The destination is PPU $1000 - pattern table 1 - which was unknown when this was first recorded and is now traced: entry 0 has no far caller anywhere in the ROM, and its one call site is bank 2's own screen loader at $87B3, which sets PPUADDR from the $10 it has just written to PPUCTRL and then a $00, so the block lands at $1000. That matters for reading sprites: bank 2's $926C sets PPUCTRL to $1A, whose bit 3 points the sprite fetch at pattern table 1, so on a play screen the sprites are drawn from this block rather than from anything at $0000. The loader then patches the table further - $D1CD to $12D0, or $CCA3 to $12A0 and $CE8E to $1820, chosen by the graphics set in $09 and by currentMapId - so the finished table is a composite, not any one block.",
+      "dest": 4096
     },
     {
       "id": "bank4.gfx_table_9590",
