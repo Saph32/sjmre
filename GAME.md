@@ -338,6 +338,11 @@ The IDs marked **Confirmed** are the ones this project has since checked indepen
 | `$0C` | Radioactive points item (22×) | | `$1A` | Warp, planet 2 middle section |
 | `$0F` | **Orange crystal** (13×) — *Confirmed* | | `$1B` | Minigame warp |
 
+**A third confirmation, pictorial.** Bank 1 `$F185` holds the picture drawn for whatever the pod is
+towing, indexed by item ID (bank 0's tow handler far-calls bank 1 entry 21 with the ID from `$03B2`).
+Drawing the records puts two unmistakable crystal shapes at exactly `$0F` and `$10` — the ID table, the
+per-planet counts and now the artwork all agree.
+
 **How the two crystals were told apart, Confirmed.** SJ-rando lists `$0F` and `$10` both as "Crystal"
 without saying which is which. Counting IDs in each labelled planet's list reproduces the blue and orange
 columns of the StrategyWiki table in §1 — a table not derived from this data — for five of the six planets

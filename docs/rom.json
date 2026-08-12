@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 209781,
-    "undocumented": 52379,
-    "fraction": 0.800202
+    "documented": 210085,
+    "undocumented": 52075,
+    "fraction": 0.801362
   },
   "symbols": [
     {
@@ -5904,13 +5904,26 @@
     {
       "id": "bank1.code_8B11",
       "offset": 35617,
-      "size": 845,
+      "size": 115,
       "kind": "code",
       "name": "Bank 1 code at $8B11",
       "bank": 1,
       "cpu_addr": 35601,
-      "sha1": "55724557d55a1e58446d81b54e270dfc73cc8e47",
-      "description": "845 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "8fa746e0cb4a9181c3cfd3143fae716493a729c4",
+      "description": "115 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 35732,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_8B84",
+      "offset": 35732,
+      "size": 730,
+      "kind": "code",
+      "name": "Fetch a tow picture",
+      "bank": 1,
+      "cpu_addr": 35716,
+      "sha1": "bcfa97e88d6a9b6a6d9a44104b2a115a64e9a3bb",
+      "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 with four ASL/ROL pairs, and adds one of four bases: $F185 when bit 7 of $05 is clear - the towed-item pictures, indexed by item ID - or $CBC5, $CFC5 or $D785 by the pod type in $DC when it is set. Copies 32 bytes through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on. The one far caller found is bank 0's $C31C, which passes the towed object's item ID from $03B2, gated below $12. The region runs to $8E5D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 36462,
       "fields": []
     },
@@ -7036,6 +7049,19 @@
       "sha1": "33d9e0607840de8ceb77d50f9b3723040fa69a9f",
       "description": "244 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 51600,
+      "fields": []
+    },
+    {
+      "id": "bank1.gfx_F185",
+      "offset": 61845,
+      "size": 304,
+      "kind": "data",
+      "name": "Towed-item pictures",
+      "bank": 1,
+      "cpu_addr": 61829,
+      "sha1": "c9027931ca6aa8eb4797ee39e9e957ef7fc8b4de",
+      "description": "Uncompressed tile data for the picture of whatever the pod is towing, indexed by item ID. Bank 1 entry 21 ($8B84) is far-called from bank 0's tow handler at $C31C with the item ID in $04, gated there by CMP #$12, and builds $F185 plus ID times 16, copying 32 bytes - two tiles - into the buffer at $0102. Records overlap: consecutive IDs share a tile, because the stride is 16 but the copy is 32. Drawing the records identifies them - the two crystal IDs from bank 2's item lists give two unmistakable crystal shapes at $0F and $10, the $0F one larger. The last reachable byte is ID $11's second tile, which puts the end at $F2B4. When bit 7 of $05 is set the routine reads one of three other bases instead - $CBC5, $CFC5 or $D785, selected by the pod type in $DC - whose records draw as round shaded shapes, the pod itself; their index range is not yet pinned and they are not claimed.",
+      "end": 62149,
       "fields": []
     },
     {
@@ -18963,10 +18989,17 @@
     },
     {
       "offset": 51600,
-      "size": 11077,
-      "end": 62677,
+      "size": 10245,
+      "end": 61845,
       "bank": 1,
       "cpu_addr": 51584
+    },
+    {
+      "offset": 62149,
+      "size": 528,
+      "end": 62677,
+      "bank": 1,
+      "cpu_addr": 62133
     },
     {
       "offset": 63166,

@@ -44,6 +44,17 @@
       "cpu_addr": 43983,
       "sha1": "0488bdd70892aa4976bf4079c3799d5d8a00a88f",
       "description": "The shape of every sprite in the game: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object."
+    },
+    {
+      "id": "bank1.gfx_F185",
+      "offset": 61845,
+      "size": 304,
+      "kind": "data",
+      "name": "Towed-item pictures",
+      "bank": 1,
+      "cpu_addr": 61829,
+      "sha1": "c9027931ca6aa8eb4797ee39e9e957ef7fc8b4de",
+      "description": "Uncompressed tile data for the picture of whatever the pod is towing, indexed by item ID. Bank 1 entry 21 ($8B84) is far-called from bank 0's tow handler at $C31C with the item ID in $04, gated there by CMP #$12, and builds $F185 plus ID times 16, copying 32 bytes - two tiles - into the buffer at $0102. Records overlap: consecutive IDs share a tile, because the stride is 16 but the copy is 32. Drawing the records identifies them - the two crystal IDs from bank 2's item lists give two unmistakable crystal shapes at $0F and $10, the $0F one larger. The last reachable byte is ID $11's second tile, which puts the end at $F2B4. When bit 7 of $05 is set the routine reads one of three other bases instead - $CBC5, $CFC5 or $D785, selected by the pod type in $DC - whose records draw as round shaded shapes, the pod itself; their index range is not yet pinned and they are not claimed."
     }
   ]
 }

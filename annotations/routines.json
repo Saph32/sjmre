@@ -117,6 +117,12 @@
     },
     {
       "bank": 1,
+      "addr": 35716,
+      "name": "Fetch a tow picture",
+      "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 with four ASL/ROL pairs, and adds one of four bases: $F185 when bit 7 of $05 is clear - the towed-item pictures, indexed by item ID - or $CBC5, $CFC5 or $D785 by the pod type in $DC when it is set. Copies 32 bytes through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on. The one far caller found is bank 0's $C31C, which passes the towed object's item ID from $03B2, gated below $12."
+    },
+    {
+      "bank": 1,
       "addr": 36446,
       "name": "Draw an object's metasprite",
       "description": "Builds the OAM entries for one object from its metasprite record. Gathers flip flags into $17 - bit 7 of $0355 and a bit shifted out of $4A - then selects the pointer table by slot: objects $0F and up index $A899/$A95A with their sprite ID, lower slots use $AA1B/$AAF5, with special cases at $8E77 for slots below 3 and for the carried object. The record walker adds each entry's signed offsets to the object position with sign extension, negating the X offset when bit 6 of $17 is set, so a flipped object reuses the same shape mirrored."

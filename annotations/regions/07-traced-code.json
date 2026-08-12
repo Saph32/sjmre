@@ -839,13 +839,24 @@
     {
       "id": "bank1.code_8B11",
       "offset": 35617,
-      "size": 845,
+      "size": 115,
       "kind": "code",
       "name": "Bank 1 code at $8B11",
       "bank": 1,
       "cpu_addr": 35601,
-      "sha1": "55724557d55a1e58446d81b54e270dfc73cc8e47",
-      "description": "845 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "8fa746e0cb4a9181c3cfd3143fae716493a729c4",
+      "description": "115 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_8B84",
+      "offset": 35732,
+      "size": 730,
+      "kind": "code",
+      "name": "Fetch a tow picture",
+      "bank": 1,
+      "cpu_addr": 35716,
+      "sha1": "bcfa97e88d6a9b6a6d9a44104b2a115a64e9a3bb",
+      "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 with four ASL/ROL pairs, and adds one of four bases: $F185 when bit 7 of $05 is clear - the towed-item pictures, indexed by item ID - or $CBC5, $CFC5 or $D785 by the pod type in $DC when it is set. Copies 32 bytes through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on. The one far caller found is bank 0's $C31C, which passes the towed object's item ID from $03B2, gated below $12. The region runs to $8E5D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_8E5E",

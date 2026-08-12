@@ -89,8 +89,9 @@ Knowing these saves hours:
 
 ## Where it stands
 
-80.0% documented, 718 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
-bank 0 69%, bank 6 63%, bank 1 55%.
+80.1% documented, 720 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
+bank 0 69%, bank 6 63%, bank 1 56%. Bank 1's remaining bulk is the $C980 gap: pod-rotation
+tile sets at $CBC5/$CFC5/$D785 whose index range is not yet pinned — the reader is entry 21 at $8B84.
 
 The working loop that produced the last several hundred regions: run
 `python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each
