@@ -1631,13 +1631,24 @@
     {
       "id": "bank6.code_8544",
       "offset": 197972,
-      "size": 206,
+      "size": 106,
       "kind": "code",
       "name": "RLE decompressor",
       "bank": 6,
       "cpu_addr": 34116,
-      "sha1": "62c66e01ac34fdd261fca52924f01c4f759ff0d4",
-      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $8611: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "f9aa4bc4668a4a01d9316eae3496f3985839763b",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $85AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_85AE",
+      "offset": 198078,
+      "size": 100,
+      "kind": "code",
+      "name": "Build the cyberzone splash",
+      "bank": 6,
+      "cpu_addr": 34222,
+      "sha1": "5528e46a65eaced230a86cc098fc6ac440ac5387",
+      "description": "Bank 6's entry 6. Sets PPUADDR to $0000 and decompresses the sprite tiles at $D12D, then falls into the run at $85C2 which sets $1000 for the 245 background tiles at $C4A4 and $2000 for the block at $C296. That second block decodes to exactly 1024 bytes, so it fills the nametable and carries on into the attribute table at $23C0 without a second upload. Bank 0 far-calls this from $C1AB, having loaded palette set $15 at $C17D. The region runs to $8611: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_8612",

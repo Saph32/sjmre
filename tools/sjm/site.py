@@ -825,9 +825,13 @@ def build_graphics(rm: RomMap, root) -> str:
     screen_blocks = []
     for item in spec.get("screens", []):
         def blk(key):
+            # One block can supply both the nametable and the attributes: decoding past
+            # the end of $2000's 960 bytes lands in the attribute table at $23C0, so a
+            # spec entry may name the same block twice with a skip.
             b = item[key]
-            return decompress(rm.rom[rm.meta["banks"][b["bank"]]["offset"] :][:32768],
-                              b["addr"] - 0x8000, b["length"])
+            out = decompress(rm.rom[rm.meta["banks"][b["bank"]]["offset"] :][:32768],
+                             b["addr"] - 0x8000, b["length"])
+            return out[b["skip"]:] if "skip" in b else out
         nt, at, tl = blk("nametable"), blk("attributes"), blk("tiles")
         pb = item["palette"]
         raw = rm.rom[rm.meta["banks"][pb["bank"]]["offset"] :][:32768]

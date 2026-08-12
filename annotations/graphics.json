@@ -373,8 +373,9 @@
       "src": 49814,
       "len": 526,
       "codec": "rle_bank6",
-      "description": "526 bytes decoding to 1024, uploaded to PPU $2000 from $85E7. Resolved by interpreting the constants the call site loads.",
-      "dest": 8192
+      "description": "526 bytes decoding to exactly 1024, decompressed to PPU $2000 by bank 6's $85E7. That length is the finding: a nametable is 960 bytes and an attribute table is 64, and $2000 plus 1024 runs to $2400, so this one block supplies both in a single pass - the decompressor simply keeps writing past the end of the nametable into the attribute table that follows it. Whoever packed this data did not need a second upload, which is why no attribute call appears in the routine.",
+      "dest": 8192,
+      "name": "Cyberzone nametable and attributes"
     },
     {
       "id": "bank6.gfx_C4A4",
@@ -382,8 +383,9 @@
       "src": 50340,
       "len": 3209,
       "codec": "rle_bank6",
-      "description": "3209 bytes decoding to 3920, uploaded to PPU $1000 from $85D3. That is 245 tiles exactly. Resolved by interpreting the constants the call site loads.",
-      "dest": 4096
+      "description": "3209 bytes decoding to 3920 - 245 tiles exactly - uploaded to PPU $1000 by bank 6's $85D3, inside the run that entry 6 at $85AE falls into. The same run then decompresses $C296 to $2000. Bank 0 reaches it from $C1AB after loading palette set $15 at $C17D, and composing tiles, nametable, attributes and palette together draws the cyberzone splash - a warp tunnel in perspective with streaking stars. Subject identified by the project owner.",
+      "dest": 4096,
+      "name": "Cyberzone splash tiles"
     },
     {
       "id": "bank6.gfx_D12D",
@@ -684,6 +686,31 @@
         "first_index": 1
       },
       "note": "The screen shown before landing on a planet, rebuilt here exactly as bank 4's entry 11 at $952E builds it: background tiles from bank 7 $F15F at PPU $1000, the 960-byte nametable from $9F1F at $2000, the 64-byte attribute table from $9EFC at $23C0, and palette set $1B which bank 0 loads from $F703 just before far-calling the builder. Nothing here is arranged by hand - the four blocks and the palette are decompressed and composed at build time, so this is what the PPU would put on screen. Identified by the project owner."
+    },
+    {
+      "label": "The cyberzone splash",
+      "nametable": {
+        "bank": 6,
+        "addr": 49814,
+        "length": 526
+      },
+      "attributes": {
+        "bank": 6,
+        "addr": 49814,
+        "length": 526,
+        "skip": 960
+      },
+      "tiles": {
+        "bank": 6,
+        "addr": 50340,
+        "length": 3209
+      },
+      "palette": {
+        "bank": 0,
+        "addr": 63157,
+        "first_index": 1
+      },
+      "note": "The splash shown on entering a cyberzone. Bank 6's entry 6 at $85AE loads sprite tiles, then falls into the run that puts $C4A4 in the background pattern table and $C296 at $2000. That second block decodes to exactly 1024 bytes, so it fills the nametable and runs straight on into the attribute table behind it - one upload for both, which is why the routine has no separate attribute call. Palette set $15 comes from bank 0 $F6B5, loaded at $C17D just before the far call. Identified by the project owner."
     }
   ]
 }
