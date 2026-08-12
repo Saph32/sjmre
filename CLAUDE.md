@@ -90,8 +90,11 @@ Knowing these saves hours:
 ## Where it stands
 
 80.1% documented, 720 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
-bank 0 69%, bank 6 63%, bank 1 56%. Bank 1's remaining bulk is the $C980 gap: pod-rotation
-tile sets at $CBC5/$CFC5/$D785 whose index range is not yet pinned — the reader is entry 21 at $8B84.
+bank 0 69%, bank 6 63%, bank 1 56%. Bank 1's remaining bulk is the $C980 gap: three tile sets at
+$CBC5/$CFC5/$D785 selected by pod type, index range not pinned — the reader is entry 21 at $8B84,
+and the open question is what sets bit 7 of $05 before each call, which decides whether a caller
+reaches these or the Jetman strip at $F185. The $F185 identification went wrong once already by
+skipping exactly that trace; see the mistakes list.
 
 The working loop that produced the last several hundred regions: run
 `python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each
@@ -128,6 +131,10 @@ Good next targets:
 - Assumed every graphics table stores sources before lengths. Bank 2's does not.
 - Labelled the object arrays from what the code did with them without knowing which axis was which.
   Data Crystal's RAM map named them: $023E/$025D/$027C is a 24-bit Y position, not a 16-bit one.
+- Published bank 1 `$F185` as towed-item pictures with "unmistakable crystal shapes" at the crystal
+  IDs. It is the Jetman animation, and the shapes are thruster flames. Two errors stacked: an untraced
+  assumption about which base a far caller reaches, and identification by resemblance through a
+  two-tile window. Resemblance alone is a lead, never a confirmation — it sees what it is looking for.
 - Declared `$03B2` "not a type tag" after surveying every immediate stored into it and finding no
   pattern. The survey was right and the conclusion was wrong: for objects placed from a screen's item
   list the byte *is* the item ID, and the immediates came from handlers that reuse the slot. Looking at

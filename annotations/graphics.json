@@ -612,10 +612,10 @@
     },
     {
       "id": "bank1.gfx_F185",
-      "label": "Towed-item pictures",
+      "label": "Jetman",
       "columns": 19,
       "scale": 4,
-      "note": "The picture of whatever the pod is towing. Bank 0's tow handler far-calls bank 1 entry 21 with the item ID, and the routine fetches two tiles from $F185 plus sixteen times the ID - a sliding window, so consecutive IDs share a tile. Read with bank 2's item ID table: the extra life is at $01, fuel at $0A, the fuel tank at $0B, and the two crystal shapes sit at exactly $0F and $10, the two crystal IDs - the pictorial confirmation of which ID is which crystal."
+      "note": "The astronaut, corrected from an earlier reading of this strip as towed-item pictures. Left to right: his upper body as a pair of tiles, four lower-body pairs that make the walk cycle, the right half of the falling upper body - the left is reused from walking - and two falling lower-body pairs, fifteen tiles of Jetman in all. Then the thruster flame shrinking over three frames, and one small ring that is not identified. The layout comes from the project owner; the drawn tiles agree with every part of it. An earlier note here read the flame frames as the two crystals, which they are not."
     }
   ]
 }

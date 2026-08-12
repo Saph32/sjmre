@@ -50,11 +50,11 @@
       "offset": 61845,
       "size": 304,
       "kind": "data",
-      "name": "Towed-item pictures",
+      "name": "Jetman animation tiles",
       "bank": 1,
       "cpu_addr": 61829,
       "sha1": "c9027931ca6aa8eb4797ee39e9e957ef7fc8b4de",
-      "description": "Uncompressed tile data for the picture of whatever the pod is towing, indexed by item ID. Bank 1 entry 21 ($8B84) is far-called from bank 0's tow handler at $C31C with the item ID in $04, gated there by CMP #$12, and builds $F185 plus ID times 16, copying 32 bytes - two tiles - into the buffer at $0102. Records overlap: consecutive IDs share a tile, because the stride is 16 but the copy is 32. Drawing the records identifies them - the two crystal IDs from bank 2's item lists give two unmistakable crystal shapes at $0F and $10, the $0F one larger. The last reachable byte is ID $11's second tile, which puts the end at $F2B4. When bit 7 of $05 is set the routine reads one of three other bases instead - $CBC5, $CFC5 or $D785, selected by the pod type in $DC - whose records draw as round shaded shapes, the pod itself; their index range is not yet pinned and they are not claimed."
+      "description": "Nineteen uncompressed tiles: the astronaut. Correction: this block was first published here as towed-item pictures indexed by item ID, with two of its tiles read as the two crystals. That was wrong, and the project owner corrected it from knowledge of the game: the shapes called crystals are the thruster flame, one teardrop shrinking over three frames at tiles 15-17. The mistake was identification by resemblance through a two-tile window - the flame looks like a crystal if a crystal is what you are looking for - stacked on an unverified assumption that the far caller's item ID reaches this base, when the base actually taken depends on bit 7 of $05, which was never traced. The layout, supplied by the project owner: Jetman is 2x2 tiles of 8x8 pixels; tiles 0-1 are his upper body; tiles 2-9 are four pairs of lower body making the walk animation; tile 10 is the right half of the upper body for the falling animation, the left half reused from walking; tiles 11-14 are two lower-body pairs for falling. Tiles 15-17 are the thruster animation and tile 18, a small ring, is not identified. That accounts for all nineteen tiles - 2+8+1+4+3+1 - and the drawn shapes agree with every part of it. The reader arithmetic at $8B84 stands as described: base plus sixteen times the index, 32 bytes copied, so an index selects a two-tile pair - one row of the 2x2 figure."
     }
   ]
 }
