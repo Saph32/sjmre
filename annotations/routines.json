@@ -99,6 +99,12 @@
     },
     {
       "bank": 0,
+      "addr": 56068,
+      "name": "Negate the money total",
+      "description": "Replaces each of the six money digits at $CB-$D0 with nine minus itself, using the table at $DB19, then adds one. Nine's complement plus one is ten's complement, so this negates the BCD value in place. $DA94 calls it when an add or subtract crosses zero and the sign flag in $CA has to change."
+    },
+    {
+      "bank": 0,
       "addr": 57800,
       "name": "Look up screen data pointer",
       "description": "Bank 0's entry 8, called by bank 3's screen loader immediately after it has assembled its own three pointers. Indexes the split table at $E1D5/$E1FF by the screen selector $3B and leaves the result in $32/$33, so each screen gets a fourth data block to go with its layout, metatiles and map."

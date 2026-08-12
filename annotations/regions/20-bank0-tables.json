@@ -109,6 +109,17 @@
       "cpu_addr": 51947,
       "sha1": "343f88ad9f019aec76a8c69568f883a8806c1642",
       "description": "Eight bytes, 0,1,2,1,0,1,2,1 - a three-frame animation played out and back. $CC24 indexes it with the frame counter, either bits 1-3 shifted down for eight steps or bits 1-2 for a faster four, chosen by whether an upgrade bit in $DC is set. The value is stored in the object's $03B2 and then added to its sprite ID at $0374, so $03B2 here is a frame offset rather than a type. Eight bytes is the index range exactly, and it closes this gap: 64, 16, 32, 40 and 8 is 160."
+    },
+    {
+      "id": "bank0.tbl_DB19",
+      "offset": 23337,
+      "size": 10,
+      "kind": "data",
+      "name": "Nine's complement digits",
+      "bank": 0,
+      "cpu_addr": 56089,
+      "sha1": "3d04058903701cda508dcd8a80b2a1e17f4fd66c",
+      "description": "Ten bytes counting down, 9 to 0, so entry d is 9 minus d. $DB04 walks the six money digits at $CB-$D0 through it and then adds one, which is a ten's complement - it negates the six-digit BCD value in place. The adder at $DA62 calls it when an operation crosses zero, so the money is kept as sign and magnitude with the sign in $CA rather than as a plain unsigned total. That the game bothers with a negative balance at all fits a shop that can be owed money. Ten entries is one per decimal digit. The 789 bytes after this table are the rest of a 799-byte gap and are deliberately not claimed, but what they are is worth recording. Disassembled straight through from $DB23 they give 414 instructions with not one illegal opcode, which data does not do - roughly two opcodes in five are illegal, so a run that long staying legal is not chance. It is code. And nothing reaches it: the only reference into the whole range from anywhere in bank 0's traced code is this table's own read at $DB08, bank 0's three dispatch tables are all resolved and none points here, and another bank cannot enter except through the nine-entry table at $8000. What that leaves is either a routine reached through a pointer built in RAM, which a static trace cannot follow, or code that nothing calls any more. This project cannot tell those apart and does not claim to."
     }
   ]
 }

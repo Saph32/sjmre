@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 198169,
-    "undocumented": 63991,
-    "fraction": 0.755909
+    "documented": 198179,
+    "undocumented": 63981,
+    "fraction": 0.755947
   },
   "symbols": [
     {
@@ -274,6 +274,14 @@
       "group": "zp",
       "source": "datacrystal",
       "description": "Max health."
+    },
+    {
+      "addr": 202,
+      "size": 1,
+      "name": "moneySign",
+      "group": "zp",
+      "source": "this project",
+      "description": "Sign of the six-digit money total at $CB-$D0, which is held as sign and magnitude rather than as an unsigned number. $DA6F does BIT $CA and branches on bit 7 to pick subtraction over addition; when the operation crosses zero the routine clears this byte and calls $DB04, which replaces each digit with nine minus itself and adds one - a ten's complement negation using the table at $DB19. So the balance can go negative and the display of it is renormalised each time."
     },
     {
       "addr": 203,
@@ -2989,6 +2997,19 @@
       "sha1": "00e2d6b2a4441bb2f5b338c5a0b4ed3ca65b3d20",
       "description": "205 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 23337,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DB19",
+      "offset": 23337,
+      "size": 10,
+      "kind": "data",
+      "name": "Nine's complement digits",
+      "bank": 0,
+      "cpu_addr": 56089,
+      "sha1": "3d04058903701cda508dcd8a80b2a1e17f4fd66c",
+      "description": "Ten bytes counting down, 9 to 0, so entry d is 9 minus d. $DB04 walks the six money digits at $CB-$D0 through it and then adds one, which is a ten's complement - it negates the six-digit BCD value in place. The adder at $DA62 calls it when an operation crosses zero, so the money is kept as sign and magnitude with the sign in $CA rather than as a plain unsigned total. That the game bothers with a negative balance at all fits a shop that can be owed money. Ten entries is one per decimal digit. The 789 bytes after this table are the rest of a 799-byte gap and are deliberately not claimed, but what they are is worth recording. Disassembled straight through from $DB23 they give 414 instructions with not one illegal opcode, which data does not do - roughly two opcodes in five are illegal, so a run that long staying legal is not chance. It is code. And nothing reaches it: the only reference into the whole range from anywhere in bank 0's traced code is this table's own read at $DB08, bank 0's three dispatch tables are all resolved and none points here, and another bank cannot enter except through the nine-entry table at $8000. What that leaves is either a routine reached through a pointer built in RAM, which a static trace cannot follow, or code that nothing calls any more. This project cannot tell those apart and does not claim to.",
+      "end": 23347,
       "fields": []
     },
     {
@@ -18689,11 +18710,11 @@
       "cpu_addr": 55832
     },
     {
-      "offset": 23337,
-      "size": 799,
+      "offset": 23347,
+      "size": 789,
       "end": 24136,
       "bank": 0,
-      "cpu_addr": 56089
+      "cpu_addr": 56099
     },
     {
       "offset": 24147,

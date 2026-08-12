@@ -181,6 +181,14 @@
       "description": "Max health."
     },
     {
+      "addr": 202,
+      "size": 1,
+      "name": "moneySign",
+      "group": "zp",
+      "source": "this project",
+      "description": "Sign of the six-digit money total at $CB-$D0, which is held as sign and magnitude rather than as an unsigned number. $DA6F does BIT $CA and branches on bit 7 to pick subtraction over addition; when the operation crosses zero the routine clears this byte and calls $DB04, which replaces each digit with nine minus itself and adds one - a ten's complement negation using the table at $DB19. So the balance can go negative and the display of it is renormalised each time."
+    },
+    {
       "addr": 203,
       "size": 6,
       "name": "money",
