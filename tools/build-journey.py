@@ -1174,22 +1174,23 @@ candidates, eighteen kept, one tail each, and between them they account for all 
 bank with none left over. Neither half would have done it alone &mdash; scanning only the code already
 reached misses <code>$B50C</code>, because the only place it is installed from is inside a mode body
 that is itself only reachable through <code>$B50C</code>.</p>
-<div class='finding'><b>Four findings withdrawn at once</b><p>This site carried a section called
-&ldquo;code nobody calls&rdquo;: eight blocks, 3,359 bytes, that decode end to end with no illegal
-opcode and that no <code>JSR</code>, <code>JMP</code>, branch or fall-through reaches. Half of that
-argument still stands &mdash; those bytes are instructions, and the odds against a run that long
+<div class='finding'><b>Four findings withdrawn here, and later all eight</b><p>This site carried a
+section called &ldquo;code nobody calls&rdquo;: eight blocks, 3,359 bytes, that decode end to end with
+no illegal opcode and that no <code>JSR</code>, <code>JMP</code>, branch or fall-through reaches. Half
+of that argument still stands &mdash; those bytes are instructions, and the odds against a run that long
 decoding legally by accident are astronomical. The other half is gone. <b>All four bank 0 blocks are
 reached through the NMI vector</b>: <code>$B0B6</code> is a handler, and <code>$88D9</code>,
 <code>$D8A3</code> and <code>$DB23</code> are mode bodies that handlers jump to instead of returning.
-Each entry had offered two readings, &ldquo;a routine entered through a pointer assembled in RAM, or
-code nothing calls any more&rdquo;, and every time it was the first. The sweep was not sloppy; it was
-complete against the four mechanisms it tested, and the ROM had a fifth. The lesson is narrow and
-useful: <b>when you assert that something is unreachable, record which mechanisms you tested, not just
-the conclusion</b> &mdash; because that list is what a later reader has to extend, and a bare claim of
-unreachability gives them nothing to attack.</p></div>
-<p>Bank 0 went from 69.6% to 93.0% on this one mechanism, and the shape of what is left changed with
-it. The engine bank is no longer the hard one. What remains is concentrated in bank 6 and bank 1, and
-both of those are data problems rather than reachability problems.</p>""")
+Two sections further on, the remaining four in bank 7 went the same way, so the finding is now withdrawn
+in full and the file is kept empty for the correction alone. Each entry had offered two readings, &ldquo;a
+routine entered through a pointer assembled in RAM, or code nothing calls any more&rdquo;, and it was the
+first one eight times out of eight. The sweep was not sloppy; it was complete against the four mechanisms
+it tested, and it had no way to notice that its four tests were not the whole list. The lesson is narrow
+and useful: <b>&ldquo;nothing reaches this&rdquo; is a claim about the searcher, not about the ROM</b>.
+Record which mechanisms you tested, because that list is what a later reader extends &mdash; a bare claim
+of unreachability gives them nothing to attack.</p></div>
+<p>Bank 0 went from 69.6% to 93.1% on this one mechanism, and the engine bank stopped being the hard
+one.</p>""")
 
     # --- 22. bank 6 -------------------------------------------------------------------
     A(f"""<h2><span class='num'>22</span>What a silent tool is telling you</h2>
@@ -1246,7 +1247,55 @@ with no reader and no clean disassembly &mdash; and they are worth saying out lo
 rounding away, because 99.969% displays as 100.0% and this project has been caught by a rounded figure
 before.</p>""")
 
-    # --- 23. where it stands ---------------------------------------------------------
+    # --- 23. bank 7 dispatch ----------------------------------------------------------
+    A(f"""<h2><span class='num'>23</span>Moving the first index</h2>
+<p class='sub'>Bank 7, 85% to 95%, and the last unresolved jump table in the ROM</p>
+<p>One table resisted everything for a long time. Bank 7's dispatcher walks all 31 object slots, reads
+each object's type, and branches on the sign of it:</p>
+{listing(banks[7], 0xBD55, 0xBD67, SYMBOLS)}
+<p class='cap'>Y is the type byte unmasked, so with bases of $AA17 and $AA4C the arrays proper start
+somewhere above $AA97.</p>
+<p>The note recorded against it was honest and specific: the entries at <code>Y=$82</code> and
+<code>$83</code> do not decode as code, so the usual test &mdash; every entry in a jump table must be a
+valid instruction stream &mdash; fails. It went on to say that resolving the table needed the set of
+object types the game really uses, which meant decoding the screen data format first. That is a large
+prerequisite, and it is why the table sat unresolved for months.</p>
+<p>Both halves of that turned out to be avoidable.</p>
+<h3>The set of types, without the screen format</h3>
+<p>An object's type lands in <code>$0317,X</code>. A survey of the immediates stored there finds
+twenty-two values and not one of them negative &mdash; which is the clue, not the dead end. Four sites
+store into <code>$0317</code> from a <em>table</em> rather than an immediate, and dumping those four
+gives the negative types directly. Bank 4's, at <code>$A2BE</code>, is the clearest:</p>
+<pre><code>86 87 88 89 8A 8B 8C 8D 8E 8F 90 91 92 93 94 95 97 98 99 9A
+9B 9C 9D 9E 9F A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 ...</code></pre>
+<p class='cap'>A clean run from $86 to $A9, with $96 missing. Bank 0's table at $DEC2 adds $B3 and $B7.
+No screen data was decoded to get this.</p>
+<h3>The table does not start where it was assumed to</h3>
+<p>With the type set in hand the real answer is plainer than the search for it. <code>$82</code> and
+<code>$83</code> are not in the table at all. It begins at <code>Y=$86</code>, and two facts fix that
+without a guess anywhere: the unclaimed stretch runs <code>$AA9D</code>&ndash;<code>$AB06</code>, and
+<code>$AA9D</code> is exactly the reader's base <code>$AA17</code> plus <code>$86</code>; and the
+stretch is 106 bytes, which is 53 low bytes and 53 high bytes with nothing left over, putting the last
+entry at <code>Y=$BA</code>. All 53 entries then decode as code end to end. The old reading could not
+achieve that at any starting point that included <code>$82</code>.</p>
+<p>The boundary even explains the awkward values. Bank 2's table contributes type <code>$82</code>, and
+bank 0's holds <code>$BB</code>, <code>$CF</code>, <code>$D0</code>, <code>$D7</code> and
+<code>$D8</code> &mdash; every one of them outside <code>$86</code>&ndash;<code>$BA</code>, handled
+somewhere other than here. A wrong boundary would have had to explain those away; the right one
+predicts them.</p>
+<div class='finding'><b>What the table was hiding</b><p>Thirty-six distinct handlers, and the targets
+land exactly where bank 7's gaps started: <code>Y=$96</code> points at <code>$B09E</code>, the head of
+a 1,807-byte gap; <code>Y=$B9</code> at <code>$ABF1</code>, the head of a 501-byte one. Two more,
+<code>$CC2A</code> and <code>$D0EB</code>, were on the &ldquo;code nobody calls&rdquo; list &mdash; and
+with them and the two blocks downstream of them, that list is now empty. Bank 7 went from 85.2% to
+95.4%, and <code>dispatch.json</code> has an empty <code>unresolved</code> array for the first time:
+every jump table in the ROM is accounted for.</p></div>
+<p>The general lesson is small and cheap to apply. A jump table that fails the all-entries-valid test
+has two possible faults, not one. The length can be wrong &mdash; which is where anyone looks &mdash;
+but so can the first index, and nothing about a failing entry tells you which. <b>Try moving the start
+before abandoning the table.</b></p>""")
+
+    # --- 24. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1256,22 +1305,24 @@ before.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>23</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>24</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step
 because a single indirect jump had been hiding eighteen handlers and everything behind them.</p>
-<p>Both of those are the same lesson from opposite ends. A bank does not sit at two thirds because the
-remaining third is hard; it sits there because one mechanism is unresolved, and the bytes it accounts
-for all look like unrelated gaps until it is. The right question about a stalled bank is not which gap
-to attack next but what is still unexplained about how the bank is entered and read.</p>
-<p>Two banks are complete, bank 6 is ten bytes short of it, bank 0 is past nine tenths, and the rest
-are past four fifths. What is left is bank 1 and bank 7, and the honest thing to say about them is that
-nobody yet knows whether they are hard. That was said about bank 0 and about bank 6, and both times it
-was wrong: each turned out to be one unresolved mechanism whose bytes had been scattered across the gap
-list looking like a dozen separate problems.</p>
+<p>Bank 7 then did it a third time, going 85.2% to 95.4% when one dispatch table's starting index was
+corrected. Three banks, three single mechanisms. A bank does not sit at two thirds because the remaining
+third is hard; it sits there because one mechanism is unresolved, and the bytes that mechanism accounts
+for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
+gap to attack next but what is still unexplained about how it is entered and read.</p>
+<p>Two banks are complete, bank 6 is ten bytes short of it, bank 7 and bank 0 are past nine tenths, and
+bank 2 and bank 4 are past four fifths. Bank 1 is the outlier at 72%, and it is the one bank where this
+pattern has not yet paid: its indirect jumps are both resolved, every call to its two uploaders lands on
+a block already claimed, and there is no immediate anywhere in the bank holding the high byte of either
+960-byte block still open. Which is itself a finding &mdash; those blocks are not addressed by a
+constant at all, so whatever loads them computes the address, and that is a different search.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

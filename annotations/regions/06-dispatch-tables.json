@@ -1957,6 +1957,867 @@
           "description": "High byte of $BF0E."
         }
       ]
+    },
+    {
+      "id": "bank7.dispatch_AA9D",
+      "offset": 240301,
+      "size": 106,
+      "kind": "pointer_table",
+      "name": "Jump table at $AA9D (bank 7)",
+      "bank": 7,
+      "cpu_addr": 43677,
+      "sha1": "96e2ab7323c6c8b47d40b0d39cc309d35c69de0a",
+      "description": "Fifty-three handlers entered from $BD7E, taken when an object's type byte is negative. The dispatcher at $BD55 walks all 31 object slots reading $0317,X and branches on the sign; Y is the type byte unmasked, so with bases of $AA17 and $AA4C the arrays proper begin at $AA9D and $AAD2. This table was recorded as unresolved for a long time, on the stated grounds that entries at Y=$82 and $83 do not decode as code. The grounds were sound and the inference from them was wrong: $82 and $83 are not in the table. It starts at Y=$86. Two independent facts fix that. The unclaimed stretch here runs $AA9D-$AB06, and $AA9D is exactly $AA17 + $86, so the low array begins at the first type the table covers; and the stretch is 106 bytes, which is 53 low bytes and 53 high bytes with nothing over, putting the last entry at Y=$BA. Every one of those 53 entries decodes as code end to end with no illegal opcode, which the old reading could not achieve at any starting point that included $82. The set of type bytes that actually occur was got without decoding the screen format, by dumping the four tables that feed $0317: bank 4 $A2BE holds a run of $86 to $A9 with $96 missing, bank 0 $DEC2 adds $B3 and $B7, and bank 2 $86CD contributes $82 - which lands outside this table and is handled elsewhere, exactly as the boundary predicts. Bank 0's table also holds $BB, $CF, $D0, $D7 and $D8, all of them past $BA and none of them dispatched here. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_134.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 53,
+          "size": 1,
+          "name": "entry_134.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_135.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 54,
+          "size": 1,
+          "name": "entry_135.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_136.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 55,
+          "size": 1,
+          "name": "entry_136.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_137.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 56,
+          "size": 1,
+          "name": "entry_137.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_138.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 57,
+          "size": 1,
+          "name": "entry_138.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_139.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 58,
+          "size": 1,
+          "name": "entry_139.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_140.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 59,
+          "size": 1,
+          "name": "entry_140.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_141.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 60,
+          "size": 1,
+          "name": "entry_141.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_142.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 61,
+          "size": 1,
+          "name": "entry_142.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_143.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 62,
+          "size": 1,
+          "name": "entry_143.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_144.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 63,
+          "size": 1,
+          "name": "entry_144.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_145.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 64,
+          "size": 1,
+          "name": "entry_145.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_146.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 65,
+          "size": 1,
+          "name": "entry_146.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_147.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 66,
+          "size": 1,
+          "name": "entry_147.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_148.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $C6F5."
+        },
+        {
+          "offset": 67,
+          "size": 1,
+          "name": "entry_148.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F5."
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_149.lo",
+          "kind": "pointer",
+          "bytes": "f0",
+          "description": "Low byte of $C6F0."
+        },
+        {
+          "offset": 68,
+          "size": 1,
+          "name": "entry_149.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C6F0."
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_150.lo",
+          "kind": "pointer",
+          "bytes": "9e",
+          "description": "Low byte of $B09E."
+        },
+        {
+          "offset": 69,
+          "size": 1,
+          "name": "entry_150.hi",
+          "kind": "pointer",
+          "bytes": "b0",
+          "description": "High byte of $B09E."
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_151.lo",
+          "kind": "pointer",
+          "bytes": "fc",
+          "description": "Low byte of $B1FC."
+        },
+        {
+          "offset": 70,
+          "size": 1,
+          "name": "entry_151.hi",
+          "kind": "pointer",
+          "bytes": "b1",
+          "description": "High byte of $B1FC."
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_152.lo",
+          "kind": "pointer",
+          "bytes": "11",
+          "description": "Low byte of $CF11."
+        },
+        {
+          "offset": 71,
+          "size": 1,
+          "name": "entry_152.hi",
+          "kind": "pointer",
+          "bytes": "cf",
+          "description": "High byte of $CF11."
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_153.lo",
+          "kind": "pointer",
+          "bytes": "2a",
+          "description": "Low byte of $CC2A."
+        },
+        {
+          "offset": 72,
+          "size": 1,
+          "name": "entry_153.hi",
+          "kind": "pointer",
+          "bytes": "cc",
+          "description": "High byte of $CC2A."
+        },
+        {
+          "offset": 20,
+          "size": 1,
+          "name": "entry_154.lo",
+          "kind": "pointer",
+          "bytes": "2a",
+          "description": "Low byte of $CC2A."
+        },
+        {
+          "offset": 73,
+          "size": 1,
+          "name": "entry_154.hi",
+          "kind": "pointer",
+          "bytes": "cc",
+          "description": "High byte of $CC2A."
+        },
+        {
+          "offset": 21,
+          "size": 1,
+          "name": "entry_155.lo",
+          "kind": "pointer",
+          "bytes": "30",
+          "description": "Low byte of $CA30."
+        },
+        {
+          "offset": 74,
+          "size": 1,
+          "name": "entry_155.hi",
+          "kind": "pointer",
+          "bytes": "ca",
+          "description": "High byte of $CA30."
+        },
+        {
+          "offset": 22,
+          "size": 1,
+          "name": "entry_156.lo",
+          "kind": "pointer",
+          "bytes": "30",
+          "description": "Low byte of $CA30."
+        },
+        {
+          "offset": 75,
+          "size": 1,
+          "name": "entry_156.hi",
+          "kind": "pointer",
+          "bytes": "ca",
+          "description": "High byte of $CA30."
+        },
+        {
+          "offset": 23,
+          "size": 1,
+          "name": "entry_157.lo",
+          "kind": "pointer",
+          "bytes": "01",
+          "description": "Low byte of $CB01."
+        },
+        {
+          "offset": 76,
+          "size": 1,
+          "name": "entry_157.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CB01."
+        },
+        {
+          "offset": 24,
+          "size": 1,
+          "name": "entry_158.lo",
+          "kind": "pointer",
+          "bytes": "5a",
+          "description": "Low byte of $CB5A."
+        },
+        {
+          "offset": 77,
+          "size": 1,
+          "name": "entry_158.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CB5A."
+        },
+        {
+          "offset": 25,
+          "size": 1,
+          "name": "entry_159.lo",
+          "kind": "pointer",
+          "bytes": "9a",
+          "description": "Low byte of $CB9A."
+        },
+        {
+          "offset": 78,
+          "size": 1,
+          "name": "entry_159.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CB9A."
+        },
+        {
+          "offset": 26,
+          "size": 1,
+          "name": "entry_160.lo",
+          "kind": "pointer",
+          "bytes": "95",
+          "description": "Low byte of $CB95."
+        },
+        {
+          "offset": 79,
+          "size": 1,
+          "name": "entry_160.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CB95."
+        },
+        {
+          "offset": 27,
+          "size": 1,
+          "name": "entry_161.lo",
+          "kind": "pointer",
+          "bytes": "6d",
+          "description": "Low byte of $CB6D."
+        },
+        {
+          "offset": 80,
+          "size": 1,
+          "name": "entry_161.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CB6D."
+        },
+        {
+          "offset": 28,
+          "size": 1,
+          "name": "entry_162.lo",
+          "kind": "pointer",
+          "bytes": "df",
+          "description": "Low byte of $CBDF."
+        },
+        {
+          "offset": 81,
+          "size": 1,
+          "name": "entry_162.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CBDF."
+        },
+        {
+          "offset": 29,
+          "size": 1,
+          "name": "entry_163.lo",
+          "kind": "pointer",
+          "bytes": "bd",
+          "description": "Low byte of $CBBD."
+        },
+        {
+          "offset": 82,
+          "size": 1,
+          "name": "entry_163.hi",
+          "kind": "pointer",
+          "bytes": "cb",
+          "description": "High byte of $CBBD."
+        },
+        {
+          "offset": 30,
+          "size": 1,
+          "name": "entry_164.lo",
+          "kind": "pointer",
+          "bytes": "fc",
+          "description": "Low byte of $B1FC."
+        },
+        {
+          "offset": 83,
+          "size": 1,
+          "name": "entry_164.hi",
+          "kind": "pointer",
+          "bytes": "b1",
+          "description": "High byte of $B1FC."
+        },
+        {
+          "offset": 31,
+          "size": 1,
+          "name": "entry_165.lo",
+          "kind": "pointer",
+          "bytes": "8c",
+          "description": "Low byte of $C78C."
+        },
+        {
+          "offset": 84,
+          "size": 1,
+          "name": "entry_165.hi",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "High byte of $C78C."
+        },
+        {
+          "offset": 32,
+          "size": 1,
+          "name": "entry_166.lo",
+          "kind": "pointer",
+          "bytes": "d5",
+          "description": "Low byte of $C7D5."
+        },
+        {
+          "offset": 85,
+          "size": 1,
+          "name": "entry_166.hi",
+          "kind": "pointer",
+          "bytes": "c7",
+          "description": "High byte of $C7D5."
+        },
+        {
+          "offset": 33,
+          "size": 1,
+          "name": "entry_167.lo",
+          "kind": "pointer",
+          "bytes": "eb",
+          "description": "Low byte of $D0EB."
+        },
+        {
+          "offset": 86,
+          "size": 1,
+          "name": "entry_167.hi",
+          "kind": "pointer",
+          "bytes": "d0",
+          "description": "High byte of $D0EB."
+        },
+        {
+          "offset": 34,
+          "size": 1,
+          "name": "entry_168.lo",
+          "kind": "pointer",
+          "bytes": "f3",
+          "description": "Low byte of $D1F3."
+        },
+        {
+          "offset": 87,
+          "size": 1,
+          "name": "entry_168.hi",
+          "kind": "pointer",
+          "bytes": "d1",
+          "description": "High byte of $D1F3."
+        },
+        {
+          "offset": 35,
+          "size": 1,
+          "name": "entry_169.lo",
+          "kind": "pointer",
+          "bytes": "f5",
+          "description": "Low byte of $B4F5."
+        },
+        {
+          "offset": 88,
+          "size": 1,
+          "name": "entry_169.hi",
+          "kind": "pointer",
+          "bytes": "b4",
+          "description": "High byte of $B4F5."
+        },
+        {
+          "offset": 36,
+          "size": 1,
+          "name": "entry_170.lo",
+          "kind": "pointer",
+          "bytes": "75",
+          "description": "Low byte of $B475."
+        },
+        {
+          "offset": 89,
+          "size": 1,
+          "name": "entry_170.hi",
+          "kind": "pointer",
+          "bytes": "b4",
+          "description": "High byte of $B475."
+        },
+        {
+          "offset": 37,
+          "size": 1,
+          "name": "entry_171.lo",
+          "kind": "pointer",
+          "bytes": "c8",
+          "description": "Low byte of $C0C8."
+        },
+        {
+          "offset": 90,
+          "size": 1,
+          "name": "entry_171.hi",
+          "kind": "pointer",
+          "bytes": "c0",
+          "description": "High byte of $C0C8."
+        },
+        {
+          "offset": 38,
+          "size": 1,
+          "name": "entry_172.lo",
+          "kind": "pointer",
+          "bytes": "0c",
+          "description": "Low byte of $CF0C."
+        },
+        {
+          "offset": 91,
+          "size": 1,
+          "name": "entry_172.hi",
+          "kind": "pointer",
+          "bytes": "cf",
+          "description": "High byte of $CF0C."
+        },
+        {
+          "offset": 39,
+          "size": 1,
+          "name": "entry_173.lo",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "Low byte of $B6B9."
+        },
+        {
+          "offset": 92,
+          "size": 1,
+          "name": "entry_173.hi",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "High byte of $B6B9."
+        },
+        {
+          "offset": 40,
+          "size": 1,
+          "name": "entry_174.lo",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "Low byte of $B6B6."
+        },
+        {
+          "offset": 93,
+          "size": 1,
+          "name": "entry_174.hi",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "High byte of $B6B6."
+        },
+        {
+          "offset": 41,
+          "size": 1,
+          "name": "entry_175.lo",
+          "kind": "pointer",
+          "bytes": "24",
+          "description": "Low byte of $B724."
+        },
+        {
+          "offset": 94,
+          "size": 1,
+          "name": "entry_175.hi",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "High byte of $B724."
+        },
+        {
+          "offset": 42,
+          "size": 1,
+          "name": "entry_176.lo",
+          "kind": "pointer",
+          "bytes": "06",
+          "description": "Low byte of $B706."
+        },
+        {
+          "offset": 95,
+          "size": 1,
+          "name": "entry_176.hi",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "High byte of $B706."
+        },
+        {
+          "offset": 43,
+          "size": 1,
+          "name": "entry_177.lo",
+          "kind": "pointer",
+          "bytes": "03",
+          "description": "Low byte of $B703."
+        },
+        {
+          "offset": 96,
+          "size": 1,
+          "name": "entry_177.hi",
+          "kind": "pointer",
+          "bytes": "b7",
+          "description": "High byte of $B703."
+        },
+        {
+          "offset": 44,
+          "size": 1,
+          "name": "entry_178.lo",
+          "kind": "pointer",
+          "bytes": "de",
+          "description": "Low byte of $B6DE."
+        },
+        {
+          "offset": 97,
+          "size": 1,
+          "name": "entry_178.hi",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "High byte of $B6DE."
+        },
+        {
+          "offset": 45,
+          "size": 1,
+          "name": "entry_179.lo",
+          "kind": "pointer",
+          "bytes": "db",
+          "description": "Low byte of $B6DB."
+        },
+        {
+          "offset": 98,
+          "size": 1,
+          "name": "entry_179.hi",
+          "kind": "pointer",
+          "bytes": "b6",
+          "description": "High byte of $B6DB."
+        },
+        {
+          "offset": 46,
+          "size": 1,
+          "name": "entry_180.lo",
+          "kind": "pointer",
+          "bytes": "32",
+          "description": "Low byte of $C032."
+        },
+        {
+          "offset": 99,
+          "size": 1,
+          "name": "entry_180.hi",
+          "kind": "pointer",
+          "bytes": "c0",
+          "description": "High byte of $C032."
+        },
+        {
+          "offset": 47,
+          "size": 1,
+          "name": "entry_181.lo",
+          "kind": "pointer",
+          "bytes": "f6",
+          "description": "Low byte of $BFF6."
+        },
+        {
+          "offset": 100,
+          "size": 1,
+          "name": "entry_181.hi",
+          "kind": "pointer",
+          "bytes": "bf",
+          "description": "High byte of $BFF6."
+        },
+        {
+          "offset": 48,
+          "size": 1,
+          "name": "entry_182.lo",
+          "kind": "pointer",
+          "bytes": "c0",
+          "description": "Low byte of $BFC0."
+        },
+        {
+          "offset": 101,
+          "size": 1,
+          "name": "entry_182.hi",
+          "kind": "pointer",
+          "bytes": "bf",
+          "description": "High byte of $BFC0."
+        },
+        {
+          "offset": 49,
+          "size": 1,
+          "name": "entry_183.lo",
+          "kind": "pointer",
+          "bytes": "63",
+          "description": "Low byte of $C063."
+        },
+        {
+          "offset": 102,
+          "size": 1,
+          "name": "entry_183.hi",
+          "kind": "pointer",
+          "bytes": "c0",
+          "description": "High byte of $C063."
+        },
+        {
+          "offset": 50,
+          "size": 1,
+          "name": "entry_184.lo",
+          "kind": "pointer",
+          "bytes": "7a",
+          "description": "Low byte of $B37A."
+        },
+        {
+          "offset": 103,
+          "size": 1,
+          "name": "entry_184.hi",
+          "kind": "pointer",
+          "bytes": "b3",
+          "description": "High byte of $B37A."
+        },
+        {
+          "offset": 51,
+          "size": 1,
+          "name": "entry_185.lo",
+          "kind": "pointer",
+          "bytes": "f1",
+          "description": "Low byte of $ABF1."
+        },
+        {
+          "offset": 104,
+          "size": 1,
+          "name": "entry_185.hi",
+          "kind": "pointer",
+          "bytes": "ab",
+          "description": "High byte of $ABF1."
+        },
+        {
+          "offset": 52,
+          "size": 1,
+          "name": "entry_186.lo",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "Low byte of $ACC6."
+        },
+        {
+          "offset": 105,
+          "size": 1,
+          "name": "entry_186.hi",
+          "kind": "pointer",
+          "bytes": "ac",
+          "description": "High byte of $ACC6."
+        }
+      ]
     }
   ]
 }

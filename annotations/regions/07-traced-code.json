@@ -2071,24 +2071,24 @@
     {
       "id": "bank7.code_AB64",
       "offset": 240500,
-      "size": 141,
+      "size": 220,
       "kind": "code",
       "name": "Bank 7 code at $AB64",
       "bank": 7,
       "cpu_addr": 43876,
-      "sha1": "4275810f5b3104208420b3329b63592ac901f661",
-      "description": "141 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "b48bf185a0fda8d37c14f7e3e44e8df921bb45c1",
+      "description": "220 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_ADE6",
-      "offset": 241142,
-      "size": 501,
+      "id": "bank7.code_ACC6",
+      "offset": 240854,
+      "size": 789,
       "kind": "code",
-      "name": "Bank 7 code at $ADE6",
+      "name": "Bank 7 code at $ACC6",
       "bank": 7,
-      "cpu_addr": 44518,
-      "sha1": "a135afba3f178d2bd463358a788e71550805b176",
-      "description": "501 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 44230,
+      "sha1": "04aa5019c602e1867a0b40c9081862f372398833",
+      "description": "789 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank7.code_AFDB",
@@ -2104,68 +2104,79 @@
     {
       "id": "bank7.code_B047",
       "offset": 241751,
-      "size": 87,
+      "size": 193,
       "kind": "code",
       "name": "Bank 7 code at $B047",
       "bank": 7,
       "cpu_addr": 45127,
-      "sha1": "28ee2ad2814deb88766e05121eb62a4f9a01aef0",
-      "description": "87 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "51555079c2e54e519c4a97ba108f85557fcfa775",
+      "description": "193 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_B7AD",
-      "offset": 243645,
-      "size": 113,
+      "id": "bank7.code_B134",
+      "offset": 241988,
+      "size": 613,
       "kind": "code",
-      "name": "Bank 7 code at $B7AD",
+      "name": "Bank 7 code at $B134",
       "bank": 7,
-      "cpu_addr": 47021,
-      "sha1": "75c29786a3dfbb92469d998e1a80575b7234326f",
-      "description": "113 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 45364,
+      "sha1": "ce9a23bdb5e79973ff3c13107273be4b1ac779e5",
+      "description": "613 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_B82C",
-      "offset": 243772,
-      "size": 14,
+      "id": "bank7.code_B442",
+      "offset": 242770,
+      "size": 41,
       "kind": "code",
-      "name": "Bank 7 code at $B82C",
+      "name": "Bank 7 code at $B442",
       "bank": 7,
-      "cpu_addr": 47148,
-      "sha1": "aa16ceba4d2cea4f77b085b4b89c7dceb36b8e91",
-      "description": "14 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 46146,
+      "sha1": "ab955976162735df5199b5718853c42252022057",
+      "description": "41 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_B846",
-      "offset": 243798,
-      "size": 660,
+      "id": "bank7.code_B475",
+      "offset": 242821,
+      "size": 937,
       "kind": "code",
-      "name": "Bank 7 code at $B846",
+      "name": "Bank 7 code at $B475",
       "bank": 7,
-      "cpu_addr": 47174,
-      "sha1": "2b66b3a1b3a659a1dbfbb99ed283a4e1dbb30a03",
-      "description": "660 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 46197,
+      "sha1": "1ed0d499de3796e20f1cf4e7e7eae72d400c38b0",
+      "description": "937 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_BAE6",
-      "offset": 244470,
-      "size": 178,
+      "id": "bank7.code_B820",
+      "offset": 243760,
+      "size": 888,
       "kind": "code",
-      "name": "Bank 7 code at $BAE6",
+      "name": "Bank 7 code at $B820",
       "bank": 7,
-      "cpu_addr": 47846,
-      "sha1": "7a85356aa8dd30734526d3ff86ee4bbda30f675f",
-      "description": "178 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 47136,
+      "sha1": "2535a13bcd2644d1aa537ec81d3888f15afb6934",
+      "description": "888 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_BCA6",
-      "offset": 244918,
-      "size": 121,
+      "id": "bank7.code_BBBC",
+      "offset": 244684,
+      "size": 75,
       "kind": "code",
-      "name": "Bank 7 code at $BCA6",
+      "name": "Bank 7 code at $BBBC",
       "bank": 7,
-      "cpu_addr": 48294,
-      "sha1": "c83f66da2edb4cc8d7ebf3fe4ec239fcb5b8717f",
-      "description": "121 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 48060,
+      "sha1": "44a5975ae9044bdb2e074375423b88c35a38788a",
+      "description": "75 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank7.code_BC20",
+      "offset": 244784,
+      "size": 255,
+      "kind": "code",
+      "name": "Bank 7 code at $BC20",
+      "bank": 7,
+      "cpu_addr": 48160,
+      "sha1": "3d20da8682a838ba023db4f2a94008b4b1df9921",
+      "description": "255 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank7.code_BD1F",
@@ -2212,15 +2223,26 @@
       "description": "145 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_C1FA",
-      "offset": 246282,
-      "size": 143,
+      "id": "bank7.code_BFC0",
+      "offset": 245712,
+      "size": 244,
       "kind": "code",
-      "name": "Bank 7 code at $C1FA",
+      "name": "Bank 7 code at $BFC0",
       "bank": 7,
-      "cpu_addr": 49658,
-      "sha1": "67556eb97033f7f93864c327471e732e20b8480e",
-      "description": "143 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 49088,
+      "sha1": "07ff42aa3f9ffe77c9e59b344c577d659e319ef0",
+      "description": "244 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank7.code_C0C8",
+      "offset": 245976,
+      "size": 449,
+      "kind": "code",
+      "name": "Bank 7 code at $C0C8",
+      "bank": 7,
+      "cpu_addr": 49352,
+      "sha1": "2d986730a630aa0cce093f3a3963832eface4d38",
+      "description": "449 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank7.code_C28D",
@@ -2247,35 +2269,35 @@
     {
       "id": "bank7.code_C3E5",
       "offset": 246773,
-      "size": 165,
+      "size": 458,
       "kind": "code",
       "name": "Bank 7 code at $C3E5",
       "bank": 7,
       "cpu_addr": 50149,
-      "sha1": "16b1e0999e5ab94107f17bcb7314091110a9e585",
-      "description": "165 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "e18bd799e8c3bbd9819a18b947b67ef17ff9e061",
+      "description": "458 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_C4E8",
-      "offset": 247032,
-      "size": 199,
+      "id": "bank7.code_C6F0",
+      "offset": 247552,
+      "size": 213,
       "kind": "code",
-      "name": "Bank 7 code at $C4E8",
+      "name": "Bank 7 code at $C6F0",
       "bank": 7,
-      "cpu_addr": 50408,
-      "sha1": "d9147e80fc74de082c442f8c472faa2563992305",
-      "description": "199 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 50928,
+      "sha1": "476da7c82ca896c70f37a15ef8f5d50b1cdf89ea",
+      "description": "213 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_C883",
-      "offset": 247955,
-      "size": 27,
+      "id": "bank7.code_C7D5",
+      "offset": 247781,
+      "size": 201,
       "kind": "code",
-      "name": "Bank 7 code at $C883",
+      "name": "Bank 7 code at $C7D5",
       "bank": 7,
-      "cpu_addr": 51331,
-      "sha1": "a2f6bb658b95d29a556e2c0b52ea960c98935ddb",
-      "description": "27 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 51157,
+      "sha1": "25e20e36db022f0b84405dca2101309b8843d2fd",
+      "description": "201 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank7.code_C8B7",
@@ -2300,59 +2322,48 @@
       "description": "257 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_CC08",
-      "offset": 248856,
-      "size": 34,
+      "id": "bank7.code_CA30",
+      "offset": 248384,
+      "size": 821,
       "kind": "code",
-      "name": "Bank 7 code at $CC08",
+      "name": "Bank 7 code at $CA30",
       "bank": 7,
-      "cpu_addr": 52232,
-      "sha1": "85a28b19aab4c908a6f7f754b47045dbc9438042",
-      "description": "34 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 51760,
+      "sha1": "224f828450d6619d94f3ea8f1b04abc683f6da1f",
+      "description": "821 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_CD2A",
-      "offset": 249146,
-      "size": 59,
+      "id": "bank7.code_CD69",
+      "offset": 249209,
+      "size": 508,
       "kind": "code",
-      "name": "Bank 7 code at $CD2A",
+      "name": "Bank 7 code at $CD69",
       "bank": 7,
-      "cpu_addr": 52522,
-      "sha1": "4a3df641be6163b996fa66a142ef80a59357d9c2",
-      "description": "59 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 52585,
+      "sha1": "918a4857e7fea3221ce65ebfcdeb48b7ebb0d660",
+      "description": "508 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_CDAF",
-      "offset": 249279,
-      "size": 349,
+      "id": "bank7.code_D032",
+      "offset": 249922,
+      "size": 684,
       "kind": "code",
-      "name": "Bank 7 code at $CDAF",
+      "name": "Bank 7 code at $D032",
       "bank": 7,
-      "cpu_addr": 52655,
-      "sha1": "69839547a33ceddff8e38e8f4892b83176432171",
-      "description": "349 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 53298,
+      "sha1": "b105265c9590ac968b5f4f3c3857ff75ed5c3884",
+      "description": "684 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank7.code_D0DD",
-      "offset": 250093,
-      "size": 14,
+      "id": "bank7.code_D2E3",
+      "offset": 250611,
+      "size": 29,
       "kind": "code",
-      "name": "Bank 7 code at $D0DD",
+      "name": "Bank 7 code at $D2E3",
       "bank": 7,
-      "cpu_addr": 53469,
-      "sha1": "5ae0b3b1caf0d9a5637fc2908832e2b1237ec632",
-      "description": "14 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
-    },
-    {
-      "id": "bank7.code_D2CE",
-      "offset": 250590,
-      "size": 16,
-      "kind": "code",
-      "name": "Bank 7 code at $D2CE",
-      "bank": 7,
-      "cpu_addr": 53966,
-      "sha1": "fe7d3ed5aeb14626c3ceb3eed7168e2db43830f9",
-      "description": "16 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 53987,
+      "sha1": "21b8e6a5679c5d42132521be7157589159fd1790",
+      "description": "29 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
       "id": "bank7.code_D300",

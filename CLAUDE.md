@@ -113,18 +113,29 @@ Knowing these saves hours:
   alone would do — scanning only *covered* code misses `$B50C`, whose install site sits inside a mode
   body that is itself only reachable through `$B50C`. `sjm/entries.py` runs it and `trace-code.py`
   seeds from it; `tools/find-entries.py` prints the working. Bank 0 went 69.6% -> 93.0%.
-- **Some gaps are code nobody calls — but check what "nobody" was measured against.** Sweeping every gap
-  of 200 bytes or more, decoding it linearly and counting illegal opcodes, found eight blocks in banks 0
-  and 7 — 3,359 bytes — that decode end to end with none. Only 179 of 256 opcodes are legal, so even the
-  smallest has odds near 1 in 10^16 of being data that happens to decode. That half held and still does.
-  The reachability half collapsed: **all four bank 0 blocks are reached through the NMI vector** — one
-  is a handler, three are resume points — and the file's own wording had offered "a routine entered
-  through a pointer assembled in RAM" as one of two readings for each. It tested `JSR`, `JMP`, branch
-  and fall-through; the ROM had a fifth way in that none of those four could see. Four bank 7 blocks
-  remain in `annotations/regions/26-unreferenced-code.json`, and they are not vulnerable to this
-  particular mistake because only bank 0's stub carries the indirect jump — but that is the same kind
-  of claim that was made about the bank 0 four. **When you assert something is unreachable, write down
-  which mechanisms you tested, not just the conclusion.**
+- **"Nothing reaches this" is a claim about the searcher, not the ROM.** This project once listed eight
+  blocks in banks 0 and 7 — 3,359 bytes — as code nothing calls, found by sweeping gaps, decoding them
+  linearly and checking every `JSR`, `JMP`, branch and fall-through in the bank. The illegal-opcode half
+  of that was right and stands: those bytes are instructions. The reachability half was wrong **eight
+  times out of eight**. Bank 0's four go through the NMI vector; bank 7's four appear once the
+  negative-type dispatch at `$AA9D` is resolved. `annotations/regions/26-unreferenced-code.json` is now
+  empty and kept only for the correction it carries. Each entry had offered "a routine entered through a
+  pointer assembled in RAM" as one of two readings and given no way to choose; it was the first one
+  every time. **Write down which mechanisms an unreachability claim was tested against**, so the next
+  reader knows what to extend instead of what to trust.
+- **A dispatch table's *start* can be wrong, not just its length.** Bank 7's negative-type table sat
+  unresolved for a long time because entries at `Y=$82` and `$83` did not decode. That was true and the
+  inference from it was wrong: `$82` and `$83` are not in the table, which begins at `Y=$86`. Two facts
+  fixed it, neither of them a guess — the unclaimed stretch begins at `$AA9D`, which is exactly the
+  reader's base `$AA17` plus `$86`, and the stretch is 106 bytes, which is 53 low plus 53 high with
+  nothing over. All 53 then decode cleanly. **When a table's entries stop making sense, try moving its
+  first index before abandoning it.**
+- **To learn which values an array actually holds, dump the tables that write it.** The blocker on that
+  dispatch was recorded as needing the screen data format decoded first, to find which object types
+  really occur. It did not: four sites store into `$0317` from a table rather than an immediate, and
+  dumping those four — bank 4 `$A2BE`, bank 0 `$DEC2`, bank 2 `$86CD`, bank 7 `$8094` — gives the set
+  directly. Bank 4's is a clean run of `$86` to `$A9` with `$96` missing. A survey of immediates finds
+  nothing here, because none of these types is ever an immediate anywhere in the ROM.
 
 ## Verifying, in order of strength
 
@@ -138,17 +149,21 @@ Knowing these saves hours:
 
 ## Where it stands
 
-90.0% documented, 766 regions. Banks 3 and 5 are complete; bank 6 is **ten bytes** short of complete
-at 99.969% and must not be written up as finished; bank 0 is 93%, bank 4 85%, bank 7 85%, bank 2 84%,
+91.2% documented, 764 regions. Banks 3 and 5 are complete; bank 6 is **ten bytes** short of complete
+at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 4 85%, bank 2 84%,
 bank 1 72%.
 
-Two banks fell in quick succession and for the same reason. Bank 0 went 69.6% -> 93.1% when the NMI
-vector was resolved, and bank 6 went 70.2% -> 99.969% when the last two of its graphics loaders were
-read. Neither was a hard bank. Each was one unresolved mechanism, and every byte that mechanism
-explained had been sitting in gaps looking like unrelated problems.
+**Every jump table in the ROM is now resolved** — `annotations/dispatch.json` has an empty `unresolved`
+list for the first time.
 
-Bank 1 and bank 7 are now the least documented. Do not assume they are hard either — ask first what is
-still unexplained about how each is entered and read.
+Three banks fell in quick succession and for the same reason. Bank 0 went 69.6% -> 93.1% when the NMI
+vector was resolved, bank 6 went 70.2% -> 99.969% when its last two graphics loaders were read, and
+bank 7 went 85.2% -> 95.4% when one dispatch table's starting index was corrected. None was a hard
+bank. Each was one unresolved mechanism, and every byte it explained had been sitting in the gap list
+looking like a separate problem.
+
+Bank 1 is now the least documented by a wide margin, and it is the one bank where this pattern has *not*
+yet produced anything — see the next-targets list for what has been ruled out there, which is a lot.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
@@ -181,17 +196,18 @@ Good next targets:
 - **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`, sitting between two
   traced code runs, with no reader found and no clean disassembly. Ten bytes, and the only thing
   standing between bank 6 and a genuine 100%.
-- **Bank 1**, now the least documented, and its reader is already known — the message
-  renderer at `$9B61`.
-  The 451-byte gap at `$805D` is now closed and is worth reading as a worked example: two uncompressed
-  tile blocks and their padding, found from the unrolled PPUDATA writes at `$93A0` and the pointer
-  arithmetic at `$92B1`, and confirmed by drawing them.
-  Its three remaining 960-byte gaps — `$D3C5`, `$DB85` and the tail of `$F6AE` at `$F84E` — all hold
-  what looks like uncompressed tile data, and none of them is reached by any immediate pair in bank 1's
-  traced code; the scan for that idiom over every traced run in the bank comes back empty. So their
-  readers are somewhere else, and finding one of them is the next move. The `$F6AE` table was found by
-  the opposite route: `$F677` sits *between* two graphics blocks, and reading the code sandwiched
-  between data is what named the table. Bank 1 has more of those - `$C88C` is another.
+- **Bank 1**, now the least documented by a wide margin, and the one bank where the "find the one
+  unresolved mechanism" pattern has not yet paid. What has been ruled out, so it is not re-run:
+  its two indirect jumps are both resolved (`$FFC8` is the far-call trampoline, `$88EF` is the 7-entry
+  split table at `$89BC`); tracking constants through every traced run resolves all 17 calls to the
+  uploader at `$9AE3` and the RLE at `$A4FC`, and every one lands on a block already claimed;
+  `find-readers` offers 9 bases, all in small gaps; and — the strongest negative — **there is no
+  immediate anywhere in bank 1, in code or in gaps, holding the high byte of `$D3C5` or `$DB85`.**
+  Not one `LDA #$D3`, `LDX #$D3`, `LDY #$D3`, or the same for `$DB`. So those two 960-byte blocks are
+  not addressed by a constant at all; like bank 6's `$AF76`, they must be reached by arithmetic on an
+  index, and the thing to look for is `ADC #` pairs, not a literal address. Drawn, both are the same
+  visual family as the pod tile sets either side of them — ship fragments in many rotations — which
+  says what they are without saying who loads them.
 - **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
   in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
   context than most unnamed routines in bank 0 do.

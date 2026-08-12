@@ -66,13 +66,18 @@
       "count": 11,
       "dispatch_at": 48907,
       "description": "Eleven handlers entered from $BF0B, indexed by the type byte of object slot 0 - the routine loads X with zero before reading $0317,X, so this is the player's own behaviour dispatch, separate from the 40-way table bank 7 uses for the other 30 slots. The table ends at $BE2D and its first target is $BE2E, immediately after it. Found with tools/find-tables.py and confirmed by the reader at $BEF4/$BEF9."
+    },
+    {
+      "id": "bank7.dispatch_AA9D",
+      "bank": 7,
+      "lo": 43543,
+      "hi": 43596,
+      "stride": 1,
+      "first": 134,
+      "count": 53,
+      "dispatch_at": 48476,
+      "description": "Fifty-three handlers entered from $BD7E, taken when an object's type byte is negative. The dispatcher at $BD55 walks all 31 object slots reading $0317,X and branches on the sign; Y is the type byte unmasked, so with bases of $AA17 and $AA4C the arrays proper begin at $AA9D and $AAD2. This table was recorded as unresolved for a long time, on the stated grounds that entries at Y=$82 and $83 do not decode as code. The grounds were sound and the inference from them was wrong: $82 and $83 are not in the table. It starts at Y=$86. Two independent facts fix that. The unclaimed stretch here runs $AA9D-$AB06, and $AA9D is exactly $AA17 + $86, so the low array begins at the first type the table covers; and the stretch is 106 bytes, which is 53 low bytes and 53 high bytes with nothing over, putting the last entry at Y=$BA. Every one of those 53 entries decodes as code end to end with no illegal opcode, which the old reading could not achieve at any starting point that included $82. The set of type bytes that actually occur was got without decoding the screen format, by dumping the four tables that feed $0317: bank 4 $A2BE holds a run of $86 to $A9 with $96 missing, bank 0 $DEC2 adds $B3 and $B7, and bank 2 $86CD contributes $82 - which lands outside this table and is handled elsewhere, exactly as the boundary predicts. Bank 0's table also holds $BB, $CF, $D0, $D7 and $D8, all of them past $BA and none of them dispatched here."
     }
   ],
-  "unresolved": [
-    {
-      "bank": 7,
-      "dispatch_at": 48477,
-      "description": "The other table feeding $BD7E, read as LDA $AA17,Y / LDA $AA4C,Y on the negative-selector path at $BD5C. The surrounding routine is now understood: $BD55 loops X from 1 to $1E - the 31 object slots - reading each object's type from $0317,X, and dispatches through the $AA4D/$AA75 table when the type is positive and through this one when it is negative, with Y taken from the type byte unmasked, so the effective bases are $AA97 and $AACC. It is still not resolved, and now for a stated reason: entries at Y=$82 and $83 do not decode as code, so the usual all-entries-must-be-valid check fails. That check is the wrong test here, because only the type values that actually occur in screen data are ever indexed, and nothing requires the unused slots to hold anything sensible. Resolving it needs the set of type bytes the game really uses, which means reading the screen data format first."
-    }
-  ]
+  "unresolved": []
 }
