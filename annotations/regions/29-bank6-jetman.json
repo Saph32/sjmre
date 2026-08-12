@@ -4,26 +4,13 @@
     {
       "id": "bank6.nt_A34A",
       "offset": 205658,
-      "size": 1408,
+      "size": 1936,
       "kind": "nametable",
-      "name": "Jetpack malfunction animation, eight frames",
+      "name": "Jetpack malfunction animation, eleven frames",
       "bank": 6,
       "cpu_addr": 41802,
-      "sha1": "1d0fb6b589f11730678c3f6cfd452cdaeafc5799",
-      "description": [
-        "Eight frames of 176 tile numbers each, 16 wide by 11 tall, drawn out of background tiles rather than sprites. Bank 6's entry 8 at $8612 builds the address as $A34A plus 176 times $0C, so $0C is the frame. The bytes are tile numbers: mostly $00 with short ascending runs where one object spans several tiles. Drawing them with this bank's tile set at $8973 shows Jetman and his jetpack going wrong - it is the comic sequence the game plays after the title screen, identified by the project owner. Correction: this was first published here as Jetman being killed, and as eleven frames rather than eight. Both were wrong and they were wrong together. The frame count came from dividing the gap by 176 and assuming every slot the pointer arithmetic can reach is used; nothing in the code bounds $0C, so the gap boundary was the only evidence for eleven, and it was not evidence at all. The last three slots do not render as frames - see the block at $A8CA - and once the sequence is eight frames the subject reads as malfunction rather than death, since the figure is intact throughout."
-      ]
-    },
-    {
-      "id": "bank6.nt_A8CA",
-      "offset": 207066,
-      "size": 528,
-      "kind": "data",
-      "name": "Three slots that do not render",
-      "bank": 6,
-      "cpu_addr": 43210,
-      "sha1": "5e61a1fe351fea96090c0b1cffd339b2b5a9ec57",
-      "description": "Five hundred and twenty-eight bytes - three more 176-byte slots that entry 8's arithmetic can reach, since nothing in the code bounds the frame in $0C. They are shaped like the animation frames before them and they are not frames of it: drawn as 16 by 11 against the tile set at $8973 they are incoherent, and so are widths 8, 11, 22 and 44, and so is the whole block read as one 16 by 33 or 24 by 22 grid. Every tile number in them is inside the sheet, so nothing points out of range; whatever is wrong is the layout or the sheet. The likeliest reading is that they belong with a different tile set that has not been found, but that is a guess and nothing here supports it. Claimed as data because the extent is certain - it is what the eight frames leave - and left undecoded because it is."
+      "sha1": "758238b9363fa1261a832e5ba22402b52e88a496",
+      "description": "Eleven frames of 176 tile numbers each, 16 wide by 11 tall, drawn out of background tiles rather than sprites. Bank 6's entry 8 at $8612 builds the address as $A34A plus 176 times $0C, so $0C is the frame. The bytes are tile numbers: mostly $00 with short ascending runs where one object spans several tiles. It is the comic sequence the game plays after the title screen, Jetman's jetpack misbehaving, identified by the project owner. The animation changes tile set part way through, which is what took two corrections to see: frames 0 to 7 draw against this bank's block at $8973 and frames 8 to 10 against the block at $9838, where the exhaust bursts into a cloud of smoke. Corrections, in order. It was first published as Jetman being killed - wrong, and the project owner named the real subject. It was then cut to eight frames on the grounds that the last three would not render, which was worse: they render perfectly against $9838. A block that will not draw is evidence about the sheet being used, not about whether the data is what it looks like, and the earlier note here even said a different tile set was the likeliest explanation before discarding the frames anyway. Eleven frames times 176 bytes fills the range to $AAD9 exactly."
     },
     {
       "id": "bank6.tbl_AADA",
@@ -34,7 +21,7 @@
       "bank": 6,
       "cpu_addr": 43738,
       "sha1": "8d0af698c263048052acac5f73a1b0976d093dab",
-      "description": "Thirty-three four-byte records, read at $8663 into $E1-$E4 with the index built at $8650 as twelve times $0C plus $0D masked with $FC - three records per frame, selected by $0D. Correction: this description previously said eleven frames times three is thirty-three, offering that as agreement with the animation. It was circular. The eleven came from dividing the neighbouring gap by 176, and this table's thirty-three records were then cited as confirming it while the eleven was cited as explaining the thirty-three. The animation is eight frames, so frames 0 to 7 reach only the first 96 bytes and the remaining 36 are unexplained. The values are bit patterns rather than numbers; counted as set bits out of 32 they run 32,32,32 for the first record group and fall to 18,24,31 by the ninth. What consumes $E1-$E4 has not been traced - the address is reused by unrelated code in bank 0 - so no purpose is claimed for them."
+      "description": "Thirty-three four-byte records, read at $8663 into $E1-$E4 with the index built at $8650 as twelve times $0C plus $0D masked with $FC - three records per frame, selected by $0D. Eleven frames times three is thirty-three, and the animation is now known to be eleven frames from drawing all of them, so the agreement is real. It is worth saying how it was nearly ruined twice. The first version of this note offered the thirty-three as confirming a frame count that had itself been guessed by dividing the neighbouring gap by 176 - each cited to support the other, which is no support at all. The second overcorrected to eight frames and declared the agreement broken. Only the drawing settles it, and it does. The values are bit patterns rather than numbers; counted as set bits out of 32 they run 32,32,32 for the first group and fall to 18,24,31 by the ninth, which tracks the exhaust growing. What consumes $E1-$E4 has not been traced - the address is reused by unrelated code in bank 0 - so no purpose is claimed."
     },
     {
       "id": "bank6.tbl_AB5E",

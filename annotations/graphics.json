@@ -623,15 +623,26 @@
     {
       "id": "bank6.nt_A34A",
       "label": "Jetman's jetpack malfunction",
-      "tile_source": {
-        "bank": 6,
-        "addr": 35187,
-        "length": 3781
-      },
-      "frames": 8,
       "width": 16,
       "height": 11,
-      "note": "Eight frames of 16x11 tile numbers at bank 6 $A34A, drawn with that bank's tile set at $8973. Entry 8 at $8612 builds the pointer as $A34A plus 176 times the frame in $0C. These are background tiles, not sprites, which is how the game draws a figure this large - the same character the eighteen sprite tiles at bank 1 $F185 draw small. It is the comic sequence shown after the title screen, Jetman's jetpack misbehaving, identified by the project owner; an earlier caption here called it a death animation and gave it eleven frames, both wrong."
+      "frames": 11,
+      "tile_segments": [
+        {
+          "first": 0,
+          "last": 7,
+          "bank": 6,
+          "addr": 35187,
+          "length": 3781
+        },
+        {
+          "first": 8,
+          "last": 10,
+          "bank": 6,
+          "addr": 38968,
+          "length": 2834
+        }
+      ],
+      "note": "Eleven frames of 16x11 tile numbers at bank 6 $A34A, the comic sequence shown after the title screen. Entry 8 at $8612 builds the pointer as $A34A plus 176 times the frame in $0C. These are background tiles, not sprites, which is how the game draws a figure this large - the same character the eighteen sprite tiles at bank 1 $F185 draw small. The animation switches tile set part way: frames 0-7 come from the block at $8973, frames 8-10 from $9838, where the exhaust becomes a cloud of smoke. Subject and tile change both identified by the project owner."
     }
   ]
 }

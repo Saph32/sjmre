@@ -747,13 +747,22 @@ def build_graphics(rm: RomMap, root) -> str:
         r = next((x for x in rm.regions if x["id"] == item["id"]), None)
         if not r:
             continue
-        src = item["tile_source"]
-        tiles = decompress(rm.rom[rm.meta["banks"][src["bank"]]["offset"] :][:32768],
-                           src["addr"] - 0x8000, src["length"])
+        # An animation may change tile set part way through, so each segment of frames
+        # names its own source. Frames outside every segment are not drawn.
+        segs = []
+        for seg in item["tile_segments"]:
+            segs.append((seg["first"], seg["last"],
+                         decompress(rm.rom[rm.meta["banks"][seg["bank"]]["offset"] :][:32768],
+                                    seg["addr"] - 0x8000, seg["length"]),
+                         seg["addr"]))
         nums = rm.rom[r["offset"] : r["end"]]
         w, hgt, nframes = item["width"], item["height"], item["frames"]
         figs = []
         for f in range(nframes):
+            tiles = next((t for lo, hi, t, _ in segs if lo <= f <= hi), None)
+            src_addr = next((a for lo, hi, _, a in segs if lo <= f <= hi), None)
+            if tiles is None:
+                continue
             px = [[0] * (w * 8) for _ in range(hgt * 8)]
             for i in range(w * hgt):
                 t = nums[f * w * hgt + i]
@@ -766,7 +775,8 @@ def build_graphics(rm: RomMap, root) -> str:
                         px[cy + y][cx + x] = (((tiles[o + y] >> (7 - x)) & 1)
                                               | (((tiles[o + 8 + y] >> (7 - x)) & 1) << 1))
             figs.append(f"<figure><img alt='frame {f}' src='{pixels_png_uri(px, 2)}'>"
-                        f"<figcaption>{f}</figcaption></figure>")
+                        f"<figcaption>{f}<br><span style='opacity:.6'>"
+                        f"${src_addr:04X}</span></figcaption></figure>")
         nt_blocks.append(
             f"<h3>{h(item['label'])}</h3><p class='cap'>{h(item['note'])}</p>"
             f"<div class='msgrid'>{''.join(figs)}</div>")
