@@ -308,6 +308,19 @@ which fits the score being stored as decimal digits. What each step is awarded f
   `A BONUS LIFE` / `AND 2000 CREDITS`. **The 2000-credit bonus is confirmed by the ROM text itself.**
 - **Warpzones** are invisible wormholes leading to a room of exits, one per stage; one leads to the hidden
   13th planet.
+- **Awards escalate along a run, and the ninth is a life.** *Status: **Confirmed**.* Bank 7 keeps a run
+  counter in `$6E`: bit 7 arms it, the low seven bits are the count. `$AFA5` copies the count to `$0C`,
+  which indexes the eight BCD values at `$B037` — **25, 50, 100, 200, 400, 1000, 2000, 5000 credits** —
+  and `$AFDB` pays it by far-calling bank 0 entry 7 (`$DA62`), the six-digit BCD add over the money digits
+  at `$CB-$D0`. The count is then incremented, and when it would reach **9** the routine zeroes `$6E` and
+  does `INC $3D` / `INC $3E` instead, so the ninth award in a run is an **extra life** rather than credits.
+  Eight table entries and a counter that resets on the ninth pin each other exactly. Paying also clears
+  bit 7, so every award must be re-armed — `$AF97` does that when the high nibble of `$69` reads `$40`,
+  and `$AF8C` pays when it reads `$70`. `$AEFF` clears `$6E` whenever `carriedObject` (`$66`) is zero, so
+  the run ends the moment nothing is under tow, and the whole path is gated on the towed object's `$03B2`
+  entry being `$0F`. Bank 0 `$A64D` and bank 7 `$BDA6` both branch on the count reaching 3.
+  *What the `$0F` object is in the game's own terms is not established* — the ROM says only that this is
+  a towed object of that type, collected repeatedly without letting go.
 
 **Expect:** a crystal threshold table or constant, a $100 crystal value, a $1,000 all-crystals bonus, and a
 warpzone destination table.

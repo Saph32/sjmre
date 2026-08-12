@@ -38,11 +38,11 @@
       "offset": 241735,
       "size": 16,
       "kind": "data",
-      "name": "Award values",
+      "name": "Bonus-run award values",
       "bank": 7,
       "cpu_addr": 45111,
       "sha1": "35a59f735009c99ea19e8ead5bdf5bdf37fae1c2",
-      "description": "Eight 16-bit values, high byte first, read at $AFDF with the index doubled from $0C. Read as decimal the bytes give 0025, 0050, 0100, 0200, 0400, 1000, 2000 and 5000 - so they are binary-coded decimal, not binary, which fits a game that keeps its score as decimal digits at $CB-$D0. An amount awarded for something, in eight steps. Storing the high byte first is unusual for this ROM and is why the reader loads $05 before $04."
+      "description": "Eight 16-bit values, high byte first, read at $AFDF with the index doubled from $0C. Read as decimal the bytes give 0025, 0050, 0100, 0200, 0400, 1000, 2000 and 5000 - so they are binary-coded decimal, not binary, which fits a game that keeps its score as decimal digits at $CB-$D0. Storing the high byte first is unusual for this ROM and is why the reader loads $05 before $04. What earns each step is now known: the index in $0C is a run counter kept in $6E, and the payment goes to the money digits. At $AF9F the paying routine loads $6E, requires bit 7 set, masks it off, and stores the remaining count in $0C - so the eight entries are runs 0 through 7. It then writes count+1 back to $6E, and if that reaches 9 it zeroes $6E and does INC $3D / INC $3E (lives) instead of paying, so the ninth in a run is an extra life rather than a table value. Eight entries and a counter that resets on the ninth agree exactly, which is what pins the entry count. The money path is $AFE9: $05 and $04 hold the value and the far call to bank 0 entry $07 lands at $DA62, which loads Y from $04 and X from $05 and falls into the six-digit BCD add over $CB-$D0, whose first byte the RAM map names money. So these are credits, not score."
     },
     {
       "id": "bank7.tbl_C3A8",

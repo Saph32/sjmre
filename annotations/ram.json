@@ -117,6 +117,14 @@
       "description": "Carried object."
     },
     {
+      "addr": 110,
+      "size": 1,
+      "name": "bonusRunCounter",
+      "group": "zp",
+      "source": "this project",
+      "description": "Bonus-run counter, with bit 7 as an arm flag. The low seven bits count how many awards have been paid in the current run; bank 7's $AFA5 copies that count into $0C, which indexes the eight award values at $B037. Paying clears bit 7 (the count is written back from a value already masked with $7F), so each payment needs re-arming, which $AF97 does when the high nibble of $69 reads $40. When the count reaches 9 the routine zeroes this byte and grants a life instead. $AEFF clears it outright when carriedObject ($66) is zero, so letting go of the towed object ends the run. Bank 0 $A64D and bank 7 $BDA6 both test the count against 3."
+    },
+    {
       "addr": 114,
       "size": 2,
       "name": "farCallTarget",

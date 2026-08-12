@@ -97,8 +97,10 @@ Good next targets:
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
-- **What the eight BCD awards at bank 7 `$B037` are for** (25/50/100/…/5000). The values are certain;
-  what earns each one is not. `$AFDB` indexes them from `$0C`, so find who sets `$0C`.
+- **What the `$0F` object under tow is.** The award question is answered — `$0C` comes from the run
+  counter `$6E`, the eight values are credits paid for successive awards in one run, and the ninth is a
+  life instead (GAME.md §4). What remains is the game-level identity of the towed object type `$0F` that
+  gates the whole path, and what sets the high nibble of `$69` to `$40` and `$70`.
 - **The screen layout format** in bank 3. Decoding it would also resolve the one jump table still
   recorded as unresolved, in bank 7, which needs the set of object type bytes that actually occur.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so

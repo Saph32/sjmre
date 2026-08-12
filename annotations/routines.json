@@ -352,8 +352,8 @@
     {
       "bank": 7,
       "addr": 45019,
-      "name": "Fetch an award value",
-      "description": "Doubles $0C and reads a 16-bit value from the table at $B037, high byte first, into $04/$05. The eight values read as 25, 50, 100, 200, 400, 1000, 2000 and 5000 in decimal, so they are BCD - which is what the rest of the game expects, since the score lives at $CB-$D0 as decimal digits."
+      "name": "Pay bonus-run award",
+      "description": "Pays one step of the bonus run. $0C holds the run count kept in $6E; it is doubled to index the eight 16-bit BCD values at $B037, high byte first, into $04/$05, and the far call to bank 0 entry $07 ($DA62) adds them to the money digits at $CB-$D0 - so the values 25, 50, 100, 200, 400, 1000, 2000 and 5000 are credits paid for successive awards in one run. It then takes the first free slot scanning $0317 from index $0A down to $03, sets that object's sprite id to $FF and its type to 6, and stores the run count's low nibble in $0393, so the spawned object knows which award it stands for. Reached only by falling out of the counter at $AF9F; nothing calls it."
     }
   ]
 }
