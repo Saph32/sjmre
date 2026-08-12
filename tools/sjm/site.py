@@ -21,7 +21,7 @@ import html
 import json
 
 from .disasm import Bank
-from .gfx import decompress, png_data_uri
+from .gfx import decompress, pixels_png_uri, png_data_uri
 from .model import KINDS, RomMap
 from . import text as textmod
 
@@ -138,6 +138,11 @@ a{color:var(--accent)}
 .tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
 /* The uncompressed blocks get their own column: the strips are wide and their captions long. */
 .rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
+.msgrid figure{margin:0;text-align:center}
+.msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
+            border:1px solid var(--line);border-radius:4px}
+.msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
 .rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
 .rawsheet img{width:auto;max-width:100%}
 .animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
@@ -578,6 +583,101 @@ def build_graphics(rm: RomMap, root) -> str:
             f"<p>{h(spec.get('raw_sheets_note', ''))}</p>"
             f"<div class='tiles rawtiles'>{''.join(raw)}</div>")
 
+    # --- metasprites: bank 1's records composed against bank 5's sprite tiles --------
+    # A record is a count byte then count entries of signed dx, signed dy, tile,
+    # attribute; the tile indexes land in the sprite pattern table at PPU $0000, which
+    # planet slot 0 fills from bank 5's block at $A5EC. Composing against that sheet is
+    # an approximation the prose owns up to: the pattern table is a patchwork at
+    # runtime, so records whose tiles are uploaded dynamically draw here with whatever
+    # planet tiles occupy those slots instead.
+    b1 = rm.rom[rm.meta["banks"][1]["offset"] :][:32768]
+    sprite_chr = decompress(rm.rom[rm.meta["banks"][5]["offset"] :][:32768],
+                            0xA5EC - 0x8000, 3072)
+    n_sprite_tiles = len(sprite_chr) // 16
+
+    def sprite_tile(n, hflip, vflip):
+        if n >= n_sprite_tiles:
+            return [[0] * 8 for _ in range(8)]
+        o = n * 16
+        px = [[((sprite_chr[o + y] >> (7 - x)) & 1)
+               | (((sprite_chr[o + 8 + y] >> (7 - x)) & 1) << 1)
+               for x in range(8)] for y in range(8)]
+        if hflip:
+            px = [row[::-1] for row in px]
+        if vflip:
+            px = px[::-1]
+        return px
+
+    def metasprite(ptr):
+        """Compose one record into a pixel grid, or None for a pointer outside the block."""
+        if not 0xABCF <= ptr < 0xC88C:
+            return None
+        n = b1[ptr - 0x8000]
+        if n == 0:  # the 3-byte shorthand: one sprite, no offsets
+            entries = [(0, 0, b1[ptr - 0x8000 + 1], b1[ptr - 0x8000 + 2])]
+        else:
+            entries = []
+            for i in range(n):
+                dx, dy, tl, at = b1[ptr - 0x8000 + 1 + 4 * i : ptr - 0x8000 + 5 + 4 * i]
+                entries.append((dx - 256 if dx > 127 else dx,
+                                dy - 256 if dy > 127 else dy, tl, at))
+        x0 = min(e[0] for e in entries)
+        y0 = min(e[1] for e in entries)
+        grid = [[0] * (max(e[0] for e in entries) - x0 + 8)
+                for _ in range(max(e[1] for e in entries) - y0 + 8)]
+        for dx, dy, tl, at in entries:
+            px = sprite_tile(tl, at & 0x40, at & 0x80)
+            for y in range(8):
+                for x in range(8):
+                    if px[y][x]:
+                        grid[dy - y0 + y][dx - x0 + x] = px[y][x]
+        return grid
+
+    def ms_split(lo, hi, n):
+        return [b1[lo - 0x8000 + i] | (b1[hi - 0x8000 + i] << 8) for i in range(n)]
+
+    ms_groups = []
+    for label, note, ptrs in [
+        ("World objects", "the table at $A899, read for object slots $0F and up",
+         ms_split(0xA899, 0xA95A, 0xC1)),
+        ("The pod's own slots", "the table at $AA1B, read for slots below $0F; tiles that "
+         "are uploaded at runtime - the pod hull, the towed item - draw here as whatever "
+         "planet tiles occupy those slots", ms_split(0xAA1B, 0xAAF5, 0xDA)),
+        ("The reversed set", "the table at $A859, indexed backwards from $20",
+         ms_split(0xA859, 0xA879, 32)),
+    ]:
+        figs, blank = [], 0
+        for sid, ptr in enumerate(ptrs):
+            grid = metasprite(ptr)
+            if grid is None:
+                continue
+            # A record whose tiles are all outside what this sheet loads composes to
+            # nothing; showing an empty box would only pretend to draw it.
+            if not any(v for row in grid for v in row):
+                blank += 1
+                continue
+            figs.append(f"<figure><img alt='sprite ${sid:02X}' "
+                        f"src='{pixels_png_uri(grid, 2)}'>"
+                        f"<figcaption>${sid:02X}</figcaption></figure>")
+        ms_groups.append(
+            f"<h3>{h(label)}</h3><p class='cap'>{len(figs)} shapes drawn &mdash; {h(note)}. "
+            f"{blank} more records reference only tiles this sheet does not load, and are "
+            f"skipped rather than drawn empty.</p><div class='msgrid'>{''.join(figs)}</div>")
+
+    metasprites = (
+        "<h2>Metasprites</h2>"
+        "<p>Objects bigger than one hardware sprite are stored in bank 1 as "
+        "<a href='bank1.html#bank1.tbl_ABCF'>metasprite records</a> &mdash; a count, then that many "
+        "entries of signed X offset, signed Y offset, tile and attribute. Composing each record from "
+        "its own bytes draws every shape in the game, captioned with the sprite ID that selects it. "
+        "Horizontal flip is arithmetic - the renderer negates the X offsets - so each shape is stored "
+        "once and faces one way.</p>"
+        "<p class='cap'>Drawn against the sprite tile set bank 5 loads for planet slot 0, since the "
+        "records only store tile numbers. The pattern table is a patchwork at runtime: shapes whose "
+        "tiles are uploaded on the fly draw with that planet's tiles here, which is why some read as "
+        "fragments. The greys are colour indices, not game colours.</p>"
+        + "".join(ms_groups))
+
     pal_regions = [r for r in rm.regions if r["kind"] == "palette"]
     palettes = ""
     if pal_regions:
@@ -629,6 +729,7 @@ an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 <code>$828A-$FA20</code> end to end with no gaps at all.</p></div>
 {identified}
 {uncompressed}
+{metasprites}
 {palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in

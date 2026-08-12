@@ -75,9 +75,9 @@ def tiles_to_pixels(chr_data: bytes, columns: int = 16) -> tuple[int, int, list[
 PALETTE = [(0x1A, 0x1A, 0x2E), (0x55, 0x6C, 0x9E), (0xA8, 0xC0, 0xE0), (0xFF, 0xFF, 0xFF)]
 
 
-def png_bytes(chr_data: bytes, columns: int = 16, scale: int = 2) -> bytes:
-    """Encode a tile sheet as a PNG, with no third-party dependencies."""
-    width, height, pixels = tiles_to_pixels(chr_data, columns)
+def pixels_to_png(pixels: list[list[int]], scale: int = 2) -> bytes:
+    """Encode a grid of 0-3 colour indices as a PNG, with no third-party dependencies."""
+    width, height = len(pixels[0]), len(pixels)
 
     raw = bytearray()
     for row in pixels:
@@ -93,6 +93,17 @@ def png_bytes(chr_data: bytes, columns: int = 16, scale: int = 2) -> bytes:
     header = struct.pack(">IIBBBBB", width * scale, height * scale, 8, 2, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
             + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+
+
+def pixels_png_uri(pixels: list[list[int]], scale: int = 2) -> str:
+    """A pixel grid as a data: URI, so pages stay self-contained."""
+    return "data:image/png;base64," + base64.b64encode(pixels_to_png(pixels, scale)).decode()
+
+
+def png_bytes(chr_data: bytes, columns: int = 16, scale: int = 2) -> bytes:
+    """Encode a tile sheet as a PNG, with no third-party dependencies."""
+    _, _, pixels = tiles_to_pixels(chr_data, columns)
+    return pixels_to_png(pixels, scale)
 
 
 def write_png(path, chr_data: bytes, columns: int = 16, scale: int = 2) -> tuple[int, int]:
