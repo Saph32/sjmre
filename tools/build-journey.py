@@ -67,6 +67,8 @@ pre .c{color:var(--good)}
 .finding > b:first-child{color:var(--warm);display:block;font-size:.78rem;letter-spacing:.09em;
            text-transform:uppercase;margin-bottom:.35rem}
 .finding p:last-child{margin:0}
+.finding svg{float:left;margin:.15rem 1.1rem .5rem 0}
+@media (max-width:640px){.finding svg{float:none;display:block;margin:0 auto .7rem}}
 figure{margin:1.75rem 0}
 figure img{width:100%;height:auto;display:block;border:1px solid var(--line);
            border-radius:10px;image-rendering:pixelated;background:#1a1a2e}
@@ -848,7 +850,107 @@ toggle &mdash; up and down set and clear them separately &mdash; and the tractor
 shields are down. That is not two rules but one: lowering the shields <em>is</em> how you pick things
 up.</p>""")
 
-    # --- 18. where it stands ---------------------------------------------------------
+    # --- 18. the sine tables ---------------------------------------------------------
+    # A pod that rotates and thrusts needs trigonometry, so a sine table had to exist.
+    # There turned out to be four, and none of them was found by looking for a sine.
+    b0, b7 = prg[0 * 32768 : 32768], prg[7 * 32768 : 8 * 32768]
+
+    def dev(vals, amp, period):
+        """Worst gap between a table and the sine it claims to be."""
+        return max(abs(v - round(amp * math.sin(math.pi * i / period)))
+                   for i, v in enumerate(vals))
+
+    s6 = [b6[0x83C5 - 0x8000 + i] for i in range(16)]
+    s0 = [b0[0xCA53 - 0x8000 + i] for i in range(32)]
+    s7 = [b7[0x8C74 - 0x8000 + i] for i in range(128)]
+    # The quarter table is a quarter, so its period as a half-sine is twice its length.
+    trig_rows = "".join(
+        f"<tr><td class='n'>{bank}</td><td class='n'>${addr:04X}</td><td class='n'>{n}</td>"
+        f"<td class='n'>{amp}</td><td class='n'>{shape}</td><td class='n'>&plusmn;{d}</td></tr>"
+        for bank, addr, n, amp, shape, d in [
+            (6, 0x83C5, 16, 128, "half", dev(s6, 128, 16)),
+            (0, 0xCA53, 32, 32, "quarter", dev(s0, 32, 64)),
+            (7, 0x8C74, 128, 128, "half", dev(s7, 128, 128)),
+        ])
+
+    # The circle table, plotted from the bytes: entry i against entry i+8.
+    sgn = lambda v: v - 256 if v > 127 else v
+    circ = [sgn(b0[0xCAC3 - 0x8000 + i]) for i in range(40)]
+    pts = [(circ[i], circ[i + 8]) for i in range(32)]
+    radii = [math.hypot(x, y) for x, y in pts]
+    # Which pairing distance makes the roundest figure - the code says 8, so does the data.
+    spread = {off: max(math.hypot(circ[i], circ[i + off]) for i in range(32))
+                   - min(math.hypot(circ[i], circ[i + off]) for i in range(32))
+              for off in range(1, 9)}   # 8 is the largest the 40-byte table allows
+    best_off = min(spread, key=spread.get)
+    dots = "".join(f"<circle cx='{60 + x * 4.4:.1f}' cy='{60 + y * 4.4:.1f}' r='2.6'/>" for x, y in pts)
+    circle_svg = (
+        f"<svg viewBox='0 0 120 120' width='176' height='176' role='img' "
+        f"aria-label='The 32 entries of the circle table plotted as points'>"
+        f"<circle cx='60' cy='60' r='44' fill='none' stroke='currentColor' stroke-opacity='.22'/>"
+        f"<line x1='60' y1='8' x2='60' y2='112' stroke='currentColor' stroke-opacity='.16'/>"
+        f"<line x1='8' y1='60' x2='112' y2='60' stroke='currentColor' stroke-opacity='.16'/>"
+        f"<g fill='var(--good)'>{dots}</g></svg>")
+
+    A(f"""<h2><span class='num'>18</span>Four sine tables, and none of them found by looking</h2>
+<p class='sub'>Banks 0, 6 and 7</p>
+<p>The pod rotates and thrusts in the direction it is facing, so somewhere in this ROM there is
+trigonometry. That much was safe to assume from the first hour. What was not safe to assume &mdash; and
+what turned out to be wrong &mdash; is that there would be <em>one</em> sine table.</p>
+<p>There are four, in three banks, at four different resolutions, with four different conventions about
+where the sign comes from. None of them was found by searching for a sine. Every one was found by the
+same method as everything else here: an instruction indexing into bytes nothing had claimed.</p>
+<table><tr><th>Bank</th><th>At</th><th>Entries</th><th>Amplitude</th><th>Covers</th><th>Worst error</th></tr>
+{trig_rows}</table>
+<p class='cap'>Error is the largest gap between a stored byte and the rounded value of the sine it
+claims to be. A byte cannot do better than &plusmn;1.</p>
+<p>That table is the whole verification. A block of bytes that rises and falls smoothly could be a
+great many things; a block that matches <code>round(A&nbsp;&times;&nbsp;sin)</code> to within the
+rounding error of a byte, at every single entry, is a sine table and nothing else. No outside source
+was involved, and none was needed.</p>
+<h3>The same function, four ways of storing it</h3>
+<p>The differences are more interesting than the similarity, because each one is a decision about what
+the caller has to do.</p>
+<p><b>Bank 6 stores magnitudes only.</b> Sixteen entries, no negative values anywhere, because the sign
+arrives separately: the routine exclusive-ORs the velocity sign flag at <code>$0336</code> in three
+instructions later. Reading the table at <code>d</code> and at <code>d&nbsp;-&nbsp;8</code> gets both
+components of a 16-direction move out of one array.</p>
+<p><b>Bank 0 stores a quarter and reflects it.</b> Thirty-two entries covering 0 to 90&deg;, and the
+reader does the rest:</p>
+{listing(banks[0], 0xA548, 0xA554, SYMBOLS)}
+<p class='cap'>The angle in $69 is split on $20, $40 and $60 &mdash; four quadrants of 32.</p>
+<p>Each quadrant masks the index with <code>$1F</code> and reads twice, once at <code>Y</code> and once
+at <code>$1F&nbsp;-&nbsp;Y</code>, which is how one quarter table yields a sine <em>and</em> a cosine;
+two of the four quadrants then negate. The arrangement says something the table alone does not: 128 as
+four quadrants of 32 means <code>$69</code> is an angle running 0 to 127. That mattered later &mdash;
+it is what made the claim that the bonus run pays once per revolution checkable rather than plausible.
+</p>
+<p><b>Bank 7 stores a half and negates the input.</b> A hundred and twenty-eight entries, and callers
+hand it a signed angle: negative angles are negated before indexing and the caller reapplies the sign,
+and the same table read at <code>angle&nbsp;+&nbsp;$40</code> gives the cosine. It sits directly in
+front of a 512-byte table of squares, which bank 7 uses to multiply without multiplying &mdash; it is
+the only bank in the ROM with a general-purpose multiply routine.</p>
+<h3>The fourth one is not a sine table</h3>
+<div class='finding'><b>Drawn, not computed</b>{circle_svg}
+<p>Bank 0 <code>$CAC3</code> is read at two bases eight apart, one for an X offset and one for a Y
+offset. Plotting entry <code>i</code> against entry <code>i&nbsp;+&nbsp;8</code> gives the figure
+alongside &mdash; 32 points around the origin, so the two bases are a quarter turn apart and one table is
+serving both axes.</p>
+<p>But it is not a sampled circle. The radii run from
+{min(radii):.1f} to {max(radii):.1f} against a mean of {sum(radii) / len(radii):.1f}, and the points sit
+up to 7&deg; off an even 32-step division. The three sine tables match their functions to within a
+byte's rounding; this one does not match anything to within {max(radii) - min(radii):.1f}. It looks
+like a circle somebody drew rather than one anybody calculated.</p>
+<p>The pairing distance is worth one more check. Of every offset the table's 40 bytes allow, the one
+that makes these points roundest is <b>{best_off}</b> &mdash; the offset the code actually uses. And 40
+bytes is 32 plus 8, which is exactly the length needed for a shifted read at that offset never to run
+off the end. The size, the code and the geometry all name the same number.</p></div>
+<p>The reason none of this was findable by pattern-matching is worth stating plainly. A search for
+&ldquo;bytes that look like a sine&rdquo; has to guess an amplitude and a period, and this ROM uses two
+amplitudes and three periods across three sine tables, plus a fourth table that is not a sine at all.
+Following readers found all four without knowing any of that in advance.</p>""")
+
+    # --- 19. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -858,7 +960,7 @@ up.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>18</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>19</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
