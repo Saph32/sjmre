@@ -70,6 +70,11 @@ Knowing these saves hours:
   distance apart, and the distance is the entry count.
 - **Blocks are bounded by the next pointer.** Nothing records lengths. This is only safe when the
   result tiles exactly — check that it does, and say so in the description.
+- **Sources are built from immediates, not operands.** Bank 1's CHR loader at `$98F1` names none of the
+  addresses it reads: each is an `LDA #lo / LDY #hi` pair passed to the uploader at `$9AE3` with a tile
+  count in `X`. `find-readers.py` cannot see those, and a search for the address as an operand will
+  report the block unreferenced — which this project published once. When a block looks unreachable,
+  grep the high byte as an immediate before believing it.
 - **Some gaps are code nobody calls.** Sweeping every gap of 200 bytes or more, decoding it linearly and
   counting illegal opcodes, found eight blocks in banks 0 and 7 — 3,359 bytes — that decode end to end
   with none. Only 179 of 256 opcodes are legal, so even the smallest of them has odds near 1 in 10^16 of
@@ -89,16 +94,16 @@ Knowing these saves hours:
 
 ## Where it stands
 
-80.1% documented, 720 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
-bank 0 69%, bank 6 63%, bank 1 56%. Bank 1's remaining bulk is the $C980 gap: three tile sets at
-$CBC5/$CFC5/$D785 selected by pod type ($DC AND $03), read through entry 21 at $8B84. The bit 7 of
-$05 question is now traced and answered — the ROM's only caller of that entry, bank 0 $C31C, always
-sets $05 to $80, so it always takes a pod-type base, and the alternative store at $C305 is
-unreachable. The consequence is the new question: **nothing traced reaches the Jetman strip at
-$F185**, so what draws Jetman is unknown. A prediction worth recording as falsified — if the pod
-sets were per-item pictures, indices $0F and $10 would draw crystals; they draw fragments of one
-larger continuous image, so they are not item icons, and the routine's habit of leaving $55/$56 one
-tile on suggests callers walk several pairs to build a bigger figure.
+81.7% documented, 735 regions. Banks 3 and 5 are complete; bank 4 and bank 7 are 85%, bank 2 83%,
+bank 1 79%, bank 0 69%, bank 6 63%.
+
+The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
+`$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
+every one is an `LDA #lo / LDY #hi` immediate pair handed to the uploader at `$9AE3` with a tile
+count in `X`. Two searches missed it for that reason, and a conclusion that the block was unreachable
+was published on the strength of them. **When looking for who reads an address, search for the
+immediates as well as the operand.** The count in `X` then fixes each block's extent exactly, which is
+how fourteen CHR blocks were claimed at once with no boundary guessing.
 
 The working loop that produced the last several hundred regions: run
 `python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each

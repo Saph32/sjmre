@@ -1037,13 +1037,24 @@
     {
       "id": "bank1.code_98F1",
       "offset": 39169,
-      "size": 528,
+      "size": 498,
       "kind": "code",
-      "name": "Bank 1 code at $98F1",
+      "name": "Load the player's CHR tiles",
       "bank": 1,
       "cpu_addr": 39153,
-      "sha1": "9fd0cb0ab0dcd8785474e8743e31ec6227501589",
-      "description": "528 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "37fa73f48057d3f6bdaec56aacde94e07c86804e",
+      "description": "Fills the sprite pattern table for whatever the player currently is. Sets PPUADDR to $0000, blanks 16 bytes, then reads the object type of slot 0 at $0317: types $01, $07 and $0A load 64 tiles of pod, from $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03, and anything else loads 18 tiles of Jetman from $F185. It then uploads a fixed series of further blocks to set PPU addresses - $FDF2, $FE22, $E0B5, $E255, $E2A5, $FE12, $DF45, $F000, $FDD2, $CB45 and $FB42 - each with its own tile count. This is the routine that actually fetches the Jetman tiles; entry 21 at $8B84 does not, which an earlier note here got wrong. It never mentions any of these addresses as an operand: every source is built from an LDA/LDY immediate pair, which is why a search for the address as an operand found nothing. The region runs to $9AE2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9AE3",
+      "offset": 39667,
+      "size": 30,
+      "kind": "code",
+      "name": "Upload tiles to CHR RAM",
+      "bank": 1,
+      "cpu_addr": 39651,
+      "sha1": "680f5376c568dd5d8cf59f2f5963ed6c257da92e",
+      "description": "Copies X tiles of 16 bytes each from the pointer in A/Y straight to PPUDATA, advancing the pointer a tile at a time. The count in X is what fixes the extent of every block it reads, so those blocks need no boundary guessing. Paired with $9B01, which sets PPUADDR from X and Y as the high and low bytes. The region runs to $9B00: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_9B01",

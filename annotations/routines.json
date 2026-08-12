@@ -183,6 +183,18 @@
     },
     {
       "bank": 1,
+      "addr": 39153,
+      "name": "Load the player's CHR tiles",
+      "description": "Fills the sprite pattern table for whatever the player currently is. Sets PPUADDR to $0000, blanks 16 bytes, then reads the object type of slot 0 at $0317: types $01, $07 and $0A load 64 tiles of pod, from $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03, and anything else loads 18 tiles of Jetman from $F185. It then uploads a fixed series of further blocks to set PPU addresses - $FDF2, $FE22, $E0B5, $E255, $E2A5, $FE12, $DF45, $F000, $FDD2, $CB45 and $FB42 - each with its own tile count. This is the routine that actually fetches the Jetman tiles; entry 21 at $8B84 does not, which an earlier note here got wrong. It never mentions any of these addresses as an operand: every source is built from an LDA/LDY immediate pair, which is why a search for the address as an operand found nothing."
+    },
+    {
+      "bank": 1,
+      "addr": 39651,
+      "name": "Upload tiles to CHR RAM",
+      "description": "Copies X tiles of 16 bytes each from the pointer in A/Y straight to PPUDATA, advancing the pointer a tile at a time. The count in X is what fixes the extent of every block it reads, so those blocks need no boundary guessing. Paired with $9B01, which sets PPUADDR from X and Y as the high and low bytes."
+    },
+    {
+      "bank": 1,
       "addr": 39681,
       "name": "Set PPU address",
       "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 1."
