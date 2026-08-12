@@ -32,7 +32,7 @@
       "bank": 1,
       "cpu_addr": 43547,
       "sha1": "ca6f1db84a0b9e7fd1e50f70088f95d6c9e4e837",
-      "description": "A split pointer pair whose arrays sit 218 bytes apart: low bytes at $AA1B, high bytes at $AAF5. Selected for object slots below $0F - the pod, its shots and the towed object. Forty-six of the 218 slots hold values that are not pointers into the record block (runs at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space the fixed 218-byte stride makes unavoidable. Every used entry lands in the records at $ABCF."
+      "description": "A split pointer pair whose arrays sit 218 bytes apart: low bytes at $AA1B, high bytes at $AAF5. Selected for object slots below $0F - the pod, its shots and the towed object. Forty-six of the 218 slots hold values that are not pointers into the record block (runs at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space the fixed 218-byte stride makes unavoidable. Every used entry lands in the records at $ABCF. What the early entries draw is now known: composed against the pattern table bank 1's own loader at $98F1 builds, they are the pod breaking up - hull fragments flung outwards, which is why they read as scattered arcs rather than as a craft. Identified by the project owner from the drawn frames. That also settles which sheet these records belong to: they lean on tiles $F9-$FE, which only the bank 1 loader fills, where the other two pointer tables lean on $00-$07, which a planet's sprite set fills."
     },
     {
       "id": "bank1.tbl_ABCF",

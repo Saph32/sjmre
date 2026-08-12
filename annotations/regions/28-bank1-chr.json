@@ -2,6 +2,17 @@
   "comment": "Bank 1's uncompressed CHR blocks, each found from a call to the tile uploader at $9AE3 that names its own source and tile count. The loader at $98F1 chooses between the pod sets and the Jetman tiles on the object type of slot 0, then uploads a fixed series of further blocks. Extents are not inferred: every one is count times sixteen.",
   "regions": [
     {
+      "id": "bank1.gfx_CB45",
+      "offset": 52053,
+      "size": 128,
+      "kind": "data",
+      "name": "Eight tiles uploaded to PPU $0F70",
+      "bank": 1,
+      "cpu_addr": 52037,
+      "sha1": "52d3c3e15e4f1ccb1f845a74406121e1846fde78",
+      "description": "Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X. $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count fixes the extent exactly - no guessing at where the block ends. Eight tiles, and they sit immediately before the type 0 pod set, which pins both edges."
+    },
+    {
       "id": "bank1.gfx_CBC5",
       "offset": 52181,
       "size": 1024,
@@ -33,17 +44,6 @@
       "cpu_addr": 55173,
       "sha1": "d39b2a9838b80c4bb64f07610186a0f3f6a4f81c",
       "description": "Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X. $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count fixes the extent exactly - no guessing at where the block ends. Sixty-four tiles, taken when $DC AND $03 is 2."
-    },
-    {
-      "id": "bank1.gfx_CB45",
-      "offset": 52053,
-      "size": 128,
-      "kind": "data",
-      "name": "Eight tiles uploaded to PPU $0F70",
-      "bank": 1,
-      "cpu_addr": 52037,
-      "sha1": "52d3c3e15e4f1ccb1f845a74406121e1846fde78",
-      "description": "Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X. $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count fixes the extent exactly - no guessing at where the block ends. Eight tiles, and they sit immediately before the type 0 pod set, which pins both edges."
     },
     {
       "id": "bank1.gfx_DF45",
@@ -90,17 +90,6 @@
       "description": "Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X. $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count fixes the extent exactly - no guessing at where the block ends. Thirteen tiles."
     },
     {
-      "id": "bank1.gfx_F000",
-      "offset": 61456,
-      "size": 96,
-      "kind": "data",
-      "name": "Six tiles uploaded to PPU $0EF0",
-      "bank": 1,
-      "cpu_addr": 61440,
-      "sha1": "ba657ab36229139f74e5c252e6bb1e5303319430",
-      "description": "Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X. $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count fixes the extent exactly - no guessing at where the block ends. Six tiles."
-    },
-    {
       "id": "bank1.gfx_FB42",
       "offset": 64338,
       "size": 80,
@@ -110,6 +99,17 @@
       "cpu_addr": 64322,
       "sha1": "742ecaec166d5163fdaff0e869af9f040e4b72b9",
       "description": "Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X. $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count fixes the extent exactly - no guessing at where the block ends. Five tiles."
+    },
+    {
+      "id": "bank1.gfx_FB92",
+      "offset": 64418,
+      "size": 576,
+      "kind": "data",
+      "name": "Six six-tile records",
+      "bank": 1,
+      "cpu_addr": 64402,
+      "sha1": "07ad7f97fe1b084f54f092420090b023882ff073",
+      "description": "Six records of six tiles, 96 bytes each, uploaded to PPU $0EF0 by the one call site in the CHR loader whose source is computed rather than named - $99D7. The address is built at $99A6-$99D6 from $D1: one is subtracted, two more if the result is 4 or over, and the remainder is multiplied by 96 with five shifts and an add before $FB92 is added in. Two things fix the count at six and they agree. The arithmetic admits n of 0 to 5 for any $D1 from 1 to 8, because the subtract-two folds 4-7 back onto 2-5; and six records end at $FDD1, exactly where the two-tile block at $FDD2 begins. This block was very nearly recorded at the wrong address: a first pass took the last immediate before the call site and read the source as $F000, which is not a source at all but the residue of an unrelated LDA #$00. Sites whose pointer is computed have to be read, not scraped."
     },
     {
       "id": "bank1.gfx_FDD2",

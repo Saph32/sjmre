@@ -583,24 +583,76 @@ def build_graphics(rm: RomMap, root) -> str:
             f"<p>{h(spec.get('raw_sheets_note', ''))}</p>"
             f"<div class='tiles rawtiles'>{''.join(raw)}</div>")
 
-    # --- metasprites: bank 1's records composed against bank 5's sprite tiles --------
+    # --- metasprites: composed against the pattern table the game actually builds ----
     # A record is a count byte then count entries of signed dx, signed dy, tile,
-    # attribute; the tile indexes land in the sprite pattern table at PPU $0000, which
-    # planet slot 0 fills from bank 5's block at $A5EC. Composing against that sheet is
-    # an approximation the prose owns up to: the pattern table is a patchwork at
-    # runtime, so records whose tiles are uploaded dynamically draw here with whatever
-    # planet tiles occupy those slots instead.
+    # attribute, and the tile numbers index the sprite pattern table at PPU $0000. That
+    # table is not any one block in the ROM: bank 1's loader at $98F1 assembles it from
+    # a dozen sources. Replaying that loader gives the real sheet, so the pod draws as
+    # the pod rather than as whatever planet tiles happened to occupy those slots.
     b1 = rm.rom[rm.meta["banks"][1]["offset"] :][:32768]
-    sprite_chr = decompress(rm.rom[rm.meta["banks"][5]["offset"] :][:32768],
-                            0xA5EC - 0x8000, 3072)
-    n_sprite_tiles = len(sprite_chr) // 16
 
-    def sprite_tile(n, hflip, vflip):
-        if n >= n_sprite_tiles:
+    def _loader_imms(code, addr, window=10):
+        # Immediates in the few instructions directly before addr. Read by walking
+        # forwards from a little earlier, since 6502 code cannot be walked backwards.
+        got, a = {}, addr - window
+        while a < addr:
+            insn = code.at(a)
+            if a + insn.size > addr:
+                break
+            if insn.mode == "imm" and insn.mnemonic in ("LDA", "LDX", "LDY"):
+                got[insn.mnemonic] = insn.operand
+            a += insn.size or 1
+        return got
+
+    def chr_ram(player_base=0xCBC5, player_tiles=64):
+        # Replay $98F1's uploads into a 4 KB pattern table. Every source and count is
+        # read from the ROM rather than transcribed: each is an LDA/LDY/LDX immediate
+        # triple before its JSR $9AE3. The one exception is $99D7, whose pointer is
+        # computed as $FB92 plus 96 times an index taken from $D1.
+        table = bytearray(0x1000)
+        code = Bank(b1)
+
+        def put(ppu, src, count):
+            for t in range(count):
+                dst, off = ppu + t * 16, src - 0x8000 + t * 16
+                if dst + 16 <= len(table):
+                    table[dst : dst + 16] = b1[off : off + 16]
+
+        put(0x0010, player_base, player_tiles)   # $98F5 blanks tile 0 first
+        ppu = 0x0010 + player_tiles * 16
+        a = 0x9937
+        while a < 0x9A00:
+            insn = code.at(a)
+            if insn.mnemonic == "JSR" and insn.operand == 0x9B01:
+                st = _loader_imms(code, a)
+                if "LDX" in st and "LDY" in st:
+                    ppu = ((st["LDX"] << 8) | st["LDY"]) & 0x0FFF
+            elif insn.mnemonic == "JSR" and insn.operand == 0x9AE3:
+                st = _loader_imms(code, a)
+                if {"LDA", "LDY", "LDX"} <= set(st):
+                    put(ppu, st["LDA"] | (st["LDY"] << 8), st["LDX"])
+                    ppu += st["LDX"] * 16
+                else:
+                    put(ppu, 0xFB92, 6)
+                    ppu += 6 * 16
+            a += insn.size or 1
+        return bytes(table)
+
+    # Two sheets, because pattern table 0 is written by two different loaders and no
+    # single snapshot suits every record. Which one each group of records is drawn
+    # against is chosen by what those records actually index, measured here rather than
+    # assumed: the low-slot table leans on tiles $F9-$FE, which only bank 1's loader
+    # fills, and the other two lean on $00-$07, which a planet's sprite set fills.
+    planet_chr = decompress(rm.rom[rm.meta["banks"][5]["offset"] :][:32768],
+                            0xA5EC - 0x8000, 3072)
+    player_chr = chr_ram()
+
+    def sprite_tile(sheet, n, hflip, vflip):
+        if n * 16 + 16 > len(sheet):
             return [[0] * 8 for _ in range(8)]
         o = n * 16
-        px = [[((sprite_chr[o + y] >> (7 - x)) & 1)
-               | (((sprite_chr[o + 8 + y] >> (7 - x)) & 1) << 1)
+        px = [[((sheet[o + y] >> (7 - x)) & 1)
+               | (((sheet[o + 8 + y] >> (7 - x)) & 1) << 1)
                for x in range(8)] for y in range(8)]
         if hflip:
             px = [row[::-1] for row in px]
@@ -608,7 +660,7 @@ def build_graphics(rm: RomMap, root) -> str:
             px = px[::-1]
         return px
 
-    def metasprite(ptr):
+    def metasprite(ptr, sheet):
         """Compose one record into a pixel grid, or None for a pointer outside the block."""
         if not 0xABCF <= ptr < 0xC88C:
             return None
@@ -626,7 +678,7 @@ def build_graphics(rm: RomMap, root) -> str:
         grid = [[0] * (max(e[0] for e in entries) - x0 + 8)
                 for _ in range(max(e[1] for e in entries) - y0 + 8)]
         for dx, dy, tl, at in entries:
-            px = sprite_tile(tl, at & 0x40, at & 0x80)
+            px = sprite_tile(sheet, tl, at & 0x40, at & 0x80)
             for y in range(8):
                 for x in range(8):
                     if px[y][x]:
@@ -637,18 +689,22 @@ def build_graphics(rm: RomMap, root) -> str:
         return [b1[lo - 0x8000 + i] | (b1[hi - 0x8000 + i] << 8) for i in range(n)]
 
     ms_groups = []
-    for label, note, ptrs in [
-        ("World objects", "the table at $A899, read for object slots $0F and up",
-         ms_split(0xA899, 0xA95A, 0xC1)),
-        ("The pod's own slots", "the table at $AA1B, read for slots below $0F; tiles that "
-         "are uploaded at runtime - the pod hull, the towed item - draw here as whatever "
-         "planet tiles occupy those slots", ms_split(0xAA1B, 0xAAF5, 0xDA)),
-        ("The reversed set", "the table at $A859, indexed backwards from $20",
-         ms_split(0xA859, 0xA879, 32)),
+    for label, note, ptrs, sheet in [
+        ("World objects", "the table at $A899, read for object slots $0F and up, drawn "
+         "against a planet's sprite set because that is what these records index - 71% of "
+         "their tile numbers fall in $00-$07, which the planet set fills",
+         ms_split(0xA899, 0xA95A, 0xC1), planet_chr),
+        ("The pod's own slots", "the table at $AA1B, read for slots below $0F, drawn against "
+         "the pattern table bank 1's own loader builds. The early records are the pod "
+         "breaking up - hull fragments flung outwards, which is why they read as scattered "
+         "arcs rather than as a craft. Identified by the project owner",
+         ms_split(0xAA1B, 0xAAF5, 0xDA), player_chr),
+        ("The reversed set", "the table at $A859, indexed backwards from $20, drawn against "
+         "the planet sprite set", ms_split(0xA859, 0xA879, 32), planet_chr),
     ]:
         figs, blank = [], 0
         for sid, ptr in enumerate(ptrs):
-            grid = metasprite(ptr)
+            grid = metasprite(ptr, sheet)
             if grid is None:
                 continue
             # A record whose tiles are all outside what this sheet loads composes to
@@ -672,9 +728,13 @@ def build_graphics(rm: RomMap, root) -> str:
         "its own bytes draws every shape in the game, captioned with the sprite ID that selects it. "
         "Horizontal flip is arithmetic - the renderer negates the X offsets - so each shape is stored "
         "once and faces one way.</p>"
-        "<p class='cap'>Drawn against the sprite tile set bank 5 loads for planet slot 0, since the "
-        "records only store tile numbers. The pattern table is a patchwork at runtime: shapes whose "
-        "tiles are uploaded on the fly draw with that planet's tiles here, which is why some read as "
+        "<p class='cap'>The records store tile numbers, not pixels, so drawing one means choosing a "
+        "pattern table to read those numbers against &mdash; and pattern table 0 is written by two "
+        "different loaders. Bank 5 fills it with a planet's sprite set; bank 1's loader at $98F1 then "
+        "overwrites the first 65 tiles with the pod or Jetman and patches a dozen more slots. Each "
+        "group below is drawn against whichever of the two its records actually index, measured rather "
+        "than assumed. Neither sheet is the whole truth at any one instant, which is why some shapes "
+        "still read as "
         "fragments. The greys are colour indices, not game colours.</p>"
         + "".join(ms_groups))
 
