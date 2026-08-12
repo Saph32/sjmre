@@ -1,6 +1,17 @@
 {
   "regions": [
     {
+      "id": "bank0.tbl_94CE",
+      "offset": 5342,
+      "size": 16,
+      "kind": "data",
+      "name": "The bob the GAME OVER letters ride",
+      "bank": 0,
+      "cpu_addr": 38094,
+      "sha1": "e99545b29eeaa2b811056ed7b20e059de7f53683",
+      "description": "Sixteen Y positions read at $947E and $948B with (frameCounter >> 2) & $0F, written to the Y bytes of object slots $17 and $18. The values are $58 $59 $5A $5B $5B $5A $59 $58 $57 $56 $55 $54 $54 $55 $56 $57 - a symmetric triangle four pixels either side of $58, held two entries at a time at each turning point. One step every four frames, so a full cycle is 64 frames. The second read adds 4 to the index before masking, putting the two objects a quarter cycle apart, and since the two objects own alternating letters of each word that is what makes each letter bob against its neighbours. Both edges are pinned: the code before it ends at $94CD with a JMP, and $94DE is the target of a JMP at bank 0 $B5ED, so the sixteen bytes between them are exactly the table."
+    },
+    {
       "id": "bank0.tbl_8AF9",
       "offset": 2825,
       "size": 42,

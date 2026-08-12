@@ -111,6 +111,17 @@
       "description": "Reads six parallel arrays at $8AF9 with the graphics set in $05FF and scatters the results: one byte into the OAM buffer, two into zero page, and two into object slot 11's Y position and sprite ID. Loading a tile set also places one object, and which object depends on the set. The region runs to $8AF8: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
+      "id": "bank0.code_8C63",
+      "offset": 3187,
+      "size": 11,
+      "kind": "code",
+      "name": "Wait for sprite 0, then split",
+      "bank": 0,
+      "cpu_addr": 35939,
+      "sha1": "8150a2eb175589bca912b802c98cc200f23acf10",
+      "description": "Spins on bit 6 of PPUSTATUS - the sprite 0 hit, which a BIT leaves in the overflow flag - and the instant it fires writes $88 to PPUCTRL. That selects pattern table $0000 for the background, $1000 for sprites and base nametable $2000, so the bottom of the screen is drawn with a different configuration from the top and is pinned to the base nametable while the playfield above scrolls. This is the raster split that puts the status bar under the game. A second copy at $8C71 does the same after calling $9E9B first, and four more poll sites exist at $8E43, $D050 and in bank 1 at $9169 and $91D2. The region runs to $8C6D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
       "id": "bank0.code_9003",
       "offset": 4115,
       "size": 325,
@@ -120,6 +131,17 @@
       "cpu_addr": 36867,
       "sha1": "0070be9db537d4e6bf603b60afe41ce1404306fe",
       "description": "325 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_941A",
+      "offset": 5162,
+      "size": 180,
+      "kind": "code",
+      "name": "The GAME OVER sequence",
+      "bank": 0,
+      "cpu_addr": 37914,
+      "sha1": "157124506799646841c7cea199893f3abf4a82aa",
+      "description": "Not entered by any JSR or JMP in the bank: it is the resume point the vblank handler at $B634 jumps to instead of returning, so the mode re-enters here once a frame and the body spins at $949B waiting for the next one. While frameCounter is below $0D it far-calls bank 1 entry 27 to stage the next 32 bytes of CHR. On the frame it equals $0D it spawns object slots $17 and $18 with type $0C and sprite IDs $B7 and $B8 - the two halves of the words. From then on it reads the sixteen-entry table at $94CE with (frameCounter >> 2) & $0F and writes it to slot $17's Y, then reads it again four entries further round for slot $18, which is what makes the letters bob out of phase with their neighbours. At $F0 the spin ends and the teardown at $949D runs. The region runs to $94CD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_9570",
@@ -375,15 +397,15 @@
       "description": "Copies sixteen bytes from $0102,X straight to PPUDATA, which is one row of the 16-wide animation frames bank 6 supplies. The caller sets PPUADDR first. The region runs to $B299: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
-      "id": "bank0.code_B903",
-      "offset": 14611,
-      "size": 21,
+      "id": "bank0.code_B8FF",
+      "offset": 14607,
+      "size": 25,
       "kind": "code",
-      "name": "Bank 0 code at $B903",
+      "name": "Upload the sprite palettes",
       "bank": 0,
-      "cpu_addr": 47363,
-      "sha1": "88a1fbc8ea750132f626012182c478f6920e15b4",
-      "description": "21 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 47359,
+      "sha1": "89083a00d4415dc04183d703a58009c729327189",
+      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop. The region runs to $B917: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_B944",
@@ -496,15 +518,15 @@
       "description": "11 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
-      "id": "bank0.code_BF0E",
-      "offset": 16158,
-      "size": 1360,
+      "id": "bank0.code_BEE0",
+      "offset": 16112,
+      "size": 1406,
       "kind": "code",
-      "name": "Bank 0 code at $BF0E",
+      "name": "Player behaviour dispatch",
       "bank": 0,
-      "cpu_addr": 48910,
-      "sha1": "0f0539178862449f6aa70dafe278987d0a096fbb",
-      "description": "1360 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "cpu_addr": 48864,
+      "sha1": "9e060f5cb9dab0415fe0fbf6ae71d4fadf2af647",
+      "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7. The region runs to $C45D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_C462",
@@ -1160,11 +1182,11 @@
       "offset": 63111,
       "size": 55,
       "kind": "code",
-      "name": "Stream two tiles of the four-second sequence",
+      "name": "Stream two tiles of GAME OVER",
       "bank": 1,
       "cpu_addr": 63095,
       "sha1": "6b066df94e456f04c44183de5728c9d75cb17443",
-      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame; the caller is bank 0 $941A, which is also where $B634 returns. The region runs to $F6AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame - the twenty-six tiles the words GAME OVER are built from; the caller is bank 0 $941A, which is also where $B634 returns. The region runs to $F6AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_FED2",

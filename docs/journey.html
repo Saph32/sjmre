@@ -75,8 +75,8 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>83.2%</b><span>documented</span></div>
-  <div><b>754</b><span>regions</span></div>
+  <div><b>83.3%</b><span>documented</span></div>
+  <div><b>757</b><span>regions</span></div>
   <div><b>44 KB</b><span>identified as code</span></div>
   <div><b>84 KB</b><span>identified as graphics</span></div>
 </div>
@@ -191,7 +191,7 @@ single one resolves to a real slot in a real entry table &mdash; none to a stray
 tables total 116 entries (9, 31, 23, 4, 12, 5, 15, 17 per bank), and
 that is the complete public interface of the game.</p></div>
 <h2><span class='num'>04</span>Following the code until it stops</h2>
-<p class='sub'>45,399 bytes proved executable</p>
+<p class='sub'>45,640 bytes proved executable</p>
 <p>With every entry point known, control flow can simply be followed: start at each entry, decode,
 take both sides of every branch, walk into every <code>JSR</code>, stop at <code>RTS</code>,
 <code>RTI</code> and indirect jumps. Whatever gets visited is code. Whatever does not is data, or
@@ -1067,7 +1067,7 @@ suit is <code>$30/$00/$0F</code>, the smoke is <code>$30/$10/$00</code>, all fro
 <p>The table that resisted three readings was answered by a question about something else entirely.
 That is the argument for writing down what you cannot explain, in the annotation, in the words you would
 use if someone were about to check it.</p>
-<h2><span class='num'>20</span>Two tiles a frame</h2>
+<h2><span class='num'>20</span>GAME OVER, two tiles a frame</h2>
 <p class='sub'>Bank 1 &mdash; and a sentence that covered for a bug</p>
 <p>Bank 1's remaining gaps do not answer to the technique that opened the rest of the bank. Its CHR
 loader builds every source address from an <code>LDA #lo / LDY #hi</code> pair rather than naming it as
@@ -1120,6 +1120,39 @@ tiles <code>$00</code>&ndash;<code>$19</code>. It is not an animation &mdash; it
 CHR streamed two at a time, because thirteen small uploads fit in vblank and one large one does not.
 And the tie runs both ways: <code>$B634</code> ends with <code>JMP $941A</code>, and
 <code>$941A</code> is the routine that far-calls this one.</p>
+<h3>What the twenty-six tiles are</h3>
+<p>They were first written up as unidentified &mdash; drawn in every obvious width they give arcs and
+straight edges that resolve into nothing. The project owner named them: GAME OVER, drawn with sprites,
+each letter bobbing. The point worth keeping is that the ROM can settle this without anyone looking at
+the shapes at all.</p>
+<p><code>$941A</code> spawns object slots <code>$17</code> and <code>$18</code> with sprite IDs
+<code>$B7</code> and <code>$B8</code>. Those resolve through the pointer table at <code>$A899</code> to
+two metasprite records of sixteen hardware sprites each, and between them those thirty-two sprites use
+tiles <code>$00</code>&ndash;<code>$19</code> and no others &mdash; exactly the twenty-six that get
+streamed. The offsets lay them out as eight 2&times;2 letters on two rows of four. Sorting the records
+by position gives the letters directly:</p>
+<pre><code>row 1   $00 $01   $04 $05   $08 $09   $0C $0D
+        $02 $03   $06 $07   $0A $0B   $0E $0F
+
+row 2   $00 $10   $12 $13   $0C $0D   $16 $17
+        $02 $11   $14 $15   $0E $0F   $18 $19</code></pre>
+<p>The reuse is the reason twenty-six tiles cover eight letters. The E of GAME and the E of OVER are
+the same four tiles used twice over. The O borrows the G's left half &mdash; <code>$00</code> and
+<code>$02</code> &mdash; and adds only <code>$10</code> and <code>$11</code> for its right side, which
+is a G and an O differing by two tiles. 16 + 2 + 4 + 0 + 4 = 26, and the count comes out of the layout
+rather than being fitted to it.</p>
+<p>The bob is the other half. Bank 0 writes <code>$94CE</code> indexed by
+<code>(frameCounter &gt;&gt; 2) &amp; $0F</code> into slot <code>$17</code>'s Y, then reads it again
+four entries further round for slot <code>$18</code>. The sixteen values are a symmetric triangle four
+pixels either side of <code>$58</code>. And the two objects own <em>alternating</em> letters &mdash;
+<code>$B8</code> draws G, M, V, R and <code>$B7</code> draws A, E, O, E &mdash; so every letter is a
+quarter cycle out of phase with the one beside it. Two objects, sixteen sprites each, and the letters
+appear to move independently.</p>
+<div class='finding'><b>The order things were established in</b><p>Worth being exact about: the
+identification came from outside this project, and the metasprite decode came after it. That is a lead
+confirmed, not a lead promoted &mdash; the records tie the tile numbers to letter positions, and the
+arithmetic of the reuse closes on 26 without being told to. Had the decode come out at 24 or 28 the
+identification would have been in trouble, which is what makes it worth having done.</p></div>
 <div class='finding'><b>A sentence that covered for a bug</b><p>The same pass turned up 206 bytes that
 had been a gap for a bad reason. Bank 1's block at <code>$FA6E</code> is 212 bytes, and a second upload
 re-reads part of it starting at <code>$FA74</code>. The generator handles containment &mdash; but it
@@ -1131,8 +1164,8 @@ Nobody checked that, and it was not true. A template that narrates its own outpu
 output in exactly the same voice, and the fluency is what keeps anyone from looking twice. Generated
 sentences are claims, and they need the same evidence as written ones.</p></div>
 <h2><span class='num'>21</span>Where it stands</h2>
-<p class='sub'>218,175 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>22,562</td><td><div class='bar'><i style='width:68.9%;background:var(--good)'></i></div></td><td class='n'>68.9%</td></tr><tr><td class='n'>1</td><td class='n'>23,608</td><td><div class='bar'><i style='width:72.0%;background:var(--good)'></i></div></td><td class='n'>72.0%</td></tr><tr><td class='n'>2</td><td class='n'>27,543</td><td><div class='bar'><i style='width:84.1%;background:var(--good)'></i></div></td><td class='n'>84.1%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>23,011</td><td><div class='bar'><i style='width:70.2%;background:var(--good)'></i></div></td><td class='n'>70.2%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
+<p class='sub'>218,432 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>22,819</td><td><div class='bar'><i style='width:69.6%;background:var(--good)'></i></div></td><td class='n'>69.6%</td></tr><tr><td class='n'>1</td><td class='n'>23,608</td><td><div class='bar'><i style='width:72.0%;background:var(--good)'></i></div></td><td class='n'>72.0%</td></tr><tr><td class='n'>2</td><td class='n'>27,543</td><td><div class='bar'><i style='width:84.1%;background:var(--good)'></i></div></td><td class='n'>84.1%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>27,969</td><td><div class='bar'><i style='width:85.4%;background:var(--good)'></i></div></td><td class='n'>85.4%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>23,011</td><td><div class='bar'><i style='width:70.2%;background:var(--good)'></i></div></td><td class='n'>70.2%</td></tr><tr><td class='n'>7</td><td class='n'>27,930</td><td><div class='bar'><i style='width:85.2%;background:var(--good)'></i></div></td><td class='n'>85.2%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once.</p>

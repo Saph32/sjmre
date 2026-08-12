@@ -45,6 +45,12 @@
     },
     {
       "bank": 0,
+      "addr": 37914,
+      "name": "The GAME OVER sequence",
+      "description": "Not entered by any JSR or JMP in the bank: it is the resume point the vblank handler at $B634 jumps to instead of returning, so the mode re-enters here once a frame and the body spins at $949B waiting for the next one. While frameCounter is below $0D it far-calls bank 1 entry 27 to stage the next 32 bytes of CHR. On the frame it equals $0D it spawns object slots $17 and $18 with type $0C and sprite IDs $B7 and $B8 - the two halves of the words. From then on it reads the sixteen-entry table at $94CE with (frameCounter >> 2) & $0F and writes it to slot $17's Y, then reads it again four entries further round for slot $18, which is what makes the letters bob out of phase with their neighbours. At $F0 the spin ends and the teardown at $949D runs."
+    },
+    {
+      "bank": 0,
       "addr": 38382,
       "name": "Mode dispatch",
       "description": "Loads the handler for the current mode from the split table at $95F1/$95F8 and enters it with JMP ($0010). The table is indexed from 1 rather than 0, because the byte its code names as the base is the last byte of this instruction."
@@ -256,8 +262,8 @@
     {
       "bank": 1,
       "addr": 63095,
-      "name": "Stream two tiles of the four-second sequence",
-      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame; the caller is bank 0 $941A, which is also where $B634 returns."
+      "name": "Stream two tiles of GAME OVER",
+      "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame - the twenty-six tiles the words GAME OVER are built from; the caller is bank 0 $941A, which is also where $B634 returns."
     },
     {
       "bank": 2,

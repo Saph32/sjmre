@@ -312,7 +312,7 @@ Bytes 25–26 of a screen record point at that screen's item list; a list runs t
 and the whole arrangement tiles `$9567-$A0D9` — 97 + 1134 + 1700 bytes — with nothing left over. Forty-two
 screens is the number bank 0's per-screen dispatch already gave, reached there by a different route.
 
-**This answers §10's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
+**This answers §11's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
 the result goes straight into `$05FF`, the graphics set. The six distinct values in that table are the six
 tile sets. The mapping is a field in the screen's own record — not anything derived from the planet number,
 which is why looking for a planet-to-tile-set table found nothing.
@@ -639,7 +639,55 @@ uniform block of map data.
 *number* is used is no longer open: `$3B` is the record index into bank 2's screen table, read straight as
 `LDY $3B` at `$83E4`.
 
-## 10. Open questions this document does not answer
+## 10. The GAME OVER sequence
+
+*Confirmed.* Identified by the project owner as GAME OVER drawn with sprites, each letter bobbing;
+the ROM was then checked against that and agrees in detail.
+
+The sequence is bank 0 `$941A`, and it is not entered by any `JSR` or `JMP` in the bank. It is the
+resume point the vblank handler at `$B634` jumps to instead of returning, so the mode re-enters at the
+top once a frame while the body spins at `$949B`. It ends when `frameCounter` reaches `$F0` — four
+seconds.
+
+**The tiles arrive two at a time.** While `frameCounter` is below `$0D` the mode far-calls bank 1
+entry 27 (`$F677`), which copies one 32-byte record out of the thirteen at `$F6AE` into the buffer at
+`$0102` and leaves `frameCounter * 32` in `$55`/`$56`. The vblank handler loads that straight into
+PPUADDR and writes the 32 bytes, so record *n* lands at PPU `$0000 + n * $20`. Thirteen frames fill
+pattern-table tiles `$00`–`$19`: twenty-six tiles, two per frame, because thirteen small uploads fit
+in vblank and one large one does not.
+
+**Two objects hold eight letters.** On the frame the counter equals `$0D`, `$941A` spawns object slots
+`$17` and `$18` with type `$0C` and sprite IDs `$B7` and `$B8`. Those resolve through bank 1's pointer
+table at `$A899` to metasprite records `$C45A` and `$C49B`, sixteen hardware sprites each. Between them
+the thirty-two sprites use tiles `$00`–`$19` and no others — exactly the twenty-six streamed — laid out
+as eight 2×2 letters on two rows of four:
+
+```
+row 1   $00 $01   $04 $05   $08 $09   $0C $0D        G  A  M  E
+        $02 $03   $06 $07   $0A $0B   $0E $0F
+
+row 2   $00 $10   $12 $13   $0C $0D   $16 $17        O  V  E  R
+        $02 $11   $14 $15   $0E $0F   $18 $19
+```
+
+**Two letters share tiles, and that is why twenty-six is enough for eight letters.** The E of GAME and
+the E of OVER are the same four tiles used twice over. The O borrows the G's left half, `$00` and
+`$02`, and adds only `$10` and `$11` for its right side. That gives 16 + 2 + 4 + 0 + 4 = 26, and the
+total falls out of the layout rather than being fitted to it — which is what makes the metasprite
+decode worth having as a check on the identification rather than a restatement of it.
+
+**The bob.** From `$0D` onwards the mode reads the sixteen-entry table at `$94CE` with
+`(frameCounter >> 2) & $0F` and writes it to slot `$17`'s Y, then reads it again four entries further
+round for slot `$18`. The values are `$58 $59 $5A $5B $5B $5A $59 $58 $57 $56 $55 $54 $54 $55 $56 $57`
+— a symmetric triangle four pixels either side of `$58`, one step every four frames, a 64-frame cycle.
+The two objects own *alternating* letters: `$B8` draws G, M, V and R, `$B7` draws A, E, O and E. So
+every letter is a quarter cycle out of phase with the one beside it, and two objects produce eight
+letters that appear to move independently.
+
+**Still open:** what the mode does on the way out. `$949D` onwards calls eight routines before
+`JMP $9570` and none of them is named yet.
+
+## 11. Open questions this document does not answer
 
 1. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
    pointer table in the ROM. Something must delimit them; finding it unlocks three text blocks at once.

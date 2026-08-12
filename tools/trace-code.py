@@ -69,6 +69,11 @@ def main() -> int:
             addr += 3
         for t in (x for x in rm.dispatch if x["bank"] == b):
             entries.extend(read_dispatch(bank, t))
+        # A hand-named routine is an entry point the project has already argued for, so seed
+        # the trace with it. Nearly all of them sit inside code the trace reaches anyway and
+        # this changes nothing; the ones that matter are resume points an NMI handler jumps
+        # to instead of returning, which no static walk of the bank can follow.
+        entries.extend(r["addr"] for r in named.get(b, []))
 
         offsets = sorted({foff(b, a) for a in bank.trace(entries)["covered"]} - claimed)
         runs: list[list[int]] = []

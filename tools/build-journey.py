@@ -1069,7 +1069,7 @@ That is the argument for writing down what you cannot explain, in the annotation
 use if someone were about to check it.</p>""")
 
     # --- 20. bank 1, code between data -----------------------------------------------
-    A(f"""<h2><span class='num'>20</span>Two tiles a frame</h2>
+    A(f"""<h2><span class='num'>20</span>GAME OVER, two tiles a frame</h2>
 <p class='sub'>Bank 1 &mdash; and a sentence that covered for a bug</p>
 <p>Bank 1's remaining gaps do not answer to the technique that opened the rest of the bank. Its CHR
 loader builds every source address from an <code>LDA #lo / LDY #hi</code> pair rather than naming it as
@@ -1094,6 +1094,39 @@ tiles <code>$00</code>&ndash;<code>$19</code>. It is not an animation &mdash; it
 CHR streamed two at a time, because thirteen small uploads fit in vblank and one large one does not.
 And the tie runs both ways: <code>$B634</code> ends with <code>JMP $941A</code>, and
 <code>$941A</code> is the routine that far-calls this one.</p>
+<h3>What the twenty-six tiles are</h3>
+<p>They were first written up as unidentified &mdash; drawn in every obvious width they give arcs and
+straight edges that resolve into nothing. The project owner named them: GAME OVER, drawn with sprites,
+each letter bobbing. The point worth keeping is that the ROM can settle this without anyone looking at
+the shapes at all.</p>
+<p><code>$941A</code> spawns object slots <code>$17</code> and <code>$18</code> with sprite IDs
+<code>$B7</code> and <code>$B8</code>. Those resolve through the pointer table at <code>$A899</code> to
+two metasprite records of sixteen hardware sprites each, and between them those thirty-two sprites use
+tiles <code>$00</code>&ndash;<code>$19</code> and no others &mdash; exactly the twenty-six that get
+streamed. The offsets lay them out as eight 2&times;2 letters on two rows of four. Sorting the records
+by position gives the letters directly:</p>
+<pre><code>row 1   $00 $01   $04 $05   $08 $09   $0C $0D
+        $02 $03   $06 $07   $0A $0B   $0E $0F
+
+row 2   $00 $10   $12 $13   $0C $0D   $16 $17
+        $02 $11   $14 $15   $0E $0F   $18 $19</code></pre>
+<p>The reuse is the reason twenty-six tiles cover eight letters. The E of GAME and the E of OVER are
+the same four tiles used twice over. The O borrows the G's left half &mdash; <code>$00</code> and
+<code>$02</code> &mdash; and adds only <code>$10</code> and <code>$11</code> for its right side, which
+is a G and an O differing by two tiles. 16 + 2 + 4 + 0 + 4 = 26, and the count comes out of the layout
+rather than being fitted to it.</p>
+<p>The bob is the other half. Bank 0 writes <code>$94CE</code> indexed by
+<code>(frameCounter &gt;&gt; 2) &amp; $0F</code> into slot <code>$17</code>'s Y, then reads it again
+four entries further round for slot <code>$18</code>. The sixteen values are a symmetric triangle four
+pixels either side of <code>$58</code>. And the two objects own <em>alternating</em> letters &mdash;
+<code>$B8</code> draws G, M, V, R and <code>$B7</code> draws A, E, O, E &mdash; so every letter is a
+quarter cycle out of phase with the one beside it. Two objects, sixteen sprites each, and the letters
+appear to move independently.</p>
+<div class='finding'><b>The order things were established in</b><p>Worth being exact about: the
+identification came from outside this project, and the metasprite decode came after it. That is a lead
+confirmed, not a lead promoted &mdash; the records tie the tile numbers to letter positions, and the
+arithmetic of the reuse closes on 26 without being told to. Had the decode come out at 24 or 28 the
+identification would have been in trouble, which is what makes it worth having done.</p></div>
 <div class='finding'><b>A sentence that covered for a bug</b><p>The same pass turned up 206 bytes that
 had been a gap for a bad reason. Bank 1's block at <code>$FA6E</code> is 212 bytes, and a second upload
 re-reads part of it starting at <code>$FA74</code>. The generator handles containment &mdash; but it

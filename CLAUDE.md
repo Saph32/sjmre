@@ -75,6 +75,14 @@ Knowing these saves hours:
   count in `X`. `find-readers.py` cannot see those, and a search for the address as an operand will
   report the block unreferenced — which this project published once. When a block looks unreachable,
   grep the high byte as an immediate before believing it.
+- **Some code is entered by a resume point, not a call.** A vblank handler here can end with `PLP /
+  LDX #$FF / TXS / JMP $xxxx` instead of `RTI`: it resets the stack and jumps to a fixed address, so the
+  mode body re-enters at the top once a frame and spins waiting for the next one. Nothing in the bank
+  `JSR`s or `JMP`s to that address, so a recursive-descent trace never reaches it and the bytes sit in a
+  gap looking like data. Bank 0 `$941A` was 180 bytes of exactly this. The tail of every NMI handler is
+  worth reading for that shape. `trace-code.py` now seeds its trace with every address in
+  `routines.json`, so naming such a routine by hand is enough to make the tracer claim its run —
+  that alone also fixed three regions in bank 0 that had been starting mid-routine.
 - **Some gaps are code nobody calls.** Sweeping every gap of 200 bytes or more, decoding it linearly and
   counting illegal opcodes, found eight blocks in banks 0 and 7 — 3,359 bytes — that decode end to end
   with none. Only 179 of 256 opcodes are legal, so even the smallest of them has odds near 1 in 10^16 of
@@ -94,8 +102,8 @@ Knowing these saves hours:
 
 ## Where it stands
 
-83.2% documented, 754 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 85%,
-bank 2 84%, bank 1 72%, bank 6 70%, bank 0 69%.
+83.3% documented, 757 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 85%,
+bank 2 84%, bank 1 72%, bank 6 70%, bank 0 70%.
 
 Measure these before writing them. The bank 1 figure read 79% for two commits because it was typed
 from an impression rather than computed; it was 70%. The overall percentage comes from
@@ -133,6 +141,9 @@ Good next targets:
   readers are somewhere else, and finding one of them is the next move. The `$F6AE` table was found by
   the opposite route: `$F677` sits *between* two graphics blocks, and reading the code sandwiched
   between data is what named the table. Bank 1 has more of those - `$C88C` is another.
+- **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
+  in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
+  context than most unnamed routines in bank 0 do.
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
