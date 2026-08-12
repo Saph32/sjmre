@@ -353,33 +353,33 @@
       "offset": 137630,
       "size": 1390,
       "kind": "graphics",
-      "name": "Graphics block $998E (bank 4)",
+      "name": "Launch-screen sprite tiles",
       "bank": 4,
       "cpu_addr": 39310,
       "sha1": "516ba6702b7a4a3b7582829936281c65f1e5b3ff",
-      "description": "1390 bytes decoding to 1937, uploaded to PPU $0000 from $955E. That is 121 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads."
+      "description": "1390 bytes decompressed by bank 4's $955E to PPU $0000, immediately after the pod's own sprite set which the same routine loads from the table at $9590 by pod type. So the sprite pattern table for the launch screen is the pod followed by these."
     },
     {
       "id": "bank4.gfx_9EFC",
       "offset": 139020,
       "size": 35,
       "kind": "attributes",
-      "name": "Graphics block $9EFC (bank 4)",
+      "name": "Launch-screen attribute table",
       "bank": 4,
       "cpu_addr": 40700,
       "sha1": "69dd2d32f535e7cefae3c6e8d0d4f2d0f672a331",
-      "description": "35 bytes decoding to 64, uploaded to PPU $23C0 from $958D. Resolved by interpreting the constants the call site loads."
+      "description": "35 bytes decoding to exactly 64 - the size of an attribute table - decompressed to PPU $23C0 by bank 4's $958D. Two bits per two-by-two tile cell pick among the four background palettes of set $1B, which bank 0 loads at $8EF1 immediately before far-calling this screen builder."
     },
     {
       "id": "bank4.gfx_9F1F",
       "offset": 139055,
       "size": 831,
       "kind": "nametable",
-      "name": "Graphics block $9F1F (bank 4)",
+      "name": "Launch-screen nametable",
       "bank": 4,
       "cpu_addr": 40735,
       "sha1": "6265d7a2ccb6c6710b6bf29ce1ee07e0aef5499a",
-      "description": "831 bytes decoding to 960, uploaded to PPU $2000 from $9579. Resolved by interpreting the constants the call site loads."
+      "description": "831 bytes decoding to exactly 960 - a full 32 by 30 screen - decompressed to PPU $2000 by bank 4's $9579 after $9568 sets the address. The tile numbers index the background pattern table that bank 7 $F15F fills. Nine hundred and sixty exactly is the strongest thing that can be said about a block like this before drawing it, and drawing it gives the launch bay."
     },
     {
       "id": "bank5.gfx_table_pattern1",
@@ -1421,11 +1421,11 @@
       "offset": 258415,
       "size": 3609,
       "kind": "graphics",
-      "name": "Graphics block $F15F (bank 7)",
+      "name": "Launch-screen background tiles",
       "bank": 7,
       "cpu_addr": 61791,
       "sha1": "b078539a44db9ee825a342ebc213e946ba4c1de4",
-      "description": "3609 bytes decoding to 4033, uploaded to PPU $1000 from $F15C. That is 252 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 252 tiles plus 1 spare byte, an overrun the next upload covers."
+      "description": "3609 bytes uploaded to PPU $1000 by bank 7's entry 16 at $F14B, which bank 4 far-calls from $9561 in the middle of the routine that builds the Jetpod launch screen - the sequence shown before landing on a planet. These fill the background pattern table; bank 4's $9F1F supplies the nametable that arranges them. Rendering nametable, attributes and tiles together draws the launch bay, gantries and fuel towers with the pod nose in the foreground, which confirms all four blocks at once. Subject identified by the project owner. That is 252 tiles plus 1 spare byte, an overrun the next upload covers."
     }
   ]
 }

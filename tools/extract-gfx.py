@@ -76,6 +76,10 @@ def main() -> int:
         blocks.setdefault((b["bank"], b["src"], b["len"]),
                           {"codec": b["codec"], "dest": b.get("dest"), "users": [],
                            "kind": b.get("kind"), "description": b["description"], "id": b["id"]})
+        # A block whose subject is known can carry its own name instead of the generic
+        # one. Set after setdefault so it also reaches blocks a table set already listed.
+        if "name" in b:
+            blocks[(b["bank"], b["src"], b["len"])]["name"] = b["name"]
 
     # Blocks may deliberately overlap: two of the nametables share three blank rows. A
     # region has to own its bytes outright, so a block that runs into the next one is
@@ -136,7 +140,7 @@ def main() -> int:
         regions.append({
             "id": info.get("id", "bank%d.gfx_%04X" % (bank, src)),
             "offset": off, "size": info["extent"], "kind": kind_for(info.get("dest"), info.get("kind")),
-            "name": "Graphics block $%04X (bank %d)" % (src, bank),
+            "name": info.get("name", "Graphics block $%04X (bank %d)" % (src, bank)),
             "bank": bank, "cpu_addr": src,
             "sha1": hashlib.sha1(rom[off : off + info["extent"]]).hexdigest(),
             "description": desc,

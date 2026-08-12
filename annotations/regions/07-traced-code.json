@@ -2183,11 +2183,11 @@
       "offset": 258395,
       "size": 20,
       "kind": "code",
-      "name": "Bank 7 code at $F14B",
+      "name": "Upload the launch-screen tiles",
       "bank": 7,
       "cpu_addr": 61771,
       "sha1": "01c65ffc911e8f0d84a58c8a05b8a5db9bd2232d",
-      "description": "20 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 7's entry 16. Sets PPUADDR to $1000 through $84A9 and decompresses the 3609-byte block at $F15F into the background pattern table. Its only caller is bank 4's $9561, inside the launch-screen builder at $952E. The region runs to $F15E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     }
   ]
 }

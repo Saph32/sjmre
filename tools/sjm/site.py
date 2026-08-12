@@ -821,6 +821,43 @@ def build_graphics(rm: RomMap, root) -> str:
             f"<div class='msgrid'>{''.join(figs)}</div>")
     nametables = ("<h2>Drawn out of background tiles</h2>" + "".join(nt_blocks)) if nt_blocks else ""
 
+    # --- whole screens: nametable, attributes, tiles and palette composed together ----
+    screen_blocks = []
+    for item in spec.get("screens", []):
+        def blk(key):
+            b = item[key]
+            return decompress(rm.rom[rm.meta["banks"][b["bank"]]["offset"] :][:32768],
+                              b["addr"] - 0x8000, b["length"])
+        nt, at, tl = blk("nametable"), blk("attributes"), blk("tiles")
+        pb = item["palette"]
+        raw = rm.rom[rm.meta["banks"][pb["bank"]]["offset"] :][:32768]
+        raw = raw[pb["addr"] - 0x8000 : pb["addr"] - 0x8000 + 32]
+        slots = [0x0F] * 32
+        for k, v in enumerate(raw):
+            if pb["first_index"] + k < 32:
+                slots[pb["first_index"] + k] = v
+        bgp = [[slots[0]] + slots[p * 4 + 1 : p * 4 + 4] for p in range(4)]
+
+        px = [[(0, 0, 0)] * (32 * 8) for _ in range(30 * 8)]
+        for i in range(min(960, len(nt))):
+            t, tx, ty = nt[i], i % 32, i // 32
+            o = t * 16
+            cell = at[(ty // 4) * 8 + (tx // 4)] if (ty // 4) * 8 + (tx // 4) < len(at) else 0
+            quad = ((ty % 4) // 2) * 2 + ((tx % 4) // 2)
+            entry = bgp[(cell >> (quad * 2)) & 3]
+            for y in range(8):
+                for x in range(8):
+                    v = 0 if o + 16 > len(tl) else (((tl[o + y] >> (7 - x)) & 1)
+                                                    | (((tl[o + 8 + y] >> (7 - x)) & 1) << 1))
+                    px[ty * 8 + y][tx * 8 + x] = tuple(
+                        int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+        screen_blocks.append(
+            f"<figure><img alt='{h(item['label'])}' src='{rgb_png_uri(px, 2)}' style='width:100%'>"
+            f"<figcaption><b style='color:var(--fg)'>{h(item['label'])}</b><br>"
+            f"{h(item['note'])}</figcaption></figure>")
+    screens = ("<h2>A screen, put back together</h2>" + "".join(screen_blocks)) if screen_blocks else ""
+
+
     pal_regions = [r for r in rm.regions if r["kind"] == "palette"]
     palettes = ""
     if pal_regions:
@@ -874,6 +911,7 @@ an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 {uncompressed}
 {metasprites}
 {nametables}
+{screens}
 {palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in

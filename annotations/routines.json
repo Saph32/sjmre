@@ -426,6 +426,12 @@
       "addr": 48469,
       "name": "Object type dispatch loop",
       "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots."
+    },
+    {
+      "bank": 7,
+      "addr": 61771,
+      "name": "Upload the launch-screen tiles",
+      "description": "Bank 7's entry 16. Sets PPUADDR to $1000 through $84A9 and decompresses the 3609-byte block at $F15F into the background pattern table. Its only caller is bank 4's $9561, inside the launch-screen builder at $952E."
     }
   ]
 }
