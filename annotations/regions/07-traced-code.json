@@ -14,13 +14,24 @@
     {
       "id": "bank0.code_83BB",
       "offset": 971,
-      "size": 133,
+      "size": 40,
       "kind": "code",
       "name": "Nudge sprite 0 by 16 lines",
       "bank": 0,
       "cpu_addr": 33723,
-      "sha1": "25aa32a9763501e7392e487ad6b7a4ef2b79e4be",
-      "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide. The region runs to $843F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "0fa4e4338408ea7889468dd44cc06d276b550548",
+      "description": "Reads sprite 0's Y from $0700, flips bit 4 and writes it back, and to $0704 as well so sprite 1 moves with it. Alternating the split scanline by 16 pixels between frames - two sprites kept in step, so whatever is being toggled is two tiles wide. The region runs to $83E2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_83E3",
+      "offset": 1011,
+      "size": 93,
+      "kind": "code",
+      "name": "Show the Space Loonies logo",
+      "bank": 0,
+      "cpu_addr": 33763,
+      "sha1": "81a571fb184bb95ee3ab63749a1b3745b1024852",
+      "description": "Blanks PPUMASK, far-calls bank 6 entry 1 to upload the 62 logo tiles from $D7C3 to PPU $0C00, clears OAM through the stub at $D872, then builds the logo as a single object: slot $0B at 128,96 with type 1 and sprite ID $9D. Slot $0B is below $0F so bank 1's low-slot metasprite table supplies the shape, 62 entries using exactly the 62 tiles just uploaded. Palette set $14 follows at $8423. The region runs to $843F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_8445",
@@ -1642,13 +1653,24 @@
     {
       "id": "bank6.code_8544",
       "offset": 197972,
-      "size": 106,
+      "size": 86,
       "kind": "code",
       "name": "RLE decompressor",
       "bank": 6,
       "cpu_addr": 34116,
-      "sha1": "f9aa4bc4668a4a01d9316eae3496f3985839763b",
-      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $85AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "e0b5adb0dc7d20127ed117021a8a4db44dd84f71",
+      "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519. The region runs to $8599: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_859A",
+      "offset": 198058,
+      "size": 20,
+      "kind": "code",
+      "name": "Upload the Space Loonies logo tiles",
+      "bank": 6,
+      "cpu_addr": 34202,
+      "sha1": "a0922ad92f51f3f00a3ec4cbd3fff187e05b8de3",
+      "description": "Bank 6's entry 1. Sets PPUADDR to $0C00 and decompresses the 62-tile logo at $D7C3, so the tiles land at $C0 upward - which is where the metasprite record at bank 1 $BE47 expects them. The region runs to $85AD: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_85AE",

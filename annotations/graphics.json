@@ -414,8 +414,9 @@
       "src": 55235,
       "len": 786,
       "codec": "rle_bank6",
-      "description": "786 bytes decoding to 993, uploaded to PPU $0C00 from $85AB. That is 62 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
-      "dest": 3072
+      "description": "786 bytes decoding to 993 - 62 tiles plus a spare byte - uploaded to PPU $0C00 by bank 6's entry 1 at $859A, which puts them at tile $C0. They are not a nametable screen: they are drawn as one enormous metasprite. Bank 0's routine at $83E3 uploads them, clears OAM through bank 1 entry 11, then creates an object in slot $0B at 128,96 with sprite ID $9D and loads palette set $14. Slot $0B is below $0F, so the renderer takes its shape from bank 1's low-slot table at $AA1B, and the record there - $BE47 - holds 62 entries whose tiles run $C0 to $FD in order, exactly the 62 tiles this block supplies. Composed, it is the Federation of Space Loonies roundel, 64 by 72 pixels: a grinning face on an orange disc under the lettering. Eight sprites wide by nine rows is 72 cells for 62 sprites, so no scanline carries more than the hardware's eight. Identified by the project owner.",
+      "dest": 3072,
+      "name": "Federation of Space Loonies logo"
     },
     {
       "id": "bank6.gfx_DAD5",
@@ -920,5 +921,27 @@
     "palette_base": 12,
     "split_row": 16,
     "note": "The six landing screens, one per graphics set, each composed from four blocks bank 5's loader selects together: a raw 960-byte nametable, a raw 64-byte attribute table, and two compressed tile sets. Both tile sets are needed because one picture is spread across both pattern tables and the game switches between them on a sprite 0 hit - bank 0's $8A23 puts sprite 0 at Y $7C, scanline 124, so the switch lands on the row 16 boundary, and its X comes from $8AF9 per graphics set. The palette is set $0C plus the graphics set, loaded by bank 0 at $89FC. Slot 6's tiles are the two blocks bank 5 cannot hold, far-called out of bank 7: $905A above the split and $97EF below. Slot 3 is empty. Identified by the project owner from $97EF."
-  }
+  },
+  "sprite_scenes": [
+    {
+      "label": "Federation of Space Loonies",
+      "record": {
+        "bank": 1,
+        "table_lo": 43547,
+        "table_hi": 43765,
+        "sprite_id": 157
+      },
+      "tiles": {
+        "bank": 6,
+        "addr": 55235,
+        "length": 786,
+        "at": 3072
+      },
+      "palette": {
+        "bank": 0,
+        "set": 20
+      },
+      "note": "Sixty-two hardware sprites in one shape, 64 by 72 pixels. Bank 0's $83E3 uploads the tiles from bank 6 $D7C3 to PPU $0C00, clears OAM, then places an object in slot $0B with sprite ID $9D; because the slot is below $0F the renderer reads bank 1's low-slot table, whose record at $BE47 lists tiles $C0 to $FD in order. Palette set $14. Eight sprites wide and nine rows deep is 72 cells for 62 sprites, so nothing exceeds the eight-per-scanline limit. Identified by the project owner."
+    }
+  ]
 }

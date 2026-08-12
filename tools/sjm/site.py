@@ -881,6 +881,53 @@ def build_graphics(rm: RomMap, root) -> str:
     screens = ("<h2>A screen, put back together</h2>" + "".join(screen_blocks)) if screen_blocks else ""
 
     # --- the planet landing screens, driven by bank 5's four parallel tables ---------
+    # --- a shape drawn entirely from sprites, with its own CHR upload ---------------
+    sprite_scenes = []
+    for item in spec.get("sprite_scenes", []):
+        rec, tl, pb = item["record"], item["tiles"], item["palette"]
+        rbank = rm.rom[rm.meta["banks"][rec["bank"]]["offset"] :][:32768]
+        ptr = (rbank[rec["table_lo"] - 0x8000 + rec["sprite_id"]]
+               | (rbank[rec["table_hi"] - 0x8000 + rec["sprite_id"]] << 8))
+        chr_ = bytearray(0x1000)
+        blob = decompress(rm.rom[rm.meta["banks"][tl["bank"]]["offset"] :][:32768],
+                          tl["addr"] - 0x8000, tl["length"])
+        chr_[tl["at"] : tl["at"] + len(blob)] = blob[: 0x1000 - tl["at"]]
+        praw = rm.rom[rm.meta["banks"][pb["bank"]]["offset"] :][:32768]
+        pi = pb["set"]
+        psrc = praw[0xF71E - 0x8000 + pi * 2] | (praw[0xF71F - 0x8000 + pi * 2] << 8)
+        pdest, plen = praw[0xF756 - 0x8000 + pi], praw[0xF772 - 0x8000 + pi]
+        slots = [0x0F] * 32
+        for k, v in enumerate(praw[psrc - 0x8000 : psrc - 0x8000 + plen]):
+            if pdest + k < 32:
+                slots[pdest + k] = v
+        sp = [[slots[0]] + [slots[0x11 + q * 4 + k] for k in range(3)] for q in range(4)]
+
+        n = rbank[ptr - 0x8000]
+        ents = []
+        for k in range(n):
+            dx, dy, tn, at = rbank[ptr - 0x8000 + 1 + 4 * k : ptr - 0x8000 + 5 + 4 * k]
+            ents.append((dx - 256 if dx > 127 else dx, dy - 256 if dy > 127 else dy, tn, at))
+        x0 = min(e[0] for e in ents); y0 = min(e[1] for e in ents)
+        w = max(e[0] for e in ents) - x0 + 8
+        hh = max(e[1] for e in ents) - y0 + 8
+        back = tuple(int(NES_RGB[slots[0] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+        px = [[back] * w for _ in range(hh)]
+        for dx, dy, tn, at in ents:
+            o, entry = tn * 16, sp[at & 3]
+            for y in range(8):
+                for x in range(8):
+                    v = ((chr_[o + y] >> (7 - x)) & 1) | (((chr_[o + 8 + y] >> (7 - x)) & 1) << 1)
+                    if v:
+                        px[dy - y0 + y][dx - x0 + x] = tuple(
+                            int(NES_RGB[entry[v] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+        sprite_scenes.append(
+            f"<figure><img alt='{h(item['label'])}' src='{rgb_png_uri(px, 3)}'>"
+            f"<figcaption><b style='color:var(--fg)'>{h(item['label'])}</b><br>{h(item['note'])}<br>"
+            f"{n} hardware sprites &middot; {w}&times;{hh} pixels</figcaption></figure>")
+    sprites_section = (("<h2>Drawn entirely from sprites</h2>"
+                        f"<div class='tiles' style='grid-template-columns:minmax(0,1fr)'>"
+                        f"{''.join(sprite_scenes)}</div>") if sprite_scenes else "")
+
     planets = ""
     ps = spec.get("planet_screens")
     if ps:
@@ -995,6 +1042,7 @@ an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 {nametables}
 {screens}
 {planets}
+{sprites_section}
 {palettes}
 <h2>Loader tables</h2>
 <p>Bank 5's first entry loads one complete planet, choosing every block by the planet index in

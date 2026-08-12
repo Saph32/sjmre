@@ -15,6 +15,12 @@
     },
     {
       "bank": 0,
+      "addr": 33763,
+      "name": "Show the Space Loonies logo",
+      "description": "Blanks PPUMASK, far-calls bank 6 entry 1 to upload the 62 logo tiles from $D7C3 to PPU $0C00, clears OAM through the stub at $D872, then builds the logo as a single object: slot $0B at 128,96 with type 1 and sprite ID $9D. Slot $0B is below $0F so bank 1's low-slot metasprite table supplies the shape, 62 entries using exactly the 62 tiles just uploaded. Palette set $14 follows at $8423."
+    },
+    {
+      "bank": 0,
       "addr": 34836,
       "name": "Load a colour triple",
       "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background."
@@ -366,6 +372,12 @@
       "addr": 34116,
       "name": "RLE decompressor",
       "description": "Bank 6's own copy of the tile decompressor. A control byte below $80 introduces c+1 literal bytes, $80 or above repeats the next byte 257-c times, and the loop is bounded by the source length rather than the output length. Six of the eight banks carry a private copy rather than far-calling one shared routine; bank 6's PPUADDR setter is at $8519."
+    },
+    {
+      "bank": 6,
+      "addr": 34202,
+      "name": "Upload the Space Loonies logo tiles",
+      "description": "Bank 6's entry 1. Sets PPUADDR to $0C00 and decompresses the 62-tile logo at $D7C3, so the tiles land at $C0 upward - which is where the metasprite record at bank 1 $BE47 expects them."
     },
     {
       "bank": 6,

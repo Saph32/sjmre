@@ -1183,11 +1183,11 @@
       "offset": 219091,
       "size": 786,
       "kind": "graphics",
-      "name": "Graphics block $D7C3 (bank 6)",
+      "name": "Federation of Space Loonies logo",
       "bank": 6,
       "cpu_addr": 55235,
       "sha1": "8203d3b0ef9e2f31d3b73c6acca339d3a911e244",
-      "description": "786 bytes decoding to 993, uploaded to PPU $0C00 from $85AB. That is 62 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 62 tiles plus 1 spare byte, an overrun the next upload covers."
+      "description": "786 bytes decoding to 993 - 62 tiles plus a spare byte - uploaded to PPU $0C00 by bank 6's entry 1 at $859A, which puts them at tile $C0. They are not a nametable screen: they are drawn as one enormous metasprite. Bank 0's routine at $83E3 uploads them, clears OAM through bank 1 entry 11, then creates an object in slot $0B at 128,96 with sprite ID $9D and loads palette set $14. Slot $0B is below $0F, so the renderer takes its shape from bank 1's low-slot table at $AA1B, and the record there - $BE47 - holds 62 entries whose tiles run $C0 to $FD in order, exactly the 62 tiles this block supplies. Composed, it is the Federation of Space Loonies roundel, 64 by 72 pixels: a grinning face on an orange disc under the lettering. Eight sprites wide by nine rows is 72 cells for 62 sprites, so no scanline carries more than the hardware's eight. Identified by the project owner. That is 62 tiles plus 1 spare byte, an overrun the next upload covers."
     },
     {
       "id": "bank6.gfx_DAD5",
