@@ -83,14 +83,22 @@ Knowing these saves hours:
 
 ## Where it stands
 
-73.6% documented, 640 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 78%, bank 2 74%,
-banks 0 and 6 62%, bank 1 28%.
+74.0% documented, 684 regions. Banks 3 and 5 are complete; bank 4 is 85%, bank 7 78%, bank 2 74%,
+banks 0 and 6 63%, bank 1 28%.
+
+The working loop that produced the last several hundred regions: run
+`python tools/find-readers.py --bank N`, disassemble the call sites it names, dump the bytes at each
+base, and keep only the tables whose shape the reader actually accounts for. Bases where the gap
+*starts* at that address are worth doing first.
 
 Good next targets:
 
 - **Bank 1**, the least documented, and its reader is already known — the message renderer at `$9B61`.
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
-  GAME.md §6 has everything found so far.
+  GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
+  a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
+- **What the eight BCD awards at bank 7 `$B037` are for** (25/50/100/…/5000). The values are certain;
+  what earns each one is not. `$AFDB` indexes them from `$0C`, so find who sets `$0C`.
 - **The screen layout format** in bank 3. Decoding it would also resolve the one jump table still
   recorded as unresolved, in bank 7, which needs the set of object type bytes that actually occur.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so
