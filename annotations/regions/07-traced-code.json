@@ -654,11 +654,11 @@
       "offset": 22624,
       "size": 83,
       "kind": "code",
-      "name": "Bank 0 code at $D850",
+      "name": "Screen-setup stubs",
       "bank": 0,
       "cpu_addr": 55376,
       "sha1": "c90353d747d4d9ae847622fae223d84f4b1efaea",
-      "description": "83 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Seven two- or three-instruction stubs, each ending in a branch to the shared far call at $D882. A stub optionally loads a palette set and then names a bank and entry: $D850 patches palette $19 and calls bank 6 entry 4; $D85B patches $18 and calls bank 6 entry 3; $D866 calls bank 6 entry 3 with no palette change at all; the rest call bank 1 entries 1, 3 and $21 and bank 2 entry 3. This is how one panel layout appears in several colour schemes. Sets $18 and $19 are three-colour patches over $3F09-$3F0F - background palettes 2 and 3 only - and set $1A, used by the other panel caller at $9BD3, patches just $3F0D-$3F0F, one palette. The layouts and the tileset are unchanged; only a handful of palette bytes differ. The project owner reports Equipment found, Storing crystal and Fuel collected sharing one appearance with the Golden Warpship piece screen differing only in colour, which is exactly what this table does. The region runs to $D8A2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_D9DD",
