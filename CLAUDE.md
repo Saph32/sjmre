@@ -100,11 +100,11 @@ Good next targets:
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
-- **Which screens belong to which planet.** Bank 2's screen table is now read (GAME.md §3): 42 records
-  of 27 bytes at `$95C8`, each pointing at one of 29 item lists at `$9A36`. Nothing found so far groups
-  those 42 screens into the 13 planets, and that grouping would let the per-planet numbers in GAME.md §1
-  be checked against the ROM wholesale rather than one column at a time. The remaining undecoded fields
-  of the 27-byte record are the place to look.
+- **The last two ties in the screen-to-planet mapping** (GAME.md §9). Six of thirteen are pinned and
+  screen 9 is probably planet 10; screens 2/10/11 are planets 7/11/12 in some order and screens 6/8/12
+  are planets 8/9/13. Crystal counts cannot separate them — every candidate has the same pair. A
+  per-item cash value table would, by summing each screen's list against §1's money column, and that
+  table is worth finding anyway. Bytes `$0C`-`$18` of the 27-byte screen record are also still undecoded.
 - **The screen layout format** in bank 3. Decoding it would also resolve the one jump table still
   recorded as unresolved, in bank 7, which needs the set of object type bytes that actually occur.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so

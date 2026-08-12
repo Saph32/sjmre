@@ -569,16 +569,43 @@ should cost; and the last 13 entries are **literally the same address repeated**
 all sharing a single layout, stored once. Nothing about that pattern was predictable from the bytes alone,
 and nothing about the play-testing account predicted 36 bytes.
 
-The remaining question is the mapping: screen 0 is *assumed* to be planet 1, but the planet-to-screen
-lookup has not been read out of the code, so the numbering in the annotations is a convention, not a
-finding.
+### Which screen is which planet
+
+The mapping is a **permutation**, and the assumption that screen *n* is planet *n+1* was wrong past the
+first entry. Bank 2's item lists settle six of the thirteen directly: each screen record points at its own
+item list (§3), and SJ-rando labels six of those lists by planet.
+
+| Screen | Planet | How |
+| --- | --- | --- |
+| 0 | 1 | SJ-rando label, and 1 blue / 0 orange matches §1 |
+| 1 | **4** | SJ-rando label, 1/1 matches |
+| 3 | **5** | SJ-rando label, 1/1 matches |
+| 4 | **6** | SJ-rando label; counts 4 blue where §1 says 3 |
+| 5 | **2** | SJ-rando label, and 0 blue / 2 orange matches — the most distinctive row |
+| 7 | **3** | SJ-rando label, 1/1 matches |
+| 9 | 10 *(likely)* | the only remaining screen with 4 blue / 1 orange |
+| 2, 10, 11 | 7, 11, 12 in some order | all three have 5 blue / 1 orange |
+| 6, 8, 12 | 8, 9, 13 in some order | all three have 3 blue / 1 orange |
+
+*Status: **Confirmed** for the six labelled screens, **Lead** for the rest.* What makes the whole table
+worth more than its six confirmed rows is that the seven unassigned screens' crystal counts partition
+**exactly** into the multiset of the seven unassigned planets' published counts — three screens with 5
+blue, three with 3, one with 4, against planets 7/11/12 at 5, planets 8/9/13 at 3, and planet 10 at 4.
+Nothing forced that to come out even.
+
+The caveat on screen 9 is real: screen 4 is pinned to planet 6 by its label yet counts 4 blue where §1
+says 3, so the counts are not exact everywhere, and "the only screen with 4" is therefore weaker than it
+looks. Breaking the two three-way ties needs something other than crystal counts — the per-planet money
+column would do it, given a per-item value table.
 
 The 30 distinct blocks tile `$870B`–`$BA01` exactly. Three 680-byte blocks follow at `$BA02`, `$BCAA` and `$BF52`, packed
 to exactly `$C1FA`; their bytes fall into groups of four, which reads like 2×2 metatile definitions, though
 that is inferred from the data rather than confirmed from the code. The remaining 15 KB from `$C1FA` is one
 uniform block of map data.
 
-**Still open:** how a planet number becomes a `$3B` screen number, and the byte-level format of the layouts.
+**Still open:** the byte-level format of the layouts, and the two three-way ties above. How a screen
+*number* is used is no longer open: `$3B` is the record index into bank 2's screen table, read straight as
+`LDY $3B` at `$83E4`.
 
 ## 10. Open questions this document does not answer
 
@@ -586,8 +613,10 @@ uniform block of map data.
    pointer table in the ROM. Something must delimit them; finding it unlocks three text blocks at once.
    The system names show the game is willing to use fixed-width records with no separators at all, so a
    width constant is as likely as a table.
-2. **How are planets numbered internally?** Bank 5's index runs 0–6 with a hole. The play order in the table
-   above may not be the ROM's order — do not assume planet 1 is index 0.
+2. **How are planets numbered internally?** Partly answered, and the warning was justified: the screen
+   order *is* a permutation of the play order — planet 4 is screen 1, planet 2 is screen 5. Six of the
+   thirteen are now pinned and two three-way ties remain; see §9. Bank 5's separate graphics index runs
+   0–6 with a hole and has not been related to either numbering.
 3. **Where is planet data for the remaining planets?** Bank 7 is named by bank 5's loader as the fallback.
    Reading its tables would also settle whether tile re-use follows the system grouping.
 4. **Is there a system-level screen?** Partly answered. The system names *are* drawn — bank 0 `$981B` reads
