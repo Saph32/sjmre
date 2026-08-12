@@ -29,6 +29,51 @@ have been delivered. Points double as currency, spent at a trading post between 
 with a 12-letter password. Development began as an unrelated shooter called *Iota* before Rare redirected it
 into the Jetman series.
 
+## Controls
+
+*Status: **Lead** for the meanings, **Confirmed** for the hardware read.* From the manual:
+
+| Input | Action |
+| --- | --- |
+| Left / Right | rotate the pod counter-clockwise / clockwise |
+| Up / Down | shields off / shields on |
+| A | fire |
+| B | thrust |
+| Select + A | unleash optional weaponry |
+| Select + B | power thrust, when boosters are equipped |
+| Select | in pause mode, show the map if a mapping device has been acquired |
+| Start | begin play, or pause during play |
+
+Two things about that are worth carrying into the disassembly. **Shields are a held state, not a
+toggle** — Up and Down set and clear it rather than flipping it — which is why the tractor beam
+engages whenever shields are down. And **Select is a modifier**, not a button in its own right, so
+code testing for a special weapon should be looking at two bits at once.
+
+### How the ROM reads it
+
+*Status: **Confirmed**.* Bank 0 `$95FF` strobes the controller with `LDX #$01 / STX $4016 / DEX /
+STX $4016`, then reads both pads eight times over, entirely unrolled:
+
+```asm
+$9608: LDA JOY1
+$960B: ROR A          ; button into carry
+$960C: ROL $04        ; carry into the buffer
+$960E: LDA JOY2_FRAME
+$9611: ROR A
+$9612: ROL $05
+```
+
+Controller 1 accumulates in `$04` and controller 2 in `$05`. Because the first button shifted in ends
+up in bit 7, the buffer takes the standard NES order:
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Button | A | B | Select | Start | Up | Down | Left | Right |
+
+So `AND #$A0` is the test for Select + A, and `AND #$60` for Select + B. Data Crystal's RAM map lists
+`$0008-$000B` as input buffers, which is presumably where `$04`/`$05` are copied for the
+held-versus-newly-pressed comparison; that copy has not been traced yet.
+
 ---
 
 ## 1. Planets

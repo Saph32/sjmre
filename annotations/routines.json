@@ -306,6 +306,12 @@
       "addr": 34836,
       "name": "Load a colour triple",
       "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background."
+    },
+    {
+      "bank": 0,
+      "addr": 38399,
+      "name": "Read the controllers",
+      "description": "Strobes $4016 with LDX #$01 / STX / DEX / STX, then reads both pads eight times over with the loop written out in full rather than looped - LDA $4016 / ROR A / ROL $04 for controller 1 and the same through $4017 into $05. Unrolling costs bytes and saves the loop overhead on a routine that runs every frame. Because the first bit shifted in ends up in bit 7, the buffers take the standard NES order: A, B, Select, Start, Up, Down, Left, Right from bit 7 down."
     }
   ]
 }

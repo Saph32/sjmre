@@ -126,11 +126,11 @@
       "offset": 5647,
       "size": 128,
       "kind": "code",
-      "name": "Bank 0 code at $95FF",
+      "name": "Read the controllers",
       "bank": 0,
       "cpu_addr": 38399,
       "sha1": "6bfad222cbce429793a5194098b569eaaf8c0005",
-      "description": "128 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Strobes $4016 with LDX #$01 / STX / DEX / STX, then reads both pads eight times over with the loop written out in full rather than looped - LDA $4016 / ROR A / ROL $04 for controller 1 and the same through $4017 into $05. Unrolling costs bytes and saves the loop overhead on a routine that runs every frame. Because the first bit shifted in ends up in bit 7, the buffers take the standard NES order: A, B, Select, Start, Up, Down, Left, Right from bit 7 down. The region runs to $967E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_96E6",

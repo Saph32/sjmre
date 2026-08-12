@@ -26,7 +26,7 @@
       "name": "inputBuffers",
       "group": "zp",
       "source": "datacrystal",
-      "description": "Input buffers."
+      "description": "Input buffers. Bank 0 $95FF reads the pads into $04 and $05 first, in the standard NES bit order - A, B, Select, Start, Up, Down, Left, Right from bit 7 down - so these four bytes are presumably where those are copied for the held-versus-newly-pressed comparison. That copy has not been traced."
     },
     {
       "addr": 44,
