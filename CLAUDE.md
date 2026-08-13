@@ -116,7 +116,13 @@ Knowing these saves hours:
   low byte across into it and emits a plausible wrong address: that is exactly how bank 2's block at
   `$D546` came to be published as `$D5EA`, `$EA` being the low byte of the call before. Track `STX` and
   `STY` into `$04` as well, and treat a source that does not start where the previous region ends as a
-  warning.
+  warning. **The same stale value bit again on the sound side**, where the survey wanted only literals:
+  a running tracker reported two sound-effect requests with bit 0 set, and both were bank 0 `$9179`,
+  which computes its number as `$0C` doubled plus `$1E` and had simply inherited an earlier `LDA`.
+  When a survey needs literals rather than the value at runtime, **require the immediate to be the
+  instruction immediately before the store** and report everything else as computed. That is two lines,
+  it turns the tracker's worst failure mode into an explicit "computed here" list, and it is what showed
+  the four sites worth reading by hand.
 - **A record chain can be confirmed by the constant it lands on.** Bank 1's per-screen tile lists at
   `$C980` are 42 variable-length records, each two length-prefixed runs, and nothing records where they
   stop. Walking two runs per screen for exactly 42 screens arrives at `$CAB4` — which is the address the
@@ -244,8 +250,12 @@ Knowing these saves hours:
 complete at 99.969% and must not be written up as finished; bank 0 is 95%, bank 7 95%, bank 1 93%,
 bank 2 86%.
 
-**Bank 4's music format is decoded** - notes, durations, instruments, the lot. See GAME.md §5 and
-`tools/sjm/track.py`. Coverage did not move, because bank 4 was already at 100%; what changed is that
+**Bank 4's music format is decoded** - notes, durations, instruments, the lot - and so is the way sound
+effects borrow a channel and hand it back. See GAME.md §5 and `tools/sjm/track.py`. The effect
+mechanism is worth knowing in one line: **nothing is ever interrupted.** Music and effects have separate
+shadow copies of the four APU registers, at `$0658,X` and `$0668,X`, the sequencer only ever writes its
+own, and `$0648,X` decides which one reaches the hardware. The music keeps running silently under an
+effect and one full write at `$A543` reconnects it mid-note. Coverage did not move, because bank 4 was already at 100%; what changed is that
 21,933 bytes of it are now understood rather than merely accounted for.
 
 Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.

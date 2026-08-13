@@ -499,6 +499,69 @@ are the only ones with note bytes above `$BC` — the three pitched channels top
 then steps of two bytes holding a volume nibble and a **raw 11-bit period**, ending on `$00`. Effects
 are pitched directly and never touch the note table.
 
+### How a sound effect takes a channel, and how the music comes back
+
+*Status: **Confirmed**.* **A sound effect never interrupts the music.** It takes the channel's *output*
+away and gives it back, and the sequencer runs straight through underneath without missing a step.
+
+Two things make that work.
+
+**There are two shadow copies of each channel's four APU registers** — the music's at `$0658,X` and the
+effect's at `$0668,X`, a second bank sitting `$10` above the first. The sequencer only ever writes its
+own shadow; `$A543` is the only thing that copies a shadow to `$4000,X`. So an effect physically cannot
+disturb the music's register state.
+
+**`$0648,X` — the effect number — is the single flag everything keys off.** While it is non-zero:
+
+| | |
+| --- | --- |
+| `$A397` | services the effect's tick |
+| `$A38F` | still services the music's tick — the track keeps advancing, durations keep counting, notes keep being read, vibrato and slides keep updating the shadow |
+| `$A411` | skips the APU write after a note |
+| `$A53D` | returns before the per-frame APU write |
+
+So the music plays on silently. When the effect's `$00` byte arrives, `$A5EE` clears `$0648,X` and jumps
+to `$A543`, which pushes the music's shadow to the hardware in **one full write** — sweep included and
+`$4003` forced, so the length counter is re-armed. **The music resumes mid-note and in the right place,
+because it was never anywhere else.** If no track is running on that channel, `$10` goes to `$4000,X`
+instead and the channel falls silent.
+
+Starting an effect also zeroes `$0698,X`, the music's vibrato depth, so vibrato does not keep walking the
+shadow period while the effect owns the channel. Pitch slides are *not* cleared — an asymmetry the code
+does not explain.
+
+**There is no priority scheme.** `$A58E` compares the requested number with the one playing and returns
+if they match — so asking for the sound already playing will not restart it — and otherwise the new
+effect simply takes over.
+
+### How an effect gets requested
+
+Almost nothing far-calls the sound engine directly. Callers post into **two request slots in zero page**,
+`$F3`/`$F4` and `$F5`/`$F6`, each holding a bank 4 entry offset that picks the APU channel (`$15`, `$18`,
+`$1B`, `$1E` for channels 0–3) and an effect number. Bank 0 `$F40D` **drains one slot per frame**,
+alternating on bit 0 of the frame counter, clearing the slot as it goes — a two-deep queue emptying at one
+request a frame.
+
+That routine is called from the top of a mode's per-frame body, at nineteen sites, several of them the
+resume points the vblank handlers jump to. So **the sequencer runs in the NMI but the requests are drained
+by the main loop.** Bit 7 of `$050F` suppresses the far call, and the hold counter `$F7` throws away
+everything posted while it runs — `$9D5E` sets it to `$81`, which lets two frames through and then
+discards requests for the next 127.
+
+89 sites across five banks write those slots. Only two places skip the queue and far-call an entry
+themselves — bank 0 `$CC8F` and bank 1 `$9B4F` — and both still test `$050F`.
+
+**The effect number is not the table index.** `$A596` masks bit 0 off and uses the result as a *byte*
+offset into the interleaved 35-entry table, so the index is the number shifted right one. Every number the
+ROM posts is even, and the largest, `$44`, is exactly twice 34 — the last entry — which pins the count of
+35 from the caller side as well as from the table.
+
+> **A tracker artifact, caught.** A first pass reported two requests with bit 0 set. Both were false: bank
+> 0 `$9179` computes its effect number as `$0C` doubled plus `$1E`, and the constant tracker had carried a
+> stale immediate across into it — the same failure mode that once turned bank 2's graphics block `$D546`
+> into `$D5EA`. Requiring the literal to sit in the instruction *immediately* before the store removes
+> both. Bit 0 is never set by anything in the ROM.
+
 > **How this is verified.** Walking the 133 song track heads and following every call and jump covers
 > **all 21,042 music bytes with no gaps, no overlaps, and no byte reaching two different roles**, and
 > the 33 effect blocks each parse to their exact last byte. `tools/extract-sound.py` re-runs that check

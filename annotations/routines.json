@@ -171,6 +171,12 @@
     },
     {
       "bank": 0,
+      "addr": 54400,
+      "name": "Start a song if it is not already playing",
+      "description": "Takes a song number in A, compares it against $0637, and returns doing nothing if that song is already playing - which is what stops a mode that asks for its music every frame from restarting it every frame. Otherwise it files the number in $0637 and far-calls bank 4 entry 6. Ten callers. Unlike the sound-effect path it does not test the sound-off flag $050F; the callers do that, when they do it at all."
+    },
+    {
+      "bank": 0,
       "addr": 54431,
       "name": "Set object coordinate",
       "description": "Tests bits 1 and 2 of the flag byte $5C, then derives a coordinate from $4C/$4D and stores it into the per-object array at $0200,X. It was named 'build sprite entries' here on the assumption that $0200 was the OAM buffer; the OAM DMA at $B0CB writes page $07, so the sprite buffer is $0700 and $0200 is an ordinary object array. The routine sets an object's position, not a hardware sprite."
@@ -192,6 +198,12 @@
       "addr": 57800,
       "name": "Look up screen data pointer",
       "description": "Bank 0's entry 8, called by bank 3's screen loader immediately after it has assembled its own three pointers. Indexes the split table at $E1D5/$E1FF by the screen selector $3B and leaves the result in $32/$33, so each screen gets a fourth data block to go with its layout, metatiles and map."
+    },
+    {
+      "bank": 0,
+      "addr": 62477,
+      "name": "Start a frame and serve one sound request",
+      "description": "Called at the top of a mode's per-frame body from nineteen places, several of them the resume points vblank handlers jump to. Restores PPUCTRL from $00, then drains the sound-effect request queue: one slot per frame, picked by bit 0 of the frame counter $5D, so the two slots at $F3/$F4 and $F5/$F6 alternate. A slot holds a bank 4 entry offset and an effect number; the routine clears the slot, checks bit 7 of $050F, and far-calls bank 4. The hold counter $F7, while it is running, clears both slots instead. So effect requests are drained by the main loop even though the sequencer that plays them runs in the NMI."
     },
     {
       "bank": 0,
@@ -417,9 +429,21 @@
     },
     {
       "bank": 4,
+      "addr": 42307,
+      "name": "Write a channel's registers to the APU",
+      "description": "Copies the music's four shadow registers at $0658,X to $4000,X. Two entry points: $A543 is the full write used when a note is struck or a channel is handed back after an effect - it writes the sweep register and forces $4003 by putting $FF in the $FE sentinel. $A54D skips the sweep and, because the caller left the old $065B in $FE, writes $4003 only when the high timer bits actually changed, so the length counter is not retriggered every frame. $4000's top three bits come from the shadow and its low five from the volume in $0689,X, so volume and timbre are kept apart. One conditional mute lives here: on the triangle, if object slot 2's type $0319 is 8 and $66 says something is being carried, the routine returns without writing anything. What that case is for is not established."
+    },
+    {
+      "bank": 4,
       "addr": 42360,
       "name": "Start sound effect",
       "description": "Bank 4's entries 7 to 10 are the same routine entered with X preset to 0, 4, 8 or 12, one per APU channel; they converge at $A58E. The effect number in $FD is compared with what is already playing on that channel, masked with $FE and used to index the interleaved pointer table at $A8C1, and the resulting track pointer goes in $FB/$FC."
+    },
+    {
+      "bank": 4,
+      "addr": 42438,
+      "name": "Sound effect tick",
+      "description": "Runs once a frame for any channel whose $0648,X is non-zero, alongside and independently of the music tick - the sequencer is never paused. Counts the step rate packed in $0649,X down by $10 and returns until it borrows, then reloads the high nibble from the low one and reads the next event through $064A/$064B,X. A $00 byte ends the effect: it clears $0648,X and then either jumps to $A543 to push the music's shadow registers back to the APU, if a track is still running on the channel, or writes $10 to $4000,X to silence it. A byte under $10 is a command, through the same $A663 table the music uses. Anything else is a step: the high nibble is a volume and the low three bits are the top of the period, with the next byte the period's low byte."
     },
     {
       "bank": 5,

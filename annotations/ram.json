@@ -253,6 +253,22 @@
       "description": "Warpship pieces collected."
     },
     {
+      "addr": 243,
+      "size": 4,
+      "name": "soundRequest",
+      "group": "zp",
+      "source": "this project",
+      "description": "Two sound-effect request slots, $F3/$F4 and $F5/$F6. The first byte of a pair is the bank 4 entry offset that picks the APU channel - $15, $18, $1B or $1E for channels 0 to 3 - and zero means the slot is empty. The second byte is the effect number. Callers all over the ROM post into these rather than far-calling the sound engine; bank 0 $F40D drains one slot per frame, alternating on bit 0 of the frame counter $5D, and clears the slot as it goes."
+    },
+    {
+      "addr": 247,
+      "size": 1,
+      "name": "soundRequestHold",
+      "group": "zp",
+      "source": "this project",
+      "description": "A countdown that suppresses sound effect requests. While it is non-zero $F40D decrements it, and once it has gone below $80 it also clears both request slots every frame, so anything posted is thrown away. Bank 0 $9D5E sets it to $81, which passes two frames through and then discards requests for the next 127."
+    },
+    {
       "addr": 248,
       "size": 1,
       "name": "soundAccumulator",
@@ -453,6 +469,14 @@
       "description": "RAM pointer the NMI entry stub at $FFE3 jumps through. Bank 0 installs $FF91 here at $D7DE; changing it swaps the whole per-frame handler."
     },
     {
+      "addr": 1295,
+      "size": 1,
+      "name": "soundOff",
+      "group": "page5",
+      "source": "this project",
+      "description": "Bit 7 suppresses sound. Set to $80 at bank 0 $8463 and cleared at $876E. The effect path tests it once, centrally, at $F438 in the request dispatcher, and the two direct far calls that bypass the queue test it too - bank 0 $CC82. The music wrapper at $D480 does not test it at all, so for music the check falls to the call sites; $90E1 is one that does it."
+    },
+    {
       "addr": 1299,
       "size": 26,
       "name": "persistObjectId",
@@ -586,7 +610,23 @@
       "name": "channelSfxState",
       "group": "other",
       "source": "this project",
-      "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and byte 1 a countdown the tick decrements by $10."
+      "description": "Per-APU-channel sound effect state, four bytes per channel from $0648. Byte 0 is the effect number now playing and is the flag everything keys off: non-zero means the effect owns the channel, so bank 4's tick services it and the music writer at $A53D returns without touching the APU. Byte 1 packs two fields - the high nibble counts frames down by $10 and the low nibble is the reload, so it is the effect's step rate. Bytes 2 and 3 are the effect's own track pointer. Zeroing byte 0 is all it takes to hand the channel back."
+    },
+    {
+      "addr": 1624,
+      "size": 16,
+      "name": "channelApuShadow",
+      "group": "page6",
+      "source": "this project",
+      "description": "The music's shadow copy of the four APU channel registers, four bytes per channel from $0658, on the same stride as the rest of the sound state. Bank 4 $A543 copies $0658,X-$065B,X to $4000,X-$4003,X. The sequencer writes only these, never the hardware, which is what lets a sound effect take a channel away and give it back: the music keeps updating its shadow the whole time and one full write at $A543 reconnects it."
+    },
+    {
+      "addr": 1640,
+      "size": 16,
+      "name": "channelSfxShadow",
+      "group": "page6",
+      "source": "this project",
+      "description": "The sound effect's own shadow of the same four APU registers, four bytes per channel from $0668 - a second bank sitting $10 above the music's at $0658. An effect writes the hardware through these and never disturbs the music's copy, which is the whole of the resume mechanism."
     },
     {
       "addr": 1774,

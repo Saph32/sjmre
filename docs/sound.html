@@ -172,6 +172,55 @@ channel with note bytes above <code>$BC</code> &mdash; the three pitched channel
 <p>Sound effects share the command dispatcher but not the event encoding: a three-byte header, then
 steps of two bytes holding a volume nibble and a <b>raw 11-bit period</b>, ending on <code>$00</code>.
 Effects are pitched directly and never touch the note table.</p>
+<h2>How an effect takes a channel, and how the music comes back</h2>
+<p><b>A sound effect never interrupts the music.</b> It takes the channel's <i>output</i> away and gives
+it back, and the sequencer runs straight through underneath without missing a step. Two things make that
+work.</p>
+<p><b>Each channel's four APU registers have two shadow copies</b> &mdash; the music's at
+<code>$0658,X</code> and the effect's at <code>$0668,X</code>, a second bank sitting <code>$10</code>
+above the first. The sequencer only ever writes its own shadow, and <code>$A543</code> is the only thing
+that copies a shadow to <code>$4000,X</code>. So an effect physically cannot disturb the music's register
+state.</p>
+<p><b>The effect number <code>$0648,X</code> is the single flag everything keys off.</b> While it is
+non-zero:</p>
+<table><tr><th>Site</th><th>What it does</th></tr>
+<tr><td class='n'>$A397</td><td>services the effect's tick</td></tr>
+<tr><td class='n'>$A38F</td><td>still services the music's tick &mdash; the track keeps advancing,
+durations keep counting, notes keep being read, vibrato and slides keep updating the shadow</td></tr>
+<tr><td class='n'>$A411</td><td>skips the APU write after a note</td></tr>
+<tr><td class='n'>$A53D</td><td>returns before the per-frame APU write</td></tr></table>
+<p>So the music plays on silently. When the effect's <code>$00</code> byte arrives, <code>$A5EE</code>
+clears <code>$0648,X</code> and jumps to <code>$A543</code>, which pushes the music's shadow to the
+hardware in <b>one full write</b> &mdash; sweep included and <code>$4003</code> forced, so the length
+counter is re-armed. <b>The music resumes mid-note and in the right place, because it was never anywhere
+else.</b> If no track is running on that channel, <code>$10</code> goes to <code>$4000,X</code> instead
+and it falls silent.</p>
+<p>Starting an effect also zeroes <code>$0698,X</code>, the music's vibrato depth, so vibrato does not
+keep walking the shadow period while the effect owns the channel. Pitch slides are <i>not</i> cleared, an
+asymmetry the code does not explain. And there is <b>no priority scheme</b>: <code>$A58E</code> compares
+the requested number with the one playing and returns if they match &mdash; so asking for the sound
+already playing will not restart it &mdash; and otherwise the new effect simply takes over.</p>
+<h2>How an effect gets requested</h2>
+<p>Almost nothing far-calls the sound engine directly. Callers post into <b>two request slots in zero
+page</b>, <code>$F3</code>/<code>$F4</code> and <code>$F5</code>/<code>$F6</code>, each holding a bank 4
+entry offset that picks the APU channel and an effect number. Bank 0 <code>$F40D</code> <b>drains one
+slot per frame</b>, alternating on bit 0 of the frame counter and clearing the slot as it goes &mdash; a
+two-deep queue emptying at one request a frame.</p>
+<p>That routine is called from the top of a mode's per-frame body, at nineteen sites, several of them the
+resume points the vblank handlers jump to. So <b>the sequencer runs in the NMI but the requests are
+drained by the main loop.</b> Bit 7 of <code>$050F</code> suppresses the far call, and the hold counter
+<code>$F7</code> throws away everything posted while it runs. 89 sites across five banks write those
+slots; only two skip the queue and far-call an entry themselves, and both still test
+<code>$050F</code>.</p>
+<div class='note'><b>The effect number is not the table index</b>
+<p><code>$A596</code> masks bit 0 off and uses the result as a <i>byte</i> offset into the interleaved
+35-entry table, so the index is the number shifted right one. Every number the ROM posts is even, and the
+largest, <code>$44</code>, is exactly twice 34 &mdash; the last entry &mdash; which pins the count of 35
+from the caller side as well as from the table.</p>
+<p>A first pass reported two requests with bit 0 set. Both were false: bank 0 <code>$9179</code> computes
+its effect number as <code>$0C</code> doubled plus <code>$1E</code>, and the constant tracker had carried
+a stale immediate across into it. Requiring the literal to sit in the instruction <i>immediately</i>
+before the store removes both.</p></div>
 <div class='note'><b>How this was checked</b>
 <p>Walking the 133 song track heads and following every call and jump covers <b>all 21,042 music bytes
 with no gaps, no overlaps, and no byte reaching two different roles</b>, and the 33 effect blocks each
