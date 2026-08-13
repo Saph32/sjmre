@@ -48,6 +48,31 @@ previous run as already-claimed and emit nothing.
 
 When the build refuses something, the build is usually right.
 
+## Reading a debugger report
+
+Several of the findings here began as a line from FCEUX. Two things make that reliable:
+
+**The bank numbers do not match, and the mismatch is silent.** This ROM is AxROM and swaps the whole
+32 KB window, so this project numbers banks 0-7 in 32 KB units. FCEUX's debugger numbers them in 16 KB
+units, 0-15. One of our banks is two of its:
+
+    our bank N  <->  FCEUX banks 2N ($8000-$BFFF) and 2N+1 ($C000-$FFFF)
+
+Checked, not assumed: FCEUX bank 8 and our bank 4 both begin at file offset `0x020010`. A report of
+"bank 7, `$A3C1`" was really bank 4, and nothing about the address gave that away — `$A3C1` exists in
+all eight banks.
+
+**Always ask for the bytes at PC.** They are what settles which bank it was; in that case `B1 FB 30 03`
+occurs exactly once in the whole 256 KB. `tools/whereis.py` does the conversion and the check together:
+
+```bash
+python tools/whereis.py A3C1 --fceux 8
+python tools/whereis.py A3C1 --bank 7 --bytes "B1 FB 30 03"   # says which bank really has them
+```
+
+It reports the file offset, both bank numbers, the region or the gap, and disassembles a few
+instructions when the address is inside claimed code.
+
 ## Idioms this ROM uses
 
 Knowing these saves hours:
