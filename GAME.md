@@ -625,6 +625,23 @@ then far-calls bank 0 entry 8, which adds `$32/$33` from a second 42-entry table
 **`$3B` is a screen selector, not an object type.** `$8BBD` cycles it through 10–12, `$93DF` sets it to 26,
 `$A36F` swaps 7 for 12 — screen transitions, not object assignments.
 
+**A per-screen object sheet has since been found, and it is not obviously the answer.** Bank 1's screen
+loader at `$C88C` uploads 29 tile blocks — 4,912 bytes, all of them previously unclaimed — chosen per
+screen through the keyed tables at `$CAB4` and `$CB13`. Drawn, they are unmistakably world objects:
+canisters, crystals, machinery, containers, debris. See the graphics page.
+
+What stops this from settling the question is the destination. `$C8B8` sets PPUADDR to `$0410` and
+`$C8B4` starts a running tile index at `$41`, so these go to **pattern table 0** — while bank 2 `$926C`
+sets PPUCTRL to `$1A`, whose bit 3 puts *sprites* in pattern table 1. On that evidence these are
+background tiles, not the sprite sheet, and the shapes looking right is exactly the kind of resemblance
+this section has already been burned by twice.
+
+What is new and solid is the allocation mechanism: the loader accumulates the running tile index as it
+uploads and files it per key into `$05CF`/`$05DF` and `$05EF`/`$05F7`, so those four arrays are a map of
+which object got which tile range on the current screen. Whatever draws the objects has to read that map,
+and finding the reader is a better lead than any further guessing at sheets.
+*Status: **Confirmed** (the blocks, their loader and their destination), **open** (the §7 question).*
+
 ### What the 42 screens are
 
 *Status: **Confirmed** (structure); the division supplied by the project owner from play testing with

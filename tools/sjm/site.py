@@ -553,6 +553,22 @@ other things and does not settle it.</p></div>"""
 
 # ------------------------------------------------------------------------ graphics
 
+
+def _tiles(rm: RomMap, region: dict) -> bytes:
+    """A region's tile bytes, decompressed only if its codec actually compresses.
+
+    Every codec in this ROM whose name starts with "rle" is the same RLE; the rest are
+    straight copies. Running a raw block through the decompressor produces plausible-looking
+    noise rather than an error, which is exactly how it went unnoticed - the graphics page
+    drew 29 uncompressed blocks as garbage and nothing complained.
+    """
+    bank = rm.rom[rm.meta["banks"][region["bank"]] ["offset"] :][:32768]
+    start = region["cpu_addr"] - 0x8000
+    if str(region.get("codec", "rle")).startswith("rle"):
+        return decompress(bank, start, region["size"])
+    return bank[start : start + region["size"]]
+
+
 def build_graphics(rm: RomMap, root) -> str:
     spec_path = root / "annotations" / "graphics.json"
     spec = json.loads(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else {}
@@ -561,8 +577,7 @@ def build_graphics(rm: RomMap, root) -> str:
 
     sheets = []
     for r in sorted((x for x in gfx if x["kind"] == "graphics"), key=lambda r: -r["size"]):
-        bank = rm.rom[rm.meta["banks"][r["bank"]]["offset"] :][:32768]
-        out = decompress(bank, r["cpu_addr"] - 0x8000, r["size"])
+        out = _tiles(rm, r)
         tiles = len(out) // 16
         if not tiles:
             continue
@@ -590,8 +605,7 @@ def build_graphics(rm: RomMap, root) -> str:
         r = next((x for x in gfx if x["id"] == item["id"]), None)
         if not r:
             continue
-        bank = rm.rom[rm.meta["banks"][r["bank"]]["offset"] :][:32768]
-        out = decompress(bank, r["cpu_addr"] - 0x8000, r["size"])
+        out = _tiles(rm, r)
         tiles = len(out) // 16
         named.append(
             f"<figure><img alt='{h(item['label'])}' src='{png_data_uri(out[: tiles * 16], 8, 3)}'>"

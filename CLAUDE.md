@@ -247,7 +247,11 @@ searching for the address. `find-readers` searches for the address, and nothing 
 path ever writes one down.
 
 Set aside, with the attempts recorded: **which sheet the world-object metasprites are drawn from**
-(GAME.md §7). Sprites do come from pattern table 1 — bank 2 `$926C` sets PPUCTRL `$1A` — and bank 2's
+(GAME.md §7). Bank 1's screen loader has since been found to upload 29 blocks of unmistakable
+world-object tiles, but to **pattern table 0** at `$0410`, while sprites come from pattern table 1 - so
+it is a new sheet, not obviously that one. The better lead it does give is `$05CF`/`$05DF` and
+`$05EF`/`$05F7`, which the loader fills with the tile index each object's block was uploaded to: find
+what reads those and you find what draws the objects. Sprites do come from pattern table 1 — bank 2 `$926C` sets PPUCTRL `$1A` — and bank 2's
 screen loader builds that table from a per-screen block plus patches. Twenty-eight standalone blocks and
 six replayed composites were all judged wrong by eye. Do not re-run those; the untried ground is the
 rest of the patch branching at `$87AF`/`$87B6` and the destinations at `$15C0` and `$1B00`.

@@ -142,6 +142,10 @@ def main() -> int:
 
         regions.append({
             "id": info.get("id", "bank%d.gfx_%04X" % (bank, src)),
+            # The codec travels with the region so the site can draw it. Without it
+            # build_graphics decompressed every block it was given, which turned the
+            # uncompressed ones into noise.
+            "codec": info["codec"],
             "offset": off, "size": info["extent"], "kind": kind_for(info.get("dest"), info.get("kind")),
             "name": info.get("name", "Graphics block $%04X (bank %d)" % (src, bank)),
             "bank": bank, "cpu_addr": src,

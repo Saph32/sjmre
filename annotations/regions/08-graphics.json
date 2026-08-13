@@ -2,6 +2,7 @@
   "regions": [
     {
       "id": "bank1.gfx_E045",
+      "codec": "raw_bank1",
       "offset": 57429,
       "size": 112,
       "kind": "graphics",
@@ -13,6 +14,7 @@
     },
     {
       "id": "bank1.gfx_E0D5",
+      "codec": "raw_bank1",
       "offset": 57573,
       "size": 96,
       "kind": "graphics",
@@ -24,6 +26,7 @@
     },
     {
       "id": "bank1.gfx_E135",
+      "codec": "raw_bank1",
       "offset": 57669,
       "size": 224,
       "kind": "graphics",
@@ -35,6 +38,7 @@
     },
     {
       "id": "bank1.gfx_E215",
+      "codec": "raw_bank1",
       "offset": 57893,
       "size": 64,
       "kind": "graphics",
@@ -46,6 +50,7 @@
     },
     {
       "id": "bank1.gfx_E375",
+      "codec": "raw_bank1",
       "offset": 58245,
       "size": 64,
       "kind": "graphics",
@@ -57,6 +62,7 @@
     },
     {
       "id": "bank1.gfx_E3B5",
+      "codec": "raw_bank1",
       "offset": 58309,
       "size": 64,
       "kind": "graphics",
@@ -68,6 +74,7 @@
     },
     {
       "id": "bank1.gfx_E3F5",
+      "codec": "raw_bank1",
       "offset": 58373,
       "size": 64,
       "kind": "graphics",
@@ -79,6 +86,7 @@
     },
     {
       "id": "bank1.gfx_E435",
+      "codec": "raw_bank1",
       "offset": 58437,
       "size": 64,
       "kind": "graphics",
@@ -90,6 +98,7 @@
     },
     {
       "id": "bank1.gfx_E475",
+      "codec": "raw_bank1",
       "offset": 58501,
       "size": 16,
       "kind": "graphics",
@@ -101,6 +110,7 @@
     },
     {
       "id": "bank1.gfx_E485",
+      "codec": "raw_bank1",
       "offset": 58517,
       "size": 64,
       "kind": "graphics",
@@ -112,6 +122,7 @@
     },
     {
       "id": "bank1.gfx_E505",
+      "codec": "raw_bank1",
       "offset": 58645,
       "size": 32,
       "kind": "graphics",
@@ -123,6 +134,7 @@
     },
     {
       "id": "bank1.gfx_E525",
+      "codec": "raw_bank1",
       "offset": 58677,
       "size": 608,
       "kind": "graphics",
@@ -134,6 +146,7 @@
     },
     {
       "id": "bank1.gfx_E785",
+      "codec": "raw_bank1",
       "offset": 59285,
       "size": 416,
       "kind": "graphics",
@@ -145,6 +158,7 @@
     },
     {
       "id": "bank1.gfx_E925",
+      "codec": "raw_bank1",
       "offset": 59701,
       "size": 192,
       "kind": "graphics",
@@ -156,6 +170,7 @@
     },
     {
       "id": "bank1.gfx_E9E5",
+      "codec": "raw_bank1",
       "offset": 59893,
       "size": 480,
       "kind": "graphics",
@@ -167,6 +182,7 @@
     },
     {
       "id": "bank1.gfx_EBC5",
+      "codec": "raw_bank1",
       "offset": 60373,
       "size": 96,
       "kind": "graphics",
@@ -178,6 +194,7 @@
     },
     {
       "id": "bank1.gfx_EC25",
+      "codec": "raw_bank1",
       "offset": 60469,
       "size": 160,
       "kind": "graphics",
@@ -189,6 +206,7 @@
     },
     {
       "id": "bank1.gfx_ECC5",
+      "codec": "raw_bank1",
       "offset": 60629,
       "size": 80,
       "kind": "graphics",
@@ -200,6 +218,7 @@
     },
     {
       "id": "bank1.gfx_ED15",
+      "codec": "raw_bank1",
       "offset": 60709,
       "size": 64,
       "kind": "graphics",
@@ -211,6 +230,7 @@
     },
     {
       "id": "bank1.gfx_ED55",
+      "codec": "raw_bank1",
       "offset": 60773,
       "size": 64,
       "kind": "graphics",
@@ -222,6 +242,7 @@
     },
     {
       "id": "bank1.gfx_ED95",
+      "codec": "raw_bank1",
       "offset": 60837,
       "size": 288,
       "kind": "graphics",
@@ -233,6 +254,7 @@
     },
     {
       "id": "bank1.gfx_EEB5",
+      "codec": "raw_bank1",
       "offset": 61125,
       "size": 336,
       "kind": "graphics",
@@ -244,6 +266,7 @@
     },
     {
       "id": "bank1.gfx_F005",
+      "codec": "raw_bank1",
       "offset": 61461,
       "size": 384,
       "kind": "graphics",
@@ -255,6 +278,7 @@
     },
     {
       "id": "bank1.gfx_F2A5",
+      "codec": "raw_bank1",
       "offset": 62133,
       "size": 192,
       "kind": "graphics",
@@ -266,6 +290,7 @@
     },
     {
       "id": "bank1.gfx_F365",
+      "codec": "raw_bank1",
       "offset": 62325,
       "size": 224,
       "kind": "graphics",
@@ -277,6 +302,7 @@
     },
     {
       "id": "bank1.gfx_F445",
+      "codec": "raw_bank1",
       "offset": 62549,
       "size": 128,
       "kind": "graphics",
@@ -288,6 +314,7 @@
     },
     {
       "id": "bank1.gfx_F4C5",
+      "codec": "rle_bank1",
       "offset": 62677,
       "size": 434,
       "kind": "graphics",
@@ -299,6 +326,7 @@
     },
     {
       "id": "bank1.gfx_F91E",
+      "codec": "raw_bank1",
       "offset": 63790,
       "size": 96,
       "kind": "graphics",
@@ -310,6 +338,7 @@
     },
     {
       "id": "bank1.gfx_F97E",
+      "codec": "raw_bank1",
       "offset": 63886,
       "size": 240,
       "kind": "graphics",
@@ -321,6 +350,7 @@
     },
     {
       "id": "bank1.gfx_FA6E",
+      "codec": "rle_bank1",
       "offset": 64126,
       "size": 212,
       "kind": "graphics",
@@ -332,6 +362,7 @@
     },
     {
       "id": "bank1.gfx_FF2F",
+      "codec": "rle_bank1",
       "offset": 65343,
       "size": 25,
       "kind": "graphics",
@@ -343,6 +374,7 @@
     },
     {
       "id": "bank2.gfx_92EE",
+      "codec": "rle_bank2",
       "offset": 70398,
       "size": 33,
       "kind": "attributes",
@@ -354,6 +386,7 @@
     },
     {
       "id": "bank2.gfx_930F",
+      "codec": "rle_bank2",
       "offset": 70431,
       "size": 31,
       "kind": "attributes",
@@ -365,6 +398,7 @@
     },
     {
       "id": "bank2.gfx_934C",
+      "codec": "rle_bank2",
       "offset": 70492,
       "size": 268,
       "kind": "nametable",
@@ -445,6 +479,7 @@
     },
     {
       "id": "bank2.gfx_A2DE",
+      "codec": "rle_bank2",
       "offset": 74478,
       "size": 2235,
       "kind": "graphics",
@@ -456,6 +491,7 @@
     },
     {
       "id": "bank2.gfx_AB99",
+      "codec": "rle_bank2",
       "offset": 76713,
       "size": 274,
       "kind": "nametable",
@@ -467,6 +503,7 @@
     },
     {
       "id": "bank2.gfx_ACAB",
+      "codec": "rle_bank2",
       "offset": 76987,
       "size": 16,
       "kind": "attributes",
@@ -478,6 +515,7 @@
     },
     {
       "id": "bank2.gfx_ADA5",
+      "codec": "rle_bank2",
       "offset": 77237,
       "size": 578,
       "kind": "graphics",
@@ -489,6 +527,7 @@
     },
     {
       "id": "bank2.gfx_AFFD",
+      "codec": "rle_bank2",
       "offset": 77837,
       "size": 882,
       "kind": "graphics",
@@ -500,6 +539,7 @@
     },
     {
       "id": "bank2.gfx_B36F",
+      "codec": "rle_bank2",
       "offset": 78719,
       "size": 3549,
       "kind": "graphics",
@@ -511,6 +551,7 @@
     },
     {
       "id": "bank2.gfx_C14C",
+      "codec": "rle_bank2",
       "offset": 82268,
       "size": 2903,
       "kind": "graphics",
@@ -522,6 +563,7 @@
     },
     {
       "id": "bank2.gfx_CCA3",
+      "codec": "rle_bank2",
       "offset": 85171,
       "size": 491,
       "kind": "graphics",
@@ -533,6 +575,7 @@
     },
     {
       "id": "bank2.gfx_CE8E",
+      "codec": "rle_bank2",
       "offset": 85662,
       "size": 287,
       "kind": "graphics",
@@ -544,6 +587,7 @@
     },
     {
       "id": "bank2.gfx_D1CD",
+      "codec": "rle_bank2",
       "offset": 86493,
       "size": 889,
       "kind": "graphics",
@@ -555,6 +599,7 @@
     },
     {
       "id": "bank2.gfx_D546",
+      "codec": "rle_bank2",
       "offset": 87382,
       "size": 598,
       "kind": "graphics",
@@ -566,6 +611,7 @@
     },
     {
       "id": "bank2.gfx_DA02",
+      "codec": "rle_bank2",
       "offset": 88594,
       "size": 436,
       "kind": "graphics",
@@ -577,6 +623,7 @@
     },
     {
       "id": "bank2.gfx_DCEA",
+      "codec": "rle_bank2",
       "offset": 89338,
       "size": 86,
       "kind": "graphics",
@@ -588,6 +635,7 @@
     },
     {
       "id": "bank2.gfx_E640",
+      "codec": "rle_bank2",
       "offset": 91728,
       "size": 2841,
       "kind": "graphics",
@@ -599,6 +647,7 @@
     },
     {
       "id": "bank2.gfx_F159",
+      "codec": "rle_bank2",
       "offset": 94569,
       "size": 588,
       "kind": "graphics",
@@ -647,6 +696,7 @@
     },
     {
       "id": "bank4.gfx_959C",
+      "codec": "rle_bank4",
       "offset": 136620,
       "size": 325,
       "kind": "graphics",
@@ -658,6 +708,7 @@
     },
     {
       "id": "bank4.gfx_96E1",
+      "codec": "rle_bank4",
       "offset": 136945,
       "size": 346,
       "kind": "graphics",
@@ -669,6 +720,7 @@
     },
     {
       "id": "bank4.gfx_983B",
+      "codec": "rle_bank4",
       "offset": 137291,
       "size": 339,
       "kind": "graphics",
@@ -680,6 +732,7 @@
     },
     {
       "id": "bank4.gfx_998E",
+      "codec": "rle_bank4",
       "offset": 137630,
       "size": 1390,
       "kind": "graphics",
@@ -691,6 +744,7 @@
     },
     {
       "id": "bank4.gfx_9EFC",
+      "codec": "rle_bank4",
       "offset": 139020,
       "size": 35,
       "kind": "attributes",
@@ -702,6 +756,7 @@
     },
     {
       "id": "bank4.gfx_9F1F",
+      "codec": "rle_bank4",
       "offset": 139055,
       "size": 831,
       "kind": "nametable",
@@ -1103,6 +1158,7 @@
     },
     {
       "id": "bank5.gfx_828A",
+      "codec": "raw",
       "offset": 164506,
       "size": 64,
       "kind": "attributes",
@@ -1114,6 +1170,7 @@
     },
     {
       "id": "bank5.gfx_82CA",
+      "codec": "raw",
       "offset": 164570,
       "size": 64,
       "kind": "attributes",
@@ -1125,6 +1182,7 @@
     },
     {
       "id": "bank5.gfx_830A",
+      "codec": "raw",
       "offset": 164634,
       "size": 64,
       "kind": "attributes",
@@ -1136,6 +1194,7 @@
     },
     {
       "id": "bank5.gfx_834A",
+      "codec": "raw",
       "offset": 164698,
       "size": 64,
       "kind": "attributes",
@@ -1147,6 +1206,7 @@
     },
     {
       "id": "bank5.gfx_838A",
+      "codec": "raw",
       "offset": 164762,
       "size": 64,
       "kind": "attributes",
@@ -1158,6 +1218,7 @@
     },
     {
       "id": "bank5.gfx_83CA",
+      "codec": "raw",
       "offset": 164826,
       "size": 64,
       "kind": "attributes",
@@ -1169,6 +1230,7 @@
     },
     {
       "id": "bank5.gfx_840A",
+      "codec": "rle",
       "offset": 164890,
       "size": 25,
       "kind": "graphics",
@@ -1180,6 +1242,7 @@
     },
     {
       "id": "bank5.gfx_8423",
+      "codec": "raw",
       "offset": 164915,
       "size": 960,
       "kind": "nametable",
@@ -1191,6 +1254,7 @@
     },
     {
       "id": "bank5.gfx_87E3",
+      "codec": "raw",
       "offset": 165875,
       "size": 960,
       "kind": "nametable",
@@ -1202,6 +1266,7 @@
     },
     {
       "id": "bank5.gfx_8BA3",
+      "codec": "raw",
       "offset": 166835,
       "size": 864,
       "kind": "nametable",
@@ -1213,6 +1278,7 @@
     },
     {
       "id": "bank5.gfx_8F03",
+      "codec": "raw",
       "offset": 167699,
       "size": 960,
       "kind": "nametable",
@@ -1224,6 +1290,7 @@
     },
     {
       "id": "bank5.gfx_92C3",
+      "codec": "raw",
       "offset": 168659,
       "size": 960,
       "kind": "nametable",
@@ -1235,6 +1302,7 @@
     },
     {
       "id": "bank5.gfx_9683",
+      "codec": "raw",
       "offset": 169619,
       "size": 960,
       "kind": "nametable",
@@ -1246,6 +1314,7 @@
     },
     {
       "id": "bank5.gfx_9A43",
+      "codec": "rle",
       "offset": 170579,
       "size": 59,
       "kind": "graphics",
@@ -1257,6 +1326,7 @@
     },
     {
       "id": "bank5.gfx_9A7E",
+      "codec": "rle",
       "offset": 170638,
       "size": 569,
       "kind": "graphics",
@@ -1268,6 +1338,7 @@
     },
     {
       "id": "bank5.gfx_9CB7",
+      "codec": "rle",
       "offset": 171207,
       "size": 114,
       "kind": "graphics",
@@ -1279,6 +1350,7 @@
     },
     {
       "id": "bank5.gfx_9D29",
+      "codec": "rle",
       "offset": 171321,
       "size": 2243,
       "kind": "graphics",
@@ -1290,6 +1362,7 @@
     },
     {
       "id": "bank5.gfx_A5EC",
+      "codec": "rle",
       "offset": 173564,
       "size": 3072,
       "kind": "graphics",
@@ -1301,6 +1374,7 @@
     },
     {
       "id": "bank5.gfx_B1EC",
+      "codec": "rle",
       "offset": 176636,
       "size": 1994,
       "kind": "graphics",
@@ -1312,6 +1386,7 @@
     },
     {
       "id": "bank5.gfx_B9B6",
+      "codec": "rle",
       "offset": 178630,
       "size": 1043,
       "kind": "graphics",
@@ -1323,6 +1398,7 @@
     },
     {
       "id": "bank5.gfx_BDC9",
+      "codec": "rle",
       "offset": 179673,
       "size": 1331,
       "kind": "graphics",
@@ -1334,6 +1410,7 @@
     },
     {
       "id": "bank5.gfx_C2FC",
+      "codec": "rle",
       "offset": 181004,
       "size": 3456,
       "kind": "graphics",
@@ -1345,6 +1422,7 @@
     },
     {
       "id": "bank5.gfx_D07C",
+      "codec": "rle",
       "offset": 184460,
       "size": 2068,
       "kind": "graphics",
@@ -1356,6 +1434,7 @@
     },
     {
       "id": "bank5.gfx_D890",
+      "codec": "rle",
       "offset": 186528,
       "size": 2401,
       "kind": "graphics",
@@ -1367,6 +1446,7 @@
     },
     {
       "id": "bank5.gfx_E1F1",
+      "codec": "rle",
       "offset": 188929,
       "size": 1696,
       "kind": "graphics",
@@ -1378,6 +1458,7 @@
     },
     {
       "id": "bank5.gfx_E891",
+      "codec": "rle",
       "offset": 190625,
       "size": 2711,
       "kind": "graphics",
@@ -1389,6 +1470,7 @@
     },
     {
       "id": "bank5.gfx_F328",
+      "codec": "rle",
       "offset": 193336,
       "size": 492,
       "kind": "graphics",
@@ -1400,6 +1482,7 @@
     },
     {
       "id": "bank5.gfx_F514",
+      "codec": "rle",
       "offset": 193828,
       "size": 404,
       "kind": "graphics",
@@ -1411,6 +1494,7 @@
     },
     {
       "id": "bank5.gfx_F6A8",
+      "codec": "rle",
       "offset": 194232,
       "size": 487,
       "kind": "graphics",
@@ -1422,6 +1506,7 @@
     },
     {
       "id": "bank5.gfx_F88F",
+      "codec": "rle",
       "offset": 194719,
       "size": 402,
       "kind": "graphics",
@@ -1433,6 +1518,7 @@
     },
     {
       "id": "bank6.gfx_8973",
+      "codec": "rle_bank6",
       "offset": 199043,
       "size": 3781,
       "kind": "graphics",
@@ -1444,6 +1530,7 @@
     },
     {
       "id": "bank6.gfx_9838",
+      "codec": "rle_bank6",
       "offset": 202824,
       "size": 2834,
       "kind": "graphics",
@@ -1455,6 +1542,7 @@
     },
     {
       "id": "bank6.gfx_AE56",
+      "codec": "raw_bank6",
       "offset": 208486,
       "size": 288,
       "kind": "graphics",
@@ -1466,6 +1554,7 @@
     },
     {
       "id": "bank6.gfx_C296",
+      "codec": "rle_bank6",
       "offset": 213670,
       "size": 526,
       "kind": "nametable",
@@ -1477,6 +1566,7 @@
     },
     {
       "id": "bank6.gfx_C4A4",
+      "codec": "rle_bank6",
       "offset": 214196,
       "size": 3209,
       "kind": "graphics",
@@ -1488,6 +1578,7 @@
     },
     {
       "id": "bank6.gfx_D12D",
+      "codec": "rle_bank6",
       "offset": 217405,
       "size": 464,
       "kind": "graphics",
@@ -1499,6 +1590,7 @@
     },
     {
       "id": "bank6.gfx_D394",
+      "codec": "rle_bank6",
       "offset": 218020,
       "size": 1071,
       "kind": "graphics",
@@ -1510,6 +1602,7 @@
     },
     {
       "id": "bank6.gfx_D7C3",
+      "codec": "rle_bank6",
       "offset": 219091,
       "size": 786,
       "kind": "graphics",
@@ -1521,6 +1614,7 @@
     },
     {
       "id": "bank6.gfx_DAD5",
+      "codec": "rle_bank6",
       "offset": 219877,
       "size": 196,
       "kind": "nametable",
@@ -1532,6 +1626,7 @@
     },
     {
       "id": "bank6.gfx_DB99",
+      "codec": "rle_bank6",
       "offset": 220073,
       "size": 931,
       "kind": "graphics",
@@ -1543,6 +1638,7 @@
     },
     {
       "id": "bank6.gfx_DF3C",
+      "codec": "rle_bank6",
       "offset": 221004,
       "size": 286,
       "kind": "graphics",
@@ -1554,6 +1650,7 @@
     },
     {
       "id": "bank6.nt_E149",
+      "codec": "rle_bank6",
       "offset": 221529,
       "size": 425,
       "kind": "nametable",
@@ -1565,6 +1662,7 @@
     },
     {
       "id": "bank6.gfx_E2F2",
+      "codec": "rle_bank6",
       "offset": 221954,
       "size": 36,
       "kind": "attributes",
@@ -1576,6 +1674,7 @@
     },
     {
       "id": "bank6.gfx_E316",
+      "codec": "rle_bank6",
       "offset": 221990,
       "size": 554,
       "kind": "nametable",
@@ -1587,6 +1686,7 @@
     },
     {
       "id": "bank6.gfx_E540",
+      "codec": "rle_bank6",
       "offset": 222544,
       "size": 488,
       "kind": "nametable",
@@ -1598,6 +1698,7 @@
     },
     {
       "id": "bank6.gfx_E788",
+      "codec": "rle_bank6",
       "offset": 223128,
       "size": 177,
       "kind": "nametable",
@@ -1609,6 +1710,7 @@
     },
     {
       "id": "bank6.gfx_E839",
+      "codec": "rle_bank6",
       "offset": 223305,
       "size": 22,
       "kind": "attributes",
@@ -1620,6 +1722,7 @@
     },
     {
       "id": "bank6.gfx_E84F",
+      "codec": "rle_bank6",
       "offset": 223327,
       "size": 636,
       "kind": "graphics",
@@ -1660,6 +1763,7 @@
     },
     {
       "id": "bank7.gfx_905A",
+      "codec": "rle_bank7",
       "offset": 233578,
       "size": 1941,
       "kind": "graphics",
@@ -1671,6 +1775,7 @@
     },
     {
       "id": "bank7.gfx_97EF",
+      "codec": "rle_bank7",
       "offset": 235519,
       "size": 3137,
       "kind": "graphics",
@@ -1682,6 +1787,7 @@
     },
     {
       "id": "bank7.gfx_A430",
+      "codec": "rle_bank7",
       "offset": 238656,
       "size": 989,
       "kind": "graphics",
@@ -1693,6 +1799,7 @@
     },
     {
       "id": "bank7.tilemap_A80D",
+      "codec": "raw",
       "offset": 239645,
       "size": 128,
       "kind": "data",
@@ -1704,6 +1811,7 @@
     },
     {
       "id": "bank7.gfx_A88D",
+      "codec": "raw",
       "offset": 239773,
       "size": 448,
       "kind": "graphics",
@@ -1715,6 +1823,7 @@
     },
     {
       "id": "bank7.gfx_D379",
+      "codec": "rle_bank7",
       "offset": 250761,
       "size": 746,
       "kind": "nametable",
@@ -1726,6 +1835,7 @@
     },
     {
       "id": "bank7.gfx_D663",
+      "codec": "rle_bank7",
       "offset": 251507,
       "size": 2908,
       "kind": "graphics",
@@ -1737,6 +1847,7 @@
     },
     {
       "id": "bank7.gfx_E1BF",
+      "codec": "rle_bank7",
       "offset": 254415,
       "size": 527,
       "kind": "graphics",
@@ -1748,6 +1859,7 @@
     },
     {
       "id": "bank7.gfx_E3CE",
+      "codec": "rle_bank7",
       "offset": 254942,
       "size": 2826,
       "kind": "graphics",
@@ -1759,6 +1871,7 @@
     },
     {
       "id": "bank7.gfx_EED8",
+      "codec": "rle_bank7",
       "offset": 257768,
       "size": 581,
       "kind": "graphics",
@@ -1770,6 +1883,7 @@
     },
     {
       "id": "bank7.gfx_F11D",
+      "codec": "rle_bank7",
       "offset": 258349,
       "size": 46,
       "kind": "attributes",
@@ -1781,6 +1895,7 @@
     },
     {
       "id": "bank7.gfx_F15F",
+      "codec": "rle_bank7",
       "offset": 258415,
       "size": 3609,
       "kind": "graphics",
