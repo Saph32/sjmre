@@ -763,18 +763,35 @@ def build_graphics(rm: RomMap, root) -> str:
                         grid[dy - y0 + y][dx - x0 + x] = px[y][x]
         return grid
 
+    # The world-object records do not index any fixed sheet: their tile numbers are
+    # relative to the block that object's graphics were uploaded to, and $8F80 adds a base
+    # the screen loader recorded. So each sprite ID is drawn against its own block, loaded
+    # at tile 0 - which is what the base makes it. See GAME.md section 7.
+    object_blocks = []
+    for tbl_lo, tbl_hi in ((0xCAB4, 0xCB13), (0xCB13, 0xCB45)):
+        for a in range(tbl_lo, tbl_hi, 5):
+            r = b1[a - 0x8000 : a - 0x8000 + 5]
+            object_blocks.append((r[0], r[1], r[2] | (r[3] << 8), r[4]))
+
+    object_sheet = {}
+    object_source = {}
+    for first, last, src, count in object_blocks:
+        table = bytearray(0x1000)
+        table[: count * 16] = b1[src - 0x8000 : src - 0x8000 + count * 16]
+        for sid in range(first, last):
+            object_sheet.setdefault(sid, bytes(table))
+            object_source.setdefault(sid, (first, last, src, count))
+
     def ms_split(lo, hi, n):
         return [b1[lo - 0x8000 + i] | (b1[hi - 0x8000 + i] << 8) for i in range(n)]
 
     ms_groups = []
     for label, note, ptrs, sheet in [
-        ("World objects", "the table at $A899, read for object slots $0F and up. The sheet "
-         "these index has not been found: sprites are fetched from pattern table 1, which "
-         "bank 2 builds per screen, but neither those blocks nor any of the 28 decoded "
-         "graphics blocks composes into recognisable art. Drawn here against a planet "
-         "sprite set so the shapes are visible at all - the outlines are right, the pixels "
-         "are not. See GAME.md section 7",
-         ms_split(0xA899, 0xA95A, 0xC1), planet_chr),
+        ("World objects", "the table at $A899, read for object slots $0F and up, each record "
+         "drawn against the tile block its own sprite ID maps to. These records hold tile "
+         "numbers relative to that block, not indices into any fixed sheet, which is why "
+         "every attempt to match them against one failed. See GAME.md section 7",
+         ms_split(0xA899, 0xA95A, 0xC1), object_sheet),
         ("The pod's own slots", "the table at $AA1B, read for slots below $0F, drawn against "
          "the pattern table bank 1's own loader builds. The early records are the pod "
          "breaking up - hull fragments flung outwards, which is why they read as scattered "
@@ -785,7 +802,9 @@ def build_graphics(rm: RomMap, root) -> str:
     ]:
         figs, blank = [], 0
         for sid, ptr in enumerate(ptrs):
-            grid = metasprite(ptr, sheet)
+            if isinstance(sheet, dict) and sid not in sheet:
+                continue  # no block covers this ID, so there is nothing honest to draw it from
+            grid = metasprite(ptr, sheet[sid] if isinstance(sheet, dict) else sheet)
             if grid is None:
                 continue
             # A record whose tiles are all outside what this sheet loads composes to
@@ -801,6 +820,30 @@ def build_graphics(rm: RomMap, root) -> str:
             f"{blank} more records reference only tiles this sheet does not load, and are "
             f"skipped rather than drawn empty.</p><div class='msgrid'>{''.join(figs)}</div>")
 
+    # Which block each sprite-ID range draws from, straight out of the loader's own tables.
+    seen_ids = sorted(object_sheet)
+    distinct_records = len({b1[0xA899 - 0x8000 + s] | (b1[0xA95A - 0x8000 + s] << 8)
+                            for s in seen_ids})
+    range_rows = "".join(
+        f"<tr><td class='n'>${first:02X}&ndash;${last - 1:02X}</td><td class='n'>{last - first}</td>"
+        f"<td class='n'><a href='bank1.html#bank1.gfx_{src:04X}'>${src:04X}</a></td>"
+        f"<td class='n'>{count}</td></tr>"
+        for first, last, src, count in sorted(object_blocks))
+    range_table = (
+        "<h3>Which block each sprite ID draws from</h3>"
+        "<p class='cap'>The 29 records of the keyed tables at $CAB4 and $CB13, as the screen loader "
+        "reads them. The two key bytes are the ends of a sprite-ID range and they chain, one record's "
+        "second byte being the next record's first.</p>"
+        f"<table><tr><th>Sprite IDs</th><th>IDs</th><th>Block</th><th>Tiles</th></tr>{range_rows}</table>"
+        f"<div class='note'><b>One record each, no sharing</b>"
+        f"<p>The {len(seen_ids)} sprite IDs these ranges cover have {distinct_records} distinct "
+        f"metasprite records between them &mdash; every ID has its own shape, and none is reused for a "
+        f"second object. What <em>is</em> shared is the tile block: those {len(seen_ids)} IDs draw from "
+        f"{len(object_blocks)} blocks, so the five ball-enemy variants at $7E&ndash;$82, for instance, "
+        f"are five separate records reading one 18-tile block at $ED95. The other kind of reuse is the "
+        f"horizontal flip, which the renderer does arithmetically by negating the X offsets &mdash; so a "
+        f"shape that faces both ways is still stored once.</p></div>")
+
     metasprites = (
         "<h2>Metasprites</h2>"
         "<p>Objects bigger than one hardware sprite are stored in bank 1 as "
@@ -809,15 +852,19 @@ def build_graphics(rm: RomMap, root) -> str:
         "its own bytes draws every shape in the game, captioned with the sprite ID that selects it. "
         "Horizontal flip is arithmetic - the renderer negates the X offsets - so each shape is stored "
         "once and faces one way.</p>"
-        "<p class='cap'>The records store tile numbers, not pixels, so drawing one means choosing a "
-        "pattern table to read those numbers against &mdash; and pattern table 0 is written by two "
+        "<p class='cap'>The records store tile numbers, not pixels, so drawing one means knowing what "
+        "those numbers count from. For world objects they count from zero within the object's own "
+        "uploaded block: bank 1's screen loader at $C88C records each sprite-ID range's base tile, "
+        "$8D83 looks it up into $B9, and $8F80 adds it on the way to OAM. Each of those records is "
+        "drawn below against its own block. For everything else the numbers are absolute - $B9 stays "
+        "zero - and pattern table 0 is written by two "
         "different loaders. Bank 5 fills it with a planet's sprite set; bank 1's loader at $98F1 then "
         "overwrites the first 65 tiles with the pod or Jetman and patches a dozen more slots. Each "
         "group below is drawn against whichever of the two its records actually index, measured rather "
         "than assumed. Neither sheet is the whole truth at any one instant, which is why some shapes "
         "still read as "
         "fragments. The greys are colour indices, not game colours.</p>"
-        + "".join(ms_groups))
+        + "".join(ms_groups) + range_table)
 
     # --- nametable animations: tile numbers drawn against their own bank's tiles ----
     nt_blocks = []
