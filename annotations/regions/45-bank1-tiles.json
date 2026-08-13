@@ -1,0 +1,53 @@
+{
+  "comment": "Bank 1's four remaining tile blocks. Two of them - the 960-byte pair - have no reader, and the negative search behind that statement is written out in full in the first entry so the next person extends it instead of repeating it. All four are claimed as graphics on the same three grounds: an exact multiple of 16, both edges pinned by claimed blocks whose extents come from explicit tile counts, and coherent sprite art when drawn.",
+  "regions": [
+    {
+      "id": "bank1.gfx_D3C5",
+      "offset": 54229,
+      "size": 960,
+      "kind": "graphics",
+      "codec": "raw_bank1",
+      "name": "60 tiles after the type 1/3 hull",
+      "bank": 1,
+      "cpu_addr": 54213,
+      "sha1": "db50271462d42306ab4e8135c12cb67bf9dd2903",
+      "description": "Sixty uncompressed tiles. Both edges are pinned by uploads that carry their own counts, so this is a real boundary and not a division of a gap: $CFC5 is the type 1/3 hull, uploaded by $9934 with X=$40, and 64 tiles at 16 bytes ends exactly here; $D785 is the type 2 hull, uploaded by the same instruction on another path. Drawn, it is the same visual family as the hulls either side - pod pieces in the same palette and outline style - but pieces rather than whole craft. Byte-wise it stands to $DB85 roughly as one hull stands to another: 688 of 960 bytes differ, against 724 of 1024 between the type 1/3 and type 2 hulls. So the pair look like two instances of one thing, on the same axis the hulls vary along. NO READER HAS BEEN FOUND, and this is the list of what that was tested against. (1) Every call to the tile uploader $9AE3 in bank 1's traced code, enumerated once per path rather than once per site - tools/find-callargs.py walks the control flow, so the four arms that converge on $9934 are all reported, which a linear walk collapses to one. Twelve call sites, fifteen paths; fourteen carry a literal source and every one lands on a claimed block, and the fifteenth is computed at $99D7 as $FB92 + index * 96 with six tiles, which is a different table. (2) All four call sites of bank 1's RLE at $A4FC - $FA6E with length 212, $F4C5 with length 434, $FA74 with 134 and $FF2F with 25 - none of them in this range. The last builds its low byte with LDX #$2F / STX $04, the variant that has cost this project three published mistakes. (3) The uploader $C966, which has exactly one caller, the keyed screen loader, whose 29 records are all dumped - no pointer among them is in this range. (4) Every pointer table in the ROM, all 37 of them: no entry anywhere lands in unclaimed bytes. (5) Immediates - no LDA, LDX or LDY anywhere in bank 1 loads $D3 or $DB. (6) Operands - the byte pair C5 D3 does not occur in the 256 KB. (7) A mid-routine entry. This one is worth stating because it is the reading the arithmetic invites: $9AE3 leaves its advanced pointer in $10/$11, so after the type 1/3 hull it holds exactly $D3C5 and after the type 2 hull exactly $DB85, and a JSR past its STA $10 / STY $11 would upload from here with no address named anywhere. No such call exists - the only entry into $9AE3 or $C966 other than at the head is $C942 to $C966, which sets the pointer first. The coincidence is real and the mechanism is not. What has NOT been tested: whether anything outside bank 1 matters is not a question, since AxROM swaps all 32 KB and only bank 1 code can read these bytes at all."
+    },
+    {
+      "id": "bank1.gfx_DB85",
+      "offset": 56213,
+      "size": 960,
+      "kind": "graphics",
+      "codec": "raw_bank1",
+      "name": "60 tiles after the type 2 hull",
+      "bank": 1,
+      "cpu_addr": 56197,
+      "sha1": "2a763f4c1760aacd324ea2ca3347df5c7544af8e",
+      "description": "The other half of the pair, in the same position relative to the type 2 hull that $D3C5 holds relative to the type 1/3 hull - 1,024 bytes past its base, which is where $9AE3 leaves $10/$11. Sixty tiles, and the far edge is pinned by an upload with a count as well: $DF45 is sixteen tiles, from $998F with X=$10, and my walk of the call sites confirms that source and count independently of the annotation already on it. The same seven searches listed under $D3C5 were run for $DB85 and returned the same nothing - no immediate in bank 1 holds $DB, and the five occurrences of the byte pair 85 DB in the ROM are all in banks 0 and 7, which cannot address bank 1. What breaks the neat reading is the count: there are three hulls and only two of these blocks. The type 0 hull at $CBC5 is followed not by 960 spare bytes but by the type 1/3 hull, so whatever these are, either the first hull does without or its copy is somewhere else. That is the fact that any explanation has to survive, and it is why none is offered here."
+    },
+    {
+      "id": "bank1.gfx_E4C5",
+      "offset": 58581,
+      "size": 64,
+      "kind": "graphics",
+      "codec": "raw_bank1",
+      "name": "Four tiles - a second FUEL label",
+      "bank": 1,
+      "cpu_addr": 58565,
+      "sha1": "ac4267cd972ebc5c36377a3b9aa5662685cc7df8",
+      "description": "Four tiles in a stretch the screen loader's keyed records otherwise cover end to end, and both edges come from that chain rather than from any judgement here: the record with keys $5C-$5D names $E485 with four tiles, which ends exactly at $E4C5, and the record with keys $58-$59 names $E505, which is where these 64 bytes stop. Sorting all 29 records by source shows the sources tile from $E375 to $E525 with this as the only hole. Drawn two tiles wide, the four here read as the word FUEL over two rows with a diagonal above it - the same shape as the four tiles at $E485 immediately before, which the tables do name. So it is a second copy or a second state of a status-bar label, and GAME.md section 6 is where it belongs. What is missing is the record that names it. The tables cannot simply be longer: $CAB4 is loaded as an immediate at $C8E8 and $CB13 at $C953, $CAB4's 95 bytes are 19 records exactly, and $CB13's 50 are 10, ending at $CB44 where claimed tile data begins. The key ranges do show a hole - the second table chains $57-$58 through $5C-$5D but starts at $53-$54, so nothing covers $54 to $57 - and the search loop at $C8FD has no not-found path, striding Y by five until it matches. A key it does not hold would run off the end of the table, so the game never asks for one. Which key reaches these four tiles is not established."
+    },
+    {
+      "id": "bank1.gfx_F84E",
+      "offset": 63582,
+      "size": 208,
+      "kind": "graphics",
+      "codec": "raw_bank1",
+      "name": "Thirteen tiles after the GAME OVER frames",
+      "bank": 1,
+      "cpu_addr": 63566,
+      "sha1": "095952c9362f0b4b0e9b47750e2771c820aa295e",
+      "description": "Thirteen tiles, pinned at both ends by things that were established separately. Below it, $F6AE is thirteen records of 32 bytes read by $F677 - the frame counter $5D bounded at 13, shifted three places to give index * 32, added to $F6AE, and 32 bytes copied to the buffer at $0102 - and 13 * 32 is 416, which ends exactly here. Above it, $F91E is the source of the keyed record $AF-$B3 with six tiles. So both neighbours carry counts and neither leaves room. That the count 13 appears on both sides is noted and not used: the block below is 13 records of two tiles and this is 13 single tiles, and nothing connects them beyond the number. Drawn, the thirteen are a small craft seen from several angles and some curved fragments, not text and not a meter. $F677 does not read them - it reads only $F6AE - and no other reader has been found, by the same searches listed under $D3C5."
+    }
+  ]
+}

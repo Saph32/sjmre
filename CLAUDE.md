@@ -204,6 +204,15 @@ Knowing these saves hours:
   each glyph becomes a 16-byte CHR tile with a blank top row and an empty second plane, and the seven
   is in the pointer arithmetic rather than inferred from the block size. **When a block will not divide
   by 16, ask what expands it before deciding it is not graphics.**
+- **Enumerate a call site's arguments once per path, not once per site.** `tools/find-callargs.py`
+  does it: it walks the control flow and explores every (address, register-state) pair, so a site two
+  branch arms converge on is reported twice. Run on bank 2 `$9500` it reports `$9111` with both
+  `$D79C`/614 and `$DA02`/436 — the split that a linear tracker collapsed, and which cost this project
+  a 614-byte block and a false "all 16 call sites resolve". Run on bank 1 `$9AE3` it reports all four
+  arms at `$9934`, the three hulls and the Jetman animation. It covers `LDA`/`LDX`/`LDY` immediate and
+  prints `?` for anything computed or loaded from memory, which is a result and not a failure — bank 1
+  `$99D7` is a `?` and turns out to be `$FB92 + index * 96`. It does **not** see arguments passed in
+  zero page, so for the RLE routines the count is real and the source column is not.
 - **Enumerate a bank's uploaders before believing a gap is unreachable.** Bank 2 had three documented
   mechanisms and two undocumented ones sitting in the same 200 bytes of code: `$949B` uploads 16-byte
   tiles from `$04`/`$05` with a count in `X`, `$94B8` does the 1bpp font at seven bytes a glyph, and
@@ -273,9 +282,10 @@ Knowing these saves hours:
 
 ## Where it stands
 
-98.0% documented, 847 regions. **Banks 3, 4 and 5 are complete**; bank 2 is **35 bytes** short at
-99.893% and bank 6 **ten bytes** short at 99.969%, and neither may be written up as finished. Bank 0
-is 95.8%, bank 7 95.4%. **Bank 1 is now the least documented, at 93.3%.**
+98.9% documented, 851 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
+99.976%, bank 2 **35 bytes** short at 99.893% and bank 6 **ten bytes** short at 99.969%, and none of
+the three may be written up as finished. **Banks 7 and 0 are now the only ones with real work left**,
+at 95.4% and 95.8% — 1,518 and 1,384 bytes.
 
 **Bank 2 went 86% -> 99.9% in one session** and it fell the same way the other four did: not a hard
 bank, one unlooked-for mechanism holding several gaps that looked like separate problems. The
@@ -302,9 +312,15 @@ went 85.2% -> 95.4% when one dispatch table's starting index was corrected; bank
 off five parallel arrays at `$80F3`. Not one was a hard bank. Each was a single unresolved mechanism
 whose bytes had been scattered across the gap list looking like a dozen separate problems.
 
-**Bank 1 is no longer the outlier.** It went 76.9% -> 93.3% when the screen tile loader at `$C88C` was
-read: three tables at `$C980` naming 29 tile blocks, found from a debugger breakpoint. Bank 2 is now the
-least documented at 86%.
+**Bank 1 is 8 bytes short of complete.** It went 76.9% -> 93.3% when the screen tile loader at `$C88C`
+was read: three tables at `$C980` naming 29 tile blocks, found from a debugger breakpoint. It then went
+93.3% -> 99.976% by claiming its last four tile blocks on evidence that is about extent rather than
+purpose — see `annotations/regions/45-bank1-tiles.json`. **Two of those four have no reader**, the
+960-byte pair at `$D3C5` and `$DB85`, and the annotation lists the seven searches behind that. Read it
+before doing any of them again. The most interesting is negative: `$9AE3` leaves its advanced pointer
+in `$10`/`$11`, so after the type 1/3 hull it holds exactly `$D3C5` and after the type 2 hull exactly
+`$DB85` — but no `JSR` anywhere enters `$9AE3` past its `STA $10`, so the arithmetic that makes the
+reading obvious has no mechanism behind it. **Coverage is not understanding here and the entries say so.**
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
@@ -346,15 +362,19 @@ Good next targets:
   bank's public entry table**, so these bytes cannot be the head of the routine that follows. The code
   reading is dead rather than untested — the only legal decode writes `$307A`, a read-only PPUSTATUS
   mirror, and reads `$77A0`, open bus on AxROM. Extend the list, do not repeat it.
-- **Bank 1's last two 960-byte blocks**, `$D3C5` and `$DB85`. Everything else in the bank is closed:
-  the collision data at `$8685`, the second metasprite block at `$A54C`, the shop tables, and 4,912 bytes
-  of tile blocks named by the screen loader's tables at `$C980`. These two are what is left, and the
-  strongest fact about them is still a negative — **there is no immediate anywhere in bank 1 holding
-  `$D3` or `$DB` as a high byte**, and no record in the `$CAB4`/`$CB13` tables points at either. So they
-  are not addressed by a constant and not reached by the loader that explains every other tile block in
-  the bank. Drawn, both are the same visual family as the pod tile sets either side of them. The other
-  bank 1 holes are small: `$F84E`+208 and `$E4C5`+64, both inside ranges the tile tables otherwise cover
-  end to end, so a record naming them may simply not have been found yet.
+- **Who reads bank 1's `$D3C5` and `$DB85`.** Both are now claimed as 60 tiles each, on extent rather
+  than on purpose, and the bank is 8 bytes from complete — so this no longer moves coverage and is
+  worth doing anyway, because it is the last real unknown in the bank. Seven searches are recorded as
+  negative in `annotations/regions/45-bank1-tiles.json`; extend that list, do not repeat it. The one
+  fact any answer has to survive: **there are three hulls and only two of these blocks.** The type 0
+  hull at `$CBC5` is followed by the type 1/3 hull, not by 960 spare bytes, so the tidy reading — one
+  continuation per hull, at base + 1024, which is exactly where `$9AE3` leaves `$10`/`$11` — cannot be
+  the whole story. A debugger breakpoint on a read of `$D3C5` would settle it in one line, and this
+  project's last two bank 1 breakthroughs both came that way.
+- **Bank 1's remaining 8 bytes**, and which key reaches `$E4C5`. The four tiles there draw the word
+  FUEL and sit in the one hole in a run the screen loader's records otherwise cover end to end. The
+  records chain by key and the chain skips `$54` to `$57`; the search loop at `$C8FD` has no not-found
+  path, so the game never asks for a key the tables do not hold. Find what asks for `$E4C5`.
 
 - **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
   in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
@@ -471,6 +491,17 @@ Good next targets:
   sibling with no residue.** The fix is one rule — **a call site with more than one predecessor must be
   walked once per predecessor** — and until that is in `extract-gfx.py`, every "all N call sites
   resolve" claim in this project is a claim about N, not about the sites.
+- Wrote `find-callargs.py` to fix the collapsed-call-site bug, and it under-reported on its first two
+  runs — twice, for two different reasons. It did not follow `JSR` into callees, and it seeded only
+  from code-region heads. A region here is a contiguous run of traced bytes, not a routine, so
+  anything entered through the bank's `$8000` jump table sits in the middle of a region and nothing
+  reaches it. On bank 1 the output looked complete and was short one call site; on bank 2 it reported
+  **two** call sites where there are eight, with a confident total printed above them. What caught it
+  was running the new tool on a bank whose answer was already known and seeing the two numbers
+  disagree. **A tool built to fix an under-reporting bug will under-report in its own way; check it
+  against an answer you already have before you trust it on one you do not.** It now also seeds from
+  every `JMP abs` jump table and every resolved dispatch table, and both facts are in its docstring
+  rather than only here.
 - Claimed bank 2's raw CHR blocks without a `codec` field, so they took the site's `"rle"` default and
   the graphics page drew all five as noise. **This is the second time**: `_tiles` already carried a
   docstring saying 29 uncompressed blocks had once been drawn as garbage with nothing complaining,

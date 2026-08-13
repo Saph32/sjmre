@@ -1486,7 +1486,43 @@ and M. The title screen says SOLAR JETMAN&trade;.</p>
 say it <em>was</em> one, so when the font turned up nothing prompted a check. A code table derived from
 context should say so at each entry, not once in a comment at the top.</p>""")
 
-    # --- 27. where it stands ---------------------------------------------------------
+    # --- 27. bank 1 -------------------------------------------------------------------
+    A(f"""<h2><span class='num'>27</span>The tool that under-reported</h2>
+<p class='sub'>Bank 1 &mdash; and checking a fix against an answer you already have</p>
+<p>The lesson out of bank 2 was that a call site with more than one predecessor must be walked once per
+predecessor. So the next thing built was a tool that does it: walk the control flow, explore every
+pairing of an address with a register state, and print a site once per distinct set of incoming
+constants. On bank 2's decompressor it does what it was built for &mdash; <code>$9111</code> comes back
+twice, once with <code>$D79C</code> and length 614 and once with <code>$DA02</code> and length 436, the
+split that had been collapsed.</p>
+<p>Then it was pointed at bank 1, and reported eleven call sites to the tile uploader with fourteen
+paths, all four arms of <code>$9934</code> among them:</p>
+{listing(banks[1], 0x9918, 0x9937, SYMBOLS)}
+<p class='cap'>Four predecessors, three hulls and the Jetman animation, converging on one
+<code>JSR</code>. This is the shape the tool exists to see.</p>
+<p>That output was wrong, and it was wrong in exactly the way the tool was built to prevent. It did not
+follow <code>JSR</code> into callees, and it seeded only from the heads of code regions &mdash; and a
+region in this project is a contiguous run of traced bytes, not a routine. Anything entered through the
+bank's <code>$8000</code> jump table sits in the middle of a region with nothing reaching it.</p>
+<p>On bank 1 the damage was one missing call site out of twelve, which nothing in the output would have
+revealed. What revealed it was running the new tool on bank 2, where the answer was already known from
+having read the code by hand a day earlier: it reported <b>two</b> call sites to the uploaders where
+there are eight, and printed a confident total above them. Bank 2's jump table entry 5 is
+<code>$808E</code>, and the whole upload path hangs off it.</p>
+<p>A tool built to fix an under-reporting bug will under-report in its own way. The general form of this
+appears twice already in these pages &mdash; <code>find-readers.py</code> looking for four opcodes for
+months, a graphics generator explaining its own wrong output in fluent prose &mdash; and the fix that
+actually works is not more care while writing it. It is to run the new thing against a case whose answer
+you can already state, and check the two agree. Both numbers were available in under a minute.</p>
+<p>Bank 1 went 93.3% to 99.976% on the back of it, but not by finding readers. Its last four tile blocks
+are claimed on extent: an exact multiple of sixteen, both edges pinned by uploads that carry their own
+counts, and coherent sprite art when drawn. Two of the four &mdash; 960 bytes each, sitting 1,024 past
+the type 1/3 and type 2 hulls &mdash; still have nothing that reads them, and the annotation lists all
+seven searches rather than offering a guess. The tidiest reading is that each hull is followed by its
+own continuation, which is precisely where <code>$9AE3</code> leaves its pointer. There are three hulls
+and two blocks. <b>Coverage went up; that question is still open, and the map says so.</b></p>""")
+
+    # --- 28. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1496,7 +1532,7 @@ context should say so at each entry, not once in a comment at the top.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>27</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>28</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
@@ -1510,13 +1546,13 @@ Five banks, five single mechanisms. A bank does not sit at two thirds because th
 third is hard; it sits there because one mechanism is unresolved, and the bytes that mechanism accounts
 for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
 gap to attack next but what is still unexplained about how it is entered and read.</p>
-<p>Three banks are complete; bank 2 is 35 bytes short of it and bank 6 is ten, and neither is finished
-until it is. Bank 7 and bank 0 are past nine tenths. Bank 1 is now the outlier at 93.3%, and what is
-still open there is the hardest-shaped thing left: the two 960-byte blocks have no immediate anywhere in
-the bank holding their high byte, so they are not addressed by a constant at all and whatever loads them
-computes the address. Bank 2's lesson applies to them directly &mdash; the question to ask first is not
-what points at those blocks, but which routines in bank 1 write to <code>$2007</code>, and with what
-stride.</p>
+<p>Three banks are complete; bank 1 is 8 bytes short of it, bank 2 is 35 and bank 6 is ten, and none of
+them is finished until it is. That leaves bank 7 and bank 0 as the only two with real work left, at
+95.4% and 95.8%.</p>
+<p>The last stretch is worth being plain about. Bank 1's final blocks were claimed on extent, not on
+purpose: nothing in the ROM has been found that reads the two 960-byte sets, and the entries say so at
+length rather than offering the reading the arithmetic invites. Accounting for a byte and understanding
+it are different claims, and a table that says 99.976% is measuring the first one.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

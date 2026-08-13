@@ -75,10 +75,10 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>98.0%</b><span>documented</span></div>
-  <div><b>847</b><span>regions</span></div>
+  <div><b>98.9%</b><span>documented</span></div>
+  <div><b>851</b><span>regions</span></div>
   <div><b>55 KB</b><span>identified as code</span></div>
-  <div><b>94 KB</b><span>identified as graphics</span></div>
+  <div><b>96 KB</b><span>identified as graphics</span></div>
 </div>
 <p>This is the story half of the project. The
 <a href='index.html'>ROM map</a> is the reference half: every region, every field, every byte
@@ -351,7 +351,7 @@ table, an economy. Worth 96 bytes to someone in 1990.</p></div>
 table, left over from an earlier version &mdash; bank 5 became the first bank documented in full:
 32,768 of 32,768 bytes.</p>
 <h2><span class='num'>07</span>The same trick, seven more times</h2>
-<p class='sub'>Six banks, one codec, 94 KB of graphics</p>
+<p class='sub'>Six banks, one codec, 96 KB of graphics</p>
 <p>Bank 5 was solved by reading one loader. The obvious question was whether the other banks worked
 the same way, and the cheapest test was to look for the decompressor's own shape &mdash;
 <code>LDA ($04),Y / TAX / BMI</code>, the three instructions that fetch a control byte and branch on
@@ -1568,9 +1568,57 @@ and M. The title screen says SOLAR JETMAN&trade;.</p>
 <p>The error was not making the guess &mdash; it was leaving it in the tool with nothing at the entry to
 say it <em>was</em> one, so when the font turned up nothing prompted a check. A code table derived from
 context should say so at each entry, not once in a comment at the top.</p>
-<h2><span class='num'>27</span>Where it stands</h2>
-<p class='sub'>257,013 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>31,384</td><td><div class='bar'><i style='width:95.8%;background:var(--good)'></i></div></td><td class='n'>95.8%</td></tr><tr><td class='n'>1</td><td class='n'>30,568</td><td><div class='bar'><i style='width:93.3%;background:var(--good)'></i></div></td><td class='n'>93.3%</td></tr><tr><td class='n'>2</td><td class='n'>32,733</td><td><div class='bar'><i style='width:99.9%;background:var(--good)'></i></div></td><td class='n'>99.9%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>32,758</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>7</td><td class='n'>31,250</td><td><div class='bar'><i style='width:95.4%;background:var(--good)'></i></div></td><td class='n'>95.4%</td></tr></table>
+<h2><span class='num'>27</span>The tool that under-reported</h2>
+<p class='sub'>Bank 1 &mdash; and checking a fix against an answer you already have</p>
+<p>The lesson out of bank 2 was that a call site with more than one predecessor must be walked once per
+predecessor. So the next thing built was a tool that does it: walk the control flow, explore every
+pairing of an address with a register state, and print a site once per distinct set of incoming
+constants. On bank 2's decompressor it does what it was built for &mdash; <code>$9111</code> comes back
+twice, once with <code>$D79C</code> and length 614 and once with <code>$DA02</code> and length 436, the
+split that had been collapsed.</p>
+<p>Then it was pointed at bank 1, and reported eleven call sites to the tile uploader with fourteen
+paths, all four arms of <code>$9934</code> among them:</p>
+<pre><code><span class='a'>$9918</span>  <span class='h'>A2 40   </span>  LDX #$40
+<span class='a'>$991A</span>  <span class='h'>A5 DC   </span>  LDA $DC
+<span class='a'>$991C</span>  <span class='h'>29 03   </span>  AND #$03
+<span class='a'>$991E</span>  <span class='h'>F0 10   </span>  BEQ $9930
+<span class='a'>$9920</span>  <span class='h'>C9 02   </span>  CMP #$02
+<span class='a'>$9922</span>  <span class='h'>D0 06   </span>  BNE $992A
+<span class='a'>$9924</span>  <span class='h'>A9 85   </span>  LDA #$85
+<span class='a'>$9926</span>  <span class='h'>A0 D7   </span>  LDY #$D7
+<span class='a'>$9928</span>  <span class='h'>D0 0A   </span>  BNE $9934
+<span class='a'>$992A</span>  <span class='h'>A9 C5   </span>  LDA #$C5
+<span class='a'>$992C</span>  <span class='h'>A0 CF   </span>  LDY #$CF
+<span class='a'>$992E</span>  <span class='h'>D0 04   </span>  BNE $9934
+<span class='a'>$9930</span>  <span class='h'>A9 C5   </span>  LDA #$C5
+<span class='a'>$9932</span>  <span class='h'>A0 CB   </span>  LDY #$CB
+<span class='a'>$9934</span>  <span class='h'>20 E3 9A</span>  JSR $9AE3</code></pre>
+<p class='cap'>Four predecessors, three hulls and the Jetman animation, converging on one
+<code>JSR</code>. This is the shape the tool exists to see.</p>
+<p>That output was wrong, and it was wrong in exactly the way the tool was built to prevent. It did not
+follow <code>JSR</code> into callees, and it seeded only from the heads of code regions &mdash; and a
+region in this project is a contiguous run of traced bytes, not a routine. Anything entered through the
+bank's <code>$8000</code> jump table sits in the middle of a region with nothing reaching it.</p>
+<p>On bank 1 the damage was one missing call site out of twelve, which nothing in the output would have
+revealed. What revealed it was running the new tool on bank 2, where the answer was already known from
+having read the code by hand a day earlier: it reported <b>two</b> call sites to the uploaders where
+there are eight, and printed a confident total above them. Bank 2's jump table entry 5 is
+<code>$808E</code>, and the whole upload path hangs off it.</p>
+<p>A tool built to fix an under-reporting bug will under-report in its own way. The general form of this
+appears twice already in these pages &mdash; <code>find-readers.py</code> looking for four opcodes for
+months, a graphics generator explaining its own wrong output in fluent prose &mdash; and the fix that
+actually works is not more care while writing it. It is to run the new thing against a case whose answer
+you can already state, and check the two agree. Both numbers were available in under a minute.</p>
+<p>Bank 1 went 93.3% to 99.976% on the back of it, but not by finding readers. Its last four tile blocks
+are claimed on extent: an exact multiple of sixteen, both edges pinned by uploads that carry their own
+counts, and coherent sprite art when drawn. Two of the four &mdash; 960 bytes each, sitting 1,024 past
+the type 1/3 and type 2 hulls &mdash; still have nothing that reads them, and the annotation lists all
+seven searches rather than offering a guess. The tidiest reading is that each hull is followed by its
+own continuation, which is precisely where <code>$9AE3</code> leaves its pointer. There are three hulls
+and two blocks. <b>Coverage went up; that question is still open, and the map says so.</b></p>
+<h2><span class='num'>28</span>Where it stands</h2>
+<p class='sub'>259,205 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>31,384</td><td><div class='bar'><i style='width:95.8%;background:var(--good)'></i></div></td><td class='n'>95.8%</td></tr><tr><td class='n'>1</td><td class='n'>32,760</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>2</td><td class='n'>32,733</td><td><div class='bar'><i style='width:99.9%;background:var(--good)'></i></div></td><td class='n'>99.9%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>32,758</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>7</td><td class='n'>31,250</td><td><div class='bar'><i style='width:95.4%;background:var(--good)'></i></div></td><td class='n'>95.4%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step
@@ -1582,13 +1630,13 @@ Five banks, five single mechanisms. A bank does not sit at two thirds because th
 third is hard; it sits there because one mechanism is unresolved, and the bytes that mechanism accounts
 for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
 gap to attack next but what is still unexplained about how it is entered and read.</p>
-<p>Three banks are complete; bank 2 is 35 bytes short of it and bank 6 is ten, and neither is finished
-until it is. Bank 7 and bank 0 are past nine tenths. Bank 1 is now the outlier at 93.3%, and what is
-still open there is the hardest-shaped thing left: the two 960-byte blocks have no immediate anywhere in
-the bank holding their high byte, so they are not addressed by a constant at all and whatever loads them
-computes the address. Bank 2's lesson applies to them directly &mdash; the question to ask first is not
-what points at those blocks, but which routines in bank 1 write to <code>$2007</code>, and with what
-stride.</p>
+<p>Three banks are complete; bank 1 is 8 bytes short of it, bank 2 is 35 and bank 6 is ten, and none of
+them is finished until it is. That leaves bank 7 and bank 0 as the only two with real work left, at
+95.4% and 95.8%.</p>
+<p>The last stretch is worth being plain about. Bank 1's final blocks were claimed on extent, not on
+purpose: nothing in the ROM has been found that reads the two 960-byte sets, and the entries say so at
+length rather than offering the reading the arithmetic invites. Accounting for a byte and understanding
+it are different claims, and a table that says 99.976% is measuring the first one.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>
