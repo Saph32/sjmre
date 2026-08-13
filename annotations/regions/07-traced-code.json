@@ -225,11 +225,11 @@
       "offset": 6175,
       "size": 356,
       "kind": "code",
-      "name": "Bank 0 code at $980F",
+      "name": "Draw the approach screen header",
       "bank": 0,
       "cpu_addr": 38927,
       "sha1": "f2faff287694dad38d4046b72a8778066d7b580f",
-      "description": "356 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Writes the star system line and its attributes for the planet information screen. Sets PPUADDR to $2081 through $F452, copies the seven bytes SYSTEM plus a terminator from $97EA, then prints the system number as a digit by adding $31 to $EA. Moves to $20C2 and copies six bytes of the system's name from $97F1 indexed by $EA times six - the multiply at $983A is the record size, and it is why the names need no separators. Finishes with an attribute row from $97E2 to PPU $23C8. The region runs to $9972: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_997B",

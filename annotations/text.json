@@ -1,15 +1,6 @@
 {
-  "comment": "Text blocks located in the ROM, addressed by bank and CPU address so no file offset has to be maintained by hand. These are not annotated as regions yet: no pointer table has been found for any of them, so while several abut traced code at one end - which pins that edge exactly - the other edge is still provisional. Two blocks have left this list because their splitters were found: bank 1's message table, which has a split pointer table at $9C72/$9CA6, and the sixteen equipment names at $959A, which are split by the sixteen lengths at $96A7 - those sum to exactly the size of the stream.",
+  "comment": "Text blocks located in the ROM, addressed by bank and CPU address so no file offset has to be maintained by hand. These are not annotated as regions yet: no pointer table has been found for any of them, so while several abut traced code at one end - which pins that edge exactly - the other edge is still provisional. Three blocks have left this list. The star system names at $97EA needed no splitter at all - they are fixed-width six-byte records written straight to PPUDATA, and the code that multiplies by six is the record size. The other two left because their splitters were found: bank 1's message table, which has a split pointer table at $9C72/$9CA6, and the sixteen equipment names at $959A, which are split by the sixteen lengths at $96A7 - those sum to exactly the size of the stream.",
   "blocks": [
-    {
-      "id": "bank0.systems",
-      "name": "Star system names",
-      "bank": 0,
-      "cpu_addr": 38890,
-      "length": 37,
-      "raw_gaps": false,
-      "description": "SYSTEM followed by the system names, stored as fixed-width runs. The block ends exactly where traced code resumes at $980F, so that edge is certain."
-    },
     {
       "id": "bank0.cargo",
       "name": "Cargo names",

@@ -63,6 +63,12 @@
     },
     {
       "bank": 0,
+      "addr": 38927,
+      "name": "Draw the approach screen header",
+      "description": "Writes the star system line and its attributes for the planet information screen. Sets PPUADDR to $2081 through $F452, copies the seven bytes SYSTEM plus a terminator from $97EA, then prints the system number as a digit by adding $31 to $EA. Moves to $20C2 and copies six bytes of the system's name from $97F1 indexed by $EA times six - the multiply at $983A is the record size, and it is why the names need no separators. Finishes with an attribute row from $97E2 to PPU $23C8."
+    },
+    {
+      "bank": 0,
       "addr": 40405,
       "name": "Two-key lookup",
       "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found."

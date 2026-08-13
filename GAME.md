@@ -793,12 +793,14 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
 
 ## 11. Open questions this document does not answer
 
-1. **Where are the string length tables?** Partly answered. The equipment names are split by a
-   sixteen-entry length table at bank 1 `$96A7`, found from a shop breakpoint — see §2 — and the 38
-   messages have a split pointer table at `$9C72/$9CA6`. **Cargo names are the block still unsplit.**
-   Now that two of the three turned out to use a length or pointer table sitting immediately after the
-   stream, the place to look for the cargo splitter is the bytes right after it. The system names remain
-   the exception that uses fixed-width records with no table at all.
+1. **Where are the string length tables?** Mostly answered, and one of the three needed no table at all.
+   The equipment names are split by a sixteen-entry length table at bank 1 `$96A7` — see §2. The 38
+   messages have a split pointer table at `$9C72/$9CA6`. The **system names** at bank 0 `$97F1` are
+   fixed-width six-byte records with no separators, and the record size is in the code: `$983A`
+   multiplies the system number by six before `$9845` copies six bytes to PPUDATA. No splitter exists
+   for them and none was ever going to. **Cargo names are the block still unsplit** — and the three
+   solved cases give three different shapes to try on it: a length table after the stream, a split
+   pointer table, or a fixed width hiding in the reader's arithmetic.
 2. **How are planets numbered internally?** Partly answered, and the warning was justified: the screen
    order *is* a permutation of the play order — planet 4 is screen 1, planet 2 is screen 5. Six of the
    thirteen are now pinned and two three-way ties remain; see §9. Bank 5's separate graphics index runs

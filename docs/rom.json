@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 246968,
-    "undocumented": 15192,
-    "fraction": 0.942051
+    "documented": 247021,
+    "undocumented": 15139,
+    "fraction": 0.942253
   },
   "symbols": [
     {
@@ -1303,15 +1303,80 @@
       "fields": []
     },
     {
+      "id": "bank0.attr_97DA",
+      "offset": 6122,
+      "size": 8,
+      "kind": "attributes",
+      "name": "Attribute rows for the approach screen",
+      "bank": 0,
+      "cpu_addr": 38874,
+      "sha1": "905e855e20f5509154c59fd3707a0e32ceb14130",
+      "description": "Eight bytes of background attributes. The first four are read at $987E with CPX #$04 and written to PPU $23C8, the address $9875 sets. The next four - $F0 $FF $F3 $FC - have no reader this project has found; they are claimed here because both edges are pinned, $97DA + 4 on one side and the named base $97E2 on the other, and because they are the same shape as their neighbours: every byte in all eight is a clean combination of two-bit fields, which is what an attribute table is made of. Which four are used is stated rather than assumed - a reader was found for the first four only.",
+      "end": 6130,
+      "fields": []
+    },
+    {
+      "id": "bank0.attr_97E2",
+      "offset": 6130,
+      "size": 4,
+      "kind": "attributes",
+      "name": "Attribute row, planet screen variant",
+      "bank": 0,
+      "cpu_addr": 38882,
+      "sha1": "cb613fa066032350407e0392c63cbcaac3d5474b",
+      "description": "Four bytes read at $9858 with CPX #$04 and written to PPU $23C8, the address $984F sets. The count is the loop bound and the extent runs to the next named base at $97E6, so both edges are fixed. Values $00 $00 $0C $FF.",
+      "end": 6134,
+      "fields": []
+    },
+    {
+      "id": "bank0.attr_97E6",
+      "offset": 6134,
+      "size": 4,
+      "kind": "attributes",
+      "name": "Attribute row for PPU $23CC",
+      "bank": 0,
+      "cpu_addr": 38886,
+      "sha1": "f6d5550687f39301e0de1138279cc0cb19acfd77",
+      "description": "Four bytes read at $98E4 with CPX #$04 and written to PPU $23CC, the address $98DB sets - one attribute row further down than the two blocks before it. Values $05 $55 $55 $00.",
+      "end": 6138,
+      "fields": []
+    },
+    {
+      "id": "bank0.text_97EA",
+      "offset": 6138,
+      "size": 7,
+      "kind": "text",
+      "name": "The word SYSTEM",
+      "bank": 0,
+      "cpu_addr": 38890,
+      "sha1": "caa7cb1cba1e1d87ec66da43db643d3425f808f7",
+      "description": "Seven bytes - SYSTEM and a $00 - written straight to PPUDATA by the loop at $981B, which runs to CPY #$07. No text engine is involved: the bytes go to the screen one at a time from a plain indexed load, which is why this block never needed a pointer table and why searching for one found nothing. The PPU address is $2081, set two instructions earlier. After it the routine prints the system number as a digit - $EA plus $31, which is ASCII '1' - so the line reads SYSTEM followed by 1 to 5.",
+      "end": 6145,
+      "fields": []
+    },
+    {
+      "id": "bank0.text_97F1",
+      "offset": 6145,
+      "size": 30,
+      "kind": "text",
+      "name": "Five star system names",
+      "bank": 0,
+      "cpu_addr": 38897,
+      "sha1": "e4c411316b5b2c6a75a4175e4faaa2d707d57eb8",
+      "description": "ZANDOR, FROBOF, MUGRIM, SHOBAS and XEXORM, six bytes each with no terminator and no separator - fixed-width records, which is why no splitter exists for this block and none was ever going to be found. The record size is the code: $983A multiplies the system number in $EA by six (ASL, save, ASL, add the saved copy) and $9845 copies six bytes from $97F1,X to PPUDATA. Five records of six is 30 bytes and $97F1 + 30 is $980F, where traced code resumes, so both edges are pinned. Five is also the number of systems GAME.md section 1 lists, arrived at there from an outside source rather than from these bytes.",
+      "end": 6175,
+      "fields": []
+    },
+    {
       "id": "bank0.code_980F",
       "offset": 6175,
       "size": 356,
       "kind": "code",
-      "name": "Bank 0 code at $980F",
+      "name": "Draw the approach screen header",
       "bank": 0,
       "cpu_addr": 38927,
       "sha1": "f2faff287694dad38d4046b72a8778066d7b580f",
-      "description": "356 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Writes the star system line and its attributes for the planet information screen. Sets PPUADDR to $2081 through $F452, copies the seven bytes SYSTEM plus a terminator from $97EA, then prints the system number as a digit by adding $31 to $EA. Moves to $20C2 and copies six bytes of the system's name from $97F1 indexed by $EA times six - the multiply at $983A is the record size, and it is why the names need no separators. Finishes with an attribute row from $97E2 to PPU $23C8. The region runs to $9972: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 6531,
       "fields": []
     },
@@ -20705,8 +20770,8 @@
     },
     {
       "offset": 6007,
-      "size": 168,
-      "end": 6175,
+      "size": 115,
+      "end": 6122,
       "bank": 0,
       "cpu_addr": 38759
     },
