@@ -195,6 +195,14 @@ Between planets you can spend points at the Interstellar Marketing Co. Trading P
   even-numbered planets have shops, but I have not seen the numbering stated precisely enough to rely on.
 - Pod upgrades become available at **planets 4, 8 and 12**. *Status: **Lead**.*
 
+**The menu box is in the ROM as plain text.** Bank 2 `$822C` is ten rows of twelve bytes holding
+EXPLORE, EQUIP, POD, BLAST, OFF and BUY in ASCII, framed with tiles `$31`–`$36` — a top edge, a
+divider below the first row, and side walls on every text row. Four records at `$82A4`, selected
+through the pointer and length arrays at `$821C`, give four variants of it: they share an opening
+`00 01 04 01` and an ending `01 02 03` and differ only in what they insert between, which is what a
+menu with optional entries looks like. Which variant is shown when has not been traced.
+*Status: **Confirmed** (the bytes), **Lead** (which variant is which).*
+
 ### The three pods
 
 The player flies one of three craft, upgraded at the shop:

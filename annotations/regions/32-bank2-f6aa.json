@@ -1,0 +1,49 @@
+{
+  "comment": "Bank 2's block at $F6AA, opened from the readers at $F58C-$F5C3. Four of its five parts are pinned by the bases their readers name; the 510 bytes between them are still open.",
+  "regions": [
+    {
+      "id": "bank2.tbl_F6AA",
+      "offset": 95930,
+      "size": 18,
+      "kind": "data",
+      "name": "Nine PPU addresses",
+      "bank": 2,
+      "cpu_addr": 63146,
+      "sha1": "b7848a3a3000b465d66ecb8bb8edd44d88386c87",
+      "description": "A split pair of nine addresses - low bytes at $F6AA, high at $F6B3 - read together at $F58C and $F591 into $04/$05. The values are $0000, $0010, $0020, $1000, $1010, $1020, $2000, $2010 and $2020, which is not a set of ROM pointers at all: they are PPU addresses, three columns of three across both pattern tables and the first nametable. Nine entries is fixed by the two bases being nine apart, and the second array ends exactly where the next one begins at $F6BC."
+    },
+    {
+      "id": "bank2.tbl_F6BC",
+      "offset": 95948,
+      "size": 48,
+      "kind": "data",
+      "name": "Three sixteen-entry arrays",
+      "bank": 2,
+      "cpu_addr": 63164,
+      "sha1": "08f52c9a0f234aa4b6a1f92da5221954c0d7930b",
+      "description": "Three arrays of sixteen read with one index at $F5C3, $F5B9 and $F5BE - bases sixteen apart, which fixes the entry count and the extent together. The index is a byte taken from the record the pointer at $10/$11 selects, so these are per-entry attributes of whatever those records describe. $F6BC holds $00 and $01 only and its reader branches on it immediately, so it is a flag. $F6CC and $F6DC go into $06 and $07 and are small negative values - $FE and $FD in the first, $FB and $F6 in the second - which read as signed offsets of -2 and -3, -5 and -10. What they offset is not established."
+    },
+    {
+      "id": "bank2.tbl_F8EA",
+      "offset": 96506,
+      "size": 106,
+      "kind": "data",
+      "name": "Fifty-three pointers into the records below",
+      "bank": 2,
+      "cpu_addr": 63722,
+      "sha1": "5da384b9e8f248d9810eac725d6cc2893f493053",
+      "description": "A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly where the records they point at begin - both edges pinned without a guess. Forty-one of the 53 targets are distinct; the repeats are entries sharing a record. Fifty-three is a number this ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data rather than an object's type byte, so the agreement is noted and not claimed."
+    },
+    {
+      "id": "bank2.tbl_F954",
+      "offset": 96612,
+      "size": 374,
+      "kind": "data",
+      "name": "Forty-one variable-length records",
+      "bank": 2,
+      "cpu_addr": 63828,
+      "sha1": "a15effe08db259cdd433e6504bb348bd4e016445",
+      "description": "The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9, which is where this bank's next claimed region begins, and every record so bounded ends on an $FF. That last point is the check worth having, because $FF is what the reader stops on - $F5A9 and $F5B4 walk forward while the byte is positive - so the terminator and the pointer arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty entry. Several contain an interior $FF as well as the closing one, so a record is one or more $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here guesses at it."
+    }
+  ]
+}

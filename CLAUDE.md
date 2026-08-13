@@ -166,9 +166,9 @@ Knowing these saves hours:
 
 ## Where it stands
 
-93.5% documented, 776 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
-complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 2 84%,
-bank 1 72%.
+93.8% documented, 783 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 2 86%,
+bank 1 76%.
 
 Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.
 

@@ -1,0 +1,38 @@
+{
+  "comment": "Bank 2's block at $821C: the trading-post menu box and the four row-lists that build it.",
+  "regions": [
+    {
+      "id": "bank2.tbl_821C",
+      "offset": 66092,
+      "size": 16,
+      "kind": "data",
+      "name": "Four parallel arrays for four menu variants",
+      "bank": 2,
+      "cpu_addr": 33308,
+      "sha1": "96865c7027662c6887d0e61e6ff42cc87c0fb8f3",
+      "description": "Four arrays of four, bases four apart, read with one index at $81EB, $8212, $82CC, $82D4 and $82D9. $821C and $8220 are a split pointer - $82A4, $82AD, $82B9 and $82BF - and $8224 is the matching length: 9, 12, 6 and 9. Those chain exactly, each record starting where the previous ends and the last finishing at $82C8, which is traced code, so the four records tile their block with nothing over. $8224 is also read as a loop bound at $81F3 (CPX $04) and as a comparison at $82CC, which is what a length is for. The fourth array at $8228 holds 2, 3, 1, 2 and its role is not established."
+    },
+    {
+      "id": "bank2.nt_822C",
+      "offset": 66108,
+      "size": 120,
+      "kind": "nametable",
+      "name": "The trading-post menu box",
+      "bank": 2,
+      "cpu_addr": 33324,
+      "sha1": "3fcf02f86512caa167d59ca3c744b3ad6539616e",
+      "description": "Ten rows of twelve bytes, drawn as a bordered menu. The text is plain ASCII, the same encoding the rest of the ROM uses - bank 0's system-name block reads SYSTEM, ZANDOR, ROBOF and so on in the clear - and the words here are EXPLORE, EQUIP, POD, BLAST, OFF and BUY, one per row from row 5 down. $20 is the space. The frame is tiles $31 to $36 and their placement is what fixes the width at twelve rather than any other divisor of 120: row 0 is $31 then nine $35 then $32, row 2 is $33 then nine $35 then $34, and every text row begins and ends with $36 - a top edge, a divider and two side walls, which only lines up at a stride of twelve. At any other width the frame bytes scatter. This is the trading post described in GAME.md section 2. Which of the four records at $82A4 selects which rows has not been worked out."
+    },
+    {
+      "id": "bank2.tbl_82A4",
+      "offset": 66228,
+      "size": 36,
+      "kind": "data",
+      "name": "Four row-lists for the menu",
+      "bank": 2,
+      "cpu_addr": 33444,
+      "sha1": "16cbf923d5292b2d0aec4f6e51df7678219d399a",
+      "description": "The four records the pointers at $821C name, of 9, 12, 6 and 9 bytes, tiling $82A4 to $82C7 and ending flush against the traced code at $82C8. Their values are small indices - 00 01 04 01 05 06 01 02 03 for the first - and the four share a common opening 00 01 04 01 and a common ending 01 02 03, differing only in the middle: the 12-byte record inserts 05 06 01 07 08, the 6-byte one inserts nothing, and the 9-byte ones insert 05 06 01 or 07 08 01. That is the shape of a menu with optional entries, which matches four variants of a screen whose text block sits immediately above at $822C. What the indices select is not established."
+    }
+  ]
+}

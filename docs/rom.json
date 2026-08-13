@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 245230,
-    "undocumented": 16930,
-    "fraction": 0.935421
+    "documented": 245948,
+    "undocumented": 16212,
+    "fraction": 0.93816
   },
   "symbols": [
     {
@@ -8042,6 +8042,45 @@
       "fields": []
     },
     {
+      "id": "bank2.tbl_821C",
+      "offset": 66092,
+      "size": 16,
+      "kind": "data",
+      "name": "Four parallel arrays for four menu variants",
+      "bank": 2,
+      "cpu_addr": 33308,
+      "sha1": "96865c7027662c6887d0e61e6ff42cc87c0fb8f3",
+      "description": "Four arrays of four, bases four apart, read with one index at $81EB, $8212, $82CC, $82D4 and $82D9. $821C and $8220 are a split pointer - $82A4, $82AD, $82B9 and $82BF - and $8224 is the matching length: 9, 12, 6 and 9. Those chain exactly, each record starting where the previous ends and the last finishing at $82C8, which is traced code, so the four records tile their block with nothing over. $8224 is also read as a loop bound at $81F3 (CPX $04) and as a comparison at $82CC, which is what a length is for. The fourth array at $8228 holds 2, 3, 1, 2 and its role is not established.",
+      "end": 66108,
+      "fields": []
+    },
+    {
+      "id": "bank2.nt_822C",
+      "offset": 66108,
+      "size": 120,
+      "kind": "nametable",
+      "name": "The trading-post menu box",
+      "bank": 2,
+      "cpu_addr": 33324,
+      "sha1": "3fcf02f86512caa167d59ca3c744b3ad6539616e",
+      "description": "Ten rows of twelve bytes, drawn as a bordered menu. The text is plain ASCII, the same encoding the rest of the ROM uses - bank 0's system-name block reads SYSTEM, ZANDOR, ROBOF and so on in the clear - and the words here are EXPLORE, EQUIP, POD, BLAST, OFF and BUY, one per row from row 5 down. $20 is the space. The frame is tiles $31 to $36 and their placement is what fixes the width at twelve rather than any other divisor of 120: row 0 is $31 then nine $35 then $32, row 2 is $33 then nine $35 then $34, and every text row begins and ends with $36 - a top edge, a divider and two side walls, which only lines up at a stride of twelve. At any other width the frame bytes scatter. This is the trading post described in GAME.md section 2. Which of the four records at $82A4 selects which rows has not been worked out.",
+      "end": 66228,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_82A4",
+      "offset": 66228,
+      "size": 36,
+      "kind": "data",
+      "name": "Four row-lists for the menu",
+      "bank": 2,
+      "cpu_addr": 33444,
+      "sha1": "16cbf923d5292b2d0aec4f6e51df7678219d399a",
+      "description": "The four records the pointers at $821C name, of 9, 12, 6 and 9 bytes, tiling $82A4 to $82C7 and ending flush against the traced code at $82C8. Their values are small indices - 00 01 04 01 05 06 01 02 03 for the first - and the four share a common opening 00 01 04 01 and a common ending 01 02 03, differing only in the middle: the 12-byte record inserts 05 06 01 07 08, the 6-byte one inserts nothing, and the 9-byte ones insert 05 06 01 or 07 08 01. That is the shape of a menu with optional entries, which matches four variants of a screen whose text block sits immediately above at $822C. What the indices select is not established.",
+      "end": 66264,
+      "fields": []
+    },
+    {
       "id": "bank2.code_82C8",
       "offset": 66264,
       "size": 281,
@@ -8708,6 +8747,58 @@
       "sha1": "c839a1dd7b5a27677d59f003f96fbee0f6997ac2",
       "description": "581 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 95930,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_F6AA",
+      "offset": 95930,
+      "size": 18,
+      "kind": "data",
+      "name": "Nine PPU addresses",
+      "bank": 2,
+      "cpu_addr": 63146,
+      "sha1": "b7848a3a3000b465d66ecb8bb8edd44d88386c87",
+      "description": "A split pair of nine addresses - low bytes at $F6AA, high at $F6B3 - read together at $F58C and $F591 into $04/$05. The values are $0000, $0010, $0020, $1000, $1010, $1020, $2000, $2010 and $2020, which is not a set of ROM pointers at all: they are PPU addresses, three columns of three across both pattern tables and the first nametable. Nine entries is fixed by the two bases being nine apart, and the second array ends exactly where the next one begins at $F6BC.",
+      "end": 95948,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_F6BC",
+      "offset": 95948,
+      "size": 48,
+      "kind": "data",
+      "name": "Three sixteen-entry arrays",
+      "bank": 2,
+      "cpu_addr": 63164,
+      "sha1": "08f52c9a0f234aa4b6a1f92da5221954c0d7930b",
+      "description": "Three arrays of sixteen read with one index at $F5C3, $F5B9 and $F5BE - bases sixteen apart, which fixes the entry count and the extent together. The index is a byte taken from the record the pointer at $10/$11 selects, so these are per-entry attributes of whatever those records describe. $F6BC holds $00 and $01 only and its reader branches on it immediately, so it is a flag. $F6CC and $F6DC go into $06 and $07 and are small negative values - $FE and $FD in the first, $FB and $F6 in the second - which read as signed offsets of -2 and -3, -5 and -10. What they offset is not established.",
+      "end": 95996,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_F8EA",
+      "offset": 96506,
+      "size": 106,
+      "kind": "data",
+      "name": "Fifty-three pointers into the records below",
+      "bank": 2,
+      "cpu_addr": 63722,
+      "sha1": "5da384b9e8f248d9810eac725d6cc2893f493053",
+      "description": "A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly where the records they point at begin - both edges pinned without a guess. Forty-one of the 53 targets are distinct; the repeats are entries sharing a record. Fifty-three is a number this ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data rather than an object's type byte, so the agreement is noted and not claimed.",
+      "end": 96612,
+      "fields": []
+    },
+    {
+      "id": "bank2.tbl_F954",
+      "offset": 96612,
+      "size": 374,
+      "kind": "data",
+      "name": "Forty-one variable-length records",
+      "bank": 2,
+      "cpu_addr": 63828,
+      "sha1": "a15effe08db259cdd433e6504bb348bd4e016445",
+      "description": "The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9, which is where this bank's next claimed region begins, and every record so bounded ends on an $FF. That last point is the check worth having, because $FF is what the reader stops on - $F5A9 and $F5B4 walk forward while the byte is positive - so the terminator and the pointer arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty entry. Several contain an interior $FF as well as the closing one, so a record is one or more $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here guesses at it.",
+      "end": 96986,
       "fields": []
     },
     {
@@ -20820,13 +20911,6 @@
       "cpu_addr": 63566
     },
     {
-      "offset": 66092,
-      "size": 172,
-      "end": 66264,
-      "bank": 2,
-      "cpu_addr": 33308
-    },
-    {
       "offset": 66545,
       "size": 3,
       "end": 66548,
@@ -20890,11 +20974,11 @@
       "cpu_addr": 62373
     },
     {
-      "offset": 95930,
-      "size": 1056,
-      "end": 96986,
+      "offset": 95996,
+      "size": 510,
+      "end": 96506,
       "bank": 2,
-      "cpu_addr": 63146
+      "cpu_addr": 63212
     },
     {
       "offset": 198974,
