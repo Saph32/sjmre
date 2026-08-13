@@ -85,6 +85,12 @@ def main() -> int:
         name = who[0] if len(who) == 1 else "%s (+%d more)" % (who[0], len(who) - 1)
         shared = ("" if len(who) == 1
                   else " Shared by: " + ", ".join(who) + ".")
+        # A song whose tune has actually been identified says so on every track it owns.
+        # Nothing here can be derived from the bytes: the track format is not decoded, so
+        # each entry in "songs" is an observation from outside the ROM image.
+        for song, tune in spec.get("songs", {}).items():
+            if any(w.startswith("song %s," % song) for w in who):
+                shared += " Song %s is %s" % (song, tune)
         regions.append({
             "id": "bank%d.track_%04X" % (d["bank"], start),
             "offset": base + start - 0x8000, "size": end - start, "kind": "music",

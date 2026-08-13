@@ -459,8 +459,16 @@ registers. It holds **34 songs of 4 tracks each** (one per APU channel) and **35
 22 KB of track data at `$AA17-$FE4B`. A 34-byte tempo table at `$A320` sets each song's playback rate.
 The per-frame tick at `$A383` is what the NMI calls after switching to bank 4.
 
-The track byte format is not decoded, so which song is which tune is still unknown — matching a song
-number to, say, the title theme would need either an emulator trace or the format.
+The track byte format is not decoded, so which song is which tune cannot be read out of the bytes.
+Matching a song number to a tune needs either an emulator trace or the format.
+
+**Song 1 is identified: it is the tune heard immediately after a reset — the title theme.**
+*Status: **Confirmed**, from a debugger breakpoint supplied by the project owner.* After resetting the
+game the sound tick at bank 4 `$A3C1` was reading `$B120` through the track pointer in `$FB`/`$FC`, and
+`$B120` is 592 bytes into `$AED0` — which is exactly the square 1 track the song table at
+`$A907`/`$A98F` gives for song 1, whose four tracks are `$AED0`, `$B189`, `$B492` and `$B62F`. That is
+the first of the 34 songs matched to a tune, and it is the sort of fact that has to come from outside
+the ROM image. The remaining 33 are open, and each needs its own trace.
 
 ## 6. The main game screen and its status bar
 

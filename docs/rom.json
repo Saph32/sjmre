@@ -13295,7 +13295,7 @@
       "bank": 4,
       "cpu_addr": 44752,
       "sha1": "e0a189fe8e0567901f2054610c22df473e316ca9",
-      "description": "697 bytes, reached as song 1, square 1. Bounded by the next pointer into the region at $B189; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "697 bytes, reached as song 1, square 1. Bounded by the next pointer into the region at $B189; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 143769,
       "fields": []
     },
@@ -13308,7 +13308,7 @@
       "bank": 4,
       "cpu_addr": 45449,
       "sha1": "d98a7ad165a2ca62f8cdc11f4a03ccd538db3b62",
-      "description": "777 bytes, reached as song 1, square 2. Bounded by the next pointer into the region at $B492; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "777 bytes, reached as song 1, square 2. Bounded by the next pointer into the region at $B492; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 144546,
       "fields": []
     },
@@ -13321,7 +13321,7 @@
       "bank": 4,
       "cpu_addr": 46226,
       "sha1": "34c34e026e0a2abd64c6f9af45c03f51dbcbfc43",
-      "description": "413 bytes, reached as song 1, triangle. Bounded by the next pointer into the region at $B62F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "413 bytes, reached as song 1, triangle. Bounded by the next pointer into the region at $B62F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 144959,
       "fields": []
     },
@@ -13334,7 +13334,7 @@
       "bank": 4,
       "cpu_addr": 46639,
       "sha1": "40c76ed7a7077ad2d48006915240e2bf7ecb983b",
-      "description": "316 bytes, reached as song 1, noise. Bounded by the next pointer into the region at $B76B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "316 bytes, reached as song 1, noise. Bounded by the next pointer into the region at $B76B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 145275,
       "fields": []
     },
