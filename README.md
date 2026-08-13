@@ -344,14 +344,21 @@ file, one track per APU channel. Songs loop, so the export stops at two minutes 
 and the pitch slides are the ROM's. Everything about the *sound* is a choice made in the exporter,
 because MIDI has no NES in it: the instruments are General MIDI programs picked by family, the noise
 channel's periods are bucketed onto four GM drums by an invented mapping, and the triangle gets a fixed
-velocity because it has no volume on real hardware. The two volume envelopes are not modelled.
+expression, because its `$0689` goes to `$4008` — the linear counter, which is not a volume.
 
-**Both things that move a note's pitch while it sounds are**, as pitch bends: the slides at `$A43B` and
-the vibrato at `$A488`. They share the non-step frame path and the same 16-bit period at
-`$065A`/`$065B,X`, so the model runs `$A436` on exactly the frames the sequencer does not step on and
-turns every frame either of them moves that period into a bend against the period the note was struck
-with. A new note reloads the period from the table, so the wheel recentres there — but only when
-something had actually left it off centre.
+**Everything the ROM does to a note while it sounds is modelled.** The model runs `$A436` on exactly
+the frames the sequencer does not step on, which is where all three live. The pitch slides at `$A43B`
+and the vibrato at `$A488` share the same 16-bit period at `$065A`/`$065B,X`, and every frame either
+moves it becomes a pitch bend against the period the note was struck with; a new note reloads the
+period from the table, so the wheel recentres there, but only when something had actually left it off
+centre. The volume envelopes at `$A4CE` move the level in `$0689,X`, and since MIDI fixes velocity at
+note-on, the level becomes CC 11 expression — velocity is a constant here and all the dynamics sit in
+the controller.
+
+Only envelope 1 ever runs in this ROM's music, and never by its own command byte: every use arrives
+through command 22, which arms a per-note retrigger and falls into command 13's handler. So most notes
+are struck at a level and ramp one step toward a target before the next note resets them — a pluck.
+On a long note the ramp completes.
 
 Slides matter because they change the *tune*: song 2 is four notes and four slides, and without them
 there is nothing left of it. Its second note falls 52 semitones, nearly four octaves. Vibrato is

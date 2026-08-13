@@ -257,6 +257,14 @@ class Note(NamedTuple):
     volume: int           # $0689,X at the moment it was struck, low nibble
 
 
+class Level(NamedTuple):
+    """The channel's volume nibble at a frame where an envelope moved it mid-note."""
+    frame: int
+    channel: int
+    volume: int           # $0689,X low nibble, 0-15
+    struck: int           # the volume the note was struck with
+
+
 class Bend(NamedTuple):
     """The channel's timer at a frame where a pitch slide moved it off the note's own period."""
     frame: int
@@ -284,14 +292,15 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
     ``heads`` is one track address per channel and ``tempo`` the song's byte from `$A320`.
     This mirrors `$A383` frame by frame: the accumulator carry is the step, a step decrements
     each channel's duration, and a channel that reaches zero reads events until it hits a note.
-    Frames that are *not* steps run `$A436` instead. Both things there that move a sounding
-    note's pitch are modelled: the slide at `$A43B` and the vibrato at `$A488`, which share the
-    16-bit period at `$065A`/`$065B,X`. The volume envelopes are still not modelled. Pass
-    ``vibrato=False`` to run the slides alone.
+    Frames that are *not* steps run `$A436` instead, and all three things it does to a sounding
+    note are modelled: the slide at `$A43B` and the vibrato at `$A488`, which share the 16-bit
+    period at `$065A`/`$065B,X`, and the volume envelopes at `$A4CE`, which move the level in
+    `$0689,X`. Pass ``vibrato=False`` to run the slides alone.
 
-    Returns ``(notes, bends)``. ``notes`` is in frame order with ``frames`` set to the sounding
-    length; ``bends`` carries one entry per frame on which a slide or the vibrato has the
-    channel's timer away from the note's own period.
+    Returns ``(notes, bends, levels)``. ``notes`` is in frame order with ``frames`` set to the
+    sounding length; ``bends`` carries one entry per frame on which a slide or the vibrato has
+    the channel's timer away from the note's own period, and ``levels`` one per frame on which
+    an envelope has the level away from the one the note was struck with.
     """
     acc = 0
     live = [h is not None for h in heads]
@@ -315,6 +324,13 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
     # $0698, $0699, $069A, $069B, $067B - half-swing length (also the on/off flag), the
     # countdown to reversing, frames per tick, its countdown, and the signed period step
     vb_depth, vb_half, vb_rate, vb_tick, vb_step = ([0] * 4 for _ in range(5))
+    # $06CA, $068A, $06AA, $06CB, $06C8, $06C9, $06A8 - mode (0 off, 1 ramp, 2 tremolo),
+    # delay, countdown, frames per step, target level or signed step, tremolo half-swing,
+    # and the retrigger flag that re-arms mode 1 on every note
+    en_mode, en_delay, en_count, en_rate, en_target, en_half, en_retrig = (
+        [0] * 4 for _ in range(7))
+    levels: list[Level] = []
+    struck = [0] * 4
 
     def close(ch: int, frame: int) -> None:
         note = pending[ch]
@@ -359,10 +375,37 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
                             if not vb_half[ch]:
                                 vb_half[ch] = vb_depth[ch]
                                 vb_step[ch] = (-vb_step[ch]) & 0xFF
-                if pending[ch] is not None and ch != 3:
-                    timer = period[ch] & 0x7FF
-                    if timer != base_timer[ch]:
-                        bends.append(Bend(frame, ch, timer, base_timer[ch]))
+                if en_mode[ch]:                            # $A4CE, the volume envelope
+                    run = True
+                    if en_mode[ch] != 2 and en_delay[ch] != 1:
+                        en_delay[ch] = (en_delay[ch] - 1) & 0xFF
+                        run = not en_delay[ch]
+                    if run:
+                        en_count[ch] = (en_count[ch] - 1) & 0xFF
+                        if not en_count[ch]:
+                            en_count[ch] = en_rate[ch]
+                            if en_mode[ch] == 1:           # $A520, ramp to a target
+                                if volume[ch] >= en_target[ch]:
+                                    volume[ch] = (volume[ch] - 1) & 0xFF
+                                else:
+                                    volume[ch] = (volume[ch] + 1) & 0xFF
+                                if not (volume[ch] ^ en_target[ch]) & 0x0F:
+                                    en_mode[ch] = 0        # arrived, switch itself off
+                            else:                          # $A4F5, tremolo
+                                stepped = (volume[ch] + en_target[ch]) & 0xFF
+                                if stepped & 0x10:         # a swing out of range is dropped
+                                    volume[ch] = stepped
+                                en_half[ch] = (en_half[ch] - 1) & 0xFF
+                                if not en_half[ch]:
+                                    en_half[ch] = en_delay[ch]
+                                    en_target[ch] = (-en_target[ch]) & 0xFF
+                if pending[ch] is not None:
+                    if ch != 3:
+                        timer = period[ch] & 0x7FF
+                        if timer != base_timer[ch]:
+                            bends.append(Bend(frame, ch, timer, base_timer[ch]))
+                    if volume[ch] & 0x0F != struck[ch]:
+                        levels.append(Level(frame, ch, volume[ch] & 0x0F, struck[ch]))
             continue
         for ch in range(4):
             if not live[ch]:
@@ -396,6 +439,11 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
                     # note the ADC #$00, which command 8's own LSR at $A740 does not have. So
                     # every note begins centred, while the swing's direction carries over.
                     vb_half[ch] = (vb_depth[ch] >> 1) + (vb_depth[ch] & 1)
+                    if en_retrig[ch]:                      # $A3D4 re-arms envelope 1
+                        volume[ch] = en_retrig[ch] & 0x7F
+                        en_mode[ch] = 1
+                        en_delay[ch] = en_half[ch]
+                    struck[ch] = volume[ch] & 0x0F
                     low, high = period_of(read, index) if index <= 60 else (0, 0)
                     period[ch] = (((period[ch] >> 8) & 0xF8) | (high & 7)) << 8 | low
                     base_timer[ch] = period[ch] & 0x7FF
@@ -414,6 +462,8 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
                     continue
                 if byte == 3:                              # instrument
                     volume[ch] = ops[0] & 0x1F
+                    if en_retrig[ch] & 0x80:               # $A6D0 keeps the stored level in step
+                        en_retrig[ch] = volume[ch] | 0x80
                     period[ch] = (ops[2] << 8) | (period[ch] & 0xFF)
                 elif byte == 8:                            # vibrato on, $A73A
                     vb_depth[ch] = ops[0]
@@ -443,10 +493,34 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
                     sticky[ch] = ops[0]
                 elif byte == 7:
                     sticky[ch] = 0
-                elif byte == 12:                           # volume
+                elif byte == 12:                           # volume, and any envelope stops
+                    en_mode[ch] = 0
                     volume[ch] = ops[0] | 0x10
-                elif byte in (13, 22):                     # envelope, level unchanged
+                    if en_retrig[ch] & 0x80:
+                        en_retrig[ch] = volume[ch] | 0x80
+                elif byte in (13, 22):                     # $A7BC, ramp to a target level
+                    if byte == 22:                         # $A7B4 arms the per-note retrigger
+                        en_retrig[ch] = volume[ch] | 0x80
+                    en_mode[ch] = 1
+                    en_delay[ch] = en_half[ch] = (ops[0] + 1) & 0xFF
+                    en_rate[ch] = en_count[ch] = (ops[1] + 1) & 0xFF
+                    en_target[ch] = ops[2] | 0x10
                     volume[ch] |= 0x10
+                    if en_retrig[ch] & 0x80:
+                        en_retrig[ch] = volume[ch] | 0x80
+                elif byte == 14:                           # $A7E7, tremolo
+                    en_mode[ch] = 2
+                    en_delay[ch] = ops[0]
+                    en_half[ch] = ops[0] >> 1
+                    en_rate[ch] = en_count[ch] = (ops[1] + 1) & 0xFF
+                    en_target[ch] = ops[2]
+                    volume[ch] |= 0x10
+                    if en_retrig[ch] & 0x80:
+                        en_retrig[ch] = volume[ch] | 0x80
+                elif byte == 15:                           # envelope off
+                    en_mode[ch] = 0
+                elif byte == 21:                           # note retrigger off
+                    en_retrig[ch] = 0
                 elif byte == 16:
                     tempo = ops[0]
                 elif byte == 17:
@@ -462,7 +536,7 @@ def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
     for ch in range(4):
         close(ch, max_frames)
     out.sort(key=lambda n: (n.frame, n.channel))
-    return out, bends
+    return out, bends, levels
 
 
 def walk_effect(read, start: int, end: int) -> dict[int, str]:

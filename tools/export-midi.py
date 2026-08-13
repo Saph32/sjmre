@@ -13,13 +13,21 @@ about how it *sounds* is a choice made here, because MIDI has no NES in it:
   - The noise channel has no pitch to map. Its note bytes become $400E periods the way
     $A3F9 computes them, and those are bucketed onto four GM drums by how fast the noise
     runs - fast to a hi-hat, slow to a bass drum. That mapping is invented here.
-  - The triangle has no volume on real hardware, so it gets a fixed velocity.
-  - The two volume envelopes are still not modelled.
+  - The triangle's $0689 goes to $4008, the linear counter, which is not a volume, so it
+    holds a constant expression while the other three follow their level.
 
-Both things that move a note's pitch while it sounds *are* modelled, as pitch bends: the
-slides at $A43B and the vibrato at $A488, which share the non-step frame path and the same
-16-bit period at $065A/$065B. Every frame either of them moves that period becomes a bend
-against the period the note was struck with.
+Everything the ROM does to a note *while it sounds* is modelled. The pitch slides at $A43B
+and the vibrato at $A488 share the non-step frame path and the same 16-bit period at
+$065A/$065B, and every frame either moves that period becomes a pitch bend against the
+period the note was struck with. The volume envelopes at $A4CE move $0689 the same way, and
+because MIDI fixes velocity at note-on, the level becomes CC 11 expression instead - so
+velocity here is a constant and all the dynamics are in the controller.
+
+Only envelope 1 ever runs in this ROM's music, and never by its own command byte: every use
+comes through command 22, which arms a per-note retrigger and falls into command 13's
+handler. So most notes are struck at a level and ramp one step toward a target before the
+next note resets them - a pluck. On a long note the ramp completes: song 2's second note
+swells from level 1 to 15 while falling 52 semitones.
 
 Most vibrato here is a wobble of a twentieth of a semitone, but the settings are per-note
 and a deep one on a high note is a siren rather than a wobble: song 12 reaches 58 semitones,
@@ -55,7 +63,10 @@ NAMES = ["Square 1", "Square 2", "Triangle", "Noise"]
 # Noise period -> GM drum. Low period is a fast, bright noise; high is a slow rumble.
 DRUMS = [(3, 42), (7, 38), (11, 41), (16, 35)]   # hi-hat, snare, floor tom, bass drum
 
-TRIANGLE_VELOCITY = 96
+# The NES has no velocity - loudness is a level the envelope can move mid-note - so the level
+# becomes CC 11 expression and velocity is fixed. The triangle is the exception: its $0689 goes
+# to $4008, the linear counter, which is not a volume, so it holds a constant expression.
+VELOCITY = {0: 100, 1: 100, 2: 96, 3: 100}
 BEND_CENTRE = 8192
 MAX_BEND_RANGE = 64          # semitones; RPN 0 allows 127 and the deepest slide here is 52
 
@@ -69,6 +80,11 @@ def bend_bytes(port: int, offset: float, bend_range: int) -> bytes:
     value = BEND_CENTRE + round(offset / bend_range * BEND_CENTRE)
     value = max(0, min(16383, value))
     return bytes([0xE0 | port, value & 0x7F, value >> 7])
+
+
+def expression(port: int, level: int) -> bytes:
+    """A 0-15 APU level as CC 11."""
+    return bytes([0xB0 | port, 11, round(127 * level / 15)])
 
 
 def set_bend_range(port: int, bend_range: int) -> list[bytes]:
@@ -123,7 +139,7 @@ def export(read, heads, tempo: int, seconds: float, name: str,
     went further than the range and got clamped.
     """
     frames = int(seconds * FRAMES_PER_SECOND)
-    notes, bends = play(read, heads, tempo, frames, vibrato)
+    notes, bends, levels = play(read, heads, tempo, frames, vibrato)
 
     # A slide moves the period a long way - one of these falls nearly four octaves - so the
     # bend range is chosen per song rather than assumed. A synth that ignores RPN 0 falls back
@@ -146,9 +162,10 @@ def export(read, heads, tempo: int, seconds: float, name: str,
             for data in set_bend_range(CHANNEL[ch], bend_range):
                 events.append((0, data))
 
-    # Notes and slide steps go through one time-ordered pass per channel so the pitch wheel is
-    # only ever written when it actually moves. A note reloads the period from the table, so it
-    # has to recentre the wheel first - but only if a slide had left it off centre.
+    # Notes, slide steps and envelope steps go through one time-ordered pass per channel, so
+    # the pitch wheel and the expression controller are each written only when they move. A
+    # note reloads the period from the table, so it recentres the wheel - if something had left
+    # it off centre - and sets expression from the level it was struck with.
     sounded = 0
     for ch in range(4):
         port = CHANNEL[ch]
@@ -157,31 +174,40 @@ def export(read, heads, tempo: int, seconds: float, name: str,
             stream.append((note.frame, 0, note))
         for b in (x for x in bends if x.channel == ch and x.timer > 0):
             stream.append((b.frame, 1, bend_bytes(port, semitones(b.base, b.timer), bend_range)))
+        if ch != 2:                                  # the triangle's $0689 is not a volume
+            for lv in (x for x in levels if x.channel == ch):
+                stream.append((lv.frame, 1, expression(port, lv.volume)))
         stream.sort(key=lambda e: (e[0], e[1]))
-        wheel = BEND_CENTRE
+        wheel, expr = BEND_CENTRE, None
         for frame, kind, payload in stream:
             if kind:
-                value = payload[1] | (payload[2] << 7)
-                if value != wheel:
-                    wheel = value
+                if payload[0] & 0xF0 == 0xE0:        # a pitch bend
+                    value = payload[1] | (payload[2] << 7)
+                    if value != wheel:
+                        wheel = value
+                        tracks[ch + 1].append((frame, payload))
+                elif payload[2] != expr:             # an expression change
+                    expr = payload[2]
                     tracks[ch + 1].append((frame, payload))
                 continue
             note = payload
-            if ch == 3:
-                key, velocity = drum_for(noise_period(note.index)), 100
-            elif note.index > 60:
+            if note.index > 60 and ch != 3:
                 continue                             # off the end of the period table
-            elif ch == 2:
-                key, velocity = 35 + note.index, TRIANGLE_VELOCITY
-            else:
-                if not note.volume:
-                    continue                         # volume 0 is silence on the squares
-                key, velocity = 35 + note.index, min(127, note.volume * 8 + 7)
+            key = drum_for(noise_period(note.index)) if ch == 3 else 35 + note.index
+            if ch != 2:
+                if not note.volume and not any(
+                        lv.volume for lv in levels
+                        if lv.channel == ch and note.frame <= lv.frame < note.frame + note.frames):
+                    continue                         # struck silent and the envelope never lifts it
+                data = expression(port, note.volume)
+                if data[2] != expr:
+                    expr = data[2]
+                    tracks[ch + 1].append((frame, data))
             if wheel != BEND_CENTRE:
                 wheel = BEND_CENTRE
                 tracks[ch + 1].append((frame, bend_bytes(port, 0.0, bend_range)))
             sounded += 1
-            tracks[ch + 1].append((frame, bytes([0x90 | port, key, velocity])))
+            tracks[ch + 1].append((frame, bytes([0x90 | port, key, VELOCITY[ch]])))
             tracks[ch + 1].append((frame + note.frames, bytes([0x80 | port, key, 0])))
     return midi(tracks, division, name), sounded, bend_range, deepest
 
