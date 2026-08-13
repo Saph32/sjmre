@@ -206,6 +206,15 @@ Knowing these saves hours:
   dumping those four — bank 4 `$A2BE`, bank 0 `$DEC2`, bank 2 `$86CD`, bank 7 `$8094` — gives the set
   directly. Bank 4's is a clean run of `$86` to `$A9` with `$96` missing. A survey of immediates finds
   nothing here, because none of these types is ever an immediate anywhere in the ROM.
+- **An unnamed routine is often named by the RAM it writes, and by whatever fills the bytes it compares
+  against.** Bank 6 `$8938` sat as "what it does is not established yet" while `annotations/ram.json`
+  already carried `$4C` as `scrollX` and `$4E` as `scrollY` from Data Crystal — the routine writes both,
+  so it is the one that places the view, and reading it that way took ten instructions. The clamp limits
+  then work the same trick in reverse: it compares against `$38` and `$3A`, and the only writer of those
+  is bank 2 `$84DB`/`$84E3`, which builds them from bytes 8 and 9 of the screen record. One unnamed
+  routine gave up its own name, two zero-page bytes and two record fields, and none of it needed a new
+  tool. **Before running a search, check what the RAM map already says about the addresses in front of
+  you.**
 
 ## Verifying, in order of strength
 
@@ -264,9 +273,17 @@ by eye and all failed, because the model was wrong rather than the sheets.
 
 Good next targets:
 
-- **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`, sitting between two
-  traced code runs, with no reader found and no clean disassembly. Ten bytes, and the only thing
-  standing between bank 6 and a genuine 100%.
+- **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`. Still open, but no
+  longer worth re-running from scratch — `annotations/regions/40-bank6-tail.json` claims nothing and
+  exists only to list the **seven mechanisms already tested**, all negative: control flow (the bank has
+  no internal indirect jump at all, only the shared `JMP ($0072)` far-call tail), any absolute operand
+  anywhere in the 256 KB, indexed reads based inside the gap, indexed reads based in the 256 bytes
+  before it, split pointer entries at 22 strides, pointers built from immediates (the only `#$89`
+  immediates in the ROM are a length low byte and the `$8973` graphics block), and all 16 RLE call
+  sites. Both ends are now pinned by structure: `$892D` is an `RTS`, and `$8938` is **entry 10 in the
+  bank's public entry table**, so these bytes cannot be the head of the routine that follows. The code
+  reading is dead rather than untested — the only legal decode writes `$307A`, a read-only PPUSTATUS
+  mirror, and reads `$77A0`, open bus on AxROM. Extend the list, do not repeat it.
 - **Bank 1's last two 960-byte blocks**, `$D3C5` and `$DB85`. Everything else in the bank is closed:
   the collision data at `$8685`, the second metasprite block at `$A54C`, the shop tables, and 4,912 bytes
   of tile blocks named by the screen loader's tables at `$C980`. These two are what is left, and the

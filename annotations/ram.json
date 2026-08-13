@@ -61,6 +61,38 @@
       "description": "The fourth pointer for the current screen, filled in by bank 0's entry 8 from the split table at $E1D5/$E1FF."
     },
     {
+      "addr": 55,
+      "size": 1,
+      "name": "mapWidth",
+      "group": "zp",
+      "source": "this project",
+      "description": "Byte 8 of the current screen's 27-byte record, stored here unchanged by bank 2 $84D8. Its halved copy in $38 is the maximum scroll X, so this is twice that - the map's width in whatever unit the scroll high byte counts. Nothing reads $37 itself in traced code; only the halved copy is used, which is why the unit cannot be pinned any tighter than that."
+    },
+    {
+      "addr": 56,
+      "size": 1,
+      "name": "scrollXMax",
+      "group": "zp",
+      "source": "this project",
+      "description": "Maximum scroll X, as a high byte only. Set by bank 2 $84DB as byte 8 of the screen record shifted right one. Bank 6's entry 10 at $8938 clamps against it when it centres the view on the pod, substituting ($38 << 8) | $00 when the computed position exceeds it, and bank 3 $80C7 compares against it immediately after writing $4D. Two banks enforcing the same limit on the same byte of the same pair is what makes this a maximum rather than a coincidence."
+    },
+    {
+      "addr": 57,
+      "size": 1,
+      "name": "mapHeight",
+      "group": "zp",
+      "source": "this project",
+      "description": "Byte 9 of the current screen's 27-byte record, stored here unchanged by bank 2 $84E0. The counterpart of $37 on the Y axis; its halved copy in $3A is the maximum scroll Y."
+    },
+    {
+      "addr": 58,
+      "size": 1,
+      "name": "scrollYMax",
+      "group": "zp",
+      "source": "this project",
+      "description": "Maximum scroll Y, as a high byte only. Set by bank 2 $84E3 as byte 9 of the screen record shifted right one. Bank 6's entry 10 at $8938 clamps against it, substituting ($3A << 8) | $30 - note the low byte is $30 here where the X clamp uses $00 - and bank 3 $815E compares against it immediately after writing $4F. Bank 0 $D516 and bank 7 $B9B1 read it as well."
+    },
+    {
       "addr": 59,
       "size": 1,
       "name": "currentMapId",

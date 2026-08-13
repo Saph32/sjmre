@@ -495,6 +495,12 @@
     },
     {
       "bank": 6,
+      "addr": 35128,
+      "name": "Centre the scroll on the pod",
+      "description": "Bank 6's entry 10, far-called once during level setup from bank 0 $90B5. Takes object slot 0's position - $0200/$021F for X, $025D/$027C for Y - subtracts $80 from X and $50 from Y so the pod sits in the middle of the view, clamps the result to zero if it went negative, then clamps it to a maximum and writes it to $4C/$4D and $4E/$4F. Data Crystal names those two pairs scrollX and scrollY from the other end, and this routine is what first fills them. The maximum is held as a high byte only: X is clamped against $38 with a low byte of $00, Y against $3A with a low byte of $30, and those two zero-page bytes are bytes 8 and 9 of the screen record shifted right one, set by bank 2 at $84DB and $84E3. So the level's own record supplies the scroll limits and this routine is where they are enforced. The X offset $80 is exactly half the 256-pixel screen width, so horizontally the pod is centred. The Y offset $50 is not the matching figure: GAME.md section 6 puts the in-game sprite-0 split at scanline 125, so half the playfield would be about 62, and 80 places the pod well below centre. Either the vertical view is deliberately offset to show more of what is above the pod, or the Y coordinate is not in the same unit as the X one. Nothing here settles which, and the mismatch is recorded rather than smoothed over."
+    },
+    {
+      "bank": 6,
       "addr": 57434,
       "name": "Upload the info panel tileset",
       "description": "Sets PPUADDR to $1000 and decompresses the 64-tile panel set at $E84F. Entries 3, 4 and 5 all start by calling this; entry 2 instead calls $E061 after pointing PPUADDR somewhere else, so the same tiles land at a moving address."

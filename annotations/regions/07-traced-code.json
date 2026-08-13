@@ -1897,11 +1897,11 @@
       "offset": 198984,
       "size": 59,
       "kind": "code",
-      "name": "Bank 6 code at $8938",
+      "name": "Centre the scroll on the pod",
       "bank": 6,
       "cpu_addr": 35128,
       "sha1": "d58213cd9ba88555a8f2c7ef9ddc3d51d8bb4112",
-      "description": "59 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 6's entry 10, far-called once during level setup from bank 0 $90B5. Takes object slot 0's position - $0200/$021F for X, $025D/$027C for Y - subtracts $80 from X and $50 from Y so the pod sits in the middle of the view, clamps the result to zero if it went negative, then clamps it to a maximum and writes it to $4C/$4D and $4E/$4F. Data Crystal names those two pairs scrollX and scrollY from the other end, and this routine is what first fills them. The maximum is held as a high byte only: X is clamped against $38 with a low byte of $00, Y against $3A with a low byte of $30, and those two zero-page bytes are bytes 8 and 9 of the screen record shifted right one, set by bank 2 at $84DB and $84E3. So the level's own record supplies the scroll limits and this routine is where they are enforced. The X offset $80 is exactly half the 256-pixel screen width, so horizontally the pod is centred. The Y offset $50 is not the matching figure: GAME.md section 6 puts the in-game sprite-0 split at scanline 125, so half the playfield would be about 62, and 80 places the pod well below centre. Either the vertical view is deliberately offset to show more of what is above the pod, or the Y coordinate is not in the same unit as the X one. Nothing here settles which, and the mismatch is recorded rather than smoothed over. The region runs to $8972: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_AB62",

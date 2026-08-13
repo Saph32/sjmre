@@ -661,6 +661,32 @@ which object got which tile range on the current screen. Whatever draws the obje
 and finding the reader is a better lead than any further guessing at sheets.
 *Status: **Confirmed** (the blocks, their loader and their destination), **open** (the §7 question).*
 
+### How big a screen is, and where the view starts
+
+*Status: **Confirmed**.* Two more fields of bank 2's 27-byte screen record are now read out, and they are
+the screen's own size. Bank 2 `$84D6` takes bytes 8 and 9 of the record and stores each twice — unchanged
+into `$37` and `$39`, and shifted right one into `$38` and `$3A`. The halves are the **maximum scroll
+position, high byte only**: `$38` bounds `$4C/$4D` and `$3A` bounds `$4E/$4F`, the pair Data Crystal names
+`scrollX`/`scrollY`. So bytes 8 and 9 are twice the map's width and height in units of 256.
+
+What enforces the bound is **bank 6's entry 10 at `$8938`**, far-called once during level setup from bank 0
+`$90B5`. It reads the pod's own position out of object slot 0 — `$0200`/`$021F` for X, `$025D`/`$027C` for
+Y — subtracts `$80` from X and `$50` from Y, clamps to zero if that went negative, clamps to the maximum if
+it went past it, and writes the result to the two scroll pairs. That is the whole of the routine, and it
+means **the view is placed from the pod, not from the record**: bytes 0–3 of the record hold a scroll
+position too, and this overwrites both of them.
+
+The clamp is by high byte alone, with a fixed low byte substituted: `($38 << 8) | $00` for X but
+`($3A << 8) | $30` for Y. Bank 3 checks the same two bytes at `$80C7` and `$815E`, each immediately after
+writing the scroll high byte, which is the second, independent reason to read them as limits rather than as
+anything else.
+
+One number does not fit and is recorded rather than smoothed over. The X offset `$80` is exactly half the
+256-pixel screen width, so horizontally the pod is centred. The Y offset `$50` is 80, and §6 puts the
+in-game sprite-0 split at scanline 125 — half of that is about 62, not 80. So either the view is
+deliberately placed to show more above the pod than below it, or the Y coordinate is not in the same unit
+as the X one. Nothing found so far decides which.
+
 ### What the 42 screens are
 
 *Status: **Confirmed** (structure); the division supplied by the project owner from play testing with
