@@ -351,15 +351,17 @@ def _regions(regions) -> str:
         if r.get("fields"):
             shown = r["fields"][:48]
             body = "".join(
-                f"<tr><td class='n'>0x{f['file_offset']:06X}</td><td class='n'>{h(f['name'])}</td>"
+                f"<tr><td class='n'>0x{f['file_offset']:06X}</td>"
+                f"<td class='n'>{('$%04X' % f['cpu_addr']) if f.get('cpu_addr') is not None else '&mdash;'}</td>"
+                f"<td class='n'>{h(f['name'])}</td>"
                 f"<td class='n' style='color:var(--accent)'>{h(_bytes(f['bytes']))}</td>"
                 f"<td>{h(f['description'])}</td></tr>" for f in shown)
-            more = (f"<tr><td colspan='4' class='n' style='color:var(--dim)'>"
+            more = (f"<tr><td colspan='5' class='n' style='color:var(--dim)'>"
                     f"&hellip; and {len(r['fields']) - len(shown)} more, all in "
                     f"<a href='rom.json'>rom.json</a></td></tr>"
                     if len(r["fields"]) > len(shown) else "")
-            out.append("<table><tr><th>Offset</th><th>Field</th><th>Bytes</th><th></th></tr>"
-                       + body + more + "</table>")
+            out.append("<table><tr><th>Offset</th><th>Address</th><th>Field</th><th>Bytes</th>"
+                       "<th></th></tr>" + body + more + "</table>")
         out.append("</section>")
     return "".join(out)
 
