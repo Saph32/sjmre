@@ -31,8 +31,18 @@ from sjm.disasm import Bank
 from sjm.model import load
 
 # Absolute-indexed reads. These are the shapes a table lookup takes.
-OPCODES = {0xB9: "LDA a,Y", 0xBD: "LDA a,X", 0xBE: "LDX a,Y",
-           0xBC: "LDY a,X", 0xD9: "CMP a,Y", 0xDD: "CMP a,X"}
+#
+# The arithmetic and logic forms matter as much as the loads, and leaving them out cost
+# this project a real finding: bank 1 reads its collision half-width table as
+# ``ADC $8685,Y`` at $82BA and ``SBC $8685,Y`` at $82CC, and neither was visible here.
+# The base happened to be reported anyway, from a plain LDA elsewhere - which is the
+# dangerous case, because the list looked complete while a whole class of reader was
+# missing from it.
+OPCODES = {0xB9: "LDA a,Y", 0xBD: "LDA a,X", 0xBE: "LDX a,Y", 0xBC: "LDY a,X",
+           0xD9: "CMP a,Y", 0xDD: "CMP a,X", 0xDE: "DEC a,X", 0xFE: "INC a,X",
+           0x79: "ADC a,Y", 0x7D: "ADC a,X", 0xF9: "SBC a,Y", 0xFD: "SBC a,X",
+           0x39: "AND a,Y", 0x3D: "AND a,X", 0x19: "ORA a,Y", 0x1D: "ORA a,X",
+           0x59: "EOR a,Y", 0x5D: "EOR a,X"}
 
 
 def main() -> int:

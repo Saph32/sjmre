@@ -61,9 +61,15 @@ Knowing these saves hours:
 - **Far calls.** `LDA #bank / LDY #offset / JSR $FFAC`, landing in the target bank's `$8000` jump table.
 - **Bank switching** is always `STA $FFCB,Y` with `Y` the bank number, because AxROM has bus conflicts.
 - **Six banks carry their own copy** of the RLE decompressor rather than sharing one.
-- **Tables are found by their readers.** When a bank has no unresolved dispatcher left,
-  `tools/find-readers.py` looks for absolute-indexed loads whose base falls in unclaimed bytes, keeping
-  only readers that are themselves traced code. It walks instructions rather than scanning bytes —
+- **Tables are found by their readers — and a reader is not always a load.** When a bank has no
+  unresolved dispatcher left, `tools/find-readers.py` looks for absolute-indexed reads whose base falls
+  in unclaimed bytes, keeping only readers that are themselves traced code. Its opcode list originally
+  held only `LDA`/`LDX`/`LDY`/`CMP`; bank 1 reads its collision half-width table as `ADC $8685,Y` and
+  `SBC $8685,Y`, and that class of reader was invisible for the whole life of the tool. The list now
+  carries `ADC`, `SBC`, `AND`, `ORA`, `EOR`, `INC` and `DEC` as well, and adding them took bank 0 from
+  a handful of candidate bases to 93 and bank 7 from 21 to 45. **The failure mode to learn from is not
+  that a base was missed — it is that the base was reported anyway, by a plain `LDA` elsewhere, so the
+  output looked complete while a whole class of reader was absent from it.** It walks instructions rather than scanning bytes —
   scanning finds `CMP $A502,Y` inside the operand of `STA $02D9,X`, and dropping that class of false
   positive cut the candidate lists by roughly a third. A base where the gap *starts* at that exact address is
   the strongest hit, because both edges are then pinned. Parallel arrays show up as bases a fixed
@@ -160,7 +166,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-93.1% documented, 769 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+93.2% documented, 775 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
 complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 2 84%,
 bank 1 72%.
 
@@ -172,7 +178,7 @@ went 85.2% -> 95.4% when one dispatch table's starting index was corrected; bank
 off five parallel arrays at `$80F3`. Not one was a hard bank. Each was a single unresolved mechanism
 whose bytes had been scattered across the gap list looking like a dozen separate problems.
 
-**Bank 1 is the outlier at 72%**, and it is the only bank where this pattern has not paid. The
+**Bank 1 is the outlier at 73.5%**, and it is the only bank where this pattern has not paid. The
 next-targets list records what has been ruled out there, which is a lot; read it before starting.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
@@ -206,10 +212,11 @@ Good next targets:
 - **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`, sitting between two
   traced code runs, with no reader found and no clean disassembly. Ten bytes, and the only thing
   standing between bank 6 and a genuine 100%.
-- **Bank 1**, now the least documented by a wide margin, and the one bank where the "find the one
+- **Bank 1**, still the least documented by a wide margin, and the one bank where the "find the one
   unresolved mechanism" pattern has not yet paid. What has been ruled out, so it is not re-run:
   its two indirect jumps are both resolved (`$FFC8` is the far-call trampoline, `$88EF` is the 7-entry
-  split table at `$89BC`); tracking constants through every traced run resolves all 17 calls to the
+  split table at `$89BC`); the 467-byte block at `$8685` is now closed — it is the collision data, four
+  arrays partitioning the gap exactly, opened by a debugger breakpoint the owner supplied; tracking constants through every traced run resolves all 17 calls to the
   uploader at `$9AE3` and the RLE at `$A4FC`, and every one lands on a block already claimed;
   `find-readers` offers 9 bases, all in small gaps; and — the strongest negative — **there is no
   immediate anywhere in bank 1, in code or in gaps, holding the high byte of `$D3C5` or `$DB85`.**
@@ -288,5 +295,12 @@ Good next targets:
   which is what made it survive. **A wrong answer assembled from two right halves looks exactly like a
   right one.** The tell was free and went unchecked: `$D5EA` did not start where the previous claimed
   region ended, and `$D546` does.
+- Built `find-readers.py` around four opcodes and treated its output as a complete list of a bank's
+  table readers for months. It only ever looked for `LDA`, `LDX`, `LDY` and `CMP` absolute-indexed, so
+  every table read with `ADC`, `SBC`, `AND`, `ORA` or `EOR` was invisible. Bank 1's collision block is
+  read that way. The tool still reported the base — a plain `LDA` at `$8959` names it — which is what
+  made the gap hard to see: **a tool that reports the right answer for an incomplete reason gives you no
+  signal that it is incomplete.** When a tool encodes a pattern, write down which cases it covers next
+  to the output, not just in the source.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

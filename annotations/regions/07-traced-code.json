@@ -938,13 +938,24 @@
     {
       "id": "bank1.code_8220",
       "offset": 33328,
-      "size": 1125,
+      "size": 82,
       "kind": "code",
       "name": "Bank 1 code at $8220",
       "bank": 1,
       "cpu_addr": 33312,
-      "sha1": "c993b07833edebe60dac6e2f5df354117a0cc8b3",
-      "description": "1125 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "f2142266949aa6a844690e72ac3715adc61afffd",
+      "description": "82 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_8272",
+      "offset": 33410,
+      "size": 1043,
+      "kind": "code",
+      "name": "Collide the player against every object",
+      "bank": 1,
+      "cpu_addr": 33394,
+      "sha1": "3a27bd5217eac073ec4eac45646eac7e1ae8f40a",
+      "description": "Bank 1's collision test. Returns at once if the player's sprite ID at $0374 is $FF, or if the per-type byte at $FF24 indexed by the player's type is negative. Otherwise it halves $F1 and $F2 into $61 and $62 - the player's own half-width and half-height - and walks object slots from $0F, skipping any whose type at $0317,X is below 6. For each remaining slot it takes Y from that object's sprite ID at $0374,X and runs the standard separated-axis test twice: the X difference across $0200 and $021F against $8685,Y plus $61, then the Y difference across $025D and $027C against $8746,Y plus $62. Both axes must overlap. The absolute value of each overlap is kept in $06 and $07 and the smaller axis decides which way the objects are pushed apart. The region runs to $8684: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_8858",

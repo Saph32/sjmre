@@ -1348,7 +1348,53 @@ The annotation says the likeliest reading is a leftover from when the routine en
 eight times that nothing reaches a piece of code and been wrong eight times, so what it records is the
 list of mechanisms tested rather than the conclusion. Bank 4 is at 100.000%.</p>""")
 
-    # --- 25. where it stands ---------------------------------------------------------
+    # --- 25. the breakpoint -----------------------------------------------------------
+    A(f"""<h2><span class='num'>25</span>A tool that was right for the wrong reason</h2>
+<p class='sub'>Bank 1, and the one thing static analysis could not tell me</p>
+<p>Bank 1 had resisted every technique on this page. Its indirect jumps were resolved, every call to
+its two uploaders landed on a block already claimed, and there was no immediate anywhere in the bank
+holding the high byte of the two 960-byte blocks still open. The project owner ran the game under a
+debugger and sent one line: PC at <code>$82BA</code>, reading <code>$86A9</code>, with
+<code>Y=$24</code>, and the bytes at PC being <code>79 85 86</code>.</p>
+{listing(banks[1], 0x82B3, 0x82CE, SYMBOLS)}
+<p class='cap'>$8685 + $24 is $86A9. The instruction is ADC $8685,Y - and $8685 was the head of a
+467-byte gap.</p>
+<p>The routine reads immediately once you are looking at it. <code>$8272</code> takes the difference
+between the player's X position and another object's, across the low and high arrays at
+<code>$0200</code> and <code>$021F</code>, then adds or subtracts <code>$8685,Y</code> and
+<code>$61</code> depending on the sign and rejects the pair if the result does not change sign. Y is
+the other object's sprite ID; <code>$61</code> is the player's own half-width, set eight instructions
+earlier as <code>$F1</code> shifted right. It is a sum-of-half-widths overlap test, run again on the Y
+axis against a second table, with the smaller overlap deciding which way the two objects are pushed
+apart.</p>
+<p>Four readers between them partition the whole block, and the boundaries are all bases some
+instruction names: 193 bytes of half-width by sprite ID, 178 of half-height, 37 bytes of bit flags for
+positive object types, 59 for negative ones. 193 + 178 + 37 + 59 is 467, the gap to the byte.</p>
+<p>Two of those counts check out against work done elsewhere on this site for entirely different
+reasons. The positive-type flag array has 37 entries, covering types <code>$00</code>-<code>$24</code>
+&mdash; and <code>$24</code> is the highest positive type a survey of every immediate stored into
+<code>$0317</code> across all eight banks turned up. The negative-type array's used range runs
+<code>$06</code> to <code>$3A</code> once the sign bit is masked off, which is types <code>$86</code>
+to <code>$BA</code> &mdash; exactly the range of bank 7's negative dispatch table, which was resolved
+two sections ago from the opposite end.</p>
+<div class='finding'><b>Why the tool never found this</b><p><code>find-readers.py</code> has located
+most of the tables on this site. It looks for an absolute-indexed read whose base falls in unclaimed
+bytes &mdash; and its opcode list held <code>LDA</code>, <code>LDX</code>, <code>LDY</code> and
+<code>CMP</code>. Nothing else. Every table in this ROM read with <code>ADC</code>, <code>SBC</code>,
+<code>AND</code>, <code>ORA</code> or <code>EOR</code> was invisible to it, for its whole life.</p>
+<p>The instructive part is that <b>the tool reported <code>$8685</code> anyway</b>. A plain
+<code>LDA $8685,Y</code> at <code>$8959</code> names the same base, so the output looked right. Nothing
+about it said "and there are four more readers of this block that I cannot see", because a tool cannot
+report the shape of its own blind spot. A wrong answer announces itself eventually; a right answer
+arrived at for an incomplete reason does not. Widening the list to the arithmetic and logic forms took
+bank 0 from a handful of candidate bases to 93 and bank 7 from 21 to 45 &mdash; the blind spot was
+never specific to bank 1, it was just never noticed anywhere else either.</p></div>
+<p>Bank 1 is at 73.5%. That is a small number next to the other banks on this page, and it is the first
+movement in it for a long time. It also arrived from outside the ROM image: no amount of reading the
+bytes would have produced that breakpoint, and the value of it was not the address &mdash; it was
+being handed an instruction the tooling had quietly agreed to ignore.</p>""")
+
+    # --- 26. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1358,7 +1404,7 @@ list of mechanisms tested rather than the conclusion. Bank 4 is at 100.000%.</p>
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>25</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>26</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
@@ -1372,11 +1418,10 @@ third is hard; it sits there because one mechanism is unresolved, and the bytes 
 for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
 gap to attack next but what is still unexplained about how it is entered and read.</p>
 <p>Three banks are complete, bank 6 is ten bytes short of it, bank 7 and bank 0 are past nine tenths,
-and bank 2 is past four fifths. Bank 1 is the outlier at 72%, and it is the one bank where this
-pattern has not yet paid: its indirect jumps are both resolved, every call to its two uploaders lands on
-a block already claimed, and there is no immediate anywhere in the bank holding the high byte of either
-960-byte block still open. Which is itself a finding &mdash; those blocks are not addressed by a
-constant at all, so whatever loads them computes the address, and that is a different search.</p>
+and bank 2 is past four fifths. Bank 1 is the outlier at 73.5%, and the section before this one is why it
+is no longer completely stuck. What is still open there: the two 960-byte blocks have no immediate
+anywhere in the bank holding their high byte, so they are not addressed by a constant at all and
+whatever loads them computes the address &mdash; a different search from any run so far.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

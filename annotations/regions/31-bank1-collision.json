@@ -1,0 +1,60 @@
+{
+  "comment": "Bank 1's collision data: the 467-byte block at $8685, partitioned by its four readers. Opened by a debugger breakpoint the project owner supplied.",
+  "regions": [
+    {
+      "id": "bank1.tbl_8685",
+      "offset": 34453,
+      "size": 193,
+      "kind": "data",
+      "name": "Collision half-width by sprite ID",
+      "bank": 1,
+      "cpu_addr": 34437,
+      "sha1": "b00dafb36975e2dc4d0365bf665c4b9c2f4b896a",
+      "description": "One byte per sprite ID, the horizontal half-extent of an object's collision box. The routine at $8272 compares the player against every object slot from $0F: it takes the difference of the two X positions across $0200 and $021F, then either adds this table's entry and $61 or subtracts them, and rejects the pair on the sign of the result. $61 is the player's own half-width, set at $8281 as $F1 shifted right, so the test is the usual sum-of-half-widths overlap. $8959 reads this table and $8746 together and adds them, which is the pair being used as one box. Found from a debugger breakpoint supplied by the project owner: PC at $82BA reading $86A9 with Y=$24. The instruction there is ADC $8685,Y, and an absolute-indexed ADC was not in find-readers' opcode list, so this whole family of readers had been invisible to the tool. The list now includes the arithmetic and logic forms. The extent runs to $8745 because $8746 is where the reader's second base sits, and the first 24 entries are $00 - sprite IDs below $18 have no collision box at all - after which the values are 5 to 9, which is the size a half-width should be. 193 entries is also the size of bank 1's sprite pointer table at $A899, which is indexed by the same byte."
+    },
+    {
+      "id": "bank1.tbl_8746",
+      "offset": 34646,
+      "size": 178,
+      "kind": "data",
+      "name": "Collision half-height by sprite ID",
+      "bank": 1,
+      "cpu_addr": 34630,
+      "sha1": "27b85929565ddec3b178f128f893e2537cc6f0fd",
+      "description": "The vertical counterpart of $8685, read the same way and with the same index at $82F6, $8308, $8610 and $8629, against the Y positions in $025D and $027C and the player's half-height in $62. Its first 24 entries are $00 like the width table's, and its values differ from them entry by entry - 09 09 09 05 05 where the width table has 05 06 06 08 08 - which is what two axes of one box look like and not what a copy would. Its extent is 178 bytes, ending where the positive-type flag array begins at $87F8. That is fifteen shorter than the width table it is paired with, and this is stated rather than smoothed over: a sprite ID above 177 would read past the end of this table and into the flags. Whether the collision path can ever see such an ID has not been established. The boundary itself is not in doubt - both neighbours are bases a reader names."
+    },
+    {
+      "id": "bank1.tbl_87F8",
+      "offset": 34824,
+      "size": 37,
+      "kind": "data",
+      "name": "Behaviour flags, positive object types",
+      "bank": 1,
+      "cpu_addr": 34808,
+      "sha1": "e05ba1bce367f4261b4da2edf8f1a894746778e6",
+      "description": "One byte of bit flags per positive object type, read at $839E and $8867 with the type from $0317 used directly as the index. It is flags rather than a value because the readers test single bits: $83A2 takes AND #$40 and branches, $886D takes AND #$08. Thirty-seven entries covers types $00 to $24, and $24 is exactly the highest positive type this project has found stored into $0317 anywhere in the ROM - a survey of immediates across all eight banks tops out there. The count and the survey were arrived at independently."
+    },
+    {
+      "id": "bank1.tbl_881D",
+      "offset": 34861,
+      "size": 59,
+      "kind": "data",
+      "name": "Behaviour flags, negative object types",
+      "bank": 1,
+      "cpu_addr": 34845,
+      "sha1": "3f2a32b5ff2efb27527083eb02e50b63b3a8c8c4",
+      "description": "The same flags for negative object types, and the ROM addresses it two ways. $8860 masks the type with $7F and reads $881D,Y; $8398 leaves the type negative and reads $879D,Y instead - and $879D plus $80 is $881D, so both land on the same byte. The pair is worth noticing because find-readers reports two bases here and only one array exists. Fifty-nine bytes reaches the end of the block. The used range is narrower and is fixed from outside this bank: the negative types that occur run $86 to $BA, so masked they run $06 to $3A - and $3A is the last entry, while entries $00 to $05 are all zero, which is what six unused slots below the first real type look like. $BA is also exactly where bank 7's negative-type dispatch table stops, 53 entries covering $86 to $BA. Two banks, two unrelated tables, the same first and last type, neither derived from the other."
+    },
+    {
+      "id": "bank1.tbl_FF24",
+      "offset": 65332,
+      "size": 11,
+      "kind": "data",
+      "name": "Which player types are collided at all",
+      "bank": 1,
+      "cpu_addr": 65316,
+      "sha1": "422979f84bad116472e0162b8c374057a7ea17b8",
+      "description": "Eleven bytes read at $827C with the player's own object type from $0317, the first thing the collision routine at $8272 does after checking the sprite ID. Only the sign is tested - BMI returns - so this is a per-type on/off switch, and the data agrees: every byte is either $FF or $00 and nothing else. Types 1, 2, 3 and 6 are collided; 0, 4, 5, 7, 8, 9 and 10 are not. Eleven bytes is the whole gap, bounded by the code that ends at $FF23 and the compressed block that starts at $FF2F, so the count is the extent rather than a guess at how far the index reaches. That it stops at type 10 fits what else this bank does with the player's type: $9901 branches on $01, $07 and $0A to choose between the pod and the Jetman tile sets, and $0A is the highest value it tests."
+    }
+  ]
+}

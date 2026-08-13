@@ -183,6 +183,12 @@
     },
     {
       "bank": 1,
+      "addr": 33394,
+      "name": "Collide the player against every object",
+      "description": "Bank 1's collision test. Returns at once if the player's sprite ID at $0374 is $FF, or if the per-type byte at $FF24 indexed by the player's type is negative. Otherwise it halves $F1 and $F2 into $61 and $62 - the player's own half-width and half-height - and walks object slots from $0F, skipping any whose type at $0317,X is below 6. For each remaining slot it takes Y from that object's sprite ID at $0374,X and runs the standard separated-axis test twice: the X difference across $0200 and $021F against $8685,Y plus $61, then the Y difference across $025D and $027C against $8746,Y plus $62. Both axes must overlap. The absolute value of each overlap is kept in $06 and $07 and the smaller axis decides which way the objects are pushed apart."
+    },
+    {
+      "bank": 1,
       "addr": 35716,
       "name": "Fetch a two-tile record",
       "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 into a 16-bit offset with four ASL/ROL pairs, and adds one of four bases chosen by bit 7 of $05: clear takes $F185, the Jetman tiles; set takes $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03. It copies 32 bytes - two tiles - through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on, ready for a following call, so a caller can walk consecutive tiles to build a figure larger than one pair. The stride of 16 against a copy of 32 means consecutive indices share a tile. Which base a caller reaches has now been traced rather than assumed: there is exactly one caller in the ROM, bank 0's $C31C, and it always sets $05 to $80 at $C301, so it always takes a pod-type base and never $F185. The instruction that would clear bit 7, LDA #$00 at $C305, cannot be reached - nothing branches to it and the BNE at $C303 is taken unconditionally because A holds $80. So no traced path fetches the Jetman tiles at all; whatever draws Jetman has not been found."
