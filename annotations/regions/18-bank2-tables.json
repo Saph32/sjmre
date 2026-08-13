@@ -42,7 +42,8 @@
       "bank": 2,
       "cpu_addr": 37580,
       "sha1": "c5c1412a56980eaa633d6aefe391316f7e6e01d3",
-      "description": "Twenty-four bytes copied straight to PPUDATA by the loop at $92C1, which starts its index 12 further on than the caller asked, so the run is read in two halves. The values are tile numbers in the $19-$26 range, not compressed."
+      "description": "Twenty-four bytes copied straight to PPUDATA by the loop at $92C1, which starts its index 12 further on than the caller asked, so the run is read in two halves. The values are tile numbers in the $19-$26 range, not compressed.",
+      "codec": "raw_bank2"
     },
     {
       "id": "bank2.tbl_AFE7",

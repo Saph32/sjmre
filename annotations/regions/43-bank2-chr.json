@@ -1,0 +1,65 @@
+{
+  "comment": "Three of bank 2's four remaining gaps, closed in one pass by a fourth upload mechanism nobody had looked for. CLAUDE.md listed these as reached by none of the three mechanisms that explain the rest of the bank, which was true and was a statement about the three. The uploader at $949B - sixteen bytes per tile from a $04/$05 pointer with a tile count in X - accounts for two of them, and the third is an RLE call the graphics generator had already visited and mis-read. 3,462 bytes.",
+  "regions": [
+    {
+      "id": "bank2.chr_CFAD",
+      "offset": 85949,
+      "size": 544,
+      "kind": "graphics",
+      "name": "34 tiles, uploaded in two runs",
+      "bank": 2,
+      "cpu_addr": 53165,
+      "sha1": "974f77901d66d88364e4434f27970a1026417021",
+      "description": "Plain 2bpp tile data, uploaded by $8810-$882D as two consecutive runs from one pointer. LDX #$15 / LDY #$C0 / JSR $9556 sets the destination to CHR $15C0, then LDX #$AD / LDY #$CF / STX $04 / STY $05 loads the source and LDX #$13 / JSR $949B uploads 19 tiles. $9556 is called again for CHR $1B00 and $949B for 15 more - and the pointer is not reloaded, so the second run continues at $D0DD, 304 bytes in. 19 + 15 is 34, and 34 tiles at 16 bytes is 544, which is the gap to the byte with the next claimed region beginning at $D1CD. The reason this took so long to find is written into the two instructions that name it: the source goes in as LDX #lo / LDY #hi / STX $04 / STY $05, not the LDA #lo / STA $04 that every constant-tracker in this project was built around. That is the same STX-into-$04 variant that made bank 6 $8688 hide a 931-byte block and made bank 2's own $D546 get published as $D5EA. Third time. $06 is set to zero first, which is the EOR mask $949B applies to every byte.",
+      "codec": "raw_bank2"
+    },
+    {
+      "id": "bank2.gfx_D79C",
+      "offset": 87980,
+      "size": 614,
+      "kind": "graphics",
+      "name": "Compressed tiles, the alternate for $DA02",
+      "bank": 2,
+      "cpu_addr": 55196,
+      "sha1": "cdc88a08e8517d27f904764379ee6d38e77522cb",
+      "description": "An RLE block for the bank's decompressor at $9500, source $D79C and length $0266 - 614, the gap exactly - decompressed to CHR $1000. It ends at $DA02, which is where the already-claimed block gfx_DA02 begins, so both edges are pinned. CORRECTION, and it is a correction to a method rather than to a number. This project recorded that all 16 call sites to bank 2's RLE resolve and every one lands on a block already claimed. Sixteen sites was right and the conclusion drawn from it was wrong, because $9111 is not one call site, it is two. $90F6 does BIT $63 / BPL, and the two arms load different parameters - $90FA sets $D79C with length $0266, $9107 sets $DA02 with length $01B4 - before both reach the same JSR $9500 at $9111 by fall-through and by JMP. A tracker that walks the run linearly sees $90FA's values overwritten by $9107's and reports the site as $DA02, which is a real block, so nothing looked wrong. This is the stale-constant failure the project has hit three times before, in its worst form: not a stale byte producing a plausible wrong address, but a whole call site vanishing into its sibling. THE CHECK THAT WOULD HAVE CAUGHT IT is cheap and is now worth running on every bank: a call site with more than one predecessor must be walked once per predecessor. $63 selects between the two, which makes them two versions of the same screen's tiles rather than two different sheets.",
+      "codec": "rle_bank2"
+    },
+    {
+      "id": "bank2.chr_DD40",
+      "offset": 89424,
+      "size": 1728,
+      "kind": "graphics",
+      "name": "108 tiles, the main sheet",
+      "bank": 2,
+      "cpu_addr": 56640,
+      "sha1": "2ba816aa8c536f8ac834d6d8970bf5c92df71e9e",
+      "description": "The block $9099 uploads: JSR $9556 with the destination in X and Y, then LDX #$6C / LDA #$40 / STA $04 / LDA #$DD / STA $05 / JSR $949B - 108 tiles at 16 bytes, 1,728 with nothing over, ending exactly at $E400 where the next block starts. Two callers set the destination and let it run, $90CD with CHR $1600 and $90D4 with $0800. $906F reaches the same bytes a different way, adding a 16-bit offset held in $06/$07 to $DD40 and uploading 9 tiles to CHR $1C30, so this is also indexed as a sheet rather than only copied whole. The 2,304-byte gap this came out of partitions into exactly three blocks with no gap and no overlap - 1,728 here, then 288 and 288 - and the partition is not arithmetic looking for a fit: each of the three boundaries is where the code's own next pointer begins.",
+      "codec": "raw_bank2"
+    },
+    {
+      "id": "bank2.chr_E400",
+      "offset": 91152,
+      "size": 288,
+      "kind": "graphics",
+      "name": "18 tiles, variant A",
+      "bank": 2,
+      "cpu_addr": 58368,
+      "sha1": "5504796049c5e27e63ceb37d86bf423d4c544504",
+      "description": "Eighteen tiles uploaded straight after the 108 at $DD40, by the tail of $9099 at $90AD: LDX #$12, then LDA $3B / AND #$03 / CMP #$03, and on not-equal it takes $E400. $3B is the screen selector, so three screens in four get this set and the fourth gets $E520. 18 tiles is 288 bytes, which lands on $E520, the other arm's source.",
+      "codec": "raw_bank2"
+    },
+    {
+      "id": "bank2.chr_E520",
+      "offset": 91440,
+      "size": 288,
+      "kind": "graphics",
+      "name": "18 tiles, variant B",
+      "bank": 2,
+      "cpu_addr": 58656,
+      "sha1": "c69315e128c7ccc2751b818f33dbec4b992ce9d8",
+      "description": "The other arm of the test at $90AF, taken when the screen selector $3B has both low bits set. Same shape, same 18 tiles, and 288 bytes from $E520 ends at $E640 - the end of the gap and the start of the next claimed region. That the last of the three blocks lands on the boundary rather than short of it is what makes the whole 2,304-byte partition safe to state: nothing was left over to explain away.",
+      "codec": "raw_bank2"
+    }
+  ]
+}

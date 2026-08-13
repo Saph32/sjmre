@@ -1,0 +1,16 @@
+{
+  "comment": "Bank 2's last large gap. The bytes are not decoded as a format, but what the values are is now settled, and settled by a check that could have failed: they are indices into the 53-entry pointer table that begins where this block ends.",
+  "regions": [
+    {
+      "id": "bank2.tbl_F6EC",
+      "offset": 95996,
+      "size": 510,
+      "kind": "data",
+      "name": "Three 170-byte records of record indices",
+      "bank": 2,
+      "cpu_addr": 63212,
+      "sha1": "682e39da7e2ec0c16b6f6d5eff16678b7b2f7d15",
+      "description": "510 bytes between the claimed table at $F6BC and the claimed pointer table at $F8EA, both edges pinned. STRUCTURE: 510 is 3 x 170 and the division is confirmed by the data rather than by the arithmetic - the same 37-byte run appears at offsets 0, 170 and 340, and the same 22-byte run ends each of the three, so the three records agree on their first 37 bytes and their last 22 and differ only in the middle. Record 1 also carries a second copy of the 37-byte run at its own offset 37, which is why a search for the run alone gives four hits and not three. VALUES: every byte is 0 to 52, which is exactly the index range of the 53 pointers at $F8EA, and the identification does not rest on that range agreeing. Fourteen of those 53 pointers are degenerate - twelve point at $F954, the single $FF that annotations already record as the empty record, and three at $F955, one byte into it. Their indices are 0, 3, 6, 9, 12, 14, 16, 20, 23, 26, 29, 33, 35 and 37. The 37-byte run that opens all three records stores the index at every position except thirteen, and those thirteen positions are 0, 3, 6, 9, 12, 14, 16, 20, 23, 26, 29, 33 and 35 - all thirteen of the degenerate indices that fall inside it, with no fourteenth and no false positive among the other 24. So the run is the identity map with the empty entries knocked out, and a byte here is an index into $F8EA with zero meaning nothing. That is a correspondence between two tables 512 bytes apart that neither was used to derive. WHAT IS NOT ESTABLISHED: what the three records are, what indexes them, and what reads them. find-readers.py offers nothing - no absolute-indexed read in the ROM is based inside this block once byte-scan false positives inside graphics are dropped. No immediate anywhere in bank 2 holds $F6 as a high byte, so nothing builds a pointer to it from constants. The byte pair EC F6 occurs four times in the 256 KB and all four are inside claimed graphics. The one thing worth trying next that has not been: the reader at $F59A takes its index from LDA ($9D),Y, a pointer built in RAM, and finding what fills $9D/$9E would say whether this block is what it points at. The 53 entries are also the count bank 7's negative-type dispatch uses for object types $86-$BA, an agreement annotations/regions already notes for $F8EA and declines to claim; nothing here strengthens it either way."
+    }
+  ]
+}

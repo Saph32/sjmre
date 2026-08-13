@@ -941,6 +941,65 @@
     }
   ],
   "identified_note": "Most blocks in this ROM are known by where they go rather than by what they show. These are the exceptions - blocks whose subject has been pinned down from the code that selects them. The three pods are chosen by bank 4's entry 11 at $952E, which indexes its table with $DC AND $03, the pod type; slot order therefore gives the names. All three are 23 tiles, which is what three variants of one object should look like.",
+  "font": {
+    "id": "bank2.font_DBB6",
+    "label": "The text font",
+    "columns": 22,
+    "scale": 3,
+    "note": "The one block on this page that is not tile data. Each glyph is seven bytes, one byte per row, one bit per pixel, seven pixels wide - so 308 bytes is 44 glyphs and divides by nothing this page's other blocks divide by. It is drawn here the way the uploader at $94B8 draws it: a zero byte, the seven stored rows, then eight more zeros, which is a 16-byte tile with a blank top row and an empty second plane. That is why every glyph sits one pixel low and is a single colour. The picture is also the evidence for the punctuation table on the text page - four codes that had been inferred from the wording of strings are confirmed here, and one, $3B, is corrected: it is the trademark sign at the end of the second row, not a dash.",
+    "order": [
+      {
+        "glyphs": "0-25",
+        "codes": "$41-$5A",
+        "what": "A to Z"
+      },
+      {
+        "glyphs": "26",
+        "codes": "$5B",
+        "what": "multiplication cross"
+      },
+      {
+        "glyphs": "27",
+        "codes": "$5C",
+        "what": "hyphen - RARE COIN-IT, INC."
+      },
+      {
+        "glyphs": "28",
+        "codes": "$5D",
+        "what": "full stop"
+      },
+      {
+        "glyphs": "29",
+        "codes": "$5E",
+        "what": "comma - TRADEWEST, INC."
+      },
+      {
+        "glyphs": "30",
+        "codes": "$5F",
+        "what": "an E and a D drawn as one glyph; no message uses this code and it is left unnamed"
+      },
+      {
+        "glyphs": "31",
+        "codes": "$60",
+        "what": "colon"
+      },
+      {
+        "glyphs": "32-41",
+        "codes": "$30-$39",
+        "what": "0 to 9"
+      },
+      {
+        "glyphs": "42",
+        "codes": "$3A",
+        "what": "copyright sign - (c) 1990 RARE LTD."
+      },
+      {
+        "glyphs": "43",
+        "codes": "$3B",
+        "what": "trademark sign - SOLAR JETMAN(tm). Published here as a dash until the font was found."
+      }
+    ]
+  },
   "raw_sheets_note": "Not every tile block in this ROM is compressed. These are stored as plain two-plane tile data and sent to CHR RAM a record at a time, which is why they do not appear among the codec blocks above. All are drawn here straight from the ROM bytes with no decoding step at all.",
   "raw_sheets": [
     {

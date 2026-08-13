@@ -137,6 +137,13 @@ def _check_region(region: dict, rom: bytes, meta: dict) -> dict:
     if region.get("sha1") != actual:
         raise bad(f"declared sha1 {region.get('sha1')} but the bytes hash to {actual}")
 
+    # A graphics region must say how to read its bytes. The site used to default to the RLE
+    # codec, and a raw block run through the decompressor comes out as plausible noise rather
+    # than as an error - so an omission here is invisible on the page and looks like a find
+    # that did not quite work. It has cost this project twice. Say it, or the build stops.
+    if region["kind"] == "graphics" and "codec" not in region:
+        raise bad("a graphics region must declare a codec; use a raw_* name if it is not compressed")
+
     region["end"] = offset + size
     region["bank"] = _derive_bank(region, meta, bad)
     region["cpu_addr"] = _derive_cpu_addr(region, meta, bad)

@@ -194,6 +194,29 @@ Knowing these saves hours:
   pointer assembled in RAM" as one of two readings and given no way to choose; it was the first one
   every time. **Write down which mechanisms an unreachability claim was tested against**, so the next
   reader knows what to extend instead of what to trust.
+- **Graphics are not all tile-shaped, and the tile-shaped tests are blind to the rest.** Bank 2's text
+  font at `$DBB6` sat unclaimed through every graphics pass this project ever ran, because it is 1bpp
+  and **seven** bytes per glyph: 308 bytes, not a multiple of 16, not an RLE block, not reached by any
+  of the three mechanisms that explain the rest of the bank. What found it was not a graphics search at
+  all — it was sweeping the remaining gaps for stretches that *linearly decode with few illegal
+  opcodes*, which put `$DBB6` at 1% and made it worth a look. The expander at `$94B8` is what fixes the
+  stride: it writes one zero byte, seven bytes from `($04),Y`, then eight zeros, then `$04 += 7`. So
+  each glyph becomes a 16-byte CHR tile with a blank top row and an empty second plane, and the seven
+  is in the pointer arithmetic rather than inferred from the block size. **When a block will not divide
+  by 16, ask what expands it before deciding it is not graphics.**
+- **Enumerate a bank's uploaders before believing a gap is unreachable.** Bank 2 had three documented
+  mechanisms and two undocumented ones sitting in the same 200 bytes of code: `$949B` uploads 16-byte
+  tiles from `$04`/`$05` with a count in `X`, `$94B8` does the 1bpp font at seven bytes a glyph, and
+  `$9556` sets the CHR destination from `X` and `Y` for both. Grepping for `JSR $9556` finds 38 sites
+  in one command and every one of them is an upload of something. **The cheap first question about an
+  unclaimed block is not "what points at it" but "what routines in this bank write to `$2007`".**
+- **A block whose size will not divide by 16 can still be graphics.** See the font entry above; the
+  stride lives in the uploader's pointer arithmetic, not in the block.
+- **A found font is a way to check text you decoded from context.** `tools/sjm/text.py` had five
+  punctuation codes inferred from strings whose wording was not in doubt. The font settled all five
+  independently, four right and one wrong, and the arithmetic settled the layout: glyph 32 is loaded
+  from `$DC96`, which is `$DBB6` + 224 = 32 glyphs of seven, with a count of 12 running to the last.
+  Two contiguous ASCII runs, `$41`-`$60` then `$30`-`$3B`, 26 + 6 + 12 = 44 glyphs with no spare entry.
 - **A one-byte gap beside a table is a missing entry.** Bank 0's mode dispatch was published as six
   handlers, `$95F1`-`$95FD`, which left `$95FE` as a one-byte gap sitting immediately after it. That gap
   was the tell and went unread for months. There are **seven** handlers; the seventh is `$CF20`, the
@@ -250,9 +273,18 @@ Knowing these saves hours:
 
 ## Where it stands
 
-96.3% documented, 832 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
-complete at 99.969% and must not be written up as finished; bank 0 is 95%, bank 7 95%, bank 1 93%,
-bank 2 86%.
+98.0% documented, 847 regions. **Banks 3, 4 and 5 are complete**; bank 2 is **35 bytes** short at
+99.893% and bank 6 **ten bytes** short at 99.969%, and neither may be written up as finished. Bank 0
+is 95.8%, bank 7 95.4%. **Bank 1 is now the least documented, at 93.3%.**
+
+**Bank 2 went 86% -> 99.9% in one session** and it fell the same way the other four did: not a hard
+bank, one unlooked-for mechanism holding several gaps that looked like separate problems. The
+mechanism was the pair of CHR uploaders at `$949B` (16 bytes per tile, count in `X`) and `$94B8`
+(1bpp, seven bytes per glyph). See `annotations/regions/42-bank2-font.json`, `43-bank2-chr.json` and
+`44-bank2-f6ec.json`.
+
+**The text font is found**, at bank 2 `$DBB6`, and it settled the punctuation table by pixels rather
+than by wording — including one entry that was wrong.
 
 **Bank 4's music format is decoded** - notes, durations, instruments, the lot - and so is the way sound
 effects borrow a channel and hand it back. See GAME.md §5 and `tools/sjm/track.py`. The effect
@@ -347,15 +379,18 @@ Good next targets:
   are planets 8/9/13. Crystal counts cannot separate them — every candidate has the same pair. A
   per-item cash value table would, by summing each screen's list against §1's money column, and that
   table is worth finding anyway. Bytes `$0C`-`$18` of the 27-byte screen record are also still undecoded.
-- **Bank 2**, now the least documented at 87%, and unusually well fenced. What has been ruled out:
-  all 16 call sites to its RLE at `$9500` resolve, and every one lands on a block already claimed;
-  `find-readers` offers a single base, in an 8-byte gap; and a scan of every zero-page pointer built
-  from immediates anywhere in its traced code finds exactly two indirect reads, one of which is the
-  `$F3A5` block that is now claimed. So the remaining gaps — `$DD40`+2304, `$D79C`+614, `$CFAD`+544,
-  `$F6EC`+510, `$DBB6`+308 — are reached by none of the three mechanisms that explain everything else in
-  the bank. Their raw bytes say they are not all the same thing: `$CFAD` is clean 2bpp tile data and
-  544 is 34 tiles exactly, `$F6EC` reads as an index table, `$DD40` as low-valued indices. None
-  decompresses to a whole number of tiles from its head, so none is an RLE block starting there.
+- **Bank 2's last 35 bytes**, in gaps of 8 and under. The bank is otherwise closed and the five big
+  gaps that stood here for months went together, which is the part worth carrying forward. They had
+  been written up as "reached by none of the three mechanisms that explain everything else in the
+  bank" — all 16 RLE call sites resolving, `find-readers` offering one base, and two indirect reads
+  from immediate-built pointers. Every word of that was true and the conclusion drawn from it was
+  worthless, because **it was a statement about the three mechanisms, not about the bytes.** There
+  were two more uploaders in the same bank: `$949B` copies 16 bytes per tile from a `$04`/`$05`
+  pointer with a count in `X`, and `$94B8` does the same for 1bpp font glyphs at seven bytes each.
+  Between them they name `$CFAD`+544 (34 tiles, in two runs sharing one pointer), `$DD40`+2304
+  (108 tiles then two 18-tile variants, partitioning the gap exactly), and `$DBB6`+308 (44 glyphs).
+  `$F6EC`+510 is accounted for but not decoded. **When a ruled-out list is that tidy, the next move is
+  to enumerate the bank's uploaders, not to extend the list.**
 - **The screen layout format** in bank 3, still undecoded — the last big unknown in a bank that is
   otherwise at 100%.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so
@@ -425,5 +460,30 @@ Good next targets:
   separately claimed as a routine while writing down that nothing in the ROM seemed to reach it. Both
   facts were in the map at once and the gap between them was literally one byte wide. **When a table's
   extent leaves an odd scrap next to it, the scrap is usually part of the table.**
+- Recorded that all 16 call sites to bank 2's RLE resolve and every one lands on an already-claimed
+  block, and used that to fence off the bank's remaining gaps. Sixteen sites was the wrong count:
+  `$9111` is not one call site, it is two. `$90F6` does `BIT $63 / BPL`, and the two arms load
+  different sources and lengths — `$D79C`/614 and `$DA02`/436 — before both reach the same `JSR $9500`,
+  one by `JMP` and one by falling through. A tracker that walks the run linearly sees the first arm's
+  constants overwritten by the second's and reports `$DA02`, which is a real block, so the output
+  looked complete. This is the stale-constant failure for the fourth time and its worst form yet: not
+  a wrong address assembled from two right halves, but **an entire call site disappearing into its
+  sibling with no residue.** The fix is one rule — **a call site with more than one predecessor must be
+  walked once per predecessor** — and until that is in `extract-gfx.py`, every "all N call sites
+  resolve" claim in this project is a claim about N, not about the sites.
+- Claimed bank 2's raw CHR blocks without a `codec` field, so they took the site's `"rle"` default and
+  the graphics page drew all five as noise. **This is the second time**: `_tiles` already carried a
+  docstring saying 29 uncompressed blocks had once been drawn as garbage with nothing complaining,
+  because a raw block run through the decompressor produces plausible noise rather than an error. The
+  note was there and the trap was still armed, because the default was still `"rle"`. Writing the
+  lesson down did not fix it; the build now refuses a `graphics` region with no `codec`. **When a past
+  mistake is recorded as a comment rather than as a check, expect to make it again.**
+- Published the text code `$3B` as "a dash, a second code for it", read off `SOLAR JETMAN;` running
+  into the subtitle. It is a trademark sign — the title screen says SOLAR JETMAN™ — and the glyph that
+  proves it was sitting unclaimed in bank 2, 116 KB away, for the whole life of the text tooling. The
+  reading was a reasonable inference from wording and four of its five siblings were right; the error
+  was not making the guess but leaving it in the tool with no note that it *was* one, so nothing
+  prompted a check when the font turned up. **A code table derived from context should say so at each
+  entry, not once in a comment at the top.**
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

@@ -101,6 +101,13 @@ table.cmds td.n{white-space:nowrap}
 .msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
 .rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
 .rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
 .animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
 .animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
              background-color:#1a1a2e}

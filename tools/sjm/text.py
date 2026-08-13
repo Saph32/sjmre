@@ -27,15 +27,21 @@ POSITION = 0xFE
 GAP = 0x00
 
 # Letters and digits are ASCII, but several punctuation codes address glyphs the font
-# puts somewhere else. Each of these is read off a string whose real wording is not in
+# puts somewhere else. These were first read off strings whose real wording is not in
 # doubt: ": 1990 RARE LTD]" is the copyright line, "TRADEWEST^INC]" is "TRADEWEST, INC.",
 # and "SOLAR JETMAN;" runs into "HUNT FOR THE GOLDEN WARPSHIP" - the game's own subtitle.
+#
+# The font itself has since been found, at bank 2 $DBB6, so these are now read off the
+# pixels instead of off the wording. It is 44 glyphs of seven rows, covering codes $41-$60
+# then $30-$3B, and four of the five guesses were right. One was not: $3B is the last
+# glyph, a small T and M side by side, so the title screen says SOLAR JETMAN with a
+# trademark sign, not a dash. See annotations/regions/42-bank2-font.json.
 PUNCTUATION = {
     ":": ("©", "copyright sign"),
     "]": (".", "full stop"),
     "^": (",", "comma"),
-    ";": ("-", "dash"),
-    "\\": ("-", "dash, a second code for it"),
+    ";": ("™", "trademark sign - was published here as a dash until the font was found"),
+    "\\": ("-", "dash"),
 }
 
 

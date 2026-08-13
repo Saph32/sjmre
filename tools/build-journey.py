@@ -1418,7 +1418,75 @@ through a table &mdash; and in both cases the ROM confirmed the find far past th
 four arrays partitioning 467 bytes, twenty-five records partitioning 781. The breakpoint was the way in,
 not the evidence.</p>""")
 
-    # --- 26. where it stands ---------------------------------------------------------
+    # --- 26. bank 2 -------------------------------------------------------------------
+    # The font, built into CHR exactly the way $94B8 builds it: a blank top row, the
+    # seven stored rows, then an empty second plane.
+    b2 = prg[2 * 32768 : 3 * 32768]
+    font_src = b2[0xDBB6 - 0x8000 : 0xDBB6 - 0x8000 + 308]
+    font_chr = bytearray()
+    for g in range(44):
+        font_chr.append(0)
+        font_chr += font_src[g * 7 : g * 7 + 7]
+        font_chr += bytes(8)
+    font_img = png_uri(bytes(font_chr), columns=22, scale=3)
+
+    A(f"""<h2><span class='num'>26</span>Three mechanisms, and the two nobody counted</h2>
+<p class='sub'>Bank 2 &mdash; 86% to 99.9%</p>
+<p>Bank 2 had the tidiest fence in the project around it. All 16 call sites to its RLE decompressor
+resolved and every one landed on a block already claimed; <code>find-readers</code> offered a single
+base, in an eight-byte gap; and a scan of every zero-page pointer built from immediates in its traced
+code found exactly two indirect reads. The remaining gaps &mdash; 2,304 bytes, 614, 544, 510, 308
+&mdash; were therefore reached by none of the three mechanisms that explained the rest of the bank.</p>
+<p>Every clause of that was true and the conclusion was worthless. It was a statement about the three
+mechanisms. There were five.</p>
+<h3>A block that will not divide by sixteen</h3>
+<p>What broke it open was not a graphics search. It was sweeping the remaining gaps and decoding each
+one linearly as 6502, counting illegal opcodes &mdash; a cheap test for "is this code?". <code>$DBB6</code>
+came back at 1%, which for 308 bytes of data does not happen. It is not code either. It is the font:</p>
+<figure><img alt='the 44 font glyphs' src='{font_img}'>
+<figcaption>All 44 glyphs, assembled into CHR exactly as <code>$94B8</code> assembles them.</figcaption></figure>
+<p>308 is not a multiple of 16, it does not decompress, and nothing points at it &mdash; which is why
+every graphics pass had walked past it. The glyphs are 1bpp and <b>seven</b> bytes each, and the seven
+is not inferred from the block size. It is in the uploader's pointer arithmetic:</p>
+{listing(banks[2], 0x94B8, 0x94E4, SYMBOLS)}
+<p class='cap'>One zero byte, seven from the source, eight more zeros &mdash; a 16-byte tile with a blank
+top row and an empty second plane &mdash; then <code>$04 += 7</code> and round again on <code>X</code>.</p>
+<p>The same routine's plain sibling at <code>$949B</code> steps by 16 instead of 7, and between them
+they name three of the five gaps. <code>$CFAD</code> is 19 tiles then 15 from one pointer that is never
+reloaded, which is 34, which is 544. <code>$DD40</code> is 108 tiles, then 18 more from one of two
+variants chosen on the screen selector &mdash; 1,728 + 288 + 288, and 2,304 was the gap.</p>
+<h3>The call site that was two call sites</h3>
+<p>That leaves 614 bytes at <code>$D79C</code>, and this one is a correction rather than a discovery.
+It <em>is</em> an ordinary RLE block, reached by the decompressor whose call sites had all been checked:</p>
+{listing(banks[2], 0x90F6, 0x9114, SYMBOLS)}
+<p class='cap'>Two arms, two sources, two lengths &mdash; and one <code>JSR $9500</code>, reached by a
+<code>JMP</code> from above and by falling through from below.</p>
+<p>A tracker that walks the run linearly sees <code>$90FA</code>'s constants overwritten by
+<code>$9107</code>'s, and reports the site as <code>$DA02</code> with length <code>$01B4</code>. That is
+a real block, correctly claimed, sitting exactly where <code>$D79C</code>'s 614 bytes end. Nothing
+looked wrong. The sixteenth call site had not resolved to the wrong answer; it had disappeared into its
+sibling without residue.</p>
+<p>This project has now been caught by a stale constant four times, and this is the worst shape of it.
+The others produced a visibly odd address &mdash; <code>$D5EA</code> not starting where the previous
+region ended. This one produced nothing at all to look at. <b>A call site with more than one predecessor
+must be walked once per predecessor</b>, and until that is in the generator, "all N call sites resolve"
+is a claim about N.</p>
+<h3>What the font was worth beyond its own bytes</h3>
+<p>The text tooling had five punctuation codes in it, inferred from strings whose wording is not in
+doubt: <code>: 1990 RARE LTD]</code> is a copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC.
+Reasonable, and four of the five were right. The font settles them from pixels instead, and the layout
+is fixed by the loader's own arithmetic &mdash; glyph 32 is loaded from <code>$DC96</code>, which is
+<code>$DBB6</code> plus 224, which is 32 glyphs of seven, with a count of 12 running to the last. Two
+contiguous ASCII runs, <code>$41</code>&ndash;<code>$60</code> then <code>$30</code>&ndash;<code>$3B</code>,
+26 + 6 + 12 = 44 with no spare entry.</p>
+<p>The fifth was wrong. <code>$3B</code> had been read as a second code for a dash, off
+<code>SOLAR JETMAN;</code> running into the subtitle. It is the last glyph in the sheet above: a small T
+and M. The title screen says SOLAR JETMAN&trade;.</p>
+<p>The error was not making the guess &mdash; it was leaving it in the tool with nothing at the entry to
+say it <em>was</em> one, so when the font turned up nothing prompted a check. A code table derived from
+context should say so at each entry, not once in a comment at the top.</p>""")
+
+    # --- 27. where it stands ---------------------------------------------------------
     rows = []
     for meta in rm.meta["banks"]:
         i = meta["index"]
@@ -1428,7 +1496,7 @@ not the evidence.</p>""")
                     f"<td><div class='bar'><i style='width:{100 * done / 32768:.1f}%;"
                     f"background:var(--good)'></i></div></td>"
                     f"<td class='n'>{100 * done / 32768:.1f}%</td></tr>")
-    A(f"""<h2><span class='num'>26</span>Where it stands</h2>
+    A(f"""<h2><span class='num'>27</span>Where it stands</h2>
 <p class='sub'>{covered:,} of {rm.meta['size']:,} bytes</p>
 <table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr>{"".join(rows)}</table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
@@ -1436,16 +1504,19 @@ consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to
 because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step
 because a single indirect jump had been hiding eighteen handlers and everything behind them.</p>
 <p>Bank 7 then did it a third time, going 85.2% to 95.4% when one dispatch table's starting index was
-corrected, and bank 4 a fourth, going 85.4% to 100% off five parallel arrays. Four banks, four single
-mechanisms. A bank does not sit at two thirds because the remaining
+corrected; bank 4 a fourth, going 85.4% to 100% off five parallel arrays; and bank 2 a fifth, going 86%
+to 99.9% off two CHR uploaders that were sitting 200 bytes apart in code the project had already traced.
+Five banks, five single mechanisms. A bank does not sit at two thirds because the remaining
 third is hard; it sits there because one mechanism is unresolved, and the bytes that mechanism accounts
 for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
 gap to attack next but what is still unexplained about how it is entered and read.</p>
-<p>Three banks are complete, bank 6 is ten bytes short of it, bank 7 and bank 0 are past nine tenths,
-and bank 2 is past four fifths. Bank 1 is the outlier at 75.9%, and the section before this one is why it
-is no longer completely stuck. What is still open there: the two 960-byte blocks have no immediate
-anywhere in the bank holding their high byte, so they are not addressed by a constant at all and
-whatever loads them computes the address &mdash; a different search from any run so far.</p>
+<p>Three banks are complete; bank 2 is 35 bytes short of it and bank 6 is ten, and neither is finished
+until it is. Bank 7 and bank 0 are past nine tenths. Bank 1 is now the outlier at 93.3%, and what is
+still open there is the hardest-shaped thing left: the two 960-byte blocks have no immediate anywhere in
+the bank holding their high byte, so they are not addressed by a constant at all and whatever loads them
+computes the address. Bank 2's lesson applies to them directly &mdash; the question to ask first is not
+what points at those blocks, but which routines in bank 1 write to <code>$2007</code>, and with what
+stride.</p>
 <footer>Generated by <code>tools/build-journey.py</code> from the ROM itself. The reference map is
 at <a href='index.html'>index.html</a>. Solar Jetman &mdash; Hunt for the Golden Warpship is
 &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer>

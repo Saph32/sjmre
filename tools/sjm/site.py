@@ -161,6 +161,13 @@ table.cmds td.n{white-space:nowrap}
 .msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
 .rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
 .rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
 .animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
 .animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
              background-color:#1a1a2e}
@@ -491,10 +498,15 @@ floor looks like, which is what makes the winner meaningful rather than merely f
 <tr><td class='n'>$00</td><td>a word gap in a message; inside a name, the point where it breaks
 across lines</td></tr></table>
 <h3>Remapped punctuation</h3>
-<p>Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere. Each of
-these is read off a string whose real wording is not in doubt &mdash; <code>: 1990 RARE LTD]</code>
+<p>Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere. These were
+first read off strings whose real wording is not in doubt &mdash; <code>: 1990 RARE LTD]</code>
 is the copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC. The text below is shown with
 these applied.</p>
+<p>They are now read off the font instead, which was found at bank 2 <code>$DBB6</code>: 44 glyphs of
+seven rows each, one bit per pixel, covering codes <code>$41</code>&ndash;<code>$60</code> and then
+<code>$30</code>&ndash;<code>$3B</code>. Four of the five guesses were right. <code>;</code> was not:
+it is the last glyph, a small T and M side by side, so the title screen says SOLAR JETMAN with a
+trademark sign rather than a dash.</p>
 <table><tr><th>Stored</th><th>Shows as</th><th></th></tr>{punct}</table>
 {shop}
 <h2>The blocks</h2>
@@ -564,18 +576,39 @@ other things and does not settle it.</p></div>"""
 
 
 def _tiles(rm: RomMap, region: dict) -> bytes:
-    """A region's tile bytes, decompressed only if its codec actually compresses.
+    """A region's tile bytes, decoded the way the routine that uploads them decodes them.
 
     Every codec in this ROM whose name starts with "rle" is the same RLE; the rest are
     straight copies. Running a raw block through the decompressor produces plausible-looking
     noise rather than an error, which is exactly how it went unnoticed - the graphics page
-    drew 29 uncompressed blocks as garbage and nothing complained.
+    drew 29 uncompressed blocks as garbage and nothing complained. It happened a second time
+    when bank 2's raw CHR blocks were claimed without a codec field and took the "rle"
+    default, so the default is the trap rather than the omission. Codecs starting with
+    "font7" are the 1bpp text font, which is not tile-shaped at all until $94B8 expands it.
     """
     bank = rm.rom[rm.meta["banks"][region["bank"]] ["offset"] :][:32768]
     start = region["cpu_addr"] - 0x8000
-    if str(region.get("codec", "rle")).startswith("rle"):
+    codec = str(region.get("codec", "rle"))
+    if codec.startswith("rle"):
         return decompress(bank, start, region["size"])
+    if codec.startswith("font7"):
+        return _font7(bank[start : start + region["size"]])
     return bank[start : start + region["size"]]
+
+
+def _font7(src: bytes) -> bytes:
+    """Expand the 1bpp font into CHR exactly as bank 2's uploader at $94B8 does it.
+
+    Per glyph: a zero byte, the seven stored rows, then eight more zeros. That is a blank
+    top row above a seven-row glyph in plane 0, and an empty plane 1 - so every pixel that
+    is set comes out as colour 1. The seven-byte step is the uploader's own $04 += 7.
+    """
+    out = bytearray()
+    for g in range(len(src) // 7):
+        out.append(0)
+        out += src[g * 7 : g * 7 + 7]
+        out += bytes(8)
+    return bytes(out)
 
 
 def build_graphics(rm: RomMap, root) -> str:
@@ -1169,6 +1202,28 @@ def build_graphics(rm: RomMap, root) -> str:
             f"<p>{h(spec.get('identified_note', ''))}</p>"
             f"<div class='tiles'>{''.join(named)}</div>")
 
+    # The font gets its own section: it is the one block on this page whose encoding is not
+    # tile-shaped, so drawing it beside the tile sheets without saying so would be a lie by
+    # layout. Its glyph order is listed too, because that is what the picture establishes.
+    font = ""
+    fspec = spec.get("font")
+    if fspec:
+        fr = next((x for x in rm.regions if x["id"] == fspec["id"]), None)
+        if fr:
+            glyphs = _font7(rm.rom[fr["offset"] : fr["end"]])
+            rows = "".join(
+                f"<tr><td class='n'>{h(e['glyphs'])}</td><td class='n'>{h(e['codes'])}</td>"
+                f"<td>{h(e['what'])}</td></tr>" for e in fspec.get("order", []))
+            font = (
+                f"<h2>{h(fspec['label'])}</h2>"
+                f"<p>{h(fspec['note'])}</p>"
+                f"<figure class='fontsheet'><img alt='{h(fspec['label'])}' "
+                f"src='{png_data_uri(glyphs, fspec.get('columns', 22), fspec.get('scale', 3))}'>"
+                f"<figcaption><a href='bank{fr['bank']}.html#{h(fr['id'])}'>bank {fr['bank']} "
+                f"${fr['cpu_addr']:04X}</a> &middot; {fr['size']:,} B &rarr; "
+                f"{len(glyphs) // 16} glyphs, 1bpp, seven rows each</figcaption></figure>"
+                f"<table><tr><th>Glyphs</th><th>Codes</th><th></th></tr>{rows}</table>")
+
     return page("Graphics - Solar Jetman ROM map", "graphics.html", f"""
 <h1>Graphics</h1>
 <p class='lede'>The cartridge has no character ROM, so every tile is uploaded from program ROM at
@@ -1187,6 +1242,7 @@ produce noise, this one produces recognisable ships and terrain. Four of the sev
 an exact multiple of 16 bytes &mdash; whole tiles. And the blocks tile bank 5's
 <code>$828A-$FA20</code> end to end with no gaps at all.</p></div>
 {identified}
+{font}
 {uncompressed}
 {metasprites}
 {nametables}

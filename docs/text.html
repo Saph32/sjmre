@@ -101,6 +101,13 @@ table.cmds td.n{white-space:nowrap}
 .msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
 .rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
 .rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
 .animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
 .animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
              background-color:#1a1a2e}
@@ -132,11 +139,16 @@ floor looks like, which is what makes the winner meaningful rather than merely f
 <tr><td class='n'>$00</td><td>a word gap in a message; inside a name, the point where it breaks
 across lines</td></tr></table>
 <h3>Remapped punctuation</h3>
-<p>Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere. Each of
-these is read off a string whose real wording is not in doubt &mdash; <code>: 1990 RARE LTD]</code>
+<p>Letters and digits are ASCII, but the font puts several punctuation glyphs elsewhere. These were
+first read off strings whose real wording is not in doubt &mdash; <code>: 1990 RARE LTD]</code>
 is the copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC. The text below is shown with
 these applied.</p>
-<table><tr><th>Stored</th><th>Shows as</th><th></th></tr><tr><td class='n'>:</td><td class='n'>©</td><td>copyright sign</td></tr><tr><td class='n'>]</td><td class='n'>.</td><td>full stop</td></tr><tr><td class='n'>^</td><td class='n'>,</td><td>comma</td></tr><tr><td class='n'>;</td><td class='n'>-</td><td>dash</td></tr><tr><td class='n'>\</td><td class='n'>-</td><td>dash, a second code for it</td></tr></table>
+<p>They are now read off the font instead, which was found at bank 2 <code>$DBB6</code>: 44 glyphs of
+seven rows each, one bit per pixel, covering codes <code>$41</code>&ndash;<code>$60</code> and then
+<code>$30</code>&ndash;<code>$3B</code>. Four of the five guesses were right. <code>;</code> was not:
+it is the last glyph, a small T and M side by side, so the title screen says SOLAR JETMAN with a
+trademark sign rather than a dash.</p>
+<table><tr><th>Stored</th><th>Shows as</th><th></th></tr><tr><td class='n'>:</td><td class='n'>©</td><td>copyright sign</td></tr><tr><td class='n'>]</td><td class='n'>.</td><td>full stop</td></tr><tr><td class='n'>^</td><td class='n'>,</td><td>comma</td></tr><tr><td class='n'>;</td><td class='n'>™</td><td>trademark sign - was published here as a dash until the font was found</td></tr><tr><td class='n'>\</td><td class='n'>-</td><td>dash</td></tr></table>
 <h2>The shop inventory</h2>
 <p>Sixteen items, and the whole of it is in bank 1: the names run together at <code>$959A</code>, the
 lengths that split them at <code>$96A7</code>, and the prices at <code>$96F7</code>. The table below is

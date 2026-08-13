@@ -1,0 +1,49 @@
+{
+  "comment": "The double-height digit font in bank 0, and the two routines beside it that nothing in the ROM refers to. Found by sweeping the remaining gaps for stretches that decode with no illegal opcodes: $9767 was 115 bytes at 0% illegal, which for arbitrary data does not happen.",
+  "regions": [
+    {
+      "id": "bank0.mul10_967F",
+      "offset": 5775,
+      "size": 20,
+      "kind": "code",
+      "name": "Ten times A plus X",
+      "bank": 0,
+      "cpu_addr": 38527,
+      "sha1": "faa6ca9973c5a5f21af3c93a8ca4fcf2c2e4c85d",
+      "description": "STX $04 / STA $05 / LDA #$00, then a loop that does DEC $05, BMI out, CLC, ADC #$0A, JMP back, and on the way out CLC / ADC $04 / RTS. It returns 10*A + X by repeated addition, so A is a tens digit and X a units digit and the result is a value 0 to 99. Both ends are pinned by structure rather than by argument: $967E is the RTS that ends the controller read at $95FF, and $9692 is this routine's own RTS with the digit tile table starting at $9693. What it is called from is not established - see the note on $9767 below, which is the same situation and where the searching is written down. The byte pair 7F 96 occurs exactly once in the 256 KB, inside bank 2's graphics block at $C14C, so there is no JSR $967F anywhere in the ROM."
+    },
+    {
+      "id": "bank0.tbl_9693",
+      "offset": 5795,
+      "size": 10,
+      "kind": "data",
+      "name": "Digit tiles, top half",
+      "bank": 0,
+      "cpu_addr": 38547,
+      "sha1": "d4de57ba2547cda2a6894e0275cd630c2ff0eadb",
+      "description": "Ten bytes, indexed by a decimal digit 0-9: E5 E7 E9 EB ED EF F0 F1 F2 F3. This is the upper tile of a two-tile-tall digit, and the pairing with $969D is not inferred from the tiles - it is what the code does. The claimed routine at $96A7 sets PPUADDR to $222D, reads five digits from $017E,X through this table, then at $96C3 sets $224D - the next nametable row, same column - and reads the same five digits through $969D. Two rows, same digits, two tables. $96E0 does the same for the six money digits at $CB-$D0, which annotations/ram.json already documents as one decimal digit per byte, most significant first. Fourteen sites in bank 0 read this table and thirteen read $969D. Whether the tiles are drawn as digits in CHR has not been checked and cannot be checked from the PRG alone, because this is an AxROM cartridge with CHR-RAM: every tile is uploaded at run time. The claim here is about the role of the table, which two independent readers establish, not about the pixels."
+    },
+    {
+      "id": "bank0.tbl_969D",
+      "offset": 5805,
+      "size": 10,
+      "kind": "data",
+      "name": "Digit tiles, bottom half",
+      "bank": 0,
+      "cpu_addr": 38557,
+      "sha1": "bbaf66ce4a18c8147550caf5d61d9093b9141937",
+      "description": "The lower tile of each digit, on the same 0-9 index as $9693: E6 E8 EA EC EE EC E6 E8 E6 EC. Unlike the top table these repeat, and the repeats are the internal evidence that this half is what it says it is - 0, 6 and 8 share $E6, 3, 5 and 9 share $EC, and 1 and 7 share $E8, which is exactly the set of digits whose bottom halves look alike and whose top halves do not. Only six distinct tiles are needed for ten bottoms. The pairing is also visible in how the money display at $96E0 steps between the rows: having written the top row it does LDA $04 / CLC / ADC #$1F, one row down and one column back, and writes the minus sign tile $E4 into the column it gained when $CA - the money sign byte - is non-zero, then the six bottom tiles. A plain one-row step would be +$20, and the routine at $9767 that has no sign to print uses exactly that."
+    },
+    {
+      "id": "bank0.code_9767",
+      "offset": 6007,
+      "size": 115,
+      "kind": "code",
+      "name": "Draw a six-digit number at the top of the screen",
+      "bank": 0,
+      "cpu_addr": 38759,
+      "sha1": "addd0e9b811bbfd1c9a7fc5df58696dffdfe597b",
+      "description": "LDX #$20 / LDY #$84, PPUADDR, then six unrolled LDY $66..$6B / LDA $9693,Y / STA $2007; then LDY #$A4 with X still $20, PPUADDR again, and the same six bytes through $969D; RTS. So it draws the six digits at $66-$6B as double-height numerals at nametable row 4 column 4, top halves at $2084 and bottoms at $20A4 - a flat +$20, one row down in the same column, because unlike the money display at $96E0 there is no sign tile to make room for. It is $96E0 with the parameters frozen: no sign test, one hard-coded position instead of two, and a different six bytes of zero page. 115 bytes, decoding with no illegal opcode and ending on the RTS at $97D9 with the next byte the start of nothing claimed - both ends pinned, since $9766 is the RTS that ends $96E0. NOTHING IN THE ROM REFERS TO THIS ADDRESS, and here is what that claim was tested against, so the next reader knows what to extend rather than what to trust. The byte pair 67 97 does not occur anywhere in the 256 KB, which rules out every JSR, JMP, branch-free fall-through and absolute operand at once. Bank 0's entry table at $8000 is a run of JMP abs rather than a split table, and $9767 is not in it. The RAM NMI vector is installed as LDX #lo / LDY #hi, and A2 67 A0 97 does not occur either; nor could it, since a vblank handler here ends PLP / LDX #$FF / TXS / JMP and this ends RTS. A split pointer entry would show as a $67 and a $97 at a fixed stride, and sweeping strides 1-259 through all eight banks returns only noise - every candidate lands inside claimed graphics or inside the operand of a store. That leaves an address computed at run time, or dead code. This project has published the second answer before and been wrong eight times out of eight, so it is not being published now: what is recorded is the negative search, which is what those eight entries lacked. One thing worth noting for whoever picks this up: $66-$6B are not digits everywhere. Bank 0 $88AD-$88C3 loads them with $A0, $0F and zeroes, and $A0 is not a valid index into a ten-entry table, so the mode that routine sets up is not this routine's caller."
+    }
+  ]
+}
