@@ -368,6 +368,14 @@ The IDs marked **Confirmed** are the ones this project has since checked indepen
 > the claim rested on an untraced assumption about which base the caller reaches. Corrected by the
 > project owner. The crystal identification stands on the two sources below, not three.
 
+**Per-item money.** Bank 0 `$D52D` is 36 three-byte records, one per item ID, indexed as ID × 3 from a
+base three bytes below the table because the index starts at 1. All 108 bytes are valid packed BCD — both
+nibbles 0–9 in every one — and they are handed to `$DA6F`, which adds or subtracts them from the six-digit
+money total at `$CB`–`$D0` and reports failure on a borrow. That is the machinery behind a "YOU NEED MORE"
+message. Fourteen entries are zero, including fuel and **both crystals**.
+*Status: **Confirmed** (the bytes and the destination), **Lead** (what the amount means per item — awarded,
+charged, or required).*
+
 **How the two crystals were told apart, Confirmed.** SJ-rando lists `$0F` and `$10` both as "Crystal"
 without saying which is which. Counting IDs in each labelled planet's list reproduces the blue and orange
 columns of the StrategyWiki table in §1 — a table not derived from this data — for five of the six planets
@@ -684,6 +692,14 @@ The caveat on screen 9 is real: screen 4 is pinned to planet 6 by its label yet 
 says 3, so the counts are not exact everywhere, and "the only screen with 4" is therefore weaker than it
 looks. Breaking the two three-way ties needs something other than crystal counts — the per-planet money
 column would do it, given a per-item value table.
+
+**A per-item money table has since been found, and it does not do it.** Bank 0 `$D52D` holds 36 three-byte
+packed-BCD amounts indexed by item ID, handed to the money routine at `$DA6F` — see §3. Summing them over
+each screen's item list gives 664 for screen 0 and then 14,848, 11,268, 15,594 and upward, against a money
+column that runs $2,500 for planet 1 and $3,608–$10,429 for the rest. No ordering reconciles those. The
+reason is visible in the table itself: **both crystals are zero in it**, and crystals are the bulk of a
+planet's money, so whatever they are worth to the player is accounted for elsewhere. Finding *that* is the
+thing the tie-break still needs.
 
 The 30 distinct blocks tile `$870B`–`$BA01` exactly. Three 680-byte blocks follow at `$BA02`, `$BCAA` and `$BF52`, packed
 to exactly `$C1FA`; their bytes fall into groups of four, which reads like 2×2 metatile definitions, though

@@ -166,7 +166,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-94.1% documented, 792 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+94.1% documented, 793 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
 complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 94%, bank 2 86%,
 bank 1 77%.
 
@@ -238,8 +238,11 @@ Good next targets:
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
-- **The last two ties in the screen-to-planet mapping** (GAME.md §9). Note the storage order has been
-  tested as the visiting order and rejected: bank 2 and bank 4 both store their per-screen records in
+- **The last two ties in the screen-to-planet mapping** (GAME.md §9). Two approaches are now recorded as
+  tried and rejected, so do not re-run them. The per-item money table at bank 0 `$D52D` was found and does
+  not reproduce the money column — both crystals are zero in it, and crystals are most of a planet's money,
+  so what a crystal is worth is the thing still missing. And the storage order has been tested as the
+  visiting order and rejected: bank 2 and bank 4 both store their per-screen records in
   the sequence 0, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12, and that disagrees with five of the six
   confirmed pairs. Two tables agreeing on a permutation is not evidence that the permutation means what
   you want it to. Six of thirteen are pinned and

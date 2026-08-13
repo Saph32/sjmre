@@ -1,0 +1,16 @@
+{
+  "comment": "Bank 0's per-item money table at $D52D, opened by a debugger breakpoint the project owner supplied on the screen that prints YOU NEED MORE.",
+  "regions": [
+    {
+      "id": "bank0.tbl_D52D",
+      "offset": 21821,
+      "size": 108,
+      "kind": "data",
+      "name": "Money amount per item ID",
+      "bank": 0,
+      "cpu_addr": 54573,
+      "sha1": "92eec5e7eefea8f12ea0cce0c0c2b45a1dd07db7",
+      "description": "Thirty-six three-byte records, one per item ID, read at $D62C, $D630 and $D633. The index is the item ID at $03B2 tripled - $D623 does ASL A then ADC $03B2,X - and the reader's bases are $D52A, $D52B and $D52C, three below this region, because the index starts at 1. Those three bytes are not part of the table: $D52A and $D52B are the operand of STA $0200,X at $D529 and $D52C is the RTS that ends the routine. Bank 1's price table at $96F7 uses the same trick, its base landing on the RTS before it. 108 bytes is 36 records with nothing over, and the region ends where the next claimed table begins. The bytes are packed BCD, two digits each, and that is not a guess: all 108 of them have both nibbles in the range 0 to 9. For arbitrary bytes that has odds around 10^-44. Read as BCD the amounts are 4000 for ID 1, 6000 for ID 2, 1000 for ID 5, 450 for ID 9, 750 for ID 12, then a run of odd-looking figures from ID 20 up - 423, 618, 194, 865, 1, 748, 554, 663, 299, 354, 1287, 402, 93, 2453, 493, 893, 4872. Fourteen of the 36 are zero, including both crystals at IDs $0F and $10 and fuel at $0A. They are money. The three bytes go to $DA6F, which annotations/ram.json already documents as operating on the six-digit money total at $CB-$D0: it branches on the sign at $CA to add or subtract, and on the subtract path $DA4C runs three passes with the carry set and $DA6F fails on a borrow or on the total reaching zero. That is exactly the test behind a YOU NEED MORE message, which is the screen the project owner was on when this read fired, with the item being fuel - whose entry here is zero. What the amount means per item - awarded on pickup, charged on use, or required as a threshold - is not established, and one thing it is not is recorded below. CHECKED AND REJECTED: this is not the per-item cash table GAME.md section 9 wants for the screen-to-planet tie-break. Summing these amounts over each screen's item list - the 340 five-byte placements at bank 2 $9A36, grouped into 29 lists - gives 664 for screen 0, then 14,848, 11,268, 15,594 and upward for the rest, against section 1's money column of $2,500 for planet 1 and figures between $3,608 and $10,429 for the others. No ordering of the planets reconciles those. The likeliest reason is visible in the table: both crystals are zero here, so whatever the crystals are worth to the player is accounted for somewhere else, and they are the bulk of a planet's money."
+    }
+  ]
+}
