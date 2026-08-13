@@ -5,24 +5,32 @@
     python tools/export-midi.py --song 1        # just one
     python tools/export-midi.py --out somewhere --seconds 30
 
-The notes, their lengths and the song structure are the ROM's. Everything about how it
-*sounds* is a choice made here, because MIDI has no NES in it:
+The notes, their lengths, the song structure and the pitch slides are the ROM's. Everything
+about how it *sounds* is a choice made here, because MIDI has no NES in it:
 
   - The two squares and the triangle become GM programs that are merely in the right
-    family. The ROM's duty and sweep settings, and the envelopes and vibrato that shape a
-    note while it sounds, are not modelled at all.
+    family. The ROM's duty and sweep settings are not modelled.
   - The noise channel has no pitch to map. Its note bytes become $400E periods the way
     $A3F9 computes them, and those are bucketed onto four GM drums by how fast the noise
     runs - fast to a hi-hat, slow to a bass drum. That mapping is invented here.
   - The triangle has no volume on real hardware, so it gets a fixed velocity.
+  - Vibrato and the two volume envelopes are still not modelled.
 
-Songs loop forever - almost every track ends in a backwards jump - so the export stops at
-a fixed length, two minutes by default.
+Pitch slides *are*, as pitch bends, because a slide changes the tune and not merely the
+tone: five songs use them and one of them is four notes and four slides. The sequencer
+model tracks the same 16-bit period the ROM does, and every frame a slide moves it becomes
+a bend against the period the note was struck with. Slides here run to 52 semitones, far
+past the two a synth assumes, so each file declares its own range through RPN 0, sized to
+that song. A synth that ignores RPN plays the slides shallow rather than wrong.
+
+Songs loop forever - every jump in the data points backwards - so the export stops at a
+fixed length, two minutes by default.
 """
 
 from __future__ import annotations
 
 import argparse
+import math
 import struct
 import sys
 from pathlib import Path
@@ -42,6 +50,26 @@ NAMES = ["Square 1", "Square 2", "Triangle", "Noise"]
 DRUMS = [(3, 42), (7, 38), (11, 41), (16, 35)]   # hi-hat, snare, floor tom, bass drum
 
 TRIANGLE_VELOCITY = 96
+BEND_CENTRE = 8192
+MAX_BEND_RANGE = 64          # semitones; RPN 0 allows 127 and the deepest slide here is 52
+
+
+def semitones(base: int, timer: int) -> float:
+    """How far a slid timer is from the note's own, in semitones. Longer period, lower pitch."""
+    return 12.0 * math.log2((base + 1) / (timer + 1))
+
+
+def bend_bytes(port: int, offset: float, bend_range: int) -> bytes:
+    value = BEND_CENTRE + round(offset / bend_range * BEND_CENTRE)
+    value = max(0, min(16383, value))
+    return bytes([0xE0 | port, value & 0x7F, value >> 7])
+
+
+def set_bend_range(port: int, bend_range: int) -> list[bytes]:
+    """RPN 0: pitch bend sensitivity, then the null RPN so nothing else picks up the data entry."""
+    return [bytes([0xB0 | port, 101, 0]), bytes([0xB0 | port, 100, 0]),
+            bytes([0xB0 | port, 6, bend_range]), bytes([0xB0 | port, 38, 0]),
+            bytes([0xB0 | port, 101, 127]), bytes([0xB0 | port, 100, 127])]
 
 
 def drum_for(period: int) -> int:
@@ -80,10 +108,23 @@ def midi(tracks: list[list[tuple[int, bytes]]], division: int, name: str) -> byt
     return b"".join(out)
 
 
-def export(read, heads, tempo: int, seconds: float, name: str) -> tuple[bytes, int]:
-    """Render one song. One MIDI tick is one NES frame, so the tempo meta event carries it."""
+def export(read, heads, tempo: int, seconds: float, name: str,
+           bend_range: int | None = None) -> tuple[bytes, int, int, float]:
+    """Render one song. One MIDI tick is one NES frame, so the tempo meta event carries it.
+
+    Returns the file, the number of notes that sounded, the pitch-bend range it declared and
+    the deepest slide it had to represent - the last two so the caller can say when a slide
+    went further than the range and got clamped.
+    """
     frames = int(seconds * FRAMES_PER_SECOND)
-    notes = play(read, heads, tempo, frames)
+    notes, bends = play(read, heads, tempo, frames)
+
+    # A slide moves the period a long way - one of these falls nearly four octaves - so the
+    # bend range is chosen per song rather than assumed. A synth that ignores RPN 0 falls back
+    # to its own default and the slides come out shallow, which is the graceful failure.
+    deepest = max((abs(semitones(b.base, b.timer)) for b in bends if b.timer > 0), default=0.0)
+    if bend_range is None:
+        bend_range = max(2, min(MAX_BEND_RANGE, math.ceil(deepest)))
 
     division = 60                                    # ticks per quarter note
     us_per_quarter = round(division * 1_000_000 / FRAMES_PER_SECOND)
@@ -95,24 +136,48 @@ def export(read, heads, tempo: int, seconds: float, name: str) -> tuple[bytes, i
         events.append((0, b"\xff\x03" + vlq(len(NAMES[ch])) + NAMES[ch].encode()))
         if ch in PROGRAM:
             events.append((0, bytes([0xC0 | CHANNEL[ch], PROGRAM[ch]])))
+        if ch != 3 and bends:
+            for data in set_bend_range(CHANNEL[ch], bend_range):
+                events.append((0, data))
 
+    # Notes and slide steps go through one time-ordered pass per channel so the pitch wheel is
+    # only ever written when it actually moves. A note reloads the period from the table, so it
+    # has to recentre the wheel first - but only if a slide had left it off centre.
     sounded = 0
-    for note in notes:
-        ch, port = note.channel, CHANNEL[note.channel]
-        if ch == 3:
-            key, velocity = drum_for(noise_period(note.index)), 100
-        elif note.index > 60:
-            continue                                 # off the end of the period table
-        elif ch == 2:
-            key, velocity = 35 + note.index, TRIANGLE_VELOCITY
-        else:
-            if not note.volume:
-                continue                             # volume 0 is silence on the squares
-            key, velocity = 35 + note.index, min(127, note.volume * 8 + 7)
-        sounded += 1
-        tracks[ch + 1].append((note.frame, bytes([0x90 | port, key, velocity])))
-        tracks[ch + 1].append((note.frame + note.frames, bytes([0x80 | port, key, 0])))
-    return midi(tracks, division, name), sounded
+    for ch in range(4):
+        port = CHANNEL[ch]
+        stream: list[tuple[int, int, object]] = []
+        for note in (n for n in notes if n.channel == ch):
+            stream.append((note.frame, 0, note))
+        for b in (x for x in bends if x.channel == ch and x.timer > 0):
+            stream.append((b.frame, 1, bend_bytes(port, semitones(b.base, b.timer), bend_range)))
+        stream.sort(key=lambda e: (e[0], e[1]))
+        wheel = BEND_CENTRE
+        for frame, kind, payload in stream:
+            if kind:
+                value = payload[1] | (payload[2] << 7)
+                if value != wheel:
+                    wheel = value
+                    tracks[ch + 1].append((frame, payload))
+                continue
+            note = payload
+            if ch == 3:
+                key, velocity = drum_for(noise_period(note.index)), 100
+            elif note.index > 60:
+                continue                             # off the end of the period table
+            elif ch == 2:
+                key, velocity = 35 + note.index, TRIANGLE_VELOCITY
+            else:
+                if not note.volume:
+                    continue                         # volume 0 is silence on the squares
+                key, velocity = 35 + note.index, min(127, note.volume * 8 + 7)
+            if wheel != BEND_CENTRE:
+                wheel = BEND_CENTRE
+                tracks[ch + 1].append((frame, bend_bytes(port, 0.0, bend_range)))
+            sounded += 1
+            tracks[ch + 1].append((frame, bytes([0x90 | port, key, velocity])))
+            tracks[ch + 1].append((frame + note.frames, bytes([0x80 | port, key, 0])))
+    return midi(tracks, division, name), sounded, bend_range, deepest
 
 
 def main() -> int:
@@ -120,6 +185,8 @@ def main() -> int:
     ap.add_argument("--out", default="midi", help="output directory (default: midi)")
     ap.add_argument("--song", type=int, help="export one song instead of all 34")
     ap.add_argument("--seconds", type=float, default=120.0, help="length cap (default: 120)")
+    ap.add_argument("--bend-range", type=int, default=None, metavar="SEMITONES",
+                    help="fix the pitch-bend range instead of sizing it to each song's slides")
     args = ap.parse_args()
 
     rm = load(ROOT)
@@ -141,7 +208,8 @@ def main() -> int:
             print("song %2d: all four channels share $%04X - silence, skipped" % (song, heads[0]))
             continue
         try:
-            blob, sounded = export(read, heads, tempos[song], args.seconds, name)
+            blob, sounded, bend_range, deepest = export(
+                read, heads, tempos[song], args.seconds, name, args.bend_range)
         except TrackError as exc:
             print("song %2d: %s" % (song, exc))
             continue
@@ -150,16 +218,13 @@ def main() -> int:
             continue
         path = out / ("song-%02d.mid" % song)
         path.write_bytes(blob)
-        # Pitch slides are the one thing whose absence changes a song rather than just its
-        # tone, so say how much of each song leans on them instead of leaving it to the ear.
         roles = walk(read, sorted(set(heads)), 0xAA17, 0xFE4C)
         slides = sum(1 for a, r in roles.items() if r == "cmd" and read(a) in (10, 11))
         note = ""
-        if slides and slides * 8 >= sounded:
-            note = "  <- %d pitch slides against %d notes; they carry this one and are not exported" % (
-                slides, sounded)
-        elif slides:
-            note = "  (%d pitch slides, not exported)" % slides
+        if slides:
+            note = "  %d slides, bend range %d st" % (slides, bend_range)
+            if deepest > bend_range + 0.01:
+                note += " (deepest is %.1f st, clamped)" % deepest
         print("song %2d: tempo %3d, %5d notes -> %s%s"
               % (song, tempos[song], sounded, path.name, note))
         written += 1

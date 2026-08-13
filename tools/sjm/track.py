@@ -257,21 +257,40 @@ class Note(NamedTuple):
     volume: int           # $0689,X at the moment it was struck, low nibble
 
 
+class Bend(NamedTuple):
+    """The channel's timer at a frame where a pitch slide moved it off the note's own period."""
+    frame: int
+    channel: int
+    timer: int            # the 11 bits that reach $4002/$4003, after the slide
+    base: int             # the timer the note was struck with
+
+
+PERIOD_TABLE = 0xA847
+
+
+def period_of(read, index: int) -> tuple[int, int]:
+    """The two bytes the period table holds for a note index: ($A847+2n, $A848+2n)."""
+    return read(PERIOD_TABLE + 2 * index), read(PERIOD_TABLE + 1 + 2 * index)
+
+
 def noise_period(index: int) -> int:
     """What $A3F9 makes of a note on the noise channel: a period for $400E, 0-15."""
     return (((index * 2) & 0xFF) - 0x83) % 0x100 >> 1 & 0x0F
 
 
 def play(read, heads, tempo: int, max_frames: int):
-    """Run the sequencer over four tracks and yield the notes it strikes.
+    """Run the sequencer over four tracks and report the notes it strikes.
 
     ``heads`` is one track address per channel and ``tempo`` the song's byte from `$A320`.
     This mirrors `$A383` frame by frame: the accumulator carry is the step, a step decrements
     each channel's duration, and a channel that reaches zero reads events until it hits a note.
-    Effects that only shape a note while it sounds - vibrato, pitch slide, the volume envelopes -
-    are deliberately not modelled; what comes out is the notes and their lengths.
+    Frames that are *not* steps run `$A436` instead, and the pitch slide there is modelled -
+    it moves the note's period while the note sounds, so leaving it out changes the tune and
+    not merely the tone. Vibrato and the volume envelopes are still not modelled.
 
-    Yields ``Note`` in frame order, with ``frames`` set to the sounding length.
+    Returns ``(notes, bends)``. ``notes`` is in frame order with ``frames`` set to the sounding
+    length; ``bends`` carries one entry per frame on which a slide has the channel's timer away
+    from the note's own period.
     """
     acc = 0
     live = [h is not None for h in heads]
@@ -282,8 +301,16 @@ def play(read, heads, tempo: int, max_frames: int):
     volume = [0] * 4
     pending: list[Note | None] = [None] * 4
     out: list[Note] = []
+    bends: list[Bend] = []
     ret_ptr = [0] * 4
     ret_count = [0] * 4
+    # $065A/$065B,X as one 16-bit value, exactly as the slide adds to it. Only the low 11 bits
+    # reach the timer; the rest are the length-counter bits an instrument command put there,
+    # and a slide can carry into them, so the whole word has to be carried around.
+    period = [0] * 4
+    base_timer = [0] * 4
+    # $06D8, $06B9, $06AB, $06B8, $06BA, $06BB - rate, delay, countdown, steps, step, reversed
+    sl_rate, sl_delay, sl_count, sl_steps, sl_step, sl_rev = ([0] * 4 for _ in range(6))
 
     def close(ch: int, frame: int) -> None:
         note = pending[ch]
@@ -295,6 +322,29 @@ def play(read, heads, tempo: int, max_frames: int):
         acc += tempo
         step, acc = acc > 0xFF, acc & 0xFF
         if not step:
+            for ch in range(4):                            # $A436, the non-step frame path
+                if not live[ch] or not sl_rate[ch]:
+                    continue
+                if sl_delay[ch]:
+                    sl_delay[ch] -= 1
+                    if sl_delay[ch]:
+                        continue
+                sl_count[ch] = (sl_count[ch] - 1) & 0xFF
+                if sl_count[ch]:
+                    continue
+                sl_count[ch] = sl_rate[ch]
+                sl_steps[ch] = (sl_steps[ch] - 1) & 0xFF
+                if not sl_steps[ch]:
+                    sl_rate[ch] = 0                        # that was the last increment
+                delta = sl_step[ch]
+                if sl_rev[ch]:
+                    sl_rev[ch] -= 1
+                    delta = (-delta) & 0xFF
+                period[ch] = (period[ch] + delta - (0x100 if delta & 0x80 else 0)) & 0xFFFF
+                if pending[ch] is not None and ch != 3:
+                    timer = period[ch] & 0x7FF
+                    if timer != base_timer[ch]:
+                        bends.append(Bend(frame, ch, timer, base_timer[ch]))
             continue
         for ch in range(4):
             if not live[ch]:
@@ -321,6 +371,12 @@ def play(read, heads, tempo: int, max_frames: int):
                     dur[ch] = length
                     ptr[ch] = (base + y) & 0xFFFF
                     close(ch, frame)
+                    # $A3FF and $A40E: the low byte comes from the table, the high byte keeps
+                    # its top five bits and takes the table's low three. A new note therefore
+                    # wipes whatever a slide had accumulated, though the slide itself runs on.
+                    low, high = period_of(read, index) if index <= 60 else (0, 0)
+                    period[ch] = (((period[ch] >> 8) & 0xF8) | (high & 7)) << 8 | low
+                    base_timer[ch] = period[ch] & 0x7FF
                     if index:
                         pending[ch] = Note(frame, ch, index, length, 0, volume[ch] & 0x0F)
                     break
@@ -336,6 +392,13 @@ def play(read, heads, tempo: int, max_frames: int):
                     continue
                 if byte == 3:                              # instrument
                     volume[ch] = ops[0] & 0x1F
+                    period[ch] = (ops[2] << 8) | (period[ch] & 0xFF)
+                elif byte in (10, 11):                     # pitch slide, $A780 then the sign
+                    sl_delay[ch] = ops[0]
+                    sl_rate[ch] = sl_count[ch] = (ops[1] + 1) & 0xFF
+                    sl_steps[ch] = ops[2]
+                    sl_step[ch] = (-ops[3]) & 0xFF if byte == 10 else ops[3]
+                    sl_rev[ch] = ops[4]
                 elif byte == 4:                            # call a block N times
                     ret_ptr[ch], ret_count[ch] = (base + y - 2) & 0xFFFF, ops[0]
                     base, y = ops[1] | (ops[2] << 8), 0
@@ -370,7 +433,7 @@ def play(read, heads, tempo: int, max_frames: int):
     for ch in range(4):
         close(ch, max_frames)
     out.sort(key=lambda n: (n.frame, n.channel))
-    return out
+    return out, bends
 
 
 def walk_effect(read, start: int, end: int) -> dict[int, str]:

@@ -340,14 +340,25 @@ python tools/export-midi.py --song 1        # just the title theme
 That runs each song through the sequencer model frame by frame and writes what it plays as a MIDI
 file, one track per APU channel. Songs loop, so the export stops at two minutes by default.
 
-**What survives the trip and what does not.** The notes, their lengths, the volumes and the song
-structure are the ROM's. Everything about the *sound* is a choice made in the exporter, because MIDI
-has no NES in it: the instruments are General MIDI programs picked by family, the noise channel's
-periods are bucketed onto four GM drums by an invented mapping, and the triangle gets a fixed velocity
-because it has no volume on real hardware. Vibrato, the volume envelopes and the pitch slides are not
-modelled at all. For most songs that costs tone; for a couple it costs the tune, so the exporter counts
-each song's pitch slides against its notes and says so on the way past — song 2 is four notes and four
-slides, and its MIDI is close to meaningless.
+**What survives the trip and what does not.** The notes, their lengths, the volumes, the song structure
+and the pitch slides are the ROM's. Everything about the *sound* is a choice made in the exporter,
+because MIDI has no NES in it: the instruments are General MIDI programs picked by family, the noise
+channel's periods are bucketed onto four GM drums by an invented mapping, and the triangle gets a fixed
+velocity because it has no volume on real hardware. Vibrato and the two volume envelopes are not
+modelled.
+
+Pitch slides are, as pitch bends, because a slide changes the *tune* rather than the tone — song 2 is
+four notes and four slides, and without them there is nothing left of it. The sequencer model tracks
+the same 16-bit period the ROM does, `$065A`/`$065B,X`, and runs `$A436` on exactly the frames the
+sequencer does not step on; every frame a slide moves that period becomes a bend against the period the
+note was struck with. Because a new note reloads the period from the table, the wheel recentres at each
+note — but only when a slide had actually left it off centre, so songs with no slides carry no bend
+messages at all.
+
+Slides go deep. Song 2's second note falls **52 semitones**, nearly four octaves, which is far past the
+two semitones a synth assumes. So each file declares its own bend range through RPN 0, sized to that
+song: 2 semitones for song 18, 52 for song 2. A synth that ignores RPN plays the slides shallow rather
+than wrong. `--bend-range N` overrides it.
 
 ## Roadmap
 
