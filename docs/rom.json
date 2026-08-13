@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 245948,
-    "undocumented": 16212,
-    "fraction": 0.93816
+    "documented": 246284,
+    "undocumented": 15876,
+    "fraction": 0.939442
   },
   "symbols": [
     {
@@ -6253,6 +6253,58 @@
       "fields": []
     },
     {
+      "id": "bank1.text_959A",
+      "offset": 38314,
+      "size": 269,
+      "kind": "text",
+      "name": "The sixteen equipment names",
+      "bank": 1,
+      "cpu_addr": 38298,
+      "sha1": "7ece42870bd6aa6fb077e70faf9a7bd5fa3d1485",
+      "description": "HOMING MISSILES, ANTI GRAVITY, SMART BOMBS, TIME BOMBS, STAR BULLETS, MULTI WARHEAD MISSILES, TITANIUM BULLET PACK, MILITARY BULLET SYSTEM, SUPER SHIELDS, MOMENTUM KILLER, EFFICIENT ENGINES, DOUBLE STRENGTH THRUSTERS, MAPPING DEVICE, SUPER MAPPING DEVICE, NIPPON SPORTS JETPOD, ITALIAN RACING JETPOD. Plain ASCII with $20 for the spaces, run together with no separators. The block was known to exist and could not be annotated as a region because nothing split it. The sixteen lengths at $96A7 do: they are 15, 12, 11, 10, 12, 22, 20, 22, 13, 15, 17, 25, 14, 20, 20, 21, every one of them the exact length of the name in that position, and they sum to 269 - which is the distance from here to $96A7 itself. The stream and the table bound each other.",
+      "end": 38583,
+      "fields": []
+    },
+    {
+      "id": "bank1.tbl_96A7",
+      "offset": 38583,
+      "size": 16,
+      "kind": "data",
+      "name": "Sixteen name lengths",
+      "bank": 1,
+      "cpu_addr": 38567,
+      "sha1": "2e2832a845e652e56757a951b1df97fe4742674f",
+      "description": "One byte per equipment item, the length of its name in the run-together stream at $959A. This is the table GAME.md section 2 said to look for. Sixteen entries is fixed by the next base being sixteen further on, and the check that matters is that the lengths sum to exactly 269, the size of the name stream, and that splitting the stream by them yields sixteen well-formed names with no leading or trailing spaces.",
+      "end": 38599,
+      "fields": []
+    },
+    {
+      "id": "bank1.tbl_96B7",
+      "offset": 38599,
+      "size": 10,
+      "kind": "data",
+      "name": "Ten-entry table read with the shop tables",
+      "bank": 1,
+      "cpu_addr": 38583,
+      "sha1": "97582dd494a19672304b50f6636570753224b8d1",
+      "description": "Ten bytes - 01 02 04 05 08 06 00 00 00 03 - read at $94C4 with X. Ten entries is fixed by the bases either side of it, $96A7 and $96C1. The values are small indices and three of them are zero. What they select is not established.",
+      "end": 38609,
+      "fields": []
+    },
+    {
+      "id": "bank1.tbl_96C1",
+      "offset": 38609,
+      "size": 9,
+      "kind": "data",
+      "name": "Nine-entry table indexed by $D1",
+      "bank": 1,
+      "cpu_addr": 38593,
+      "sha1": "3db3343abef324a8f31280e6cb6944844fbcc8de",
+      "description": "Nine bytes - 00 01 02 0A 03 04 06 00 05 - read at $94AF and $96EA with the index in $D1, the result used as a counter that is immediately decremented. Nine entries reaches the end of the block, which is where the code at $96CA resumes.",
+      "end": 38618,
+      "fields": []
+    },
+    {
       "id": "bank1.code_96CA",
       "offset": 38618,
       "size": 45,
@@ -6263,6 +6315,19 @@
       "sha1": "1e937626b5cc9b7a99e7c98c37e0af241e369487",
       "description": "45 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 38663,
+      "fields": []
+    },
+    {
+      "id": "bank1.tbl_96F7",
+      "offset": 38663,
+      "size": 32,
+      "kind": "data",
+      "name": "Sixteen prices",
+      "bank": 1,
+      "cpu_addr": 38647,
+      "sha1": "fde6c71b23ca0d8ec33742e23fec2bf5929de94b",
+      "description": "A split pair of sixteen 16-bit values, low bytes at $96F7 and high at $9707, read at $9730 and $972B. The reader's bases are $96F6 and $9706, one below each array, because the index starts at 1 - $96F6 is the RTS that ends the routine before this block. Sixteen entries fills the 32 bytes exactly. The values are 40, 100, 250, 15, 40, 40, 80, 160, 50, 80, 50, 100, 150, 500, 1000 and 2500, and the reader multiplies each by ten: it doubles the entry into $04/$05, shifts that left twice more into a copy, and adds the two, which is 8x + 2x. So the amounts are 400, 1000, 2500, 150, 400, 400, 800, 1600, 500, 800, 500, 1000, 1500, 5000, 10000 and 25000. Sixteen round decimal amounts in a row is not something binary data does by accident, and the project owner reports hitting this read while the shop was loading, which is where prices are wanted. Taken in order against the sixteen names at $959A, entries 15 and 16 give 10000 and 25000 for NIPPON SPORTS JETPOD and ITALIAN RACING JETPOD - the two prices a community walkthrough gives, at the two positions the name list puts the pods. The middle entries do not match that walkthrough's name-to-price pairing, although every price it lists does appear somewhere in this table. Two readings survive and this project cannot yet separate them: the walkthrough has the middle prices attached to the wrong names - GAME.md section 2 warned in advance that community price lists are exactly the sort of thing that gets misremembered - or the index is not the item number. The second is live because the index is not used directly: $9717 reads it out of the RAM array at $014A and then adds 2 to any value of 13 or more when the screen selector's low two bits are 3. Until what fills $014A is traced, the pairing of the middle fourteen entries to names is a lead and is labelled as one.",
+      "end": 38695,
       "fields": []
     },
     {
@@ -20839,20 +20904,6 @@
       "end": 37951,
       "bank": 1,
       "cpu_addr": 37931
-    },
-    {
-      "offset": 38314,
-      "size": 304,
-      "end": 38618,
-      "bank": 1,
-      "cpu_addr": 38298
-    },
-    {
-      "offset": 38663,
-      "size": 32,
-      "end": 38695,
-      "bank": 1,
-      "cpu_addr": 38647
     },
     {
       "offset": 51600,

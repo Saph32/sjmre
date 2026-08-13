@@ -1,5 +1,5 @@
 {
-  "comment": "Text blocks located in the ROM, addressed by bank and CPU address so no file offset has to be maintained by hand. These are not annotated as regions yet: no pointer table has been found for any of them, so while several abut traced code at one end - which pins that edge exactly - the other edge is still provisional. The bank 1 message table is no longer listed here: its split pointer table at $9C72/$9CA6 was found, so it is a proper region now.",
+  "comment": "Text blocks located in the ROM, addressed by bank and CPU address so no file offset has to be maintained by hand. These are not annotated as regions yet: no pointer table has been found for any of them, so while several abut traced code at one end - which pins that edge exactly - the other edge is still provisional. Two blocks have left this list because their splitters were found: bank 1's message table, which has a split pointer table at $9C72/$9CA6, and the sixteen equipment names at $959A, which are split by the sixteen lengths at $96A7 - those sum to exactly the size of the stream.",
   "blocks": [
     {
       "id": "bank0.systems",
@@ -36,15 +36,6 @@
       "length": 44,
       "raw_gaps": false,
       "description": "START GAME, CONTINUE, and the copyright line."
-    },
-    {
-      "id": "bank1.equipment",
-      "name": "Equipment and upgrade names",
-      "bank": 1,
-      "cpu_addr": 38298,
-      "length": 270,
-      "raw_gaps": true,
-      "description": "The shop inventory. The block starts exactly where traced code stops at $959A, so that edge is certain. Same run-together storage as the cargo names."
     }
   ]
 }

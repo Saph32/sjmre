@@ -247,32 +247,48 @@ signature, and only two sites currently use it — the tile-set loader and the b
 
 ### Items
 
-*Status: **Confirmed** — all 16 names are in bank 1 at `$959A`, in this order.* The prices are **leads**,
-from a community walkthrough, and community price lists are exactly the sort of thing that gets
-misremembered — treat them as hints for recognising a price table, not as expected values.
+*Status: **Confirmed** — all 16 names are in bank 1 at `$959A`, in this order, and the ROM's own price
+table is now found.* The "walkthrough" column is a community price list, kept because the disagreement
+with the ROM is itself worth recording.
 
-| # | Name (as stored) | Price (lead) |
-| --- | --- | --- |
-| 1 | HOMING MISSILES | $2,500 |
-| 2 | ANTI GRAVITY | $400 |
-| 3 | SMART BOMBS | — |
-| 4 | TIME BOMBS | $400 |
-| 5 | STAR BULLETS | — |
-| 6 | MULTI WARHEAD MISSILES | $150 |
-| 7 | TITANIUM BULLET PACK | $500 |
-| 8 | MILITARY BULLET SYSTEM | $800 |
-| 9 | SUPER SHIELDS | $1,600 |
-| 10 | MOMENTUM KILLER | $500 |
-| 11 | EFFICIENT ENGINES | $1,000 |
-| 12 | DOUBLE STRENGTH THRUSTERS | — |
-| 13 | MAPPING DEVICE | — |
-| 14 | SUPER MAPPING DEVICE | — |
-| 15 | NIPPON SPORTS JETPOD | $10,000 |
-| 16 | ITALIAN RACING JETPOD | $25,000 |
+| # | Name (as stored) | Length | ROM price | Walkthrough |
+| --- | --- | --- | --- | --- |
+| 1 | HOMING MISSILES | 15 | $400 | $2,500 |
+| 2 | ANTI GRAVITY | 12 | $1,000 | $400 |
+| 3 | SMART BOMBS | 11 | $2,500 | — |
+| 4 | TIME BOMBS | 10 | $150 | $400 |
+| 5 | STAR BULLETS | 12 | $400 | — |
+| 6 | MULTI WARHEAD MISSILES | 22 | $400 | $150 |
+| 7 | TITANIUM BULLET PACK | 20 | $800 | $500 |
+| 8 | MILITARY BULLET SYSTEM | 22 | $1,600 | $800 |
+| 9 | SUPER SHIELDS | 13 | $500 | $1,600 |
+| 10 | MOMENTUM KILLER | 15 | $800 | $500 |
+| 11 | EFFICIENT ENGINES | 17 | $500 | $1,000 |
+| 12 | DOUBLE STRENGTH THRUSTERS | 25 | $1,000 | — |
+| 13 | MAPPING DEVICE | 14 | $1,500 | — |
+| 14 | SUPER MAPPING DEVICE | 20 | $5,000 | — |
+| 15 | NIPPON SPORTS JETPOD | 20 | **$10,000** | $10,000 |
+| 16 | ITALIAN RACING JETPOD | 21 | **$25,000** | $25,000 |
 
-**What to look for:** a 16-entry price table, and a 16-entry table of pointers or lengths that splits the
-run-together name stream into 16 names. That second table is the one that would let the cargo and equipment
-strings finally be annotated properly — see §7.
+**The splitter is found.** Bank 1 `$96A7` is sixteen bytes, one per name, and they are the lengths — 15,
+12, 11, 10, 12, 22, 20, 22, 13, 15, 17, 25, 14, 20, 20, 21. They sum to 269, which is the exact size of
+the run-together stream at `$959A`, and splitting by them gives sixteen well-formed names. That closes
+both blocks at once and answers what this section previously said to look for.
+
+**The price table is bank 1 `$96F7`,** a split pair of sixteen 16-bit values whose reader at `$972B`
+multiplies each by ten (it doubles into `$04/$05`, shifts that left twice more into a copy, and adds the
+two — 8x + 2x). Found from a debugger breakpoint the project owner hit while the shop was loading.
+
+*Status of the pairing: **Confirmed** for entries 15 and 16, **Lead** for the rest.* The two pods land on
+$10,000 and $25,000 at exactly the two positions the name list puts them, which is what makes the table a
+price table rather than a coincidence. The middle fourteen do not match the walkthrough's name-to-price
+pairing, though every price it lists appears somewhere in the table. Two readings remain: the walkthrough
+has the middle prices attached to the wrong names — this section warned in advance that community price
+lists get misremembered — or the index is not the item number. The second is live, because `$9717` does
+not use the item number directly: it reads the index out of the RAM array at `$014A`, then adds 2 to any
+value of 13 or more when the screen selector's low two bits are 3. Tracing what fills `$014A` would
+settle it.
+
 
 ## 3. Cargo and treasure
 
@@ -728,10 +744,12 @@ letters that appear to move independently.
 
 ## 11. Open questions this document does not answer
 
-1. **Where are the string length tables?** Cargo names, equipment names and the 38 messages all lack any
-   pointer table in the ROM. Something must delimit them; finding it unlocks three text blocks at once.
-   The system names show the game is willing to use fixed-width records with no separators at all, so a
-   width constant is as likely as a table.
+1. **Where are the string length tables?** Partly answered. The equipment names are split by a
+   sixteen-entry length table at bank 1 `$96A7`, found from a shop breakpoint — see §2 — and the 38
+   messages have a split pointer table at `$9C72/$9CA6`. **Cargo names are the block still unsplit.**
+   Now that two of the three turned out to use a length or pointer table sitting immediately after the
+   stream, the place to look for the cargo splitter is the bytes right after it. The system names remain
+   the exception that uses fixed-width records with no table at all.
 2. **How are planets numbered internally?** Partly answered, and the warning was justified: the screen
    order *is* a permutation of the play order — planet 4 is screen 1, planet 2 is screen 5. Six of the
    thirteen are now pinned and two three-way ties remain; see §9. Bank 5's separate graphics index runs
