@@ -45,31 +45,113 @@ build.
 
 from __future__ import annotations
 
-# Command -> number of operand bytes, read off each handler in the $A663 table.
-COMMANDS: dict[int, tuple[int, str]] = {
-    0:  (0, "stop"),
-    1:  (2, "jump"),
-    2:  (0, "release to effect"),
-    3:  (3, "instrument"),
-    4:  (3, "call block"),
-    5:  (0, "end of block"),
-    6:  (1, "set note length"),
-    7:  (0, "length per note"),
-    8:  (3, "vibrato on"),
-    9:  (0, "vibrato off"),
-    10: (5, "slide down"),
-    11: (5, "slide up"),
-    12: (1, "volume"),
-    13: (3, "envelope 1"),
-    14: (3, "envelope 2"),
-    15: (0, "envelope off"),
-    16: (1, "set tempo"),
-    17: (1, "tempo delta"),
-    18: (1, "set transpose"),
-    19: (1, "transpose delta"),
-    20: (1, "transpose all channels"),
-    21: (0, "note retrigger off"),
-    22: (3, "envelope 1 with retrigger"),
+from typing import NamedTuple
+
+class Command(NamedTuple):
+    """One entry of the $A663 dispatch table, read off its handler.
+
+    """
+    operands: int
+    name: str
+    handler: int
+    args: str
+    detail: str
+
+
+# Command -> what its handler does. Operand counts are read off each handler to its end, not
+# inferred from the table: see the module docstring for the two that do not stand alone.
+COMMANDS: dict[int, Command] = {
+    0: Command(0, "stop", 0xA691, "",
+        "Clears the channel's active flag $0638,X so the tick stops servicing it, then silences "
+        "$4000,X unless a sound effect is still running on the channel."),
+    1: Command(2, "jump", 0xA6E1, "address low, high",
+        "Loads the two operands straight into the track pointer $FB/$FC and resumes at offset 0. "
+        "Nothing follows it in the byte stream. This is how a song loops forever: all 116 jumps in the "
+        "data point backwards, without exception."),
+    2: Command(0, "release to effect", 0xA699, "",
+        "Clears bit 0 of $0648,X and continues in the sound-effect reader at $A5EA rather than the "
+        "music reader. It appears exactly once in the ROM, in effect 29 at $ABC3, and never in a "
+        "music track - which fits, because the handler returns to the effect reader."),
+    3: Command(3, "instrument", 0xA6B6, "APU reg 0, reg 1, reg 3",
+        "Writes the channel's timbre in one go: operand 1 to the shadow of $4000,X (duty and "
+        "envelope bits), operand 2 to $4001,X (sweep), operand 3 to $4003,X (length counter and "
+        "the top of the timer). The low five bits of operand 1 are also filed as the channel "
+        "volume in $0689,X, which is what later notes and volume commands modify - so the patch "
+        "survives a change of loudness. 708 uses across the songs draw on 73 distinct triples."),
+    4: Command(3, "call block", 0xA6F2, "repeat count, address low, high",
+        "Plays the block at the address a given number of times, then resumes at the byte after "
+        "this command's operands. The return point is kept in $0678/$0679,X and the count in "
+        "$067A,X, one per channel, so blocks do not nest. This is where song structure lives: a "
+        "track head is typically nothing but calls and a stop."),
+    5: Command(0, "end of block", 0xA717, "",
+        "Counts $067A,X down. While it is still positive the block restarts from the top; when it "
+        "reaches zero, control resumes two bytes past the address the matching command 4 stored, "
+        "which is the byte after that call."),
+    6: Command(1, "set note length", 0xA6AD, "length in steps",
+        "Puts a sticky duration in $0688,X. From here on notes carry no duration byte at all, "
+        "which is why a parser has to track this command to stay in step with the stream. Only "
+        "three values are ever used: 2, 4 and 8."),
+    7: Command(0, "length per note", 0xA6A5, "",
+        "Zeroes $0688,X, so every note carries its own duration byte again. This is also the "
+        "state a song starts in - $A36C clears $0688,X for all four channels."),
+    8: Command(3, "vibrato on", 0xA73A, "ticks per half swing, rate - 1, period step",
+        "Sets $0698,X to the half-swing length and $067B,X to minus the step, then lets the "
+        "non-step frames at $A488 add the step to the note period over and over, reversing its "
+        "sign each half swing. The countdown starts at half a swing so the note begins centred "
+        "rather than at an extreme. Operand 2 plus one is the frames between ticks, so 0 is every "
+        "frame. Vibrato is skipped while the period is zero, so it does not disturb a rest."),
+    9: Command(0, "vibrato off", 0xA75E, "",
+        "Zeroes $0698,X, which is the flag the non-step frame path tests. Never used in this "
+        "ROM's music: every vibrato is left to run until the next command 8 replaces it."),
+    10: Command(5, "pitch slide up", 0xA76C, "delay, rate - 1, steps, period step, reversed steps",
+        "The same handler as command 11 with the step negated, so the period falls and the pitch "
+        "rises. A delay in $06B9,X holds it off, then every few frames $06BA,X is added to the "
+        "period for a given number of steps. Operand 5 is a count of leading steps that use the "
+        "opposite sign, which puts a small kick the other way at the start."),
+    11: Command(5, "pitch slide down", 0xA766, "delay, rate - 1, steps, period step, reversed steps",
+        "Adds the step to the period, so the period rises and the pitch falls. Same five operands "
+        "as command 10 and the same shared reader at $A780; the two differ only in whether the "
+        "step is negated on the way into $06BA,X."),
+    12: Command(1, "volume", 0xA79C, "level",
+        "Sets $0689,X, ORed with $10 so the APU reads it as a constant volume rather than a "
+        "hardware envelope, and clears $06CA,X so any envelope in progress stops. Thirteen of the "
+        "fifteen levels occur - 1 to 12 and 15. This is by far the most common command in the data."),
+    13: Command(3, "envelope 1", 0xA7BC, "delay, rate - 1, target level",
+        "A one-shot volume ramp. After the delay in $068A,X, the level in $0689,X walks one step "
+        "at a time toward the target in $06C8,X, and $A53A switches the envelope off as soon as "
+        "it arrives. Never reached by this byte in the data - every use comes through command 22, "
+        "which falls into this same handler."),
+    14: Command(3, "envelope 2", 0xA7E7, "ticks per half swing, rate - 1, volume step",
+        "Tremolo: the same shape as command 8 one register over. The level in $0689,X gains "
+        "$06C8,X every few frames, and the step's sign is reversed each half swing, with the "
+        "first countdown started at half so it begins centred. A swing that would push the level "
+        "out of the constant-volume range is dropped rather than clipped. Unused in the data."),
+    15: Command(0, "envelope off", 0xA80B, "",
+        "Zeroes the envelope mode $06CA,X, leaving the level where it stands. Unused - command 12 "
+        "already clears the mode as a side effect of setting a level."),
+    16: Command(1, "set tempo", 0xA813, "rate",
+        "Overwrites $F9, the value the tick adds to the accumulator each frame. Unused in the "
+        "data: songs take their tempo from the table at $A320 and only ever adjust it."),
+    17: Command(1, "tempo delta", 0xA81E, "amount",
+        "Adds to $F9. Shares its tail with command 16. Unused."),
+    18: Command(1, "set transpose", 0xA823, "semitones",
+        "Overwrites this channel's transpose $068B,X, which is added to every note byte except "
+        "the rest. Unused - the data only ever adjusts the transpose or sets all four at once."),
+    19: Command(1, "transpose delta", 0xA82F, "semitones",
+        "Adds to $068B,X, wrapping, so operands with bit 7 set are downward shifts. Both "
+        "directions occur: 25 of the 105 uses have bit 7 set, so they shift downward."),
+    20: Command(1, "transpose all channels", 0xA835, "semitones",
+        "Writes the same value to $068B, $068F, $0693 and $0697 - the transpose of all four "
+        "channels at once, whichever channel the command is read from. A key change for the whole "
+        "song, and only ever 0, 1 or 3."),
+    21: Command(0, "note retrigger off", 0xA7AC, "",
+        "Zeroes $06A8,X, the flag $A3D4 tests on every new note. Unused: nothing ever turns "
+        "retriggering back off once a track has turned it on."),
+    22: Command(3, "envelope 1 with retrigger", 0xA7B4, "delay, rate - 1, target level",
+        "Arms $06A8,X so that every subsequent note restores the stored volume and restarts "
+        "envelope 1, then falls through into command 13's handler at $A7BC and takes its three "
+        "operands. The fall-through is silent - nothing in the jump table hints at it - and "
+        "assuming this command took no operands is what made the first parse of this format fail."),
 }
 
 # Commands after which nothing follows in the byte stream: the channel stops, jumps away,
@@ -131,7 +213,7 @@ def walk(read, heads, lo: int, hi: int) -> dict[int, str]:
                 continue
             if byte not in COMMANDS:
                 raise TrackError("command %d at $%04X is past the $A663 table" % (byte, addr))
-            count, _ = COMMANDS[byte]
+            count = COMMANDS[byte].operands
             mark(addr, "cmd")
             operands = [read(addr + 1 + i) for i in range(count)]
             for i in range(count):
@@ -153,6 +235,15 @@ def walk(read, heads, lo: int, hi: int) -> dict[int, str]:
     return role
 
 
+def usage(read, roles: dict[int, str]) -> dict[int, int]:
+    """Count how often each command occurs, from a parse's role map. Zero counts included."""
+    counts = {c: 0 for c in COMMANDS}
+    for addr, what in roles.items():
+        if what == "cmd":
+            counts[read(addr)] += 1
+    return counts
+
+
 def walk_effect(read, start: int, end: int) -> dict[int, str]:
     """Parse one sound effect. Three-byte header, then two-byte steps, `$00` ends it."""
     role = {start: "header", start + 1: "header", start + 2: "header"}
@@ -165,7 +256,7 @@ def walk_effect(read, start: int, end: int) -> dict[int, str]:
         if byte < 0x10:                        # shares the music command dispatcher
             if byte not in COMMANDS:
                 raise TrackError("command %d at $%04X is past the $A663 table" % (byte, addr))
-            count, _ = COMMANDS[byte]
+            count = COMMANDS[byte].operands
             role[addr] = "cmd"
             for i in range(count):
                 role[addr + 1 + i] = "operand"

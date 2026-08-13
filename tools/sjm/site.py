@@ -23,7 +23,7 @@ import json
 from .disasm import Bank
 from .gfx import decompress, pixels_png_uri, png_data_uri, rgb_png_uri
 from .model import KINDS, RomMap
-from .track import COMMANDS, REST, TERMINATORS, note_name
+from .track import COMMANDS, REST, TERMINATORS, note_name, usage, walk, walk_effect
 from . import text as textmod
 
 KIND_COLORS = {
@@ -139,6 +139,10 @@ a{color:var(--accent)}
 .trkpair > table{margin:0}
 table.trk td{font-size:13px}
 table.trk tr.cmd{color:var(--warm)}
+.cmdd{color:var(--dim);font-size:12px;font-weight:400;line-height:1.5;margin-top:.15rem;max-width:60ch}
+table.cmds td{vertical-align:top}
+table.cmds td.n{white-space:nowrap}
+.never{color:var(--dim);font-style:italic}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
 .tiles figure{margin:0}
 .tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
@@ -1267,7 +1271,7 @@ def build_sound(rm: RomMap, root) -> str:
                            f"<td class='n'>{length}</td></tr>")
                 n += 1
                 continue
-            count, name = COMMANDS[byte]
+            count, name = COMMANDS[byte].operands, COMMANDS[byte].name
             ops = " ".join(f"${data[addr - 0x8000 + 1 + i]:02X}" for i in range(count))
             if byte == 6:
                 sticky = data[addr - 0x8000 + 1]
@@ -1282,9 +1286,35 @@ def build_sound(rm: RomMap, root) -> str:
         return ("<table class='trk'><tr><th>Byte</th><th>Event</th><th>Length / operands</th></tr>"
                 + "".join(out) + "</table>")
 
+    # Usage counts come out of the same parse the build validates with, so the table cannot
+    # claim a command is unused while the parser is meeting it.
+    read = lambda a: data[a - 0x8000]
+    music_lo, music_hi = spec["data"]["start"], spec["data"]["end"]
+    song_heads = sorted({a for a in songs if music_lo <= a < music_hi})
+    music_use = usage(read, walk(read, song_heads, music_lo, music_hi))
+    effect_use = {c: 0 for c in COMMANDS}
+    for start in sorted({a for a in sfx if music_lo <= a < music_hi}):
+        end = min([t for t in sorted(set(songs) | set(sfx)) if t > start] + [music_hi])
+        for c, n in usage(read, walk_effect(read, start, end)).items():
+            effect_use[c] += n
+
+    def used(i: int) -> str:
+        m, e = music_use[i], effect_use[i]
+        if not m and not e:
+            return "<span class='never'>never</span>"
+        bits = []
+        if m:
+            bits.append(f"{m:,} in music")
+        if e:
+            bits.append(f"{e} in effects")
+        return " · ".join(bits)
+
     cmd_rows = "".join(
-        f"<tr><td class='n'>{i}</td><td>{h(COMMANDS[i][1])}</td><td class='n'>{COMMANDS[i][0]}</td></tr>"
-        for i in sorted(COMMANDS))
+        f"<tr><td class='n'>{i}</td>"
+        f"<td><b>{h(c.name)}</b><div class='cmdd'>{h(c.detail)}</div></td>"
+        f"<td class='n'>{c.operands}{'' if not c.args else '<div class=cmdd>' + h(c.args) + '</div>'}</td>"
+        f"<td class='n'>${c.handler:04X}</td><td class='n'>{used(i)}</td></tr>"
+        for i, c in sorted(COMMANDS.items()))
 
     return page("Sound - Solar Jetman ROM map", "sound.html", f"""
 <h1>Sound</h1>
@@ -1333,7 +1363,15 @@ but command 6 sets a <i>sticky</i> length after which notes carry no duration by
 jump table at <code>$A663</code>. Command 4 is a call with a repeat count and command 5 ends the called
 block, which is how song structure is stored &mdash; a track head is usually nothing but a handful of
 calls and a stop.</p>
-<table><tr><th>#</th><th>Command</th><th>Operands</th></tr>{cmd_rows}</table>
+<table class='cmds'><tr><th>#</th><th>Command</th><th>Operands</th><th>Handler</th><th>Used</th></tr>{cmd_rows}</table>
+<p class='cap'>Operand counts are read off each handler to its end, and the usage column is counted by the same parse this build validates with &mdash; so nothing here can call a command unused while the parser is meeting it. Nine of the 23 never appear in a music track. They are the &ldquo;off&rdquo; and &ldquo;set absolute&rdquo; halves of pairs whose &ldquo;on&rdquo; and &ldquo;delta&rdquo; halves are used: tempo is only ever adjusted, never set, and transpose only by delta or across all four channels at once. Command 13 is never reached by its own byte either &mdash; every envelope in the data arrives through command 22, which falls into command 13's handler.</p>
+<div class='note'><b>A correction</b>
+<p>Commands 10 and 11 were first published here the other way round, as slide down and slide up. They
+share the operand reader at <code>$A780</code> and differ only in that command 10 negates the step
+&mdash; and the step is added to the note <i>period</i>, where a larger number is a <i>lower</i> pitch.
+So the one that negates is the one that raises the pitch. Every slide operand in the data is positive,
+so nothing in the data was disguising it: the mistake was reading the sign and not following the value
+to the register it lands in.</p></div>
 <p>The noise channel never uses the period table: the sequencer loads the entry and throws it away,
 deriving <code>$400E</code> arithmetically from the note number instead. That is why noise is the only
 channel with note bytes above <code>$BC</code> &mdash; the three pitched channels top out at
