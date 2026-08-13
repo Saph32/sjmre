@@ -3,13 +3,13 @@
     {
       "id": "bank0.dispatch_95F0",
       "offset": 5633,
-      "size": 13,
+      "size": 14,
       "kind": "pointer_table",
       "name": "Jump table at $95F1 (bank 0)",
       "bank": 0,
       "cpu_addr": 38385,
-      "sha1": "68f8bc3dc587e9aa704d0c0593f41c9d0aa2c3e6",
-      "description": "Six handlers selected by the mode byte at $3F/$40, entered from $95EE. The table is indexed from 1, not 0: the code reads LDA $95F0,Y but $95F0 is the last byte of the JMP ($0010) instruction at $95EE, so slot 0 would read that byte and is never used. The table proper is $95F1-$95FD. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "sha1": "d8135bdf18ffe3b77e47ad0eb07bec39092914a6",
+      "description": "Seven handlers selected by the mode byte at $3F/$40, entered from $95EE through JMP ($0010). The table is indexed from 1, not 0: the code reads LDA $95F0,Y but $95F0 is the last byte of the JMP ($0010) instruction, so slot 0 would read that byte and is never used. The high array's base is $95F7, seven above the low one. CORRECTION: this was published as six handlers, table $95F1-$95FD, leaving $95FE as a one-byte gap. There are seven. The seventh is $CF20, the bonus-zone setup, and it was found from a debugger breakpoint the project owner supplied - $95E7 writing $10 with A=$20 and Y=$07 - after $CF20 had been claimed as a routine nothing in the ROM appeared to reach. The overlooked byte is the one that reaches it. The count of six was a guess dressed as a boundary. Seven is not: index 0 would read the JMP's own operand and index 8 would read $95FF, which is traced code, so the arrays are pinned at both ends and 7 is the only count that fits. The low array's last byte, $95F7, is also the high array's base - the two overlap by one byte because slot 0 of the high array is as unused as slot 0 of the low one. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
       "fields": [
         {
           "offset": 0,
@@ -106,6 +106,22 @@
           "kind": "pointer",
           "bytes": "af",
           "description": "High byte of $AFDD."
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_7.lo",
+          "kind": "pointer",
+          "bytes": "20",
+          "description": "Low byte of $CF20."
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_7.hi",
+          "kind": "pointer",
+          "bytes": "cf",
+          "description": "High byte of $CF20."
         }
       ]
     },

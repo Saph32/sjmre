@@ -650,6 +650,17 @@
       "description": "110 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
     },
     {
+      "id": "bank0.code_CF20",
+      "offset": 20272,
+      "size": 164,
+      "kind": "code",
+      "name": "Enter the bonus zone",
+      "bank": 0,
+      "cpu_addr": 53024,
+      "sha1": "29d0f37486638bd12924489ec69e56a33832d855",
+      "description": "Mode 7. Reached from the mode dispatch at $95EE - JMP ($0010) with the pointer read from the seven-entry table at $95F1, indexed by the mode byte in $3F/$40 - which is why the stack is empty on arrival. Sets up the bonus zone: idles the NMI vector through $D7D7, then saves the player's state so it can be put back on the way out - X position from $0200 and $021F, Y position from $025D and $027C, object type from $0317 and sprite ID from $0374, into $05A6-$05AB. Clears the carried object at $66, the OAM mask, $02D9, $02F8, $0355 and the player's own sprite ID, sets the player's type to $0A, writes $80 to $050C and $050D, and far-calls bank 7 entry 6, bank 1 entry $24 and bank 1 entry $42 to load what the zone needs. It ends at $CFBD with LDX #$0C / LDY #$B5 / JMP $D82B, installing vblank handler $B50C and dropping into the spin at $9570 - and $B50C's resume tail jumps to $CFC4, the byte immediately after this routine. Setup and per-frame body back to back, the first ending exactly where the second begins. The region runs to $CFC3: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
       "id": "bank0.code_CFC4",
       "offset": 20436,
       "size": 381,

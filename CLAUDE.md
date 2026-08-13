@@ -145,6 +145,15 @@ Knowing these saves hours:
   pointer assembled in RAM" as one of two readings and given no way to choose; it was the first one
   every time. **Write down which mechanisms an unreachability claim was tested against**, so the next
   reader knows what to extend instead of what to trust.
+- **A one-byte gap beside a table is a missing entry.** Bank 0's mode dispatch was published as six
+  handlers, `$95F1`-`$95FD`, which left `$95FE` as a one-byte gap sitting immediately after it. That gap
+  was the tell and went unread for months. There are **seven** handlers; the seventh is `$CF20`, the
+  bonus-zone setup, and it was the only way into 164 bytes this project had already claimed while
+  recording that nothing appeared to reach them. Six was a count that decoded plausibly; seven is pinned
+  at both ends, because index 0 would read the `JMP ($0010)` operand and index 8 would read traced code
+  at `$95FF`. The two arrays even overlap by a byte - `$95F7` is the low array's last entry and the high
+  array's base - because slot 0 of each is unused. Sweeping every gap of four bytes or less for one
+  adjacent to a table finds no other case in the ROM, so the check is cheap and now done.
 - **A dispatch table's *start* can be wrong, not just its length.** Bank 7's negative-type table sat
   unresolved for a long time because entries at `Y=$82` and `$83` did not decode. That was true and the
   inference from it was wrong: `$82` and `$83` are not in the table, which begins at `Y=$86`. Two facts
@@ -319,5 +328,10 @@ Good next targets:
   against the other. **A pointer that lands outside the block you know about is not evidence that it is
   not a pointer** — it is a candidate for a block you have not found. The check costs nothing: take
   every pointer table's entries and ask which land in unclaimed bytes.
+- Published bank 0's mode dispatch as six handlers and left the byte after it as a one-byte gap, with no
+  note connecting the two. It has seven, and the seventh is the entry to `$CF20` - which this project
+  separately claimed as a routine while writing down that nothing in the ROM seemed to reach it. Both
+  facts were in the map at once and the gap between them was literally one byte wide. **When a table's
+  extent leaves an odd scrap next to it, the scrap is usually part of the table.**
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.
