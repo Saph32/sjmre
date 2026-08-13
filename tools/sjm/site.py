@@ -763,7 +763,7 @@ def build_graphics(rm: RomMap, root) -> str:
                         grid[dy - y0 + y][dx - x0 + x] = px[y][x]
         return grid
 
-    # The world-object records do not index any fixed sheet: their tile numbers are
+    # The enemy records do not index any fixed sheet: their tile numbers are
     # relative to the block that object's graphics were uploaded to, and $8F80 adds a base
     # the screen loader recorded. So each sprite ID is drawn against its own block, loaded
     # at tile 0 - which is what the base makes it. See GAME.md section 7.
@@ -787,7 +787,7 @@ def build_graphics(rm: RomMap, root) -> str:
 
     ms_groups = []
     for label, note, ptrs, sheet in [
-        ("World objects", "the table at $A899, read for object slots $0F and up, each record "
+        ("Enemies", "the table at $A899, read for object slots $0F and up, each record "
          "drawn against the tile block its own sprite ID maps to. These records hold tile "
          "numbers relative to that block, not indices into any fixed sheet, which is why "
          "every attempt to match them against one failed. See GAME.md section 7",
@@ -853,7 +853,7 @@ def build_graphics(rm: RomMap, root) -> str:
         "Horizontal flip is arithmetic - the renderer negates the X offsets - so each shape is stored "
         "once and faces one way.</p>"
         "<p class='cap'>The records store tile numbers, not pixels, so drawing one means knowing what "
-        "those numbers count from. For world objects they count from zero within the object's own "
+        "those numbers count from. For an enemy they count from zero within that object's own "
         "uploaded block: bank 1's screen loader at $C88C records each sprite-ID range's base tile, "
         "$8D83 looks it up into $B9, and $8F80 adds it on the way to OAM. Each of those records is "
         "drawn below against its own block. For everything else the numbers are absolute - $B9 stays "
