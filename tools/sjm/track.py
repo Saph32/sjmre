@@ -244,6 +244,135 @@ def usage(read, roles: dict[int, str]) -> dict[int, int]:
     return counts
 
 
+FRAMES_PER_SECOND = 39375000 / 655171  # the NTSC NES's frame rate, 60.0988 Hz
+
+
+class Note(NamedTuple):
+    """One note the sequencer struck, in frames since the song started."""
+    frame: int
+    channel: int          # 0 square 1, 1 square 2, 2 triangle, 3 noise
+    index: int            # period-table index after transpose: 1-60 is C2-B6
+    steps: int            # the duration the track gave it, in sequencer steps
+    frames: int           # how long it actually sounded, filled in when it ends
+    volume: int           # $0689,X at the moment it was struck, low nibble
+
+
+def noise_period(index: int) -> int:
+    """What $A3F9 makes of a note on the noise channel: a period for $400E, 0-15."""
+    return (((index * 2) & 0xFF) - 0x83) % 0x100 >> 1 & 0x0F
+
+
+def play(read, heads, tempo: int, max_frames: int):
+    """Run the sequencer over four tracks and yield the notes it strikes.
+
+    ``heads`` is one track address per channel and ``tempo`` the song's byte from `$A320`.
+    This mirrors `$A383` frame by frame: the accumulator carry is the step, a step decrements
+    each channel's duration, and a channel that reaches zero reads events until it hits a note.
+    Effects that only shape a note while it sounds - vibrato, pitch slide, the volume envelopes -
+    are deliberately not modelled; what comes out is the notes and their lengths.
+
+    Yields ``Note`` in frame order, with ``frames`` set to the sounding length.
+    """
+    acc = 0
+    live = [h is not None for h in heads]
+    ptr = list(heads)
+    dur = [1] * 4
+    sticky = [0] * 4
+    transpose = [0] * 4
+    volume = [0] * 4
+    pending: list[Note | None] = [None] * 4
+    out: list[Note] = []
+    ret_ptr = [0] * 4
+    ret_count = [0] * 4
+
+    def close(ch: int, frame: int) -> None:
+        note = pending[ch]
+        if note is not None:
+            out.append(note._replace(frames=max(1, frame - note.frame)))
+            pending[ch] = None
+
+    for frame in range(max_frames):
+        acc += tempo
+        step, acc = acc > 0xFF, acc & 0xFF
+        if not step:
+            continue
+        for ch in range(4):
+            if not live[ch]:
+                continue
+            dur[ch] = (dur[ch] - 1) & 0xFF
+            if dur[ch]:
+                continue
+            base, y, guard = ptr[ch], 0, 0
+            while True:
+                guard += 1
+                if guard > 1000:
+                    raise TrackError("channel %d spins at $%04X without reaching a note"
+                                     % (ch, (base + y) & 0xFFFF))
+                byte = read((base + y) & 0xFFFF)
+                if byte >= REST:
+                    value = byte if byte == REST else (byte + transpose[ch]) & 0xFF
+                    index = value & 0x7F
+                    y += 1
+                    if sticky[ch]:
+                        length = sticky[ch]
+                    else:
+                        length = read((base + y) & 0xFFFF)
+                        y += 1
+                    dur[ch] = length
+                    ptr[ch] = (base + y) & 0xFFFF
+                    close(ch, frame)
+                    if index:
+                        pending[ch] = Note(frame, ch, index, length, 0, volume[ch] & 0x0F)
+                    break
+                count = COMMANDS[byte].operands
+                ops = [read((base + 1 + i + y) & 0xFFFF) for i in range(count)]
+                y += 1 + count
+                if byte == 0:                              # stop
+                    live[ch] = False
+                    close(ch, frame)
+                    break
+                if byte == 1:                              # jump
+                    base, y = ops[0] | (ops[1] << 8), 0
+                    continue
+                if byte == 3:                              # instrument
+                    volume[ch] = ops[0] & 0x1F
+                elif byte == 4:                            # call a block N times
+                    ret_ptr[ch], ret_count[ch] = (base + y - 2) & 0xFFFF, ops[0]
+                    base, y = ops[1] | (ops[2] << 8), 0
+                    continue
+                elif byte == 5:                            # end of block
+                    ret_count[ch] = (ret_count[ch] - 1) & 0xFF
+                    if ret_count[ch]:
+                        base, y = read(ret_ptr[ch]) | (read(ret_ptr[ch] + 1) << 8), 0
+                    else:
+                        base, y = ret_ptr[ch], 2
+                    continue
+                elif byte == 6:
+                    sticky[ch] = ops[0]
+                elif byte == 7:
+                    sticky[ch] = 0
+                elif byte == 12:                           # volume
+                    volume[ch] = ops[0] | 0x10
+                elif byte in (13, 22):                     # envelope, level unchanged
+                    volume[ch] |= 0x10
+                elif byte == 16:
+                    tempo = ops[0]
+                elif byte == 17:
+                    tempo = (tempo + ops[0]) & 0xFF
+                elif byte == 18:
+                    transpose[ch] = ops[0]
+                elif byte == 19:
+                    transpose[ch] = (transpose[ch] + ops[0]) & 0xFF
+                elif byte == 20:
+                    transpose = [ops[0]] * 4
+        if not any(live):
+            break
+    for ch in range(4):
+        close(ch, max_frames)
+    out.sort(key=lambda n: (n.frame, n.channel))
+    return out
+
+
 def walk_effect(read, start: int, end: int) -> dict[int, str]:
     """Parse one sound effect. Three-byte header, then two-byte steps, `$00` ends it."""
     role = {start: "header", start + 1: "header", start + 2: "header"}

@@ -32,6 +32,10 @@ python tools/build.py           # validates everything, writes docs/
 python tools/build-journey.py   # docs/journey.html, built separately
 ```
 
+`tools/export-midi.py` is not part of the build and writes nothing the site reads. It plays each song
+through the sequencer model in `tools/sjm/track.py` and writes MIDI into `midi/`, which is gitignored
+alongside the ROM it derives from.
+
 `python tools/build.py --check` validates without writing. A full regeneration should produce **no git
 diff**; if it does, something is non-deterministic and that is a bug.
 

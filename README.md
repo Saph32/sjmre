@@ -104,6 +104,8 @@ tools/
   sjm/site.py         the documentation site
   sjm/text.py         the text encoding and its control codes
   sjm/gfx.py          the RLE codec and NES tile rendering
+  sjm/track.py        the music/effect track format, its parser and its sequencer
+  export-midi.py      plays each song through that sequencer and writes it as MIDI
   inventory.py        traces control flow; code/data split per bank
   trace-code.py       regenerates the traced-code annotations
   find-text.py        shift-agnostic text search
@@ -316,6 +318,36 @@ little-endian pairs, and this ROM stores pointers split, the same idiom already 
 tables and graphics tables. Other text: the credits at bank 0
 `$D1A2`, the title menu at bank 0 `$F821`, star-system names at bank 0 `$97EA`, cargo names at bank 0
 `$9F34`, and equipment names at bank 1 `$959A`.
+
+## Music
+
+Bank 4's track format is decoded: a note-and-duration sequencer over a 61-entry A440 period table
+covering C2 to B6, with a 23-command set for patches, envelopes, vibrato, pitch slides, transpose,
+tempo and a call-with-repeat-count that carries the song structure. `tools/sjm/track.py` holds the
+format, its parser and a model of the sequencer; GAME.md section 5 has the details, including how a
+sound effect borrows a channel without ever interrupting the music.
+
+The evidence is a parse. Walking the 133 song track heads and following every call and jump covers
+**all 21,042 music bytes with no gaps, no overlaps and no byte reaching two different roles**, and the
+33 effect blocks each parse to their exact last byte. `tools/extract-sound.py` re-runs that check on
+every build and refuses to write if it stops being exact.
+
+```bash
+python tools/export-midi.py                 # all 34 songs into midi/
+python tools/export-midi.py --song 1        # just the title theme
+```
+
+That runs each song through the sequencer model frame by frame and writes what it plays as a MIDI
+file, one track per APU channel. Songs loop, so the export stops at two minutes by default.
+
+**What survives the trip and what does not.** The notes, their lengths, the volumes and the song
+structure are the ROM's. Everything about the *sound* is a choice made in the exporter, because MIDI
+has no NES in it: the instruments are General MIDI programs picked by family, the noise channel's
+periods are bucketed onto four GM drums by an invented mapping, and the triangle gets a fixed velocity
+because it has no volume on real hardware. Vibrato, the volume envelopes and the pitch slides are not
+modelled at all. For most songs that costs tone; for a couple it costs the tune, so the exporter counts
+each song's pitch slides against its notes and says so on the way past — song 2 is four notes and four
+slides, and its MIDI is close to meaningless.
 
 ## Roadmap
 
