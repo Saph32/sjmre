@@ -126,6 +126,11 @@ Knowing these saves hours:
   relative to a per-object base the screen loader records, and the renderer adds it at `$8F80`. Before
   matching drawn tiles against a sheet by eye, check whether anything is added to the tile byte between
   the record and OAM - one `ADC` decides whether the numbers mean anything absolute at all.
+- **A pointer is often built in one traced region and used in the next.** Bank 2 `$948D` fills
+  `$04`/`$05` and `$949D` reads through it, and the two sit in different regions because a branch target
+  split the run. A constant-tracker that resets at every region boundary loses exactly those cases —
+  merge runs that touch before walking them. That one fix found the 192-byte block at `$F3A5`, and the
+  copy loop there is inline rather than a call, so nothing else would have.
 - **Five bases a fixed distance apart is five parallel arrays, and the distance is the entry count.**
   Bank 4 `$80F3` is the cleanest instance in the ROM: `find-readers` reports five bases exactly 42
   apart, the reader is `LDY $3B` — the screen selector — and 5 x 42 is 210, which is the gap to the
@@ -214,7 +219,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-96.3% documented, 830 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+96.3% documented, 832 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
 complete at 99.969% and must not be written up as finished; bank 0 is 95%, bank 7 95%, bank 1 93%,
 bank 2 86%.
 
@@ -295,6 +300,15 @@ Good next targets:
   are planets 8/9/13. Crystal counts cannot separate them — every candidate has the same pair. A
   per-item cash value table would, by summing each screen's list against §1's money column, and that
   table is worth finding anyway. Bytes `$0C`-`$18` of the 27-byte screen record are also still undecoded.
+- **Bank 2**, now the least documented at 87%, and unusually well fenced. What has been ruled out:
+  all 16 call sites to its RLE at `$9500` resolve, and every one lands on a block already claimed;
+  `find-readers` offers a single base, in an 8-byte gap; and a scan of every zero-page pointer built
+  from immediates anywhere in its traced code finds exactly two indirect reads, one of which is the
+  `$F3A5` block that is now claimed. So the remaining gaps — `$DD40`+2304, `$D79C`+614, `$CFAD`+544,
+  `$F6EC`+510, `$DBB6`+308 — are reached by none of the three mechanisms that explain everything else in
+  the bank. Their raw bytes say they are not all the same thing: `$CFAD` is clean 2bpp tile data and
+  544 is 34 tiles exactly, `$F6EC` reads as an index table, `$DD40` as low-valued indices. None
+  decompresses to a whole number of tiles from its head, so none is an RLE block starting there.
 - **The screen layout format** in bank 3, still undecoded — the last big unknown in a bank that is
   otherwise at 100%.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so

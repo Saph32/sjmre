@@ -36,6 +36,10 @@
     "raw_bank1": {
       "routine": 51558,
       "description": "Bank 1 $C966. Copies 16 bytes per tile straight to PPUDATA with the tile count in X and the source in $10/$11, advancing the pointer as it goes, so the count in a record fixes that block's extent exactly. Its callers are the two keyed tables at $CAB4 and $CB13, whose records carry the pointer and the count together."
+    },
+    "raw_bank2": {
+      "routine": 38043,
+      "description": "Bank 2 $949B, and it is a loop written out in place rather than a routine anything calls - which is why searching for call sites finds nothing. Copies 16 bytes per tile to PPUDATA through the pointer in $04/$05 with the tile count in X, EOR-ing each byte with $06 on the way; every caller found so far sets $06 to zero, so the EOR is a no-op there."
     }
   },
   "table_sets": [
@@ -907,6 +911,16 @@
       "codec": "raw_bank1",
       "kind": "graphics",
       "description": "6 uncompressed tiles at $F91E, uploaded by the record at $CB40 - keys $AF $B3. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank2.gfx_F3A5",
+      "bank": 2,
+      "src": 62373,
+      "len": 192,
+      "codec": "raw_bank2",
+      "dest": 7552,
+      "name": "Twelve tiles for PPU $1D80",
+      "description": "Twelve uncompressed tiles uploaded to PPU $1D80 by the loop at $949B. The pointer is built as LDA #$A5 / STA $04 / LDA #$F3 / STA $05 at $948D and the count is LDX #$0C, so the extent is fixed by the code: 12 tiles is 192 bytes and $F3A5 + 192 is $F465, where the next claimed region begins. It fills its gap exactly. It was missed for a while because it is neither of the shapes this project searches for. There is no call to the decompressor - the copy loop is inline - and the two immediates that build the pointer sit in a different traced region from the read that uses them, so a scan that resets its tracked constants at each region boundary loses it. Merging adjacent runs before walking them is what found it."
     }
   ],
   "identified": [

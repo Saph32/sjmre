@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 252386,
-    "undocumented": 9774,
-    "fraction": 0.962717
+    "documented": 252578,
+    "undocumented": 9582,
+    "fraction": 0.96345
   },
   "symbols": [
     {
@@ -9451,6 +9451,20 @@
       "sha1": "c400464c8b4c470ad3efe0aa3646abcde950d820",
       "description": "588 bytes decoding to 816, uploaded to PPU $1CC0 from $9483. That is 51 tiles exactly. Resolved by interpreting the constants the call site loads. That is 51 tiles exactly.",
       "end": 95157,
+      "fields": []
+    },
+    {
+      "id": "bank2.gfx_F3A5",
+      "codec": "raw_bank2",
+      "offset": 95157,
+      "size": 192,
+      "kind": "graphics",
+      "name": "Twelve tiles for PPU $1D80",
+      "bank": 2,
+      "cpu_addr": 62373,
+      "sha1": "7e24c113c506f6f994cbb36d4dfd55754164808b",
+      "description": "Twelve uncompressed tiles uploaded to PPU $1D80 by the loop at $949B. The pointer is built as LDA #$A5 / STA $04 / LDA #$F3 / STA $05 at $948D and the count is LDX #$0C, so the extent is fixed by the code: 12 tiles is 192 bytes and $F3A5 + 192 is $F465, where the next claimed region begins. It fills its gap exactly. It was missed for a while because it is neither of the shapes this project searches for. There is no call to the decompressor - the copy loop is inline - and the two immediates that build the pointer sit in a different traced region from the read that uses them, so a scan that resets its tracked constants at each region boundary loses it. Merging adjacent runs before walking them is what found it. That is 12 tiles exactly.",
+      "end": 95349,
       "fields": []
     },
     {
@@ -21678,13 +21692,6 @@
       "end": 91728,
       "bank": 2,
       "cpu_addr": 56640
-    },
-    {
-      "offset": 95157,
-      "size": 192,
-      "end": 95349,
-      "bank": 2,
-      "cpu_addr": 62373
     },
     {
       "offset": 95996,
