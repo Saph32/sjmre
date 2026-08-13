@@ -117,6 +117,11 @@ Knowing these saves hours:
   `$D546` came to be published as `$D5EA`, `$EA` being the low byte of the call before. Track `STX` and
   `STY` into `$04` as well, and treat a source that does not start where the previous region ends as a
   warning.
+- **A record chain can be confirmed by the constant it lands on.** Bank 1's per-screen tile lists at
+  `$C980` are 42 variable-length records, each two length-prefixed runs, and nothing records where they
+  stop. Walking two runs per screen for exactly 42 screens arrives at `$CAB4` — which is the address the
+  same routine loads as an immediate eight instructions later for the table that follows. A walk that
+  ends on a constant the code names is not a boundary you have to argue for.
 - **Five bases a fixed distance apart is five parallel arrays, and the distance is the entry count.**
   Bank 4 `$80F3` is the cleanest instance in the ROM: `find-readers` reports five bases exactly 42
   apart, the reader is `LDY $3B` — the screen selector — and 5 x 42 is 210, which is the gap to the
@@ -205,9 +210,9 @@ Knowing these saves hours:
 
 ## Where it stands
 
-94.2% documented, 794 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
-complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 95%, bank 2 86%,
-bank 1 77%.
+96.3% documented, 830 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+complete at 99.969% and must not be written up as finished; bank 0 is 95%, bank 7 95%, bank 1 93%,
+bank 2 86%.
 
 Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.
 
@@ -217,8 +222,9 @@ went 85.2% -> 95.4% when one dispatch table's starting index was corrected; bank
 off five parallel arrays at `$80F3`. Not one was a hard bank. Each was a single unresolved mechanism
 whose bytes had been scattered across the gap list looking like a dozen separate problems.
 
-**Bank 1 is the outlier at 75.9%**, and it is the only bank where this pattern has not paid. The
-next-targets list records what has been ruled out there, which is a lot; read it before starting.
+**Bank 1 is no longer the outlier.** It went 76.9% -> 93.3% when the screen tile loader at `$C88C` was
+read: three tables at `$C980` naming 29 tile blocks, found from a debugger breakpoint. Bank 2 is now the
+least documented at 86%.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
@@ -251,21 +257,16 @@ Good next targets:
 - **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`, sitting between two
   traced code runs, with no reader found and no clean disassembly. Ten bytes, and the only thing
   standing between bank 6 and a genuine 100%.
-- **Bank 1**, still the least documented by a wide margin, and the one bank where the "find the one
-  unresolved mechanism" pattern has not yet paid. What has been ruled out, so it is not re-run:
-  its two indirect jumps are both resolved (`$FFC8` is the far-call trampoline, `$88EF` is the 7-entry
-  split table at `$89BC`); the 467-byte block at `$8685` is now closed — it is the collision data, four
-  arrays partitioning the gap exactly — and so is the 781-byte block at `$A54C`, which is 25 more
-  metasprite records reached from the tail of the `$AA1B` pointer table. Both were opened by debugger
-  breakpoints the owner supplied, and neither was reachable by any static route; tracking constants through every traced run resolves all 17 calls to the
-  uploader at `$9AE3` and the RLE at `$A4FC`, and every one lands on a block already claimed;
-  `find-readers` offers 9 bases, all in small gaps; and — the strongest negative — **there is no
-  immediate anywhere in bank 1, in code or in gaps, holding the high byte of `$D3C5` or `$DB85`.**
-  Not one `LDA #$D3`, `LDX #$D3`, `LDY #$D3`, or the same for `$DB`. So those two 960-byte blocks are
-  not addressed by a constant at all; like bank 6's `$AF76`, they must be reached by arithmetic on an
-  index, and the thing to look for is `ADC #` pairs, not a literal address. Drawn, both are the same
-  visual family as the pod tile sets either side of them — ship fragments in many rotations — which
-  says what they are without saying who loads them.
+- **Bank 1's last two 960-byte blocks**, `$D3C5` and `$DB85`. Everything else in the bank is closed:
+  the collision data at `$8685`, the second metasprite block at `$A54C`, the shop tables, and 4,912 bytes
+  of tile blocks named by the screen loader's tables at `$C980`. These two are what is left, and the
+  strongest fact about them is still a negative — **there is no immediate anywhere in bank 1 holding
+  `$D3` or `$DB` as a high byte**, and no record in the `$CAB4`/`$CB13` tables points at either. So they
+  are not addressed by a constant and not reached by the loader that explains every other tile block in
+  the bank. Drawn, both are the same visual family as the pod tile sets either side of them. The other
+  bank 1 holes are small: `$F84E`+208 and `$E4C5`+64, both inside ranges the tile tables otherwise cover
+  end to end, so a record naming them may simply not have been found yet.
+
 - **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
   in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
   context than most unnamed routines in bank 0 do.

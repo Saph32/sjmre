@@ -1281,11 +1281,11 @@
       "offset": 51356,
       "size": 244,
       "kind": "code",
-      "name": "Bank 1 code at $C88C",
+      "name": "Load a screen\u2019s tile blocks",
       "bank": 1,
       "cpu_addr": 51340,
       "sha1": "33d9e0607840de8ceb77d50f9b3723040fa69a9f",
-      "description": "244 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Uploads every tile block the current screen needs. Points $04/$05 at the per-screen lists at $C980 and skips forward $3B records, each record being two length-prefixed runs. Then for each entry in that screen's list it takes a key and searches the five-byte records at $CAB4, and if the first table runs out, at $CB13 - each record holding two key bytes, a source pointer and a tile count. The pointer goes to $10/$11 and the count to X for the uploader at $C966, which copies 16 bytes per tile. Which table matched decides whether the result is filed at $05CF or $05EF. The region runs to $C97F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_F677",

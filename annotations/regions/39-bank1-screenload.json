@@ -1,0 +1,38 @@
+{
+  "comment": "Bank 1's screen tile loader tables at $C980, opened by a debugger breakpoint the project owner supplied while planet 1 was loading. Between them they name 29 tile blocks and account for 4,912 bytes of what had been bank 1's largest gaps.",
+  "regions": [
+    {
+      "id": "bank1.tbl_C980",
+      "offset": 51600,
+      "size": 308,
+      "kind": "data",
+      "name": "Per-screen tile lists, 42 records",
+      "bank": 1,
+      "cpu_addr": 51584,
+      "sha1": "9a79727dab5013d8cc1f9816756c3745638d8beb",
+      "description": "Forty-two variable-length records, one per screen, walked at $C8CF. The loader at $C88C puts $C980 in $04/$05 as a literal pair of immediates, then skips forward $3B records - the screen selector - and each skip advances by two length-prefixed blocks: LDA ($04),Y / SEC / ADC $04, done twice, so a record is two runs each introduced by its own length. The extent is not inferred from the data. Walking those two blocks per screen for exactly 42 screens lands on $CAB4 - which is the address the same routine loads as an immediate eight instructions later, at $C8E8 and $C8EC, for the table that follows. A 308-byte walk arriving exactly on a constant the code names is the whole argument, and it closes without slack. Once positioned, $C8F0 reads the record's first byte as a count into $12 and its second as a key into $08, then looks the key up in the tables at $CAB4 and $CB13. So a screen's record is a list of the tile blocks that screen needs. The byte format beyond count-and-key is not decoded."
+    },
+    {
+      "id": "bank1.tbl_CAB4",
+      "offset": 51908,
+      "size": 95,
+      "kind": "data",
+      "name": "Keyed tile-block table, nineteen records",
+      "bank": 1,
+      "cpu_addr": 51892,
+      "sha1": "32b695f3f67a7637427d3ffd2c3b50c9ffc55dc7",
+      "description": "Nineteen five-byte records searched by key at $C8FD, which strides Y by five between comparisons. Each record is two key bytes, a 16-bit source pointer and a tile count: $C92E and $C933 read the pointer into $10/$11, $C938 takes the count into X, and $C942 calls the uploader at $C966, which copies 16 bytes per tile. Ninety-five bytes is nineteen records with nothing over, and both edges are named by the code - $CAB4 is loaded as an immediate at $C8E8 and $CB13 at $C953. These nineteen records and the ten at $CB13 are what opened bank 1. Their pointers and counts describe 29 tile blocks covering 4,912 bytes that had been unclaimed, and the counts are exact: every run of consecutive blocks ends flush against a region this project had already claimed by another route - $E0B5, $E255, $F185, $F4C5 and $FA6E. Five independent landings."
+    },
+    {
+      "id": "bank1.tbl_CB13",
+      "offset": 52003,
+      "size": 50,
+      "kind": "data",
+      "name": "Keyed tile-block table, second set",
+      "bank": 1,
+      "cpu_addr": 51987,
+      "sha1": "cbdd17f8fb2fa65a4ac41efe1edf19e44c7513ae",
+      "description": "Ten more five-byte records in the same shape as $CAB4. The loader switches to this table at $C94D: having finished with the first one it compares the high byte of its pointer against $B4 and, if it matches, writes $CB13 into $06/$07 and starts again. So the two tables are searched in sequence, and which one a key was found in also decides where the answer is filed - $C90B branches on the same comparison to store into $05CF or $05EF. Fifty bytes is ten records exactly, and the block ends at $CB44, immediately before the eight tiles at $CB45 that were already annotated."
+    }
+  ]
+}

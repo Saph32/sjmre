@@ -32,6 +32,10 @@
     "raw_bank6": {
       "routine": 34090,
       "description": "Bank 6 $852A. A straight copy of 16 bytes per tile to PPUDATA with the tile count in X, advancing the pointer in $04/$05 as it goes, so the count fixes a block's extent exactly. Bank 6's PPUADDR setter at $8519 falls straight into it, which is why the two read as one routine."
+    },
+    "raw_bank1": {
+      "routine": 51558,
+      "description": "Bank 1 $C966. Copies 16 bytes per tile straight to PPUDATA with the tile count in X and the source in $10/$11, advancing the pointer as it goes, so the count in a record fixes that block's extent exactly. Its callers are the two keyed tables at $CAB4 and $CB13, whose records carry the pointer and the count together."
     }
   },
   "table_sets": [
@@ -625,61 +629,6 @@
       "kind": "nametable"
     },
     {
-      "id": "bank6.at_E2F2",
-      "bank": 6,
-      "src": 58098,
-      "len": 36,
-      "codec": "rle_bank6",
-      "description": "36 bytes decoding to 48, written to PPU $23C0 by bank 6's $E0B3.",
-      "name": "Info panel attributes, entry 2",
-      "dest": 9152,
-      "kind": "attributes"
-    },
-    {
-      "id": "bank6.nt_E788",
-      "bank": 6,
-      "src": 59272,
-      "len": 177,
-      "codec": "rle_bank6",
-      "description": "177 bytes decoding to 576 - eighteen rows - written to PPU $2080 by bank 6's entry 3 at $E0B6, so it starts four rows down the screen.",
-      "name": "Info panel layout, entry 3",
-      "dest": 8320,
-      "kind": "nametable"
-    },
-    {
-      "id": "bank6.at_E839",
-      "bank": 6,
-      "src": 59449,
-      "len": 22,
-      "codec": "rle_bank6",
-      "description": "22 bytes decoding to 40, written to PPU $23C8 by bank 6's $E0DE.",
-      "name": "Info panel attributes, entry 3",
-      "dest": 9160,
-      "kind": "attributes"
-    },
-    {
-      "id": "bank6.nt_E540",
-      "bank": 6,
-      "src": 58688,
-      "len": 488,
-      "codec": "rle_bank6",
-      "description": "488 bytes decoding to 768 - 24 rows - written to PPU $2000 by bank 6's entry 4 at $E115.",
-      "name": "Info panel layout, entry 4",
-      "dest": 8192,
-      "kind": "nametable"
-    },
-    {
-      "id": "bank6.nt_E316",
-      "bank": 6,
-      "src": 58134,
-      "len": 554,
-      "codec": "rle_bank6",
-      "description": "554 bytes decoding to 768 - 24 rows - written to PPU $2000 by bank 6's entry 5 at $E0E1. Bank 0 far-calls entry 5 from $9BD6 after loading palette set $1A.",
-      "name": "Info panel layout, entry 5",
-      "dest": 8192,
-      "kind": "nametable"
-    },
-    {
       "id": "bank6.gfx_DB99",
       "bank": 6,
       "src": 56217,
@@ -697,6 +646,267 @@
       "dest": 6160,
       "name": "Eighteen tiles every screen gets",
       "description": "Eighteen uncompressed tiles uploaded to PPU $1810 by bank 6 entry 0 at $84C4, which loads the pointer as LDA #$56 / STA $04 / LDA #$AE / STA $05 and passes a tile count of $12 to the raw uploader at $852A. The count fixes the extent, and $AE56 + 288 is $AF76 - exactly the base the same routine then computes for its indexed set, so the fixed block tiles into the table with nothing between them. This one is loaded whatever the index is; the eighteen tiles that follow depend on it."
+    },
+    {
+      "id": "bank1.gfx_E525",
+      "bank": 1,
+      "src": 58661,
+      "len": 608,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "38 uncompressed tiles at $E525, uploaded by the record at $CAB4 - keys $18 $34. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E525_one",
+      "bank": 1,
+      "src": 58661,
+      "len": 16,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "1 uncompressed tiles at $E525, uploaded by the record at $CAB9 - keys $33 $34. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E785",
+      "bank": 1,
+      "src": 59269,
+      "len": 416,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "26 uncompressed tiles at $E785, uploaded by the record at $CABE - keys $34 $47. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E925",
+      "bank": 1,
+      "src": 59685,
+      "len": 192,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "12 uncompressed tiles at $E925, uploaded by the record at $CAC3 - keys $47 $51. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_EBC5",
+      "bank": 1,
+      "src": 60357,
+      "len": 96,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "6 uncompressed tiles at $EBC5, uploaded by the record at $CAC8 - keys $51 $55. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E9E5",
+      "bank": 1,
+      "src": 59877,
+      "len": 480,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "30 uncompressed tiles at $E9E5, uploaded by the record at $CACD - keys $55 $5D. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_EC25",
+      "bank": 1,
+      "src": 60453,
+      "len": 160,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "10 uncompressed tiles at $EC25, uploaded by the record at $CAD2 - keys $5D $60. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_ED15",
+      "bank": 1,
+      "src": 60693,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $ED15, uploaded by the record at $CAD7 - keys $60 $64. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_ED55",
+      "bank": 1,
+      "src": 60757,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $ED55, uploaded by the record at $CADC - keys $64 $68. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_ECC5",
+      "bank": 1,
+      "src": 60613,
+      "len": 80,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "5 uncompressed tiles at $ECC5, uploaded by the record at $CAE1 - keys $68 $7E. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_ED95",
+      "bank": 1,
+      "src": 60821,
+      "len": 288,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "18 uncompressed tiles at $ED95, uploaded by the record at $CAE6 - keys $7E $83. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_EEB5",
+      "bank": 1,
+      "src": 61109,
+      "len": 336,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "21 uncompressed tiles at $EEB5, uploaded by the record at $CAEB - keys $83 $85. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_F005",
+      "bank": 1,
+      "src": 61445,
+      "len": 384,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "24 uncompressed tiles at $F005, uploaded by the record at $CAF0 - keys $85 $89. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_F2A5",
+      "bank": 1,
+      "src": 62117,
+      "len": 192,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "12 uncompressed tiles at $F2A5, uploaded by the record at $CAF5 - keys $8D $96. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_F365",
+      "bank": 1,
+      "src": 62309,
+      "len": 224,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "14 uncompressed tiles at $F365, uploaded by the record at $CAFA - keys $96 $9A. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_F445",
+      "bank": 1,
+      "src": 62533,
+      "len": 128,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "8 uncompressed tiles at $F445, uploaded by the record at $CAFF - keys $9A $9E. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E045",
+      "bank": 1,
+      "src": 57413,
+      "len": 112,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "7 uncompressed tiles at $E045, uploaded by the record at $CB04 - keys $9E $A3. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E135",
+      "bank": 1,
+      "src": 57653,
+      "len": 224,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "14 uncompressed tiles at $E135, uploaded by the record at $CB09 - keys $A3 $AF. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E215",
+      "bank": 1,
+      "src": 57877,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $E215, uploaded by the record at $CB0E - keys $BF $C1. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E0D5",
+      "bank": 1,
+      "src": 57557,
+      "len": 96,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "6 uncompressed tiles at $E0D5, uploaded by the record at $CB13 - keys $53 $54. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E375",
+      "bank": 1,
+      "src": 58229,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $E375, uploaded by the record at $CB18 - keys $57 $58. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E505",
+      "bank": 1,
+      "src": 58629,
+      "len": 32,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "2 uncompressed tiles at $E505, uploaded by the record at $CB1D - keys $58 $59. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E3B5",
+      "bank": 1,
+      "src": 58293,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $E3B5, uploaded by the record at $CB22 - keys $59 $5A. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E3F5",
+      "bank": 1,
+      "src": 58357,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $E3F5, uploaded by the record at $CB27 - keys $5A $5B. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E435",
+      "bank": 1,
+      "src": 58421,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $E435, uploaded by the record at $CB2C - keys $5B $5C. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E485",
+      "bank": 1,
+      "src": 58501,
+      "len": 64,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "4 uncompressed tiles at $E485, uploaded by the record at $CB31 - keys $5C $5D. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_F97E",
+      "bank": 1,
+      "src": 63870,
+      "len": 240,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "15 uncompressed tiles at $F97E, uploaded by the record at $CB36 - keys $73 $7E. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_E475",
+      "bank": 1,
+      "src": 58485,
+      "len": 16,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "1 uncompressed tiles at $E475, uploaded by the record at $CB3B - keys $8A $8E. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
+    },
+    {
+      "id": "bank1.gfx_F91E",
+      "bank": 1,
+      "src": 63774,
+      "len": 96,
+      "codec": "raw_bank1",
+      "kind": "graphics",
+      "description": "6 uncompressed tiles at $F91E, uploaded by the record at $CB40 - keys $AF $B3. One of 29 tile blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per tile. Nothing here was guessed at from the data."
     }
   ],
   "identified": [

@@ -321,6 +321,12 @@
     },
     {
       "bank": 1,
+      "addr": 51340,
+      "name": "Load a screen’s tile blocks",
+      "description": "Uploads every tile block the current screen needs. Points $04/$05 at the per-screen lists at $C980 and skips forward $3B records, each record being two length-prefixed runs. Then for each entry in that screen's list it takes a key and searches the five-byte records at $CAB4, and if the first table runs out, at $CB13 - each record holding two key bytes, a source pointer and a tile count. The pointer goes to $10/$11 and the count to X for the uploader at $C966, which copies 16 bytes per tile. Which table matched decides whether the result is filed at $05CF or $05EF."
+    },
+    {
+      "bank": 1,
       "addr": 63095,
       "name": "Stream two tiles of GAME OVER",
       "description": "Bank 1's entry 27. Reads frameCounter ($5D) and returns immediately once it is $0D or more; otherwise multiplies it by 32, uses that as an index into the thirteen 32-byte records at $F6AE, copies one record into the $0102 buffer, and leaves the same shifted index in $55/$56 as a PPU address with $52 set. Bank 0's vblank handler at $B634 then writes the 32 bytes to PPU $0000 + n * $20. Thirteen calls fill pattern-table tiles $00-$19, two tiles per frame - the twenty-six tiles the words GAME OVER are built from; the caller is bank 0 $941A, which is also where $B634 returns."
