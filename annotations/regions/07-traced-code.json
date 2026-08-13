@@ -652,13 +652,24 @@
     {
       "id": "bank0.code_CFC4",
       "offset": 20436,
-      "size": 477,
+      "size": 381,
       "kind": "code",
       "name": "Bank 0 code at $CFC4",
       "bank": 0,
       "cpu_addr": 53188,
-      "sha1": "b5863a1959fb1ca9d9e29c7322542e78156d2834",
-      "description": "477 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "972c3dcdf06a1c0d5d1d6a3484b0b9fb0becdb34",
+      "description": "381 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_D141",
+      "offset": 20817,
+      "size": 96,
+      "kind": "code",
+      "name": "Draw one centred line of the credits",
+      "bank": 0,
+      "cpu_addr": 53569,
+      "sha1": "61a5e2e1c15716a83da02563fd982aa2320aa23c",
+      "description": "Reads the credits stream at $D1A1 through a cursor in $0C/$0D, one line per call. Copies the cursor to $10/$11 and advances it, then looks at the first byte: if bit 7 is set it is a control - $80 ends the roll and anything else is a negative blank-line count stored to $0E, which $D138 counts up toward zero, emitting one blank row a pass. Otherwise it measures the line by scanning forward to the next byte with bit 7 set, computes ($20 - length) / 2 as the starting column, and copies the characters into the row buffer at $0102 from there, so each line is centred across the 32-tile row. The tail at $D190 sets $53, far-calls bank 1 entry $57 and jumps to $9570. The region runs to $D1A0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_D33C",

@@ -739,6 +739,28 @@ The two objects own *alternating* letters: `$B8` draws G, M, V and R, `$B7` draw
 every letter is a quarter cycle out of phase with the one beside it, and two objects produce eight
 letters that appear to move independently.
 
+### The credits
+
+*Status: **Confirmed**.* Bank 0 `$D1A1` holds the end-of-game credits as plain ASCII, read by the
+renderer at `$D141`. Found from a debugger breakpoint the project owner hit at the ending, about to
+show the credits.
+
+> SOLAR JETMAN CREDITS · CONCEPT BY **RARE** · SOFTWARE BY **STEVE HUGHES** · GRAPHICS BY
+> **LYNDON BROOKE**, **STE PICKFORD** · SOUND EFFECTS BY **MARK BETTERIDGE** · MUSIC BY
+> **DAVE WISE** · CRITIQUING BY **SIMON FARMER**, **GREGG MAYLES**, **STEPHEN STAMPER**, **HUW WARD** ·
+> ADDITIONAL MATERIAL BY **JOHN PICKFORD**, **TIM STAMPER** · PRODUCED BY RARE LTD ·
+> A TRADE WEST PRODUCTION
+
+The format is a line of ASCII terminated by any byte with bit 7 set. Those control bytes are negative
+blank-line counts — `$FF` one line, `$FC` four before each heading, `$FE` two at the top, and `$DA`
+(thirty-eight) at the end to scroll the last line off. `$80` ends the roll. Each line is centred
+arithmetically rather than stored padded: the renderer measures it, computes `(32 - length) / 2`, and
+copies from there into the row buffer at `$0102`.
+
+Beside the text are three parallel 21-entry arrays at `$D2E2` that write object slot 11's X position,
+Y position and sprite ID one step at a time — a scripted object crossing the screen during the roll,
+its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
+
 **Still open:** what the mode does on the way out. `$949D` onwards calls eight routines before
 `JMP $9570` and none of them is named yet.
 

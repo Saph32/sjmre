@@ -1,0 +1,38 @@
+{
+  "comment": "Bank 0's end-of-game block at $D1A1: the credits roll and the two tables beside it. Opened by a debugger breakpoint the project owner supplied at the ending, about to show the credits.",
+  "regions": [
+    {
+      "id": "bank0.text_D1A1",
+      "offset": 20913,
+      "size": 321,
+      "kind": "text",
+      "name": "The credits roll",
+      "bank": 0,
+      "cpu_addr": 53665,
+      "sha1": "6cc29636403ad5544e55ecbfbe0ac62ee6022222",
+      "description": "The end-of-game credits, in the plain ASCII the rest of the ROM uses, read by the renderer at $D141. A line is a run of bytes with bit 7 clear; a byte with bit 7 set is a control. The renderer measures the line by scanning to the next control byte, then computes $20 minus the length shifted right - (32 - length) / 2 - and uses that as the X offset when it copies the text into the row buffer at $0102, so every line is centred in a 32-tile row. The control bytes are negative counts of blank lines, stored to $0E and counted up toward zero at $D138, one blank row emitted each pass: $FE is two, $FC is four, $FF is one, and the $DA at $D2E0 is thirty-eight, which is what scrolls the last line off the screen. $80 ends the roll - $D180 tests for it specifically - and it is the last byte of this region, at $D2E1, which is what fixes the extent at this end. The text reads: SOLAR JETMAN CREDITS / CONCEPT BY RARE / SOFTWARE BY STEVE HUGHES / GRAPHICS BY LYNDON BROOKE and STE PICKFORD / SOUND EFFECTS BY MARK BETTERIDGE / MUSIC BY DAVE WISE / CRITIQUING BY SIMON FARMER, GREGG MAYLES, STEPHEN STAMPER and HUW WARD / ADDITIONAL MATERIAL BY JOHN PICKFORD and TIM STAMPER / PRODUCED BY RARE LTD / A TRADE WEST PRODUCTION."
+    },
+    {
+      "id": "bank0.tbl_D2E2",
+      "offset": 21234,
+      "size": 63,
+      "kind": "data",
+      "name": "Twenty-one scripted object placements",
+      "bank": 0,
+      "cpu_addr": 53986,
+      "sha1": "6b427e7b31059a54013fde04249fe5dea8481ca3",
+      "description": "Three parallel arrays of twenty-one, bases exactly twenty-one apart at $D2E2, $D2F7 and $D30C, read with one index at $8F72, $8F78 and $8F7E. The index is $0D and the routine increments it each time, so this is a script played out one step at a time - the step fires when $0E reaches 6, which is every sixth pass. Each array goes to a different byte of object slot 11: $D2E2 into $020B, $D2F7 into $0268 and $D30C into $037F, which by this ROM's array strides are that slot's X position, Y position and sprite ID. The values agree with that reading - the X column descends 8F, 93, 8F, 8B, 87, 83 and on down in steps of four, and the sprite column runs CB CC CD CE CF D0 D1 D2 and then CD CE CF D0 D1 D2 D3 D4 D5 D6 D7 D8 D9, an animation that cycles and then continues. Sixty-three bytes is three times twenty-one with nothing over."
+    },
+    {
+      "id": "bank0.tbl_D321",
+      "offset": 21297,
+      "size": 27,
+      "kind": "data",
+      "name": "Twenty-seven-entry flag table",
+      "bank": 0,
+      "cpu_addr": 54049,
+      "sha1": "259bb3d2998d7bfb453ac3a380ae51797312f37c",
+      "description": "Twenty-seven bytes read at $8AC3 with an index taken from $0513,Y, the result tested with BNE - so it is a flag, and the data agrees: every byte is $00 or $FF and nothing else. Ten are set. The extent is fixed at both ends without a guess: $D321 is the base the reader names and the region runs to $D33B, where the traced code at $D33C begins. With the credits text and the three placement arrays that accounts for all 411 bytes of this block."
+    }
+  ]
+}

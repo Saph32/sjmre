@@ -141,6 +141,12 @@
     },
     {
       "bank": 0,
+      "addr": 53569,
+      "name": "Draw one centred line of the credits",
+      "description": "Reads the credits stream at $D1A1 through a cursor in $0C/$0D, one line per call. Copies the cursor to $10/$11 and advances it, then looks at the first byte: if bit 7 is set it is a control - $80 ends the roll and anything else is a negative blank-line count stored to $0E, which $D138 counts up toward zero, emitting one blank row a pass. Otherwise it measures the line by scanning forward to the next byte with bit 7 set, computes ($20 - length) / 2 as the starting column, and copies the characters into the row buffer at $0102 from there, so each line is centred across the 32-tile row. The tail at $D190 sets $53, far-calls bank 1 entry $57 and jumps to $9570."
+    },
+    {
+      "bank": 0,
       "addr": 54253,
       "name": "Clear object slot",
       "description": "Writes zero to the same index X of ten parallel per-object arrays: $0197, $023E, $029B, $02BA, $02D9, $02F8, $0336, $0355, $0393 and $03B2. Those arrays are spaced $1F apart in pairs, so the object table holds 31 slots. This is how a slot is freed."
