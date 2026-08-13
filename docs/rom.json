@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 246803,
-    "undocumented": 15357,
-    "fraction": 0.941421
+    "documented": 246967,
+    "undocumented": 15193,
+    "fraction": 0.942047
   },
   "symbols": [
     {
@@ -546,6 +546,14 @@
       "group": "persist",
       "source": "datacrystal",
       "description": "Persistent object Y position, high byte."
+    },
+    {
+      "addr": 1446,
+      "size": 6,
+      "name": "savedPlayerState",
+      "group": "other",
+      "source": "this project",
+      "description": "Six bytes the bonus-zone setup at bank 0 $CF20 fills before it hands over: the player's X position from $0200 and $021F, Y position from $025D and $027C, object type from $0317 and sprite ID from $0374, in that order. The routine then clears all of those and gives the player type $0A, so this is the state to put back on the way out of the zone. The restoring end has not been traced."
     },
     {
       "addr": 1486,
@@ -2987,15 +2995,28 @@
       "fields": []
     },
     {
+      "id": "bank0.code_CF20",
+      "offset": 20272,
+      "size": 164,
+      "kind": "code",
+      "name": "Enter the bonus zone",
+      "bank": 0,
+      "cpu_addr": 53024,
+      "sha1": "29d0f37486638bd12924489ec69e56a33832d855",
+      "description": "Sixty-four instructions from $CF20 to $CFC3 with no illegal opcode and no instruction overrunning the end. It saves the player's position, type and sprite ID into $05A6-$05AB, clears a page of state, sets the player's object type to $0A, far-calls three loaders, and finishes at $CFBD with LDX #$0C / LDY #$B5 / JMP $D82B - the install of vblank handler $B50C. That install is what places these bytes in the ROM's structure. $B50C's resume tail jumps to $CFC4, the byte immediately after this region, so the setup routine and the per-frame body of the same mode are adjacent, the first ending exactly where the second begins. The project already had indirect evidence these bytes ran: sjm/entries.py finds $B50C only because it scans the whole bank rather than only covered code, and the reason it has to is that $B50C's one install site sits here, inside bytes nothing reaches. REACHABILITY. Nothing in the ROM refers to $CF20. Tested and absent: every JSR and JMP to it in all eight banks, every relative branch in bank 0, fall-through from the region before it - which ends on an RTS at $CF1F - bank 0's entry table at $8000, all seven resolved dispatch tables, the eighteen vblank-handler resume tails, and an RTS-dispatch pushing $CF1F. The project owner's breakpoint settles that it does execute, entering the planet 1 bonus zone, and reports the stack pointer at $01FF - an empty stack, which means it was jumped to after a stack reset rather than called. The mechanism is not established. $95EE is JMP ($0010) and would reach anywhere, so a pointer written into $10/$11 is the obvious candidate; a search for a split table holding $CF20 returned hundreds of matches across arbitrary strides, which is noise rather than evidence, and it is recorded here as not having produced an answer. What is *not* claimed is that nothing reaches this - that claim has been made eight times in this project and been wrong eight times.",
+      "end": 20436,
+      "fields": []
+    },
+    {
       "id": "bank0.code_CFC4",
       "offset": 20436,
       "size": 381,
       "kind": "code",
-      "name": "Bank 0 code at $CFC4",
+      "name": "The bonus zone, once a frame",
       "bank": 0,
       "cpu_addr": 53188,
       "sha1": "972c3dcdf06a1c0d5d1d6a3484b0b9fb0becdb34",
-      "description": "381 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "The per-frame body of the bonus zone. Nothing calls it: it is the resume point vblank handler $B50C jumps to instead of returning, and $B50C is installed by the setup routine at $CF20 that ends immediately before this one. So the two sit back to back, setup then body. The region runs to $D140: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 20817,
       "fields": []
     },
@@ -20829,13 +20850,6 @@
       "end": 20162,
       "bank": 0,
       "cpu_addr": 52887
-    },
-    {
-      "offset": 20272,
-      "size": 164,
-      "end": 20436,
-      "bank": 0,
-      "cpu_addr": 53024
     },
     {
       "offset": 21534,

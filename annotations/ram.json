@@ -453,6 +453,14 @@
       "description": "Persistent object Y position, high byte."
     },
     {
+      "addr": 1446,
+      "size": 6,
+      "name": "savedPlayerState",
+      "group": "other",
+      "source": "this project",
+      "description": "Six bytes the bonus-zone setup at bank 0 $CF20 fills before it hands over: the player's X position from $0200 and $021F, Y position from $025D and $027C, object type from $0317 and sprite ID from $0374, in that order. The routine then clears all of those and gives the player type $0A, so this is the state to put back on the way out of the zone. The restoring end has not been traced."
+    },
+    {
       "addr": 1486,
       "size": 1,
       "name": "healthDisplayed",

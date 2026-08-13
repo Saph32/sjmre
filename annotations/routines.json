@@ -141,6 +141,18 @@
     },
     {
       "bank": 0,
+      "addr": 53024,
+      "name": "Enter the bonus zone",
+      "description": "Sets up the bonus zone and hands off to the vblank handler that runs it. Idles the NMI vector through $D7D7, then saves the player's state so it can be put back on the way out: X position from $0200 and $021F, Y position from $025D and $027C, object type from $0317 and sprite ID from $0374, all into $05A6-$05AB. Clears the carried object at $66, the OAM mask, $02D9, $02F8, $0355 and the player's own sprite ID, sets the player's type to $0A, writes $80 to $050C and $050D, and far-calls bank 7 entry 6, bank 1 entry $24 and bank 1 entry $42 to load what the zone needs. It ends at $CFBD with LDX #$0C / LDY #$B5 / JMP $D82B, which installs vblank handler $B50C and drops into the spin at $9570 - and $B50C's resume tail jumps to $CFC4, the byte immediately after this routine. So the setup and the per-frame body of the same mode sit back to back, the first ending exactly where the second begins."
+    },
+    {
+      "bank": 0,
+      "addr": 53188,
+      "name": "The bonus zone, once a frame",
+      "description": "The per-frame body of the bonus zone. Nothing calls it: it is the resume point vblank handler $B50C jumps to instead of returning, and $B50C is installed by the setup routine at $CF20 that ends immediately before this one. So the two sit back to back, setup then body."
+    },
+    {
+      "bank": 0,
       "addr": 53569,
       "name": "Draw one centred line of the credits",
       "description": "Reads the credits stream at $D1A1 through a cursor in $0C/$0D, one line per call. Copies the cursor to $10/$11 and advances it, then looks at the first byte: if bit 7 is set it is a control - $80 ends the roll and anything else is a negative blank-line count stored to $0E, which $D138 counts up toward zero, emitting one blank row a pass. Otherwise it measures the line by scanning forward to the next byte with bit 7 set, computes ($20 - length) / 2 as the starting column, and copies the characters into the row buffer at $0102 from there, so each line is centred across the 32-tile row. The tail at $D190 sets $53, far-calls bank 1 entry $57 and jumps to $9570."

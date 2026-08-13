@@ -117,6 +117,11 @@ Knowing these saves hours:
   the address over as `LDX #lo / LDY #hi` followed by a `JSR` (twelve sites) *or* a `JMP` (seven). One
   handler, `$B6D5`, skips all three and stores the vector inline at `$8AEC`. Miss any of those variants
   and you get a partial answer that looks complete: `JSR $D80B` alone finds three of eighteen.
+- **A mode's setup and its per-frame body sit back to back.** Bank 0 `$CF20` ends with
+  `LDX #$0C / LDY #$B5 / JMP $D82B`, installing vblank handler `$B50C`, and that handler's resume tail
+  jumps to `$CFC4` — the byte immediately after. So when a resume point is known, the bytes *before* it
+  are worth reading as the setup that installed its handler, and when an install site turns up inside
+  unclaimed bytes, the routine containing it is a mode entry. `find-entries` reports both ends.
 - **Some code is entered by a resume point, not a call.** A vblank handler here ends with `PLP /
   LDX #$FF / TXS / JMP $xxxx` instead of `RTI`: it resets the stack and jumps to a fixed address, so the
   mode body re-enters at the top once a frame and spins waiting for the next one. Nothing in the bank
@@ -166,8 +171,8 @@ Knowing these saves hours:
 
 ## Where it stands
 
-94.1% documented, 793 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
-complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 94%, bank 2 86%,
+94.2% documented, 794 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 95%, bank 2 86%,
 bank 1 77%.
 
 Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.

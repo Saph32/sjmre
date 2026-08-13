@@ -654,11 +654,11 @@
       "offset": 20436,
       "size": 381,
       "kind": "code",
-      "name": "Bank 0 code at $CFC4",
+      "name": "The bonus zone, once a frame",
       "bank": 0,
       "cpu_addr": 53188,
       "sha1": "972c3dcdf06a1c0d5d1d6a3484b0b9fb0becdb34",
-      "description": "381 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "The per-frame body of the bonus zone. Nothing calls it: it is the resume point vblank handler $B50C jumps to instead of returning, and $B50C is installed by the setup routine at $CF20 that ends immediately before this one. So the two sit back to back, setup then body. The region runs to $D140: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_D141",
