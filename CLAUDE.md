@@ -166,7 +166,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-93.2% documented, 775 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
+93.5% documented, 776 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
 complete at 99.969% and must not be written up as finished; bank 7 is 95%, bank 0 93%, bank 2 84%,
 bank 1 72%.
 
@@ -178,7 +178,7 @@ went 85.2% -> 95.4% when one dispatch table's starting index was corrected; bank
 off five parallel arrays at `$80F3`. Not one was a hard bank. Each was a single unresolved mechanism
 whose bytes had been scattered across the gap list looking like a dozen separate problems.
 
-**Bank 1 is the outlier at 73.5%**, and it is the only bank where this pattern has not paid. The
+**Bank 1 is the outlier at 75.9%**, and it is the only bank where this pattern has not paid. The
 next-targets list records what has been ruled out there, which is a lot; read it before starting.
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
@@ -216,7 +216,9 @@ Good next targets:
   unresolved mechanism" pattern has not yet paid. What has been ruled out, so it is not re-run:
   its two indirect jumps are both resolved (`$FFC8` is the far-call trampoline, `$88EF` is the 7-entry
   split table at `$89BC`); the 467-byte block at `$8685` is now closed — it is the collision data, four
-  arrays partitioning the gap exactly, opened by a debugger breakpoint the owner supplied; tracking constants through every traced run resolves all 17 calls to the
+  arrays partitioning the gap exactly — and so is the 781-byte block at `$A54C`, which is 25 more
+  metasprite records reached from the tail of the `$AA1B` pointer table. Both were opened by debugger
+  breakpoints the owner supplied, and neither was reachable by any static route; tracking constants through every traced run resolves all 17 calls to the
   uploader at `$9AE3` and the RLE at `$A4FC`, and every one lands on a block already claimed;
   `find-readers` offers 9 bases, all in small gaps; and — the strongest negative — **there is no
   immediate anywhere in bank 1, in code or in gaps, holding the high byte of `$D3C5` or `$DB85`.**
@@ -302,5 +304,12 @@ Good next targets:
   made the gap hard to see: **a tool that reports the right answer for an incomplete reason gives you no
   signal that it is incomplete.** When a tool encodes a pattern, write down which cases it covers next
   to the output, not just in the source.
+- Wrote off 25 entries at the tail of bank 1's `$AA1B` pointer table as "dead space the fixed 218-byte
+  stride makes unavoidable", because they pointed outside the metasprite record block at `$ABCF`. They
+  point at a *second* record block, at `$A54C`, which this project was carrying as an unexplained
+  781-byte gap at the same time. The two facts were in the map simultaneously and neither was checked
+  against the other. **A pointer that lands outside the block you know about is not evidence that it is
+  not a pointer** — it is a candidate for a block you have not found. The check costs nothing: take
+  every pointer table's entries and ask which land in unclaimed bytes.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

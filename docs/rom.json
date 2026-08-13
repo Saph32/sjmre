@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 244449,
-    "undocumented": 17711,
-    "fraction": 0.932442
+    "documented": 245230,
+    "undocumented": 16930,
+    "fraction": 0.935421
   },
   "symbols": [
     {
@@ -7195,6 +7195,19 @@
       "fields": []
     },
     {
+      "id": "bank1.tbl_A54C",
+      "offset": 42332,
+      "size": 781,
+      "kind": "data",
+      "name": "Twenty-five more metasprite records",
+      "bank": 1,
+      "cpu_addr": 42316,
+      "sha1": "ace2ebbfe69d48e85ea40d1dc42a5b4c4278216d",
+      "description": "A second block of metasprite records, in the same format as the 359 at $ABCF: a count byte followed by count four-byte entries of signed X offset, signed Y offset, tile and attribute. Twenty-five records, reached from indices 193 to 217 of the low-slot pointer table at $AA1B - the run that entry previously called dead space. Found from a debugger breakpoint the project owner supplied: PC at $8EAE, which is LDA ($10),Y reading the count byte of whatever record the pointer tables just selected, with $10/$11 holding $A585. That is entry 194, and no static analysis reaches it, because the address exists only in the pointer table and the read is indirect. The block then bounds itself. Taking each record's count byte as its length gives 1 + 4n bytes, and every one of the twenty-five lands exactly on the next pointer - $A54C through $A850 and out at $A859, where the reversed pointer set begins. Counts run 14, 8, 8, 8, 8, 8, 8, 10, 12, 12, 4, 8, 8, 8, 8, 8, 8, 8, 7, 7, 5, 5, 4, 3, 2 and sum with their headers to 781 bytes, the gap to the byte. What these twenty-five draw is not established. They belong to object slots below $0F - the pod, its shots and the towed object - because that is which table reaches them.",
+      "end": 43113,
+      "fields": []
+    },
+    {
       "id": "bank1.ptr_A859",
       "offset": 43113,
       "size": 64,
@@ -7229,7 +7242,7 @@
       "bank": 1,
       "cpu_addr": 43547,
       "sha1": "ca6f1db84a0b9e7fd1e50f70088f95d6c9e4e837",
-      "description": "A split pointer pair whose arrays sit 218 bytes apart: low bytes at $AA1B, high bytes at $AAF5. Selected for object slots below $0F - the pod, its shots and the towed object. Forty-six of the 218 slots hold values that are not pointers into the record block (runs at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space the fixed 218-byte stride makes unavoidable. Every used entry lands in the records at $ABCF. What the early entries draw is now known: composed against the pattern table bank 1's own loader at $98F1 builds, they are the pod breaking up - hull fragments flung outwards, which is why they read as scattered arcs rather than as a craft. Identified by the project owner from the drawn frames. That also settles which sheet these records belong to: they lean on tiles $F9-$FE, which only the bank 1 loader fills, where the other two pointer tables lean on $00-$07, which a planet's sprite set fills.",
+      "description": "A split pointer pair whose arrays sit 218 bytes apart: low bytes at $AA1B, high bytes at $AAF5. Selected for object slots below $0F - the pod, its shots and the towed object. CORRECTION. This entry previously read: \"Forty-six of the 218 slots hold values that are not pointers into the record block (runs at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space the fixed 218-byte stride makes unavoidable.\" The run at 193-217 is not dead. Those 25 entries point at 25 metasprite records in $A54C-$A858, a block this project had left as an unexplained gap, and the game reaches them: a debugger breakpoint supplied by the project owner caught $8EAE reading $A585 with $10/$11 holding it, which is entry 194. The records tile that block exactly - each one's count byte gives its length, and every length lands on the next pointer, from $A54C to $A859 where this table's neighbour begins. So 21 of the 218 slots are not record pointers, in runs at 19-23, 66-80 and 95, and the used sprite IDs run to 217 rather than stopping at 192. The mistake was assuming that a pointer outside the known record block was not a pointer at all, when what it actually marked was a second record block nobody had identified yet. Every used entry lands in the records at $ABCF. What the early entries draw is now known: composed against the pattern table bank 1's own loader at $98F1 builds, they are the pod breaking up - hull fragments flung outwards, which is why they read as scattered arcs rather than as a craft. Identified by the project owner from the drawn frames. That also settles which sheet these records belong to: they lean on tiles $F9-$FE, which only the bank 1 loader fills, where the other two pointer tables lean on $00-$07, which a planet's sprite set fills.",
       "end": 43999,
       "fields": []
     },
@@ -7242,7 +7255,7 @@
       "bank": 1,
       "cpu_addr": 43983,
       "sha1": "0488bdd70892aa4976bf4079c3799d5d8a00a88f",
-      "description": "The shape of every sprite in the game: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object.",
+      "description": "The larger of the two metasprite record blocks: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object. This is not quite every sprite in the game, which is how it read until the block at $A54C was identified: twenty-five more records live there, in the same format, reached from the tail of the $AA1B pointer table. 384 records in total across the two blocks.",
       "end": 51356,
       "fields": []
     },
@@ -20749,13 +20762,6 @@
       "end": 38695,
       "bank": 1,
       "cpu_addr": 38647
-    },
-    {
-      "offset": 42332,
-      "size": 781,
-      "end": 43113,
-      "bank": 1,
-      "cpu_addr": 42316
     },
     {
       "offset": 51600,

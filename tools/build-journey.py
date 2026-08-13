@@ -1350,7 +1350,7 @@ list of mechanisms tested rather than the conclusion. Bank 4 is at 100.000%.</p>
 
     # --- 25. the breakpoint -----------------------------------------------------------
     A(f"""<h2><span class='num'>25</span>A tool that was right for the wrong reason</h2>
-<p class='sub'>Bank 1, and the one thing static analysis could not tell me</p>
+<p class='sub'>Bank 1, and two things static analysis could not tell me</p>
 <p>Bank 1 had resisted every technique on this page. Its indirect jumps were resolved, every call to
 its two uploaders landed on a block already claimed, and there was no immediate anywhere in the bank
 holding the high byte of the two 960-byte blocks still open. The project owner ran the game under a
@@ -1389,10 +1389,34 @@ report the shape of its own blind spot. A wrong answer announces itself eventual
 arrived at for an incomplete reason does not. Widening the list to the arithmetic and logic forms took
 bank 0 from a handful of candidate bases to 93 and bank 7 from 21 to 45 &mdash; the blind spot was
 never specific to bank 1, it was just never noticed anywhere else either.</p></div>
-<p>Bank 1 is at 73.5%. That is a small number next to the other banks on this page, and it is the first
-movement in it for a long time. It also arrived from outside the ROM image: no amount of reading the
-bytes would have produced that breakpoint, and the value of it was not the address &mdash; it was
-being handed an instruction the tooling had quietly agreed to ignore.</p>""")
+<h3>A second breakpoint, and a contradiction already in the map</h3>
+<p>The owner sent another: PC at <code>$8EAE</code>, reading <code>$A585</code>. That instruction is
+<code>LDA ($10),Y</code> &mdash; it fetches the count byte of whatever metasprite record the pointer
+tables just selected, and no static analysis can follow it, because the address exists only in a table.
+<code>$A585</code> was inside a 781-byte gap.</p>
+<p>What makes this one worth telling is that the answer was already sitting in the map, in two pieces,
+and nobody had put them together. The annotation for bank 1's low-slot pointer table read:</p>
+<blockquote><p>Forty-six of the 218 slots hold values that are not pointers into the record block (runs
+at indices 19-23, 66-80, 95 and 193-217), so the used sprite IDs stop at 192 and the tail is dead space
+the fixed 218-byte stride makes unavoidable.</p></blockquote>
+<p>The run at 193-217 is twenty-five entries. They point at <code>$A54C</code>, <code>$A585</code>,
+<code>$A5A6</code> and upward &mdash; straight into that unexplained gap. The breakpoint landed on entry
+194. And the block bounds itself once you look: each record's count byte gives its length as 1 + 4n
+bytes, and every one of the twenty-five lands exactly on the next pointer, from <code>$A54C</code> out
+to <code>$A859</code> where the next table begins. 781 bytes, no slack.</p>
+<div class='finding'><b>Two facts that refuted each other, both already written down</b><p>The map
+contained "these pointers point at nothing" and "these 781 bytes are unexplained" at the same time, and
+each was the answer to the other. What let them coexist was a small unstated assumption: that a pointer
+landing outside the record block <em>I already knew about</em> was not a pointer at all. <b>A pointer
+that lands outside the block you know about is not evidence that it is not a pointer</b> &mdash; it is
+a candidate for a block you have not found. The check costs nothing, so it is now a habit: take every
+pointer table in the ROM and ask which entries land in unclaimed bytes. Run across all 37 of them, it
+finds nothing else, which is worth knowing too.</p></div>
+<p>Bank 1 went from 72.0% to 75.9% on two lines from a debugger. Both blocks were unreachable by any
+static route this project has &mdash; one read by an opcode the tooling ignored, one addressed only
+through a table &mdash; and in both cases the ROM confirmed the find far past the original observation:
+four arrays partitioning 467 bytes, twenty-five records partitioning 781. The breakpoint was the way in,
+not the evidence.</p>""")
 
     # --- 26. where it stands ---------------------------------------------------------
     rows = []
@@ -1418,7 +1442,7 @@ third is hard; it sits there because one mechanism is unresolved, and the bytes 
 for look like a dozen unrelated gaps until it is. The right question about a stalled bank is not which
 gap to attack next but what is still unexplained about how it is entered and read.</p>
 <p>Three banks are complete, bank 6 is ten bytes short of it, bank 7 and bank 0 are past nine tenths,
-and bank 2 is past four fifths. Bank 1 is the outlier at 73.5%, and the section before this one is why it
+and bank 2 is past four fifths. Bank 1 is the outlier at 75.9%, and the section before this one is why it
 is no longer completely stuck. What is still open there: the two 960-byte blocks have no immediate
 anywhere in the bank holding their high byte, so they are not addressed by a constant at all and
 whatever loads them computes the address &mdash; a different search from any run so far.</p>

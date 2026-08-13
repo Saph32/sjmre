@@ -1,5 +1,5 @@
 {
-  "comment": "Bank 1's collision data: the 467-byte block at $8685, partitioned by its four readers. Opened by a debugger breakpoint the project owner supplied.",
+  "comment": "Bank 1 regions opened by debugger breakpoints the project owner supplied: the collision block at $8685 and the second metasprite record block at $A54C.",
   "regions": [
     {
       "id": "bank1.tbl_8685",
@@ -55,6 +55,17 @@
       "cpu_addr": 65316,
       "sha1": "422979f84bad116472e0162b8c374057a7ea17b8",
       "description": "Eleven bytes read at $827C with the player's own object type from $0317, the first thing the collision routine at $8272 does after checking the sprite ID. Only the sign is tested - BMI returns - so this is a per-type on/off switch, and the data agrees: every byte is either $FF or $00 and nothing else. Types 1, 2, 3 and 6 are collided; 0, 4, 5, 7, 8, 9 and 10 are not. Eleven bytes is the whole gap, bounded by the code that ends at $FF23 and the compressed block that starts at $FF2F, so the count is the extent rather than a guess at how far the index reaches. That it stops at type 10 fits what else this bank does with the player's type: $9901 branches on $01, $07 and $0A to choose between the pod and the Jetman tile sets, and $0A is the highest value it tests."
+    },
+    {
+      "id": "bank1.tbl_A54C",
+      "offset": 42332,
+      "size": 781,
+      "kind": "data",
+      "name": "Twenty-five more metasprite records",
+      "bank": 1,
+      "cpu_addr": 42316,
+      "sha1": "ace2ebbfe69d48e85ea40d1dc42a5b4c4278216d",
+      "description": "A second block of metasprite records, in the same format as the 359 at $ABCF: a count byte followed by count four-byte entries of signed X offset, signed Y offset, tile and attribute. Twenty-five records, reached from indices 193 to 217 of the low-slot pointer table at $AA1B - the run that entry previously called dead space. Found from a debugger breakpoint the project owner supplied: PC at $8EAE, which is LDA ($10),Y reading the count byte of whatever record the pointer tables just selected, with $10/$11 holding $A585. That is entry 194, and no static analysis reaches it, because the address exists only in the pointer table and the read is indirect. The block then bounds itself. Taking each record's count byte as its length gives 1 + 4n bytes, and every one of the twenty-five lands exactly on the next pointer - $A54C through $A850 and out at $A859, where the reversed pointer set begins. Counts run 14, 8, 8, 8, 8, 8, 8, 10, 12, 12, 4, 8, 8, 8, 8, 8, 8, 8, 7, 7, 5, 5, 4, 3, 2 and sum with their headers to 781 bytes, the gap to the byte. What these twenty-five draw is not established. They belong to object slots below $0F - the pod, its shots and the towed object - because that is which table reaches them."
     }
   ]
 }
