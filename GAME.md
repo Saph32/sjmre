@@ -459,8 +459,61 @@ registers. It holds **34 songs of 4 tracks each** (one per APU channel) and **35
 22 KB of track data at `$AA17-$FE4B`. A 34-byte tempo table at `$A320` sets each song's playback rate.
 The per-frame tick at `$A383` is what the NMI calls after switching to bank 4.
 
-The track byte format is not decoded, so which song is which tune cannot be read out of the bytes.
-Matching a song number to a tune needs either an emulator trace or the format.
+### The track format
+
+*Status: **Confirmed**.* **The track byte format is decoded.** It is a note-and-duration sequencer with
+a command set, and yes to all three parts of the obvious question — it has notes, it has durations, and
+it has instruments.
+
+**Timing.** `$F8` is a fractional accumulator. Every frame the tick adds the song's tempo byte `$F9`
+and takes the carry out as a step, so the tempo byte is a rate out of 256. Channels only advance on a
+step frame, and each holds its own countdown at `$0639,X`.
+
+**Notes.** A music event byte splits on bit 7. `$80`–`$FF` is a note: the channel's transpose is added,
+then the value minus `$80` indexes a **61-entry period table at `$A847`**. Entry 0 is period zero — the
+rest — and entries 1 to 60 are **C2 to B6, five octaves of equal temperament**. The tuning is not a
+guess: entry 34 is period 253, which on the NTSC APU is 440.40 Hz, so the table is A440. `$A3CA`
+compares the note byte against `$80` specifically and skips the transpose for it, which is the code
+confirming that `$80` is the rest.
+
+**Durations.** A note is normally followed by a one-byte duration in steps. Command 6 sets a *sticky*
+length, after which notes carry no duration byte at all until command 7 clears it. Observed durations
+run 1 to 160; `4` and `8` are more than half of them.
+
+**Instruments.** Command 3 writes three bytes straight into the channel's shadow APU registers 0, 1 and
+3 — duty, sweep and the length/high-timer byte — and the volume nibble is kept separately at `$0689,X`
+so notes can be re-struck without disturbing the patch. Commands 8–15 and 22 layer vibrato, pitch
+slides and two envelope shapes on top.
+
+**Structure.** Command 4 is a *call with a repeat count*, and command 5 ends the called block, counts
+the repeat down and resumes after the call's operands. Song structure is stored that way: a track head
+is typically nothing but a handful of calls and a stop. Song 1's square 1 track is exactly six bytes of
+work — call `$B120` once, `$B0C9` twice, `$B120` once, `$AFE8` twice, `$AEE5` once, stop.
+
+**The noise channel is the exception.** It never uses the period table: `$A3F9` loads the entry and
+throws it away, deriving `$400E` from the note number arithmetically instead. That is why noise tracks
+are the only ones with note bytes above `$BC` — the three pitched channels top out at `$B9`, `$B8` and
+`$AE`, all inside the table, while noise uses `$C1`–`$CF`.
+
+**Sound effects are a different encoding** sharing the same command dispatcher: a three-byte header,
+then steps of two bytes holding a volume nibble and a **raw 11-bit period**, ending on `$00`. Effects
+are pitched directly and never touch the note table.
+
+> **How this is verified.** Walking the 133 song track heads and following every call and jump covers
+> **all 21,042 music bytes with no gaps, no overlaps, and no byte reaching two different roles**, and
+> the 33 effect blocks each parse to their exact last byte. `tools/extract-sound.py` re-runs that check
+> on every build and refuses to write anything if it stops being exact.
+>
+> **The first parse failed, and the reason is worth keeping.** Command 22's handler at `$A7B4` has no
+> terminator — it falls through into command 13's handler at `$A7BC`. Read off the jump table it looks
+> like a no-operand command; it actually takes three. Assuming zero desynchronised every track that used
+> it, and the parser then read a note byte as a jump address and reported branches to `$0201`. Operand
+> counts have to come from reading each handler to its end, not from the table. Commands 10 and 11 are
+> the same trap in milder form: they take five operands because the helper they share at `$A780` returns
+> with a fifth already in A.
+
+Which song is which tune still cannot be read out of the bytes — a decoded format says what the notes
+are, not what the tune is called. Matching a song number to a tune still needs an emulator trace.
 
 **Song 1 is identified: it is the tune heard immediately after a reset — the title theme.**
 *Status: **Confirmed**, from a debugger breakpoint supplied by the project owner.* After resetting the
@@ -886,6 +939,9 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
   1-up on the ninth. See §4.
 - *How does a screen pick its tile set?* A field in the screen's own record. See §3.
 - *Where are the items placed?* Bank 2 `$9A36`, 340 five-byte records in 29 lists. See §3.
+- *How is the music encoded — notes, durations, instruments?* All three. A note-and-duration sequencer
+  over a 61-entry A440 period table, with a 23-command set for patches, envelopes, transpose, tempo and
+  repeat structure. See §5.
 
 ## Sources
 

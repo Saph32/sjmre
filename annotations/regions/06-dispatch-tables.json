@@ -944,7 +944,7 @@
       "bank": 4,
       "cpu_addr": 42595,
       "sha1": "f5cb08a0b3725ab40e00d21da23803e662fefcdc",
-      "description": "Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits before the first target at $A691. Pointers are stored whole, little-endian. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "description": "Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits before the first target at $A691. What the 23 commands are is now read off the handlers; annotations/sound.json's \"format\" section lists them with their operand counts. Two of the handlers do not stand alone, which is why the counts have to come from the code rather than from the table: command 22's handler at $A7B4 falls through into command 13's, so it takes three operands and not none, and commands 10 and 11 share the helper at $A780, which returns with a fifth operand already in A. Fourteen of the 23 appear in music data, and one more - command 2 - appears exactly once in all 35 sound effects, in effect 29 at $ABC3. Pointers are stored whole, little-endian. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
       "fields": [
         {
           "offset": 0,

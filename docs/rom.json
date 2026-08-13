@@ -11391,7 +11391,7 @@
       "bank": 4,
       "cpu_addr": 42595,
       "sha1": "f5cb08a0b3725ab40e00d21da23803e662fefcdc",
-      "description": "Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits before the first target at $A691. Pointers are stored whole, little-endian. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "description": "Interleaved rather than split: 23 little-endian pointers indexed by ASL A / TAX, entered through $FE/$FF from $A660. 23 is the largest count that fits before the first target at $A691. What the 23 commands are is now read off the handlers; annotations/sound.json's \"format\" section lists them with their operand counts. Two of the handlers do not stand alone, which is why the counts have to come from the code rather than from the table: command 22's handler at $A7B4 falls through into command 13's, so it takes three operands and not none, and commands 10 and 11 share the helper at $A780, which returns with a fifth operand already in A. Fourteen of the 23 appear in music data, and one more - command 2 - appears exactly once in all 35 sound effects, in effect 29 at $ABC3. Pointers are stored whole, little-endian. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
       "fields": [
         {
           "offset": 0,
@@ -11644,11 +11644,11 @@
       "offset": 141399,
       "size": 122,
       "kind": "data",
-      "name": "Sixty-one note periods",
+      "name": "Sixty-one note periods, C2 to B6",
       "bank": 4,
       "cpu_addr": 43079,
       "sha1": "20b190335e6b73a4714c4c34af8ea3459d96d244",
-      "description": "Sixty-one 16-bit periods, little-endian, read a byte at a time at $A3F2 into $065A,X and $065B,X. Entry 0 is $0000 - silence - and entries 1 to 60 descend from $06AE to $0038. What they are is settled by arithmetic rather than by resemblance: the ratio between consecutive entries is 2^(1/12) to within a rounding unit over most of the range, and the octave check is exact where it matters - entry 1 over entry 13 is 2.0023 and entry 13 over entry 25 is 2.0000. Twelve entries to an octave, five octaves, equal temperament. The eight consecutive ratios that miss by more than 0.4% are all at the top, where the period is under $50 and one integer unit is already more than a percent; that is rounding, not a different table. 122 bytes is 61 words exactly, and the region runs from the end of the routine before it to the start of the sound-effect table at $A8C1.",
+      "description": "Sixty-one 16-bit periods, little-endian, read a byte at a time at $A3F2 into $065A,X and $065B,X. Entry 0 is $0000 - silence - and entries 1 to 60 descend from $06AE to $0038. What they are is settled by arithmetic rather than by resemblance: the ratio between consecutive entries is 2^(1/12) to within a rounding unit over most of the range, and the octave check is exact where it matters - entry 1 over entry 13 is 2.0023 and entry 13 over entry 25 is 2.0000. Twelve entries to an octave, five octaves, equal temperament. The eight consecutive ratios that miss by more than 0.4% are all at the top, where the period is under $50 and one integer unit is already more than a percent; that is rounding, not a different table. 122 bytes is 61 words exactly, and the region runs from the end of the routine before it to the start of the sound-effect table at $A8C1. What indexes it is now read as well: the sequencer at $A3D0 doubles the note byte after adding the channel transpose, so entry n is note byte $80 + n, and $80 - entry 0, period zero - is the rest. $A3CA compares for $80 specifically and skips the transpose add, which is the code saying the same thing. Anchoring the scale needs no assumption: entry 34 is period 253, which on the NTSC APU is 440.40 Hz, so the table is tuned to A440 and entry 1 is C2. The three pitched channels use bytes $80-$B9, $80-$B8 and $80-$AE, all inside the table; the noise channel is the only one that goes past it, and it never reads the table's value - $A3F9 discards it and derives $400E arithmetically instead.",
       "end": 141521,
       "fields": []
     },
@@ -13399,7 +13399,7 @@
       "bank": 4,
       "cpu_addr": 43543,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 0, square 1 (+3 more). Bounded by the next pointer into the region at $AA18; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Shared by: song 0, square 1, song 0, square 2, song 0, triangle, song 0, noise.",
+      "description": "1 bytes, reached as song 0, square 1 (+3 more). Bounded by the next pointer into the region at $AA18; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end. Shared by: song 0, square 1, song 0, square 2, song 0, triangle, song 0, noise.",
       "end": 141864,
       "fields": []
     },
@@ -13412,7 +13412,7 @@
       "bank": 4,
       "cpu_addr": 43544,
       "sha1": "c6c1e978133a54743697e424b8ae30a6464a423c",
-      "description": "18 bytes, reached as effect 1. Bounded by the next pointer into the region at $AA2A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "18 bytes, reached as effect 1. Bounded by the next pointer into the region at $AA2A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 7 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA29.",
       "end": 141882,
       "fields": []
     },
@@ -13425,7 +13425,7 @@
       "bank": 4,
       "cpu_addr": 43562,
       "sha1": "c3a919aeeeec0afdd2547cb4dd6f5b452f2b40f1",
-      "description": "18 bytes, reached as effect 2. Bounded by the next pointer into the region at $AA3C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "18 bytes, reached as effect 2. Bounded by the next pointer into the region at $AA3C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 7 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA3B.",
       "end": 141900,
       "fields": []
     },
@@ -13438,7 +13438,7 @@
       "bank": 4,
       "cpu_addr": 43580,
       "sha1": "6c659ecbbf003bbeb9cf415a68078f7a731ac32f",
-      "description": "6 bytes, reached as effect 3. Bounded by the next pointer into the region at $AA42; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 3. Bounded by the next pointer into the region at $AA42; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA41.",
       "end": 141906,
       "fields": []
     },
@@ -13451,7 +13451,7 @@
       "bank": 4,
       "cpu_addr": 43586,
       "sha1": "b9176c74dfd26041a240256f4aed74bbe27b0599",
-      "description": "6 bytes, reached as effect 4. Bounded by the next pointer into the region at $AA48; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 4. Bounded by the next pointer into the region at $AA48; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA47.",
       "end": 141912,
       "fields": []
     },
@@ -13464,7 +13464,7 @@
       "bank": 4,
       "cpu_addr": 43592,
       "sha1": "274b4dfd11b1fe0e61a0776d18bea37df43a639a",
-      "description": "16 bytes, reached as effect 5. Bounded by the next pointer into the region at $AA58; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "16 bytes, reached as effect 5. Bounded by the next pointer into the region at $AA58; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 6 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA57.",
       "end": 141928,
       "fields": []
     },
@@ -13477,7 +13477,7 @@
       "bank": 4,
       "cpu_addr": 43608,
       "sha1": "eb56cea310fcbbe9a7b9d38a3b2f4636d1b50107",
-      "description": "22 bytes, reached as effect 6. Bounded by the next pointer into the region at $AA6E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "22 bytes, reached as effect 6. Bounded by the next pointer into the region at $AA6E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 9 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA6D.",
       "end": 141950,
       "fields": []
     },
@@ -13490,7 +13490,7 @@
       "bank": 4,
       "cpu_addr": 43630,
       "sha1": "9e3d15bfd8aab80717bca656489c48df9efb818c",
-      "description": "6 bytes, reached as effect 7. Bounded by the next pointer into the region at $AA74; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 7. Bounded by the next pointer into the region at $AA74; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA73.",
       "end": 141956,
       "fields": []
     },
@@ -13503,7 +13503,7 @@
       "bank": 4,
       "cpu_addr": 43636,
       "sha1": "ad85b887fbb5ed1a1176db7b28884e7909bcdeb2",
-      "description": "6 bytes, reached as effect 8. Bounded by the next pointer into the region at $AA7A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 8. Bounded by the next pointer into the region at $AA7A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA79.",
       "end": 141962,
       "fields": []
     },
@@ -13516,7 +13516,7 @@
       "bank": 4,
       "cpu_addr": 43642,
       "sha1": "b15bb3bd60016ea50cae01731078c9b2f4263ea0",
-      "description": "10 bytes, reached as effect 9. Bounded by the next pointer into the region at $AA84; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "10 bytes, reached as effect 9. Bounded by the next pointer into the region at $AA84; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 3 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA83.",
       "end": 141972,
       "fields": []
     },
@@ -13529,7 +13529,7 @@
       "bank": 4,
       "cpu_addr": 43652,
       "sha1": "68a58797b621ed92712f9ec449062ef4baa3958f",
-      "description": "10 bytes, reached as effect 10. Bounded by the next pointer into the region at $AA8E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "10 bytes, reached as effect 10. Bounded by the next pointer into the region at $AA8E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 3 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA8D.",
       "end": 141982,
       "fields": []
     },
@@ -13542,7 +13542,7 @@
       "bank": 4,
       "cpu_addr": 43662,
       "sha1": "747a690f2a049d0f6ede9d9db0a4ecd2e3e27c0c",
-      "description": "18 bytes, reached as effect 11. Bounded by the next pointer into the region at $AAA0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "18 bytes, reached as effect 11. Bounded by the next pointer into the region at $AAA0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 7 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AA9F.",
       "end": 142000,
       "fields": []
     },
@@ -13555,7 +13555,7 @@
       "bank": 4,
       "cpu_addr": 43680,
       "sha1": "b27505761e40fd070fbbaa293a62868e30c14c65",
-      "description": "28 bytes, reached as effect 12. Bounded by the next pointer into the region at $AABC; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "28 bytes, reached as effect 12. Bounded by the next pointer into the region at $AABC; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 12 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AABB.",
       "end": 142028,
       "fields": []
     },
@@ -13568,7 +13568,7 @@
       "bank": 4,
       "cpu_addr": 43708,
       "sha1": "491b6a4e128ed8a506a0a5accc03f4898baa9250",
-      "description": "30 bytes, reached as effect 14. Bounded by the next pointer into the region at $AADA; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "30 bytes, reached as effect 14. Bounded by the next pointer into the region at $AADA; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 13 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AAD9.",
       "end": 142058,
       "fields": []
     },
@@ -13581,7 +13581,7 @@
       "bank": 4,
       "cpu_addr": 43738,
       "sha1": "7ebc07317641ff3c704799fc61fdbe63163dbfd4",
-      "description": "6 bytes, reached as effect 15. Bounded by the next pointer into the region at $AAE0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 15. Bounded by the next pointer into the region at $AAE0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AADF.",
       "end": 142064,
       "fields": []
     },
@@ -13594,7 +13594,7 @@
       "bank": 4,
       "cpu_addr": 43744,
       "sha1": "4799fa99ec46eba94946a657a78953a42c7c66e7",
-      "description": "6 bytes, reached as effect 16. Bounded by the next pointer into the region at $AAE6; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 16. Bounded by the next pointer into the region at $AAE6; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AAE5.",
       "end": 142070,
       "fields": []
     },
@@ -13607,7 +13607,7 @@
       "bank": 4,
       "cpu_addr": 43750,
       "sha1": "ef931b85dbfabd7aed0609ca91f1b9ea091a63e1",
-      "description": "6 bytes, reached as effect 17. Bounded by the next pointer into the region at $AAEC; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 17. Bounded by the next pointer into the region at $AAEC; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AAEB.",
       "end": 142076,
       "fields": []
     },
@@ -13620,7 +13620,7 @@
       "bank": 4,
       "cpu_addr": 43756,
       "sha1": "65ace55abb43ab63d47de7054f328940470ae6b7",
-      "description": "6 bytes, reached as effect 18. Bounded by the next pointer into the region at $AAF2; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 18. Bounded by the next pointer into the region at $AAF2; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AAF1.",
       "end": 142082,
       "fields": []
     },
@@ -13633,7 +13633,7 @@
       "bank": 4,
       "cpu_addr": 43762,
       "sha1": "2ac9793031668c165c816e739a1ae39d3c3a670c",
-      "description": "6 bytes, reached as effect 19. Bounded by the next pointer into the region at $AAF8; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 19. Bounded by the next pointer into the region at $AAF8; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AAF7.",
       "end": 142088,
       "fields": []
     },
@@ -13646,7 +13646,7 @@
       "bank": 4,
       "cpu_addr": 43768,
       "sha1": "347ca9caae486576a6688cf1cea6bb634d7b77f6",
-      "description": "6 bytes, reached as effect 20. Bounded by the next pointer into the region at $AAFE; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 20. Bounded by the next pointer into the region at $AAFE; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AAFD.",
       "end": 142094,
       "fields": []
     },
@@ -13659,7 +13659,7 @@
       "bank": 4,
       "cpu_addr": 43774,
       "sha1": "a3faa4db8efd633c7a60dedcc85bf7b96b6f75f6",
-      "description": "6 bytes, reached as effect 21. Bounded by the next pointer into the region at $AB04; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 21. Bounded by the next pointer into the region at $AB04; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AB03.",
       "end": 142100,
       "fields": []
     },
@@ -13672,7 +13672,7 @@
       "bank": 4,
       "cpu_addr": 43780,
       "sha1": "107aafa39e61ea0ea30e77199ceef6849446eeb6",
-      "description": "6 bytes, reached as effect 22. Bounded by the next pointer into the region at $AB0A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 22. Bounded by the next pointer into the region at $AB0A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AB09.",
       "end": 142106,
       "fields": []
     },
@@ -13685,7 +13685,7 @@
       "bank": 4,
       "cpu_addr": 43786,
       "sha1": "74fe7ac4cee33059795942dfb80fc925326985b1",
-      "description": "6 bytes, reached as effect 23. Bounded by the next pointer into the region at $AB10; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "6 bytes, reached as effect 23. Bounded by the next pointer into the region at $AB10; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 1 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AB0F.",
       "end": 142112,
       "fields": []
     },
@@ -13698,7 +13698,7 @@
       "bank": 4,
       "cpu_addr": 43792,
       "sha1": "df5fbceac468c518b1d07e70d634455fd5c5bf12",
-      "description": "20 bytes, reached as effect 24. Bounded by the next pointer into the region at $AB24; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "20 bytes, reached as effect 24. Bounded by the next pointer into the region at $AB24; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 8 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AB23.",
       "end": 142132,
       "fields": []
     },
@@ -13711,7 +13711,7 @@
       "bank": 4,
       "cpu_addr": 43812,
       "sha1": "15d5f63669c7931b65a8ccb0ea6282aa0b5a7fdf",
-      "description": "80 bytes, reached as effect 25. Bounded by the next pointer into the region at $AB74; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "80 bytes, reached as effect 25. Bounded by the next pointer into the region at $AB74; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 38 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AB73.",
       "end": 142212,
       "fields": []
     },
@@ -13724,7 +13724,7 @@
       "bank": 4,
       "cpu_addr": 43892,
       "sha1": "53d9ca4d3e006f29c0a54b4b2ce018ab5a56c588",
-      "description": "24 bytes, reached as effect 26. Bounded by the next pointer into the region at $AB8C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "24 bytes, reached as effect 26. Bounded by the next pointer into the region at $AB8C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 10 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AB8B.",
       "end": 142236,
       "fields": []
     },
@@ -13737,7 +13737,7 @@
       "bank": 4,
       "cpu_addr": 43916,
       "sha1": "532898346ecc1c9dbce621c51299eb0f7a5dab03",
-      "description": "24 bytes, reached as effect 27. Bounded by the next pointer into the region at $ABA4; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "24 bytes, reached as effect 27. Bounded by the next pointer into the region at $ABA4; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 10 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $ABA3.",
       "end": 142260,
       "fields": []
     },
@@ -13750,7 +13750,7 @@
       "bank": 4,
       "cpu_addr": 43940,
       "sha1": "29771450eff24deb7ab871c82da0f6bc0f196ef5",
-      "description": "24 bytes, reached as effect 28. Bounded by the next pointer into the region at $ABBC; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "24 bytes, reached as effect 28. Bounded by the next pointer into the region at $ABBC; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 10 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $ABBB.",
       "end": 142284,
       "fields": []
     },
@@ -13763,7 +13763,7 @@
       "bank": 4,
       "cpu_addr": 43964,
       "sha1": "15142cddf40ed4a3aee27c6e534fd3a6eaa055e1",
-      "description": "11 bytes, reached as effect 29. Bounded by the next pointer into the region at $ABC7; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "11 bytes, reached as effect 29. Bounded by the next pointer into the region at $ABC7; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 3 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $ABC6.",
       "end": 142295,
       "fields": []
     },
@@ -13776,7 +13776,7 @@
       "bank": 4,
       "cpu_addr": 43975,
       "sha1": "79d8a564cb3f71520ad5b7149e79406391f106b6",
-      "description": "8 bytes, reached as effect 30. Bounded by the next pointer into the region at $ABCF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "8 bytes, reached as effect 30. Bounded by the next pointer into the region at $ABCF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 2 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $ABCE.",
       "end": 142303,
       "fields": []
     },
@@ -13789,7 +13789,7 @@
       "bank": 4,
       "cpu_addr": 43983,
       "sha1": "4b46a98ed72ae968cb5ed0e33502441ced6ee4ff",
-      "description": "8 bytes, reached as effect 31. Bounded by the next pointer into the region at $ABD7; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "8 bytes, reached as effect 31. Bounded by the next pointer into the region at $ABD7; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 2 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $ABD6.",
       "end": 142311,
       "fields": []
     },
@@ -13802,7 +13802,7 @@
       "bank": 4,
       "cpu_addr": 43991,
       "sha1": "c08aaf753b535d36f77efe122a3aa568b18b9b84",
-      "description": "36 bytes, reached as effect 32. Bounded by the next pointer into the region at $ABFB; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "36 bytes, reached as effect 32. Bounded by the next pointer into the region at $ABFB; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 16 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $ABFA.",
       "end": 142347,
       "fields": []
     },
@@ -13815,7 +13815,7 @@
       "bank": 4,
       "cpu_addr": 44027,
       "sha1": "b216c230798aeccd290eece73fa92bca6240a5bd",
-      "description": "14 bytes, reached as effect 33. Bounded by the next pointer into the region at $AC09; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "14 bytes, reached as effect 33. Bounded by the next pointer into the region at $AC09; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 5 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AC08.",
       "end": 142361,
       "fields": []
     },
@@ -13828,7 +13828,7 @@
       "bank": 4,
       "cpu_addr": 44041,
       "sha1": "76b775aee44230be67791d293b749fe4b83e0497",
-      "description": "18 bytes, reached as effect 34. Bounded by the next pointer into the region at $AC1B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "18 bytes, reached as effect 34. Bounded by the next pointer into the region at $AC1B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as an effect: a three-byte header and 7 steps of two bytes, each a volume nibble and a raw 11-bit period, ending on the $00 byte at $AC1A.",
       "end": 142379,
       "fields": []
     },
@@ -13841,7 +13841,7 @@
       "bank": 4,
       "cpu_addr": 44059,
       "sha1": "58499327b2d30d539eee3d5e101fe4a3fec2df9a",
-      "description": "430 bytes, reached as song 4, square 1. Bounded by the next pointer into the region at $ADC9; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "430 bytes, reached as song 4, square 1. Bounded by the next pointer into the region at $ADC9; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 96 notes and 112 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 142809,
       "fields": []
     },
@@ -13854,7 +13854,7 @@
       "bank": 4,
       "cpu_addr": 44489,
       "sha1": "936b82f5e42618338bb4d4391ec215c0867930b0",
-      "description": "66 bytes, reached as song 4, square 2. Bounded by the next pointer into the region at $AE0B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "66 bytes, reached as song 4, square 2. Bounded by the next pointer into the region at $AE0B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 32 notes and 11 commands, every byte accounted for. Walking from the head also runs on into 129 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 142875,
       "fields": []
     },
@@ -13867,7 +13867,7 @@
       "bank": 4,
       "cpu_addr": 44555,
       "sha1": "12716391dbf1df36f5056b8a4a11b49d0a2ac34c",
-      "description": "92 bytes, reached as song 4, triangle. Bounded by the next pointer into the region at $AE67; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "92 bytes, reached as song 4, triangle. Bounded by the next pointer into the region at $AE67; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 18 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 142967,
       "fields": []
     },
@@ -13880,7 +13880,7 @@
       "bank": 4,
       "cpu_addr": 44647,
       "sha1": "0bdc91490e6a02420e8e5fbd08e8f94f80f33de8",
-      "description": "105 bytes, reached as song 4, noise. Bounded by the next pointer into the region at $AED0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "105 bytes, reached as song 4, noise. Bounded by the next pointer into the region at $AED0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 24 notes and 25 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 143072,
       "fields": []
     },
@@ -13893,7 +13893,7 @@
       "bank": 4,
       "cpu_addr": 44752,
       "sha1": "e0a189fe8e0567901f2054610c22df473e316ca9",
-      "description": "697 bytes, reached as song 1, square 1. Bounded by the next pointer into the region at $B189; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
+      "description": "697 bytes, reached as song 1, square 1. Bounded by the next pointer into the region at $B189; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 208 notes and 109 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 143769,
       "fields": []
     },
@@ -13906,7 +13906,7 @@
       "bank": 4,
       "cpu_addr": 45449,
       "sha1": "d98a7ad165a2ca62f8cdc11f4a03ccd538db3b62",
-      "description": "777 bytes, reached as song 1, square 2. Bounded by the next pointer into the region at $B492; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
+      "description": "777 bytes, reached as song 1, square 2. Bounded by the next pointer into the region at $B492; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 217 notes and 143 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 144546,
       "fields": []
     },
@@ -13919,7 +13919,7 @@
       "bank": 4,
       "cpu_addr": 46226,
       "sha1": "34c34e026e0a2abd64c6f9af45c03f51dbcbfc43",
-      "description": "413 bytes, reached as song 1, triangle. Bounded by the next pointer into the region at $B62F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
+      "description": "413 bytes, reached as song 1, triangle. Bounded by the next pointer into the region at $B62F; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 163 notes and 26 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 144959,
       "fields": []
     },
@@ -13932,7 +13932,7 @@
       "bank": 4,
       "cpu_addr": 46639,
       "sha1": "40c76ed7a7077ad2d48006915240e2bf7ecb983b",
-      "description": "316 bytes, reached as song 1, noise. Bounded by the next pointer into the region at $B76B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
+      "description": "316 bytes, reached as song 1, noise. Bounded by the next pointer into the region at $B76B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 96 notes and 34 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end. Song 1 is the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is.",
       "end": 145275,
       "fields": []
     },
@@ -13945,7 +13945,7 @@
       "bank": 4,
       "cpu_addr": 46955,
       "sha1": "5eb77023c4897b05d49cfea5b379123b6bced56c",
-      "description": "444 bytes, reached as song 10, square 1. Bounded by the next pointer into the region at $B927; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "444 bytes, reached as song 10, square 1. Bounded by the next pointer into the region at $B927; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 104 notes and 110 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 145719,
       "fields": []
     },
@@ -13958,7 +13958,7 @@
       "bank": 4,
       "cpu_addr": 47399,
       "sha1": "746335a66d0974e7566e2a1081a4d8c61b9f454e",
-      "description": "446 bytes, reached as song 10, square 2. Bounded by the next pointer into the region at $BAE5; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "446 bytes, reached as song 10, square 2. Bounded by the next pointer into the region at $BAE5; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 100 notes and 112 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 146165,
       "fields": []
     },
@@ -13971,7 +13971,7 @@
       "bank": 4,
       "cpu_addr": 47845,
       "sha1": "a4ec73f752f636b00792478f9d1ab87415f9cf13",
-      "description": "243 bytes, reached as song 10, triangle. Bounded by the next pointer into the region at $BBD8; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "243 bytes, reached as song 10, triangle. Bounded by the next pointer into the region at $BBD8; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 114 notes and 24 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 146408,
       "fields": []
     },
@@ -13984,7 +13984,7 @@
       "bank": 4,
       "cpu_addr": 48088,
       "sha1": "8e516a8a933e82be32b4a93f0e9be2e1335a092b",
-      "description": "122 bytes, reached as song 10, noise. Bounded by the next pointer into the region at $BC52; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "122 bytes, reached as song 10, noise. Bounded by the next pointer into the region at $BC52; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 25 notes and 33 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 146530,
       "fields": []
     },
@@ -13997,7 +13997,7 @@
       "bank": 4,
       "cpu_addr": 48210,
       "sha1": "2d345b7fea085d6fd1a1479b33b348c90a75b1b9",
-      "description": "172 bytes, reached as song 5, square 1. Bounded by the next pointer into the region at $BCFE; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "172 bytes, reached as song 5, square 1. Bounded by the next pointer into the region at $BCFE; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 65 notes and 12 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 146702,
       "fields": []
     },
@@ -14010,7 +14010,7 @@
       "bank": 4,
       "cpu_addr": 48382,
       "sha1": "584b2fe6aebc6747725975a1a38cd1efcaa258d0",
-      "description": "172 bytes, reached as song 5, square 2. Bounded by the next pointer into the region at $BDAA; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "172 bytes, reached as song 5, square 2. Bounded by the next pointer into the region at $BDAA; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 65 notes and 12 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 146874,
       "fields": []
     },
@@ -14023,7 +14023,7 @@
       "bank": 4,
       "cpu_addr": 48554,
       "sha1": "e20b793c3adc18b888317d0c0cbd05039ab07728",
-      "description": "138 bytes, reached as song 5, triangle. Bounded by the next pointer into the region at $BE34; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "138 bytes, reached as song 5, triangle. Bounded by the next pointer into the region at $BE34; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 60 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147012,
       "fields": []
     },
@@ -14036,7 +14036,7 @@
       "bank": 4,
       "cpu_addr": 48692,
       "sha1": "365d684f33ba44de20ace953eb5865ba4afa5e03",
-      "description": "63 bytes, reached as song 5, noise. Bounded by the next pointer into the region at $BE73; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "63 bytes, reached as song 5, noise. Bounded by the next pointer into the region at $BE73; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 16 notes and 8 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147075,
       "fields": []
     },
@@ -14049,7 +14049,7 @@
       "bank": 4,
       "cpu_addr": 48755,
       "sha1": "0c2dc256eae83571764c892e7754dba25286e10b",
-      "description": "103 bytes, reached as song 6, square 1. Bounded by the next pointer into the region at $BEDA; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "103 bytes, reached as song 6, square 1. Bounded by the next pointer into the region at $BEDA; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 43 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147178,
       "fields": []
     },
@@ -14062,7 +14062,7 @@
       "bank": 4,
       "cpu_addr": 48858,
       "sha1": "ed4131d4b44428c7bc75c72fa4c301e244f71aff",
-      "description": "185 bytes, reached as song 6, square 2. Bounded by the next pointer into the region at $BF93; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "185 bytes, reached as song 6, square 2. Bounded by the next pointer into the region at $BF93; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 86 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147363,
       "fields": []
     },
@@ -14075,7 +14075,7 @@
       "bank": 4,
       "cpu_addr": 49043,
       "sha1": "6db7f19ab5e83c52ff11e6c97f1cb20410bbb7de",
-      "description": "97 bytes, reached as song 6, triangle. Bounded by the next pointer into the region at $BFF4; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "97 bytes, reached as song 6, triangle. Bounded by the next pointer into the region at $BFF4; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 43 notes and 3 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147460,
       "fields": []
     },
@@ -14088,7 +14088,7 @@
       "bank": 4,
       "cpu_addr": 49140,
       "sha1": "7b700564d544711af8c0136c7048efd85b58d1b7",
-      "description": "23 bytes, reached as song 6, noise. Bounded by the next pointer into the region at $C00B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "23 bytes, reached as song 6, noise. Bounded by the next pointer into the region at $C00B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 2 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147483,
       "fields": []
     },
@@ -14101,7 +14101,7 @@
       "bank": 4,
       "cpu_addr": 49163,
       "sha1": "fd85a757dbf94e4cbb54b7eae01f4ffa269594a9",
-      "description": "152 bytes, reached as song 23, square 1. Bounded by the next pointer into the region at $C0A3; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "152 bytes, reached as song 23, square 1. Bounded by the next pointer into the region at $C0A3; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 33 notes and 38 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147635,
       "fields": []
     },
@@ -14114,7 +14114,7 @@
       "bank": 4,
       "cpu_addr": 49315,
       "sha1": "382cde7664a483e563efb787ced41e5ea4eeca9f",
-      "description": "90 bytes, reached as song 23, square 2. Bounded by the next pointer into the region at $C0FD; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "90 bytes, reached as song 23, square 2. Bounded by the next pointer into the region at $C0FD; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 17 notes and 23 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147725,
       "fields": []
     },
@@ -14127,7 +14127,7 @@
       "bank": 4,
       "cpu_addr": 49405,
       "sha1": "e383ed7737cd4b0f33dcec151daa88e34cb512d3",
-      "description": "44 bytes, reached as song 23, triangle. Bounded by the next pointer into the region at $C129; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "44 bytes, reached as song 23, triangle. Bounded by the next pointer into the region at $C129; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 10 notes and 8 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147769,
       "fields": []
     },
@@ -14140,7 +14140,7 @@
       "bank": 4,
       "cpu_addr": 49449,
       "sha1": "032e367b2abab15d5e73560ed91fc26a431cbe86",
-      "description": "31 bytes, reached as song 23, noise. Bounded by the next pointer into the region at $C148; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "31 bytes, reached as song 23, noise. Bounded by the next pointer into the region at $C148; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 147800,
       "fields": []
     },
@@ -14153,7 +14153,7 @@
       "bank": 4,
       "cpu_addr": 49480,
       "sha1": "dc92b5811fe9719fe31f328728d70d90ebe61ad0",
-      "description": "314 bytes, reached as song 24, square 1. Bounded by the next pointer into the region at $C282; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "314 bytes, reached as song 24, square 1. Bounded by the next pointer into the region at $C282; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 57 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148114,
       "fields": []
     },
@@ -14166,7 +14166,7 @@
       "bank": 4,
       "cpu_addr": 49794,
       "sha1": "1f00cb7b27cfa9e65b4f2c7e5bf3b0f2193f985b",
-      "description": "314 bytes, reached as song 24, square 2. Bounded by the next pointer into the region at $C3BC; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "314 bytes, reached as song 24, square 2. Bounded by the next pointer into the region at $C3BC; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 57 commands, every byte accounted for. Walking from the head also runs on into 306 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 148428,
       "fields": []
     },
@@ -14179,7 +14179,7 @@
       "bank": 4,
       "cpu_addr": 50108,
       "sha1": "e60f92b630511a72e384b1ed09f8dfb5a078fe8e",
-      "description": "204 bytes, reached as song 24, triangle. Bounded by the next pointer into the region at $C488; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "204 bytes, reached as song 24, triangle. Bounded by the next pointer into the region at $C488; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 30 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148632,
       "fields": []
     },
@@ -14192,7 +14192,7 @@
       "bank": 4,
       "cpu_addr": 50312,
       "sha1": "1ec963d7520927f1a6e1632dc5089938436287ae",
-      "description": "53 bytes, reached as song 24, noise. Bounded by the next pointer into the region at $C4BD; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "53 bytes, reached as song 24, noise. Bounded by the next pointer into the region at $C4BD; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 16 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148685,
       "fields": []
     },
@@ -14205,7 +14205,7 @@
       "bank": 4,
       "cpu_addr": 50365,
       "sha1": "a14b9cc58aab2dc7fd9179766d2c1a0366e5e6d8",
-      "description": "50 bytes, reached as song 11, square 1. Bounded by the next pointer into the region at $C4EF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "50 bytes, reached as song 11, square 1. Bounded by the next pointer into the region at $C4EF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 4 notes and 14 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148735,
       "fields": []
     },
@@ -14218,7 +14218,7 @@
       "bank": 4,
       "cpu_addr": 50415,
       "sha1": "1c0b83ba3442de36a4258d0aa7a5604a63eeb6ff",
-      "description": "48 bytes, reached as song 11, square 2. Bounded by the next pointer into the region at $C51F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "48 bytes, reached as song 11, square 2. Bounded by the next pointer into the region at $C51F; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 4 notes and 13 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148783,
       "fields": []
     },
@@ -14231,7 +14231,7 @@
       "bank": 4,
       "cpu_addr": 50463,
       "sha1": "a3f90244b9c7d9372446faca35145acdc856cca0",
-      "description": "56 bytes, reached as song 11, triangle. Bounded by the next pointer into the region at $C557; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "56 bytes, reached as song 11, triangle. Bounded by the next pointer into the region at $C557; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 10 notes and 12 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148839,
       "fields": []
     },
@@ -14244,7 +14244,7 @@
       "bank": 4,
       "cpu_addr": 50519,
       "sha1": "966bd6f818f99177de020029db953a23d5dff87c",
-      "description": "29 bytes, reached as song 11, noise. Bounded by the next pointer into the region at $C574; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "29 bytes, reached as song 11, noise. Bounded by the next pointer into the region at $C574; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 10 notes and 3 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 148868,
       "fields": []
     },
@@ -14257,7 +14257,7 @@
       "bank": 4,
       "cpu_addr": 50548,
       "sha1": "459f715d8b71182f124514d3bb8fa6618062998e",
-      "description": "197 bytes, reached as song 12, square 1. Bounded by the next pointer into the region at $C639; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "197 bytes, reached as song 12, square 1. Bounded by the next pointer into the region at $C639; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 51 notes and 18 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149065,
       "fields": []
     },
@@ -14270,7 +14270,7 @@
       "bank": 4,
       "cpu_addr": 50745,
       "sha1": "bcd74005859c5b9f8ba9fe00dae5e0609d3b11e2",
-      "description": "19 bytes, reached as song 12, square 2. Bounded by the next pointer into the region at $C64C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "19 bytes, reached as song 12, square 2. Bounded by the next pointer into the region at $C64C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 1 notes and 5 commands, every byte accounted for. Walking from the head also runs on into 183 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 149084,
       "fields": []
     },
@@ -14283,7 +14283,7 @@
       "bank": 4,
       "cpu_addr": 50764,
       "sha1": "024237029e811f83714f8ede9499eab025a5e95a",
-      "description": "29 bytes, reached as song 12, triangle. Bounded by the next pointer into the region at $C669; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "29 bytes, reached as song 12, triangle. Bounded by the next pointer into the region at $C669; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149113,
       "fields": []
     },
@@ -14296,7 +14296,7 @@
       "bank": 4,
       "cpu_addr": 50793,
       "sha1": "e4cafd9ce6444ae96538e5446176d1911a685e43",
-      "description": "39 bytes, reached as song 12, noise. Bounded by the next pointer into the region at $C690; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "39 bytes, reached as song 12, noise. Bounded by the next pointer into the region at $C690; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 10 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149152,
       "fields": []
     },
@@ -14309,7 +14309,7 @@
       "bank": 4,
       "cpu_addr": 50832,
       "sha1": "3e41c489bcc5c87113b35f8b7e2c8df4b9d55137",
-      "description": "71 bytes, reached as song 21, square 1. Bounded by the next pointer into the region at $C6D7; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "71 bytes, reached as song 21, square 1. Bounded by the next pointer into the region at $C6D7; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 27 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149223,
       "fields": []
     },
@@ -14322,7 +14322,7 @@
       "bank": 4,
       "cpu_addr": 50903,
       "sha1": "c345782325f276a7263905ce753a8aef5212cad4",
-      "description": "21 bytes, reached as song 21, square 2. Bounded by the next pointer into the region at $C6EC; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "21 bytes, reached as song 21, square 2. Bounded by the next pointer into the region at $C6EC; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 2 notes and 5 commands, every byte accounted for. Walking from the head also runs on into 55 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 149244,
       "fields": []
     },
@@ -14335,7 +14335,7 @@
       "bank": 4,
       "cpu_addr": 50924,
       "sha1": "c156c6d209552c3fbee159f26c1cbba87b8729dd",
-      "description": "29 bytes, reached as song 21, triangle. Bounded by the next pointer into the region at $C709; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "29 bytes, reached as song 21, triangle. Bounded by the next pointer into the region at $C709; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149273,
       "fields": []
     },
@@ -14348,7 +14348,7 @@
       "bank": 4,
       "cpu_addr": 50953,
       "sha1": "5274bac3a670e717eb601290f6c538850503d5d0",
-      "description": "25 bytes, reached as song 21, noise. Bounded by the next pointer into the region at $C722; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "25 bytes, reached as song 21, noise. Bounded by the next pointer into the region at $C722; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 3 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149298,
       "fields": []
     },
@@ -14361,7 +14361,7 @@
       "bank": 4,
       "cpu_addr": 50978,
       "sha1": "c25686b110af1f64e9f26dafb1dabe5790253471",
-      "description": "185 bytes, reached as song 25, square 1. Bounded by the next pointer into the region at $C7DB; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "185 bytes, reached as song 25, square 1. Bounded by the next pointer into the region at $C7DB; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 80 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149483,
       "fields": []
     },
@@ -14374,7 +14374,7 @@
       "bank": 4,
       "cpu_addr": 51163,
       "sha1": "485443b2ea579cb3f1b782fb143cc8c200d3055c",
-      "description": "187 bytes, reached as song 25, square 2. Bounded by the next pointer into the region at $C896; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "187 bytes, reached as song 25, square 2. Bounded by the next pointer into the region at $C896; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 81 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149670,
       "fields": []
     },
@@ -14387,7 +14387,7 @@
       "bank": 4,
       "cpu_addr": 51350,
       "sha1": "8099c3c7f2247e48d2178804f3762cfae04d3814",
-      "description": "21 bytes, reached as song 25, triangle. Bounded by the next pointer into the region at $C8AB; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "21 bytes, reached as song 25, triangle. Bounded by the next pointer into the region at $C8AB; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 5 notes and 3 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149691,
       "fields": []
     },
@@ -14400,7 +14400,7 @@
       "bank": 4,
       "cpu_addr": 51371,
       "sha1": "b5cd9b9833df879c071cf4ebbf414d681e254a04",
-      "description": "37 bytes, reached as song 25, noise. Bounded by the next pointer into the region at $C8D0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "37 bytes, reached as song 25, noise. Bounded by the next pointer into the region at $C8D0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149728,
       "fields": []
     },
@@ -14413,7 +14413,7 @@
       "bank": 4,
       "cpu_addr": 51408,
       "sha1": "ab6008bd479e15dec272731ff0bd1a14242a13d8",
-      "description": "191 bytes, reached as song 22, square 1. Bounded by the next pointer into the region at $C98F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "191 bytes, reached as song 22, square 1. Bounded by the next pointer into the region at $C98F; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 22 notes and 43 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 149919,
       "fields": []
     },
@@ -14426,7 +14426,7 @@
       "bank": 4,
       "cpu_addr": 51599,
       "sha1": "73c2ed23421cec1aa365a330b7795e9da2e3169b",
-      "description": "67 bytes, reached as song 22, square 2. Bounded by the next pointer into the region at $C9D2; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "67 bytes, reached as song 22, square 2. Bounded by the next pointer into the region at $C9D2; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 2 notes and 20 commands, every byte accounted for. Walking from the head also runs on into 124 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 149986,
       "fields": []
     },
@@ -14439,7 +14439,7 @@
       "bank": 4,
       "cpu_addr": 51666,
       "sha1": "6161bba5734f5a283a9b9e49ad36980e83786d58",
-      "description": "182 bytes, reached as song 22, triangle. Bounded by the next pointer into the region at $CA88; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "182 bytes, reached as song 22, triangle. Bounded by the next pointer into the region at $CA88; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 82 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 150168,
       "fields": []
     },
@@ -14452,7 +14452,7 @@
       "bank": 4,
       "cpu_addr": 51848,
       "sha1": "34dafeb439eb403b9a3128bac4bef1a6e5b8ca56",
-      "description": "25 bytes, reached as song 22, noise. Bounded by the next pointer into the region at $CAA1; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "25 bytes, reached as song 22, noise. Bounded by the next pointer into the region at $CAA1; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 6 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 150193,
       "fields": []
     },
@@ -14465,7 +14465,7 @@
       "bank": 4,
       "cpu_addr": 51873,
       "sha1": "99b27a34c9af59f70d77ef5e69d427e62aba227c",
-      "description": "237 bytes, reached as song 26, square 1. Bounded by the next pointer into the region at $CB8E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "237 bytes, reached as song 26, square 1. Bounded by the next pointer into the region at $CB8E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 24 notes and 52 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 150430,
       "fields": []
     },
@@ -14478,7 +14478,7 @@
       "bank": 4,
       "cpu_addr": 52110,
       "sha1": "384f2d902f3c7aa9667106ebce31274710e6e301",
-      "description": "237 bytes, reached as song 26, square 2. Bounded by the next pointer into the region at $CC7B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "237 bytes, reached as song 26, square 2. Bounded by the next pointer into the region at $CC7B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 24 notes and 52 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 150667,
       "fields": []
     },
@@ -14491,7 +14491,7 @@
       "bank": 4,
       "cpu_addr": 52347,
       "sha1": "32894c64ba1c29750f254ff8ef5beb0fd9213ea8",
-      "description": "112 bytes, reached as song 26, triangle. Bounded by the next pointer into the region at $CCEB; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "112 bytes, reached as song 26, triangle. Bounded by the next pointer into the region at $CCEB; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 36 notes and 13 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 150779,
       "fields": []
     },
@@ -14504,7 +14504,7 @@
       "bank": 4,
       "cpu_addr": 52459,
       "sha1": "dcfcd209dddf2f69766b981aeb87b5ba067262b6",
-      "description": "164 bytes, reached as song 26, noise. Bounded by the next pointer into the region at $CD8F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "164 bytes, reached as song 26, noise. Bounded by the next pointer into the region at $CD8F; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 36 notes and 42 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 150943,
       "fields": []
     },
@@ -14517,7 +14517,7 @@
       "bank": 4,
       "cpu_addr": 52623,
       "sha1": "47fd5ffd815752a256bf8ce149780bc6be154dac",
-      "description": "145 bytes, reached as song 27, square 1. Bounded by the next pointer into the region at $CE20; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "145 bytes, reached as song 27, square 1. Bounded by the next pointer into the region at $CE20; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 66 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151088,
       "fields": []
     },
@@ -14530,7 +14530,7 @@
       "bank": 4,
       "cpu_addr": 52768,
       "sha1": "19a55bc213b83639d01d14b199bfcdb410c3f571",
-      "description": "15 bytes, reached as song 27, square 2. Bounded by the next pointer into the region at $CE2F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "15 bytes, reached as song 27, square 2. Bounded by the next pointer into the region at $CE2F; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 1 notes and 4 commands, every byte accounted for. Walking from the head also runs on into 135 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 151103,
       "fields": []
     },
@@ -14543,7 +14543,7 @@
       "bank": 4,
       "cpu_addr": 52783,
       "sha1": "1411d7056942826808bf864139af5bc48e3a95f1",
-      "description": "25 bytes, reached as song 27, triangle. Bounded by the next pointer into the region at $CE48; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "25 bytes, reached as song 27, triangle. Bounded by the next pointer into the region at $CE48; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 6 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151128,
       "fields": []
     },
@@ -14556,7 +14556,7 @@
       "bank": 4,
       "cpu_addr": 52808,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 27, noise. Bounded by the next pointer into the region at $CE49; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 27, noise. Bounded by the next pointer into the region at $CE49; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151129,
       "fields": []
     },
@@ -14569,7 +14569,7 @@
       "bank": 4,
       "cpu_addr": 52809,
       "sha1": "5417c92233a558f03073a04ec943ba505120a371",
-      "description": "119 bytes, reached as song 28, square 1. Bounded by the next pointer into the region at $CEC0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "119 bytes, reached as song 28, square 1. Bounded by the next pointer into the region at $CEC0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 51 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151248,
       "fields": []
     },
@@ -14582,7 +14582,7 @@
       "bank": 4,
       "cpu_addr": 52928,
       "sha1": "65413e1794b062012646c48a8c6d0d3993fd4a85",
-      "description": "19 bytes, reached as song 28, square 2. Bounded by the next pointer into the region at $CED3; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "19 bytes, reached as song 28, square 2. Bounded by the next pointer into the region at $CED3; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 1 notes and 5 commands, every byte accounted for. Walking from the head also runs on into 105 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 151267,
       "fields": []
     },
@@ -14595,7 +14595,7 @@
       "bank": 4,
       "cpu_addr": 52947,
       "sha1": "b0125641922050397d76744e5332b5980c75998c",
-      "description": "169 bytes, reached as song 28, triangle. Bounded by the next pointer into the region at $CF7C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "169 bytes, reached as song 28, triangle. Bounded by the next pointer into the region at $CF7C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 136 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151436,
       "fields": []
     },
@@ -14608,7 +14608,7 @@
       "bank": 4,
       "cpu_addr": 53116,
       "sha1": "7101c07d9a889c976aee0bd227b845f936ba7de3",
-      "description": "15 bytes, reached as song 28, noise. Bounded by the next pointer into the region at $CF8B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "15 bytes, reached as song 28, noise. Bounded by the next pointer into the region at $CF8B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 1 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151451,
       "fields": []
     },
@@ -14621,7 +14621,7 @@
       "bank": 4,
       "cpu_addr": 53131,
       "sha1": "104d982a1468652751b4558e128479eea35cbacc",
-      "description": "207 bytes, reached as song 29, square 1. Bounded by the next pointer into the region at $D05A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "207 bytes, reached as song 29, square 1. Bounded by the next pointer into the region at $D05A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 50 notes and 47 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151658,
       "fields": []
     },
@@ -14634,7 +14634,7 @@
       "bank": 4,
       "cpu_addr": 53338,
       "sha1": "d1c925211c95394f6459042f6249401a5fb7d25b",
-      "description": "195 bytes, reached as song 29, square 2. Bounded by the next pointer into the region at $D11D; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "195 bytes, reached as song 29, square 2. Bounded by the next pointer into the region at $D11D; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 52 notes and 39 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151853,
       "fields": []
     },
@@ -14647,7 +14647,7 @@
       "bank": 4,
       "cpu_addr": 53533,
       "sha1": "f26d0b5f40cfa7eb8c942e3dca565b92f63f2454",
-      "description": "85 bytes, reached as song 29, triangle. Bounded by the next pointer into the region at $D172; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "85 bytes, reached as song 29, triangle. Bounded by the next pointer into the region at $D172; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 60 notes and 10 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 151938,
       "fields": []
     },
@@ -14660,7 +14660,7 @@
       "bank": 4,
       "cpu_addr": 53618,
       "sha1": "46b8f14390b37346889ada1e257da14c86fbe3dc",
-      "description": "69 bytes, reached as song 29, noise. Bounded by the next pointer into the region at $D1B7; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "69 bytes, reached as song 29, noise. Bounded by the next pointer into the region at $D1B7; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 17 notes and 16 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152007,
       "fields": []
     },
@@ -14673,7 +14673,7 @@
       "bank": 4,
       "cpu_addr": 53687,
       "sha1": "d4e650f713494330678fed0d6b226e2f081dba07",
-      "description": "278 bytes, reached as song 30, square 1. Bounded by the next pointer into the region at $D2CD; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "278 bytes, reached as song 30, square 1. Bounded by the next pointer into the region at $D2CD; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 56 notes and 57 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152285,
       "fields": []
     },
@@ -14686,7 +14686,7 @@
       "bank": 4,
       "cpu_addr": 53965,
       "sha1": "77ad07c1b36366d73d4659d44bb5f6c99a8fe30f",
-      "description": "280 bytes, reached as song 30, square 2. Bounded by the next pointer into the region at $D3E5; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "280 bytes, reached as song 30, square 2. Bounded by the next pointer into the region at $D3E5; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 57 notes and 57 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152565,
       "fields": []
     },
@@ -14699,7 +14699,7 @@
       "bank": 4,
       "cpu_addr": 54245,
       "sha1": "f4a50550e03de2327b73f627567b641527bd8527",
-      "description": "33 bytes, reached as song 30, triangle. Bounded by the next pointer into the region at $D406; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "33 bytes, reached as song 30, triangle. Bounded by the next pointer into the region at $D406; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 10 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152598,
       "fields": []
     },
@@ -14712,7 +14712,7 @@
       "bank": 4,
       "cpu_addr": 54278,
       "sha1": "f5d987adfb09fc1b9b78fa72afc459bda4c7420e",
-      "description": "41 bytes, reached as song 30, noise. Bounded by the next pointer into the region at $D42F; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "41 bytes, reached as song 30, noise. Bounded by the next pointer into the region at $D42F; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 10 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152639,
       "fields": []
     },
@@ -14725,7 +14725,7 @@
       "bank": 4,
       "cpu_addr": 54319,
       "sha1": "e126a9d64c08eec736638d5f467fefab130f0ba5",
-      "description": "79 bytes, reached as song 7, square 1. Bounded by the next pointer into the region at $D47E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "79 bytes, reached as song 7, square 1. Bounded by the next pointer into the region at $D47E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 31 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152718,
       "fields": []
     },
@@ -14738,7 +14738,7 @@
       "bank": 4,
       "cpu_addr": 54398,
       "sha1": "e8c5a6159ebc2c97a4e534190e6edbff025a57cd",
-      "description": "81 bytes, reached as song 7, square 2. Bounded by the next pointer into the region at $D4CF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "81 bytes, reached as song 7, square 2. Bounded by the next pointer into the region at $D4CF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 32 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152799,
       "fields": []
     },
@@ -14751,7 +14751,7 @@
       "bank": 4,
       "cpu_addr": 54479,
       "sha1": "edc69602856c5c69a3f35c98674119870dfa964f",
-      "description": "37 bytes, reached as song 7, triangle. Bounded by the next pointer into the region at $D4F4; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "37 bytes, reached as song 7, triangle. Bounded by the next pointer into the region at $D4F4; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 12 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152836,
       "fields": []
     },
@@ -14764,7 +14764,7 @@
       "bank": 4,
       "cpu_addr": 54516,
       "sha1": "09b50e41ba68c96ca0424b5531ddf25c99344c0e",
-      "description": "55 bytes, reached as song 7, noise. Bounded by the next pointer into the region at $D52B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "55 bytes, reached as song 7, noise. Bounded by the next pointer into the region at $D52B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 12 notes and 14 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 152891,
       "fields": []
     },
@@ -14777,7 +14777,7 @@
       "bank": 4,
       "cpu_addr": 54571,
       "sha1": "14e1589dcf6da89150891ad98235e92d7d409b93",
-      "description": "233 bytes, reached as song 8, square 1. Bounded by the next pointer into the region at $D614; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "233 bytes, reached as song 8, square 1. Bounded by the next pointer into the region at $D614; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 23 notes and 60 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 153124,
       "fields": []
     },
@@ -14790,7 +14790,7 @@
       "bank": 4,
       "cpu_addr": 54804,
       "sha1": "d313438cdbb4ed1255c1c724dd8cc5d3c4fc9cee",
-      "description": "51 bytes, reached as song 8, square 2. Bounded by the next pointer into the region at $D647; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "51 bytes, reached as song 8, square 2. Bounded by the next pointer into the region at $D647; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 3 notes and 13 commands, every byte accounted for. Walking from the head also runs on into 186 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 153175,
       "fields": []
     },
@@ -14803,7 +14803,7 @@
       "bank": 4,
       "cpu_addr": 54855,
       "sha1": "9690d5b8afa61bf20af9b9180d310f717f35b83c",
-      "description": "90 bytes, reached as song 8, triangle. Bounded by the next pointer into the region at $D6A1; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "90 bytes, reached as song 8, triangle. Bounded by the next pointer into the region at $D6A1; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 33 notes and 14 commands, every byte accounted for. Walking from the head also runs on into 49 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 153265,
       "fields": []
     },
@@ -14816,7 +14816,7 @@
       "bank": 4,
       "cpu_addr": 54945,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 8, noise. Bounded by the next pointer into the region at $D6A2; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 8, noise. Bounded by the next pointer into the region at $D6A2; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 153266,
       "fields": []
     },
@@ -14829,7 +14829,7 @@
       "bank": 4,
       "cpu_addr": 54946,
       "sha1": "0ecc0608af320ccce0e02850ab445a88cde8f1fe",
-      "description": "303 bytes, reached as song 17, square 1. Bounded by the next pointer into the region at $D7D1; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "303 bytes, reached as song 17, square 1. Bounded by the next pointer into the region at $D7D1; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 80 notes and 66 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 153569,
       "fields": []
     },
@@ -14842,7 +14842,7 @@
       "bank": 4,
       "cpu_addr": 55249,
       "sha1": "3c2e69c94464527f6ce565cc36977691266b5411",
-      "description": "299 bytes, reached as song 17, square 2. Bounded by the next pointer into the region at $D8FC; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "299 bytes, reached as song 17, square 2. Bounded by the next pointer into the region at $D8FC; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 80 notes and 64 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 153868,
       "fields": []
     },
@@ -14855,7 +14855,7 @@
       "bank": 4,
       "cpu_addr": 55548,
       "sha1": "9c394af0e6d5bd5d50abe9a72adb778c12d25c8b",
-      "description": "25 bytes, reached as song 17, triangle. Bounded by the next pointer into the region at $D915; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "25 bytes, reached as song 17, triangle. Bounded by the next pointer into the region at $D915; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 6 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 153893,
       "fields": []
     },
@@ -14868,7 +14868,7 @@
       "bank": 4,
       "cpu_addr": 55573,
       "sha1": "99865e72d54b6994aad8fad276b58aaefbd84137",
-      "description": "23 bytes, reached as song 17, noise. Bounded by the next pointer into the region at $D92C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "23 bytes, reached as song 17, noise. Bounded by the next pointer into the region at $D92C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 3 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 153916,
       "fields": []
     },
@@ -14881,7 +14881,7 @@
       "bank": 4,
       "cpu_addr": 55596,
       "sha1": "83388b8f3bd3784d04682326a72affc9d7769e7d",
-      "description": "148 bytes, reached as song 18, square 1. Bounded by the next pointer into the region at $D9C0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "148 bytes, reached as song 18, square 1. Bounded by the next pointer into the region at $D9C0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 26 notes and 25 commands, every byte accounted for. 20 of those bytes are not reached from this track's own head - they are a pattern another track calls into this block.",
       "end": 154064,
       "fields": []
     },
@@ -14894,7 +14894,7 @@
       "bank": 4,
       "cpu_addr": 55744,
       "sha1": "42ad28e316a30ee90aa96db6e3dbb06fea0b1f11",
-      "description": "124 bytes, reached as song 18, square 2. Bounded by the next pointer into the region at $DA3C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "124 bytes, reached as song 18, square 2. Bounded by the next pointer into the region at $DA3C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 16 notes and 21 commands, every byte accounted for. Walking from the head also runs on into 20 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 154188,
       "fields": []
     },
@@ -14907,7 +14907,7 @@
       "bank": 4,
       "cpu_addr": 55868,
       "sha1": "84c067dde4200231645d38836fe6734b9cfcf23e",
-      "description": "120 bytes, reached as song 18, triangle. Bounded by the next pointer into the region at $DAB4; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "120 bytes, reached as song 18, triangle. Bounded by the next pointer into the region at $DAB4; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 29 notes and 21 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 154308,
       "fields": []
     },
@@ -14920,7 +14920,7 @@
       "bank": 4,
       "cpu_addr": 55988,
       "sha1": "dc54f4ae195d13b5e3f28111b8eae6609bdbc660",
-      "description": "80 bytes, reached as song 18, noise. Bounded by the next pointer into the region at $DB04; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "80 bytes, reached as song 18, noise. Bounded by the next pointer into the region at $DB04; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 28 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 154388,
       "fields": []
     },
@@ -14933,7 +14933,7 @@
       "bank": 4,
       "cpu_addr": 56068,
       "sha1": "56640119cd4f62479e0a9fd5791f778b15470174",
-      "description": "109 bytes, reached as song 19, square 1. Bounded by the next pointer into the region at $DB71; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "109 bytes, reached as song 19, square 1. Bounded by the next pointer into the region at $DB71; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 154497,
       "fields": []
     },
@@ -14946,7 +14946,7 @@
       "bank": 4,
       "cpu_addr": 56177,
       "sha1": "2d34ee73bb88890acd04e199a1f5e771d19af165",
-      "description": "109 bytes, reached as song 19, square 2. Bounded by the next pointer into the region at $DBDE; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "109 bytes, reached as song 19, square 2. Bounded by the next pointer into the region at $DBDE; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 154606,
       "fields": []
     },
@@ -14959,7 +14959,7 @@
       "bank": 4,
       "cpu_addr": 56286,
       "sha1": "7acda844ae06b66ec3439f3a28acc5587dc325b9",
-      "description": "29 bytes, reached as song 19, triangle. Bounded by the next pointer into the region at $DBFB; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "29 bytes, reached as song 19, triangle. Bounded by the next pointer into the region at $DBFB; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 6 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 154635,
       "fields": []
     },
@@ -14972,7 +14972,7 @@
       "bank": 4,
       "cpu_addr": 56315,
       "sha1": "f98c1e048a678841c42710d5547655c10fe01f7a",
-      "description": "23 bytes, reached as song 19, noise. Bounded by the next pointer into the region at $DC12; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "23 bytes, reached as song 19, noise. Bounded by the next pointer into the region at $DC12; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 6 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 154658,
       "fields": []
     },
@@ -14985,7 +14985,7 @@
       "bank": 4,
       "cpu_addr": 56338,
       "sha1": "215a32c5821cd5b4d50e646bc95db71e77a31423",
-      "description": "1654 bytes, reached as song 20, square 1. Bounded by the next pointer into the region at $E288; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1654 bytes, reached as song 20, square 1. Bounded by the next pointer into the region at $E288; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 135 notes and 416 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 156312,
       "fields": []
     },
@@ -14998,7 +14998,7 @@
       "bank": 4,
       "cpu_addr": 57992,
       "sha1": "8a7581884f2f239540fff6249ba211f4e8de0cef",
-      "description": "624 bytes, reached as song 20, square 2. Bounded by the next pointer into the region at $E4F8; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "624 bytes, reached as song 20, square 2. Bounded by the next pointer into the region at $E4F8; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 161 commands, every byte accounted for. Walking from the head also runs on into 1046 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 156936,
       "fields": []
     },
@@ -15011,7 +15011,7 @@
       "bank": 4,
       "cpu_addr": 58616,
       "sha1": "b7f6f860a10b1b4e4cd130079208bf7f0c1f582e",
-      "description": "502 bytes, reached as song 20, triangle. Bounded by the next pointer into the region at $E6EE; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "502 bytes, reached as song 20, triangle. Bounded by the next pointer into the region at $E6EE; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 231 notes and 13 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157438,
       "fields": []
     },
@@ -15024,7 +15024,7 @@
       "bank": 4,
       "cpu_addr": 59118,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 20, noise. Bounded by the next pointer into the region at $E6EF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 20, noise. Bounded by the next pointer into the region at $E6EF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157439,
       "fields": []
     },
@@ -15037,7 +15037,7 @@
       "bank": 4,
       "cpu_addr": 59119,
       "sha1": "ce62bd756455d41961e26fa6e946440b12fd5298",
-      "description": "45 bytes, reached as song 2, square 1. Bounded by the next pointer into the region at $E71C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "45 bytes, reached as song 2, square 1. Bounded by the next pointer into the region at $E71C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 2 notes and 11 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157484,
       "fields": []
     },
@@ -15050,7 +15050,7 @@
       "bank": 4,
       "cpu_addr": 59164,
       "sha1": "163b2f2a547a4e84602a280117cb45c157d47424",
-      "description": "45 bytes, reached as song 2, square 2. Bounded by the next pointer into the region at $E749; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "45 bytes, reached as song 2, square 2. Bounded by the next pointer into the region at $E749; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 2 notes and 11 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157529,
       "fields": []
     },
@@ -15063,7 +15063,7 @@
       "bank": 4,
       "cpu_addr": 59209,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 2, triangle. Bounded by the next pointer into the region at $E74A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 2, triangle. Bounded by the next pointer into the region at $E74A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157530,
       "fields": []
     },
@@ -15076,7 +15076,7 @@
       "bank": 4,
       "cpu_addr": 59210,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 2, noise. Bounded by the next pointer into the region at $E74B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 2, noise. Bounded by the next pointer into the region at $E74B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157531,
       "fields": []
     },
@@ -15089,7 +15089,7 @@
       "bank": 4,
       "cpu_addr": 59211,
       "sha1": "7cbc3ed0ccde42399780e8350f67a679bd48d879",
-      "description": "62 bytes, reached as song 3, square 1. Bounded by the next pointer into the region at $E789; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "62 bytes, reached as song 3, square 1. Bounded by the next pointer into the region at $E789; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 5 notes and 18 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157593,
       "fields": []
     },
@@ -15102,7 +15102,7 @@
       "bank": 4,
       "cpu_addr": 59273,
       "sha1": "423d19085c85daf2a208a1a01232e89b227876b1",
-      "description": "169 bytes, reached as song 3, square 2. Bounded by the next pointer into the region at $E832; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "169 bytes, reached as song 3, square 2. Bounded by the next pointer into the region at $E832; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 37 notes and 40 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157762,
       "fields": []
     },
@@ -15115,7 +15115,7 @@
       "bank": 4,
       "cpu_addr": 59442,
       "sha1": "1b27e6c363546f38e73b9733dd23a95905e4db8f",
-      "description": "173 bytes, reached as song 3, triangle. Bounded by the next pointer into the region at $E8DF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "173 bytes, reached as song 3, triangle. Bounded by the next pointer into the region at $E8DF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 37 notes and 27 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157935,
       "fields": []
     },
@@ -15128,7 +15128,7 @@
       "bank": 4,
       "cpu_addr": 59615,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 3, noise. Bounded by the next pointer into the region at $E8E0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 3, noise. Bounded by the next pointer into the region at $E8E0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157936,
       "fields": []
     },
@@ -15141,7 +15141,7 @@
       "bank": 4,
       "cpu_addr": 59616,
       "sha1": "08762cedbae5037d3f50463fb9aafa62a9abbea3",
-      "description": "51 bytes, reached as song 9, square 1. Bounded by the next pointer into the region at $E913; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "51 bytes, reached as song 9, square 1. Bounded by the next pointer into the region at $E913; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 17 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 157987,
       "fields": []
     },
@@ -15154,7 +15154,7 @@
       "bank": 4,
       "cpu_addr": 59667,
       "sha1": "5995d47a123d4a720004d10c25ecc4997ee82ba6",
-      "description": "51 bytes, reached as song 9, square 2. Bounded by the next pointer into the region at $E946; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "51 bytes, reached as song 9, square 2. Bounded by the next pointer into the region at $E946; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 17 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158038,
       "fields": []
     },
@@ -15167,7 +15167,7 @@
       "bank": 4,
       "cpu_addr": 59718,
       "sha1": "8a8304a3d291091a70ccabd6d780e58c416a40f0",
-      "description": "169 bytes, reached as song 9, triangle. Bounded by the next pointer into the region at $E9EF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "169 bytes, reached as song 9, triangle. Bounded by the next pointer into the region at $E9EF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 78 notes and 4 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158207,
       "fields": []
     },
@@ -15180,7 +15180,7 @@
       "bank": 4,
       "cpu_addr": 59887,
       "sha1": "3d69000979ea3beaceafc5557d4a6a35092f8afb",
-      "description": "69 bytes, reached as song 9, noise. Bounded by the next pointer into the region at $EA34; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "69 bytes, reached as song 9, noise. Bounded by the next pointer into the region at $EA34; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 16 notes and 17 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158276,
       "fields": []
     },
@@ -15193,7 +15193,7 @@
       "bank": 4,
       "cpu_addr": 59956,
       "sha1": "e6d63bba8b4415fc70647b9f1041d891d1ab8c6e",
-      "description": "42 bytes, reached as song 15, square 1. Bounded by the next pointer into the region at $EA5E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "42 bytes, reached as song 15, square 1. Bounded by the next pointer into the region at $EA5E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 9 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158318,
       "fields": []
     },
@@ -15206,7 +15206,7 @@
       "bank": 4,
       "cpu_addr": 59998,
       "sha1": "6ee00af5c01031d6f69d571b2ab112c0dfbb8629",
-      "description": "38 bytes, reached as song 15, square 2. Bounded by the next pointer into the region at $EA84; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "38 bytes, reached as song 15, square 2. Bounded by the next pointer into the region at $EA84; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 7 notes and 8 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158356,
       "fields": []
     },
@@ -15219,7 +15219,7 @@
       "bank": 4,
       "cpu_addr": 60036,
       "sha1": "1a7745ff7e2ae97674347b3a63fc30ae42c881a9",
-      "description": "34 bytes, reached as song 15, triangle. Bounded by the next pointer into the region at $EAA6; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "34 bytes, reached as song 15, triangle. Bounded by the next pointer into the region at $EAA6; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 5 notes and 8 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158390,
       "fields": []
     },
@@ -15232,7 +15232,7 @@
       "bank": 4,
       "cpu_addr": 60070,
       "sha1": "edbe0f655de1d88748fb5748d1bb65a900369662",
-      "description": "19 bytes, reached as song 15, noise. Bounded by the next pointer into the region at $EAB9; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "19 bytes, reached as song 15, noise. Bounded by the next pointer into the region at $EAB9; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 5 notes and 3 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158409,
       "fields": []
     },
@@ -15245,7 +15245,7 @@
       "bank": 4,
       "cpu_addr": 60089,
       "sha1": "0d1256e94df1a1d1044840a64ea9c56668df7aaf",
-      "description": "147 bytes, reached as song 16, square 1. Bounded by the next pointer into the region at $EB4C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "147 bytes, reached as song 16, square 1. Bounded by the next pointer into the region at $EB4C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 48 notes and 26 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158556,
       "fields": []
     },
@@ -15258,7 +15258,7 @@
       "bank": 4,
       "cpu_addr": 60236,
       "sha1": "e86d552d3b19f852aa1559326fde8e4632456903",
-      "description": "81 bytes, reached as song 16, square 2. Bounded by the next pointer into the region at $EB9D; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "81 bytes, reached as song 16, square 2. Bounded by the next pointer into the region at $EB9D; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 40 notes and 11 commands, every byte accounted for. Walking from the head also runs on into 33 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 158637,
       "fields": []
     },
@@ -15271,7 +15271,7 @@
       "bank": 4,
       "cpu_addr": 60317,
       "sha1": "5dafb53284ca82a70e3fc6df8a76cf340b8bd58b",
-      "description": "32 bytes, reached as song 16, triangle. Bounded by the next pointer into the region at $EBBD; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "32 bytes, reached as song 16, triangle. Bounded by the next pointer into the region at $EBBD; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 7 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158669,
       "fields": []
     },
@@ -15284,7 +15284,7 @@
       "bank": 4,
       "cpu_addr": 60349,
       "sha1": "fd7a4e84b9cbd2414e71cf9e0bde126f30ae679d",
-      "description": "48 bytes, reached as song 16, noise. Bounded by the next pointer into the region at $EBED; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "48 bytes, reached as song 16, noise. Bounded by the next pointer into the region at $EBED; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 14 notes and 7 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158717,
       "fields": []
     },
@@ -15297,7 +15297,7 @@
       "bank": 4,
       "cpu_addr": 60397,
       "sha1": "78d606091312ebff495f90dbbce0881c2fd83f33",
-      "description": "65 bytes, reached as song 13, square 1. Bounded by the next pointer into the region at $EC2E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "65 bytes, reached as song 13, square 1. Bounded by the next pointer into the region at $EC2E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 24 notes and 5 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158782,
       "fields": []
     },
@@ -15310,7 +15310,7 @@
       "bank": 4,
       "cpu_addr": 60462,
       "sha1": "f729ccdf79461ca7999c322ca5c67b85c4237a3c",
-      "description": "23 bytes, reached as song 13, square 2. Bounded by the next pointer into the region at $EC45; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "23 bytes, reached as song 13, square 2. Bounded by the next pointer into the region at $EC45; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 3 notes and 5 commands, every byte accounted for. Walking from the head also runs on into 47 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 158805,
       "fields": []
     },
@@ -15323,7 +15323,7 @@
       "bank": 4,
       "cpu_addr": 60485,
       "sha1": "d6ef6d748ae990dedfc4f7cb9a7805ef3de34d3e",
-      "description": "34 bytes, reached as song 13, triangle. Bounded by the next pointer into the region at $EC67; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "34 bytes, reached as song 13, triangle. Bounded by the next pointer into the region at $EC67; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 17 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158839,
       "fields": []
     },
@@ -15336,7 +15336,7 @@
       "bank": 4,
       "cpu_addr": 60519,
       "sha1": "3d6087ba3add9d2d154217df8a3fbb968f529321",
-      "description": "25 bytes, reached as song 13, noise. Bounded by the next pointer into the region at $EC80; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "25 bytes, reached as song 13, noise. Bounded by the next pointer into the region at $EC80; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 5 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 158864,
       "fields": []
     },
@@ -15349,7 +15349,7 @@
       "bank": 4,
       "cpu_addr": 60544,
       "sha1": "10abfa08d566feb5bc75ebc8147793fe255b4d64",
-      "description": "230 bytes, reached as song 14, square 1. Bounded by the next pointer into the region at $ED66; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "230 bytes, reached as song 14, square 1. Bounded by the next pointer into the region at $ED66; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 43 notes and 60 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 159094,
       "fields": []
     },
@@ -15362,7 +15362,7 @@
       "bank": 4,
       "cpu_addr": 60774,
       "sha1": "d9c20e327fa05a0b610da0cf73e5db39755b1c79",
-      "description": "245 bytes, reached as song 14, square 2. Bounded by the next pointer into the region at $EE5B; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "245 bytes, reached as song 14, square 2. Bounded by the next pointer into the region at $EE5B; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 59 notes and 60 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 159339,
       "fields": []
     },
@@ -15375,7 +15375,7 @@
       "bank": 4,
       "cpu_addr": 61019,
       "sha1": "5f0753c661a15532a5ff0b6a5dbeb35c8bb73788",
-      "description": "86 bytes, reached as song 14, triangle. Bounded by the next pointer into the region at $EEB1; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "86 bytes, reached as song 14, triangle. Bounded by the next pointer into the region at $EEB1; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 32 notes and 13 commands, every byte accounted for. Walking from the head also runs on into 45 bytes outside the block, so this track shares patterns with its neighbours.",
       "end": 159425,
       "fields": []
     },
@@ -15388,7 +15388,7 @@
       "bank": 4,
       "cpu_addr": 61105,
       "sha1": "47a8bec9ca514f971d7c2a41821ae6604b035d97",
-      "description": "185 bytes, reached as song 14, noise. Bounded by the next pointer into the region at $EF6A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "185 bytes, reached as song 14, noise. Bounded by the next pointer into the region at $EF6A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 60 notes and 28 commands, every byte accounted for. 45 of those bytes are not reached from this track's own head - they are a pattern another track calls into this block.",
       "end": 159610,
       "fields": []
     },
@@ -15401,7 +15401,7 @@
       "bank": 4,
       "cpu_addr": 61290,
       "sha1": "973c721f3c1139feb6031aae13e9fa3d2deab93f",
-      "description": "369 bytes, reached as song 31, square 1. Bounded by the next pointer into the region at $F0DB; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "369 bytes, reached as song 31, square 1. Bounded by the next pointer into the region at $F0DB; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 120 notes and 51 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 159979,
       "fields": []
     },
@@ -15414,7 +15414,7 @@
       "bank": 4,
       "cpu_addr": 61659,
       "sha1": "fd4d3423c1be9826d092f5f988ec437cb18dc7fe",
-      "description": "296 bytes, reached as song 31, square 2. Bounded by the next pointer into the region at $F203; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "296 bytes, reached as song 31, square 2. Bounded by the next pointer into the region at $F203; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 108 notes and 26 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 160275,
       "fields": []
     },
@@ -15427,7 +15427,7 @@
       "bank": 4,
       "cpu_addr": 61955,
       "sha1": "d13de91050ed6d873625a67f9fd18181e5bf74b2",
-      "description": "151 bytes, reached as song 31, triangle. Bounded by the next pointer into the region at $F29A; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "151 bytes, reached as song 31, triangle. Bounded by the next pointer into the region at $F29A; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 29 notes and 27 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 160426,
       "fields": []
     },
@@ -15440,7 +15440,7 @@
       "bank": 4,
       "cpu_addr": 62106,
       "sha1": "f4f5ad651df3bbaccaeac9ea32b46c259b45cf41",
-      "description": "23 bytes, reached as song 31, noise. Bounded by the next pointer into the region at $F2B1; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "23 bytes, reached as song 31, noise. Bounded by the next pointer into the region at $F2B1; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 8 notes and 2 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 160449,
       "fields": []
     },
@@ -15453,7 +15453,7 @@
       "bank": 4,
       "cpu_addr": 62129,
       "sha1": "5384898d47236f62ea253470924b28d8562edb25",
-      "description": "527 bytes, reached as song 32, square 1. Bounded by the next pointer into the region at $F4C0; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "527 bytes, reached as song 32, square 1. Bounded by the next pointer into the region at $F4C0; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 133 notes and 100 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 160976,
       "fields": []
     },
@@ -15466,7 +15466,7 @@
       "bank": 4,
       "cpu_addr": 62656,
       "sha1": "93ca34c85826d9a40969d58d09655afe1baa2552",
-      "description": "527 bytes, reached as song 32, square 2. Bounded by the next pointer into the region at $F6CF; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "527 bytes, reached as song 32, square 2. Bounded by the next pointer into the region at $F6CF; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 133 notes and 100 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 161503,
       "fields": []
     },
@@ -15479,7 +15479,7 @@
       "bank": 4,
       "cpu_addr": 63183,
       "sha1": "a9a365bcb3cc4f6d3bce73857d22d9829e392266",
-      "description": "414 bytes, reached as song 32, triangle. Bounded by the next pointer into the region at $F86D; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "414 bytes, reached as song 32, triangle. Bounded by the next pointer into the region at $F86D; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 148 notes and 35 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 161917,
       "fields": []
     },
@@ -15492,7 +15492,7 @@
       "bank": 4,
       "cpu_addr": 63597,
       "sha1": "5ba93c9db0cff93f52b521d7420e43f6eda2784f",
-      "description": "1 bytes, reached as song 32, noise. Bounded by the next pointer into the region at $F86E; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "1 bytes, reached as song 32, noise. Bounded by the next pointer into the region at $F86E; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 0 notes and 1 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 161918,
       "fields": []
     },
@@ -15505,7 +15505,7 @@
       "bank": 4,
       "cpu_addr": 63598,
       "sha1": "82133cb4685b9d1bf04b8786ad58352d72fa7f7c",
-      "description": "552 bytes, reached as song 33, square 1. Bounded by the next pointer into the region at $FA96; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "552 bytes, reached as song 33, square 1. Bounded by the next pointer into the region at $FA96; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 250 notes and 17 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 162470,
       "fields": []
     },
@@ -15518,7 +15518,7 @@
       "bank": 4,
       "cpu_addr": 64150,
       "sha1": "711d02f58463e23f831c4e3fb29c6bd86f45c080",
-      "description": "558 bytes, reached as song 33, square 2. Bounded by the next pointer into the region at $FCC4; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "558 bytes, reached as song 33, square 2. Bounded by the next pointer into the region at $FCC4; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 253 notes and 17 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 163028,
       "fields": []
     },
@@ -15531,7 +15531,7 @@
       "bank": 4,
       "cpu_addr": 64708,
       "sha1": "aad0810d5af1f79037951246a99c7e2a13c8f09c",
-      "description": "336 bytes, reached as song 33, triangle. Bounded by the next pointer into the region at $FE14; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "336 bytes, reached as song 33, triangle. Bounded by the next pointer into the region at $FE14; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 150 notes and 12 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 163364,
       "fields": []
     },
@@ -15544,7 +15544,7 @@
       "bank": 4,
       "cpu_addr": 65044,
       "sha1": "348520ef8fd385059e26ba9a65eba44bbc364728",
-      "description": "56 bytes, reached as song 33, noise. Bounded by the next pointer into the region at $FE4C; the 166 distinct targets tile $AA17-$FE4B with no gaps. The track format is not decoded.",
+      "description": "56 bytes, reached as song 33, noise. Bounded by the next pointer into the region at $FE4C; the 166 distinct targets tile $AA17-$FE4B with no gaps. It parses as a track: 18 notes and 6 commands, every byte accounted for. Walking from its own head covers the block exactly and stops at its end.",
       "end": 163420,
       "fields": []
     },

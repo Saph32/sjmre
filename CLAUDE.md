@@ -206,6 +206,18 @@ Knowing these saves hours:
   dumping those four — bank 4 `$A2BE`, bank 0 `$DEC2`, bank 2 `$86CD`, bank 7 `$8094` — gives the set
   directly. Bank 4's is a clean run of `$86` to `$A9` with `$96` missing. A survey of immediates finds
   nothing here, because none of these types is ever an immediate anywhere in the ROM.
+- **A byte-stream format is decoded by reading each handler to its end, not by reading the jump
+  table.** Bank 4's music format has a 23-entry command table at `$A663`, and operand counts came off
+  the handlers one at a time. Command 22's handler at `$A7B4` has no terminator: it falls through into
+  command 13's, so it takes three operands where the table shape suggests none. Assuming none
+  desynchronised every track using it, and the parser then read a note byte as a jump address and
+  reported a branch to `$0201` - a wrong answer that looked like a data problem rather than a grammar
+  problem. Commands 10 and 11 are the same trap milder: five operands, because the helper they share at
+  `$A780` returns with a fifth already in A. **Then prove the grammar by parsing everything with it.**
+  Walking the 133 song track heads, following calls and jumps, covers all 21,042 music bytes with no
+  gaps, no overlap and **no byte reaching two different roles** - that last check is the one that would
+  catch an operand count that is wrong only sometimes. `tools/sjm/track.py` holds the format and
+  `extract-sound.py` re-runs the check on every build.
 - **An unnamed routine is often named by the RAM it writes, and by whatever fills the bytes it compares
   against.** Bank 6 `$8938` sat as "what it does is not established yet" while `annotations/ram.json`
   already carried `$4C` as `scrollX` and `$4E` as `scrollY` from Data Crystal — the routine writes both,
@@ -231,6 +243,10 @@ Knowing these saves hours:
 96.3% documented, 832 regions. **Banks 3, 4 and 5 are complete**; bank 6 is **ten bytes** short of
 complete at 99.969% and must not be written up as finished; bank 0 is 95%, bank 7 95%, bank 1 93%,
 bank 2 86%.
+
+**Bank 4's music format is decoded** - notes, durations, instruments, the lot. See GAME.md §5 and
+`tools/sjm/track.py`. Coverage did not move, because bank 4 was already at 100%; what changed is that
+21,933 bytes of it are now understood rather than merely accounted for.
 
 Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.
 

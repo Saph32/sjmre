@@ -1,5 +1,5 @@
 {
-  "comment": "Bank 4 is the sound engine. It is the only bank that writes the APU channel registers, and its entry 5 at $A383 is the per-frame tick the shared NMI body calls after switching to bank 4. Entry 6 at $A342 starts a piece of music: it takes a song number in $FD, reads that song's tempo from $A320, multiplies the number by four and pulls four track pointers - one per APU channel - out of the split table at $A907/$A98F. Entries 7 to 10 start a sound effect on channel 0, 1, 2 or 3 from the interleaved table at $A8C1. The byte-level format of the tracks themselves has NOT been decoded. Which song is which tune cannot be read out of the bytes while the track format is undecoded; the \"songs\" map records the ones identified from emulator traces, and only those.",
+  "comment": "Bank 4 is the sound engine. It is the only bank that writes the APU channel registers, and its entry 5 at $A383 is the per-frame tick the shared NMI body calls after switching to bank 4. Entry 6 at $A342 starts a piece of music: it takes a song number in $FD, reads that song's tempo from $A320, multiplies the number by four and pulls four track pointers - one per APU channel - out of the split table at $A907/$A98F. Entries 7 to 10 start a sound effect on channel 0, 1, 2 or 3 from the interleaved table at $A8C1. The track format IS now decoded; see \"format\" below, and tools/sjm/track.py for the parser and the evidence. Which song is which tune still cannot be read out of the bytes - a decoded format says what the notes are, not what the tune is called - so the \"songs\" map still records only the ones identified from emulator traces.",
   "tables": [
     {
       "id": "bank4.song_tempo",
@@ -42,5 +42,40 @@
   },
   "songs": {
     "1": "the tune heard immediately after a reset - the title theme. Identified from a debugger breakpoint the project owner supplied: after resetting the game, the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1. This is the first song in the ROM matched to a tune, and it comes from outside the ROM image: the track format is not decoded, so nothing in the bytes could have said which tune it is."
+  },
+  "format": {
+    "comment": "The music and sound-effect encodings, read off bank 4's sequencer at $A383 and its command dispatcher at $A650. Verified by parsing: walking the 133 song track heads, following calls and jumps, covers all 21,042 music bytes with no gaps, no overlaps, and no byte reaching two different roles, and the 33 effect blocks each parse to their exact last byte. extract-sound.py re-runs that check on every build and refuses to write anything if it stops being exact.",
+    "channels": "Four, indexed by X = 0, 4, 8, 12 - square 1, square 2, triangle, noise. Every piece of channel state is an array on that stride. $0658,X to $065B,X shadow the APU registers $4000,X to $4003,X and $A543 copies them across; $063A/$063B,X is the track pointer, $0639,X the duration countdown, $0688,X the sticky note length, $068B,X the transpose.",
+    "tempo": "$F8 is a fractional accumulator. Each frame the tick adds the song's tempo byte $F9 to it and takes the carry out as a step; channels only advance on a step frame. So the tempo byte is a rate out of 256, and commands 16 and 17 set and adjust it.",
+    "note_events": "A music event byte splits on bit 7. $80 to $FF is a note: the channel transpose $068B,X is added first, except to $80 itself, which $A3CA compares for and leaves alone because it is the rest. The result minus $80 indexes the 61-entry period table at $A847 - entry 0 is period zero, entries 1 to 60 are C2 to B6. A note is followed by a one-byte duration in steps, unless a sticky length is in force, in which case the track carries no duration byte at all. Song start zeroes $0688,X, so a track begins carrying a length on every note. Durations observed run 1 to 160, and 4 and 8 are more than half of all of them.",
+    "noise_channel": "The noise channel does not use the period table. $A3F9 loads the table entry and then throws it away, deriving $400E from the note number arithmetically instead, and $A407 skips the ORA that would supply the high bits. That is why noise tracks are the only ones using note bytes above $BC: the three pitched channels top out at $B9, $B8 and $AE, all inside the table, and noise uses $C1-$CF, which the arithmetic maps onto the sixteen noise periods.",
+    "commands": "$00 to $7F is a command, dispatched at $A650 through the 23-entry jump table at $A663. Operand counts are read off each handler, not guessed from the table. Two are traps: command 22's handler at $A7B4 falls through into command 13's, so it takes three operands and not none - assuming none is what made the first parse of this format fail - and commands 10 and 11 take five because their shared helper at $A780 returns with a fifth byte already in A. Commands 0, 1 and 5 end the byte stream: stop, jump, and end-of-block. Command 4 is a call with a repeat count, and command 5 at the end of the called block counts it down and then resumes after the call's operands, which is how a song's structure is stored - a track head is typically nothing but a handful of calls and a stop.",
+    "command_table": {
+      "0": "stop - clears $0638,X and silences the channel",
+      "1": "jump to a 2-byte address; nothing follows it in the stream",
+      "2": "clears bit 0 of $0648,X and continues in the effect reader; found only in effect data",
+      "3": "instrument - three bytes into APU registers 0, 1 and 3 ($0658/$0659/$065B,X)",
+      "4": "call a block: repeat count, then a 2-byte address",
+      "5": "end of block - counts the repeat down, then resumes after the call's operands",
+      "6": "set a sticky note length; notes then carry no duration byte",
+      "7": "clear it; every note carries its own duration again",
+      "8": "vibrato on - depth, rate, delta",
+      "9": "vibrato off",
+      "10": "pitch slide down - five bytes: delay, rate, count, step, hold",
+      "11": "pitch slide up - the same five, with the step negated",
+      "12": "volume - one byte, ORed with $10 for constant volume",
+      "13": "envelope 1 - three bytes, two rates and a level",
+      "14": "envelope 2 - the same three, entered with a different mode in $06CA,X",
+      "15": "envelope off",
+      "16": "set tempo ($F9)",
+      "17": "add to tempo",
+      "18": "set this channel's transpose ($068B,X)",
+      "19": "add to this channel's transpose",
+      "20": "set the transpose on all four channels at once",
+      "21": "note retrigger off - clears $06A8,X",
+      "22": "envelope 1 with retrigger on; the handler falls into command 13's, so three operands"
+    },
+    "unused_commands": "Nine of the 23 never appear in any music track: 2, 9, 13, 14, 15, 16, 17, 18 and 21. Command 2 is the effect-only one. The other eight are the 'off' and 'set absolute' halves of pairs whose 'on' and 'delta' halves are used - tempo is never set from a track, only adjusted, and transpose only ever by delta or all-channels. That is a fact about this ROM's music data, not about the engine, which handles all 23.",
+    "effects": "Sound effects share the command dispatcher but not the event encoding. An effect starts with three bytes - a step rate in the low nibble of the first and a volume in its high nibble, then APU registers 1 and 3 - and then runs steps of two bytes each: a volume nibble with the top three bits of the period, then the period's low byte. So effects are pitched by raw period and never touch the note table. A $00 byte ends the effect, at which point the channel either returns to whatever music was playing on it or is silenced."
   }
 }

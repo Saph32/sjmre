@@ -23,6 +23,7 @@ import json
 from .disasm import Bank
 from .gfx import decompress, pixels_png_uri, png_data_uri, rgb_png_uri
 from .model import KINDS, RomMap
+from .track import COMMANDS, REST, TERMINATORS, note_name
 from . import text as textmod
 
 KIND_COLORS = {
@@ -134,6 +135,10 @@ a{color:var(--accent)}
 .note > b:first-child{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
         margin-bottom:.3rem}
 .note p:last-child{margin:0}
+.trkpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.trkpair > table{margin:0}
+table.trk td{font-size:13px}
+table.trk tr.cmd{color:var(--warm)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
 .tiles figure{margin:0}
 .tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
@@ -1246,6 +1251,41 @@ def build_sound(rm: RomMap, root) -> str:
 
     total_music = sum(r["size"] for r in tracks.values())
 
+    def render(start: int, limit: int) -> str:
+        """Show a track the way the sequencer reads it. Stops at a terminator or ``limit`` events."""
+        out, addr, sticky, n = [], start, 0, 0
+        while n < limit:
+            byte = data[addr - 0x8000]
+            if byte >= REST:
+                dur = None
+                addr += 1
+                if sticky == 0:
+                    dur = data[addr - 0x8000]
+                    addr += 1
+                length = str(dur) if dur is not None else f"{sticky} (sticky)"
+                out.append(f"<tr><td class='n'>${byte:02X}</td><td>{h(note_name(byte))}</td>"
+                           f"<td class='n'>{length}</td></tr>")
+                n += 1
+                continue
+            count, name = COMMANDS[byte]
+            ops = " ".join(f"${data[addr - 0x8000 + 1 + i]:02X}" for i in range(count))
+            if byte == 6:
+                sticky = data[addr - 0x8000 + 1]
+            elif byte == 7:
+                sticky = 0
+            out.append(f"<tr class='cmd'><td class='n'>${byte:02X}</td><td>{h(name)}</td>"
+                       f"<td class='n'>{ops}</td></tr>")
+            addr += 1 + count
+            n += 1
+            if byte in TERMINATORS:
+                break
+        return ("<table class='trk'><tr><th>Byte</th><th>Event</th><th>Length / operands</th></tr>"
+                + "".join(out) + "</table>")
+
+    cmd_rows = "".join(
+        f"<tr><td class='n'>{i}</td><td>{h(COMMANDS[i][1])}</td><td class='n'>{COMMANDS[i][0]}</td></tr>"
+        for i in sorted(COMMANDS))
+
     return page("Sound - Solar Jetman ROM map", "sound.html", f"""
 <h1>Sound</h1>
 <p class='lede'>Bank 4 is the sound engine, and the only bank in the cartridge that writes the APU's
@@ -1282,10 +1322,38 @@ indexing, which is where the 4 comes from. None of the three was derived from th
 <p>The 166 distinct targets of those two pointer tables tile <code>$AA17</code> to <code>$FE4B</code>
 with no gaps, and the last one ends exactly where bank 4's own IRQ handler begins. That is what lets
 every byte of the 22 KB be attributed to a named track.</p>
-<div class='note'><b>What is not known</b>
-<p>The track byte format is not decoded. This page says which bytes belong to which song on which
-channel, and how the engine reaches them &mdash; not what any of them sounds like. Matching a song
-number to a tune would need either the format or an emulator trace.</p></div>
+<h2>The track format</h2>
+<p>A music event byte splits on bit 7. <b>Bytes <code>$80</code>&ndash;<code>$FF</code> are notes.</b>
+The channel's transpose is added, then the value minus <code>$80</code> indexes a 61-entry period
+table at <code>$A847</code>: entry 0 is period zero &mdash; the rest &mdash; and entries 1 to 60 are
+<b>C2 to B6</b>, five octaves of equal temperament. The tuning is not a guess: entry 34 is period 253,
+which on the NTSC APU is 440.40&nbsp;Hz. A note is normally followed by a one-byte duration in steps,
+but command 6 sets a <i>sticky</i> length after which notes carry no duration byte at all.</p>
+<p><b>Bytes <code>$00</code>&ndash;<code>$7F</code> are commands</b>, dispatched through the 23-entry
+jump table at <code>$A663</code>. Command 4 is a call with a repeat count and command 5 ends the called
+block, which is how song structure is stored &mdash; a track head is usually nothing but a handful of
+calls and a stop.</p>
+<table><tr><th>#</th><th>Command</th><th>Operands</th></tr>{cmd_rows}</table>
+<p>The noise channel never uses the period table: the sequencer loads the entry and throws it away,
+deriving <code>$400E</code> arithmetically from the note number instead. That is why noise is the only
+channel with note bytes above <code>$BC</code> &mdash; the three pitched channels top out at
+<code>$B9</code>, <code>$B8</code> and <code>$AE</code>, all inside the table.</p>
+<p>Sound effects share the command dispatcher but not the event encoding: a three-byte header, then
+steps of two bytes holding a volume nibble and a <b>raw 11-bit period</b>, ending on <code>$00</code>.
+Effects are pitched directly and never touch the note table.</p>
+<div class='note'><b>How this was checked</b>
+<p>Walking the 133 song track heads and following every call and jump covers <b>all 21,042 music bytes
+with no gaps, no overlaps, and no byte reaching two different roles</b>, and the 33 effect blocks each
+parse to their exact last byte. This build re-runs that check and refuses to write anything if it stops
+being exact.</p>
+<p>The first attempt failed, and the reason is the useful part. Command 22's handler at
+<code>$A7B4</code> has no terminator &mdash; it falls through into command 13's. Read off the jump
+table it looks like it takes no operands; it takes three. Operand counts have to come from reading each
+handler to its end.</p></div>
+<h2>Song 1, square 1 &mdash; the title theme</h2>
+<p class='cap'>The track head at <code>$AED0</code>, left, is the whole structure of the part: five
+calls and a stop. Right is the pattern at <code>$AEE5</code> that the last of them plays.</p>
+<div class='trkpair'>{render(0xAED0, 8)}{render(0xAEE5, 26)}</div>
 <h2>Songs</h2>
 <p class='cap'>Each row is one song: its tempo byte, its four channel tracks with their sizes, and the
 total. Song 0 points all four channels at the same address, so it is silence.</p>
