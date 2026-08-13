@@ -585,21 +585,44 @@ then far-calls bank 0 entry 8, which adds `$32/$33` from a second 42-entry table
 ### What the 42 screens are
 
 *Status: **Confirmed** (structure); the division supplied by the project owner from play testing with
-passwords and Game Genie codes.* The table splits **13 + 13 + 3 + 13**, and the ROM corroborates each
-group independently by the shape of its data:
+passwords and Game Genie codes.* The table splits **13 + 13 + 1 + 2 + 13**:
 
 | Entries | What | Distinct targets | Block sizes |
 | --- | --- | --- | --- |
 | 0–12 | the 13 planets | 13 | 64–2,254 B |
-| 13–25 | the 13 wormhole mini-worlds holding the Warpship pieces | 13 | 6–48 B |
-| 26–28 | three further screens — bonus/warp zones and the final stage are the candidates | 3 | 672, 16, 24 B |
-| 29–41 | the 13 cyberzones | **1** | 36 B |
+| 13–25 | the 13 ship-part caves, one per planet, each holding a piece of the Warpship | 13 | 6–48 B |
+| 26 | the end-game level | 1 | 672 B |
+| 27–28 | the two warp zones | 2 | 16, 24 B |
+| 29–41 | the 13 cyberzones, one per planet | **1** | 36 B |
 
-The corroboration is what makes this more than a plausible story. Planet layouts are large and all
-different; wormhole chambers are tiny and all different, which is what one small room holding one item
-should cost; and the last 13 entries are **literally the same address repeated** — one cyberzone per planet,
-all sharing a single layout, stored once. Nothing about that pattern was predictable from the bytes alone,
-and nothing about the play-testing account predicted 36 bytes.
+**Five independent 42-entry structures corroborate the grouping, and every one breaks at exactly the
+same four places.** Nothing about that was predictable from the bytes alone.
+
+| Table | 0–12 | 13–25 | 26 | 27–28 | 29–41 |
+| --- | --- | --- | --- | --- | --- |
+| bank 0 `$A81A` screen dispatch | 10 distinct handlers | all 13 share `$A941` | `$AA99`, used once in 42 | both `$A942`, used nowhere else | all 13 share `$A8BD` |
+| bank 0 `$E1D5` screen data | 13 distinct | `$F1DD` with 5 exceptions | `$EFE1`, unique | `$F1DD` | all `$F1DD` |
+| bank 2 `$956E` record pointers | 13 distinct | 13 distinct | 1 | 2 | 13 distinct |
+| bank 3 `$859A` layout pointers | 12 distinct | 13 distinct | `$DEB4` | 2 | 8 distinct |
+| bank 4 `$80F3` record pointers | 13 distinct | 13 distinct | 197 B record | 6 B records | all 13 share `$94C1` |
+
+Two of those rows do work the others cannot. The **cyberzone** group is the same address repeated
+thirteen times in three separate tables — one cyberzone layout, one dispatch handler, one 6-byte record,
+stored once and pointed at from thirteen slots. And the **26–28 trio splits 1 + 2**, which is what
+settles which is which: screen 26 has its own dispatch handler used nowhere else in the table, its own
+screen-data pointer, a 672-byte layout, a 197-byte record and an item list of 47 — while 27 and 28 share
+a single dispatch handler used by no other screen, take the null screen-data pointer, and have 6-byte
+records with item lists of 1. One substantial standalone stage and a matched pair of near-empty rooms is
+exactly the shape of an end-game level and two warp zones, and it is the ROM that says which of the
+three is the odd one out.
+
+Bank 0 `$93DD` loads `#$1A` — 26 — straight into the screen selector, so a code path enters the
+end-game level explicitly rather than reaching it by the ordinary screen transition.
+
+Bank 2's 27-byte records are stored in group order and packed: the planets run from `$95C8`, the caves
+begin at `$9727` which is `$95C8 + 13 × 27`, the end-game record is at `$9886`, the two warp zones follow
+at `$98A1` and `$98BC`, and the cyberzones start at `$98D7`. The five groups are contiguous in the file,
+in the order given above.
 
 ### Which screen is which planet
 
@@ -618,6 +641,14 @@ item list (§3), and SJ-rando labels six of those lists by planet.
 | 9 | 10 *(likely)* | the only remaining screen with 4 blue / 1 orange |
 | 2, 10, 11 | 7, 11, 12 in some order | all three have 5 blue / 1 orange |
 | 6, 8, 12 | 8, 9, 13 in some order | all three have 3 blue / 1 orange |
+
+**Checked and rejected: the storage order is not the play order.** Bank 2's records and bank 4's records
+are both stored in a non-obvious sequence, and the two agree on it exactly — sorting either set of
+pointers by address gives screens 0, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12. Two independent tables
+agreeing on a permutation that specific is worth testing as the visiting order, and it fails: it would
+make screen 3 planet 2 and screen 1 planet 6, where the labelled rows above have screen 3 as planet 5
+and screen 1 as planet 4. It disagrees with five of the six confirmed rows. Whatever fixed that
+sequence, it was not the order the planets are visited in.
 
 *Status: **Confirmed** for the six labelled screens, **Lead** for the rest.* What makes the whole table
 worth more than its six confirmed rows is that the seven unassigned screens' crystal counts partition

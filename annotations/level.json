@@ -34,7 +34,7 @@
       "count": 42,
       "stride": 2,
       "name": "Screen layout pointers",
-      "description": "42 little-endian pointers, indexed by $3B doubled, read at $855A into $2C/$2D. The 42 entries divide 13 + 13 + 3 + 13: the 13 planets, the 13 wormhole mini-worlds that hold the pieces of the Golden Warpship, three further screens, and 13 cyberzone entries that all point at one shared 36-byte layout. That division was supplied from play testing with passwords and Game Genie codes, and the table corroborates it independently - the first 13 targets are large and all different (64 to 2254 bytes), the next 13 are tiny and all different (6 to 48), and the last 13 are literally the same address repeated. The count also matches the 42-way jump table at bank 0 $A81A, indexed by the same variable."
+      "description": "42 little-endian pointers, indexed by $3B doubled, read at $855A into $2C/$2D. The 42 entries divide 13 + 13 + 1 + 2 + 13: screens 0-12 are the thirteen planets, 13-25 the thirteen ship-part caves that hold the pieces of the Golden Warpship, 26 the end-game level, 27 and 28 the two warp zones, and 29-41 the thirteen cyberzones, one per planet. The division comes from the project owner's play testing with passwords and Game Genie codes; what the ROM supplies is that five separate 42-entry structures break at exactly those four places, and that the 26-28 trio splits 1 + 2 in every one of them - which is what identifies 26 as the odd one out rather than 27 or 28. See GAME.md section 9 for the table. The thirteen cyberzone entries all point at one shared 36-byte layout. That division was supplied from play testing with passwords and Game Genie codes, and the table corroborates it independently - the first 13 targets are large and all different (64 to 2254 bytes), the next 13 are tiny and all different (6 to 48), and the last 13 are literally the same address repeated. The count also matches the 42-way jump table at bank 0 $A81A, indexed by the same variable."
     },
     {
       "id": "bank3.metatile_set_table",
@@ -56,7 +56,7 @@
         "limit": 61929,
         "label": "Screen data"
       },
-      "description": "42 pointers held as split low and high arrays at $E1D5 and $E1FF, read by bank 0's entry 8 into $32/$33 and indexed by the screen selector $3B. The fourth and last pointer each screen gets, alongside bank 3's layout, metatiles and map. Only 20 distinct targets: the 13 planet entries all differ, while 23 of the remaining entries share $F1DD. Role not established - what is established is which bytes belong to which screen."
+      "description": "42 pointers held as split low and high arrays at $E1D5 and $E1FF, read by bank 0's entry 8 into $32/$33 and indexed by the screen selector $3B. The fourth and last pointer each screen gets, alongside bank 3's layout, metatiles and map. Only 20 distinct targets: the 13 planet entries all differ, while 23 of the remaining entries share $F1DD. Role not established - what is established is which bytes belong to which screen. The 42 entries divide 13 + 13 + 1 + 2 + 13 - thirteen planets, thirteen ship-part caves, the end-game level, two warp zones, thirteen cyberzones; see GAME.md section 9. The 20 distinct targets fall out of that grouping exactly: the thirteen planets all differ, the end-game level has $EFE1 to itself, five of the caves have their own, and everything else - eight caves, both warp zones and all thirteen cyberzones - takes the shared $F1DD."
     }
   ],
   "map_data": {
