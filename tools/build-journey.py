@@ -1536,11 +1536,36 @@ the worked example, and it was already written up here:</p>
 <p class='cap'>The angle at <code>$69</code>, masked to <code>$3F</code> and shifted twice for sixteen
 directions; then the same byte rotated four places and one bit kept as a flip flag. Nine stored tiles
 cover all sixteen directions.</p>
-<p>So a frame count does not have to come out even, and treating 60 as evidence against the
-identification would have been the same mistake as cutting three animation frames because they would not
-draw against the sheet I had picked. <b>What is still missing is the upload</b>: nothing in bank 1 hands
-<code>$9AE3</code> either address, and <code>LDX #$3C</code> does not occur in the bank at all. Whose
-they are is settled; how they reach the screen is not, and the entries say which is which.</p>""")
+<p>So a frame count does not have to come out even. But that was still the wrong answer, and the word
+that gave it away came from the project owner: having found the code that uploads the Nippon pod and
+seeing it read <code>$CFC5</code>, they called <code>$D3C5</code> an <em>extra copy</em>. Copy is a
+testable word.</p>
+<h3>It is the same pod, mirrored</h3>
+<p>Reverse the bits of every byte in a tile and you mirror it left to right. Do that to
+<code>$CFC5</code> and 56 of <code>$D3C5</code>'s 60 tiles reproduce byte for byte; do it to
+<code>$D785</code> and 54 of <code>$DB85</code>'s 60 do. One rule covers both:</p>
+<pre><code>dest[4g + u] = hflip(source[58 - 4g + (1,0,3,2)[u]])        g = 0..14</code></pre>
+<p class='cap'>Read the source in rows of two tiles, walk the rows <em>backwards</em>, and for each row
+swap its two tiles and flip them &mdash; which is what mirroring a two-tile-wide sprite does. Backwards
+because mirroring a rotation reverses its sequence.</p>
+<p>And the count that had needed a paragraph of defending falls straight out: <b>60 is 64 minus the two
+rows at each end</b>, which the mirror does not cover. The tiles the rule misses are hand-touched
+&mdash; for the Nippon pod one whole row-pair, sitting exactly where the rule says it should and unique
+under all four flips, which is what an artist draws when a straight mirror would read wrongly.</p>
+<p>What is worth sitting with is how well this hid. The blocks were drawn, looked at, and compared
+against their neighbours byte by byte &mdash; 688 of 960 bytes differ between <code>$D3C5</code> and the
+block it is a mirror of, which reads as unrelated art. Rendering them was no help either, because a
+mirrored sprite looks like new art; that is precisely what it looks like. Two write-ups went out on that
+evidence, the first calling them unexplained and the second calling them extra frames. The check that
+settles it is one line of bit-reversal, and it now lives in <code>tools/find-mirrors.py</code>, which
+runs all four tile transforms over every uncompressed block pair in the ROM. These two are the only
+pairs in 256 KB.</p>
+<p><b>What is still missing is the upload</b>: nothing in bank 1 hands <code>$9AE3</code> either
+address, and neither a count of 60 nor of 124 occurs in the bank. The constraint that matters is no
+longer a search but a structural one &mdash; <b>the starting pod has no mirrored copy</b>, and all three
+pods are drawn by the same code, so whatever draws a pod manages without one. That makes dead data a
+live reading for the first time. It is not the claim: eight times this project has said nothing reaches
+a block, and eight times it was wrong.</p>""")
 
     # --- 28. where it stands ---------------------------------------------------------
     rows = []

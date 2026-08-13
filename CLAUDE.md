@@ -362,23 +362,32 @@ Good next targets:
   bank's public entry table**, so these bytes cannot be the head of the routine that follows. The code
   reading is dead rather than untested — the only legal decode writes `$307A`, a read-only PPUSTATUS
   mirror, and reads `$77A0`, open bus on AxROM. Extend the list, do not repeat it.
-- **What uploads bank 1's `$D3C5` and `$DB85`.** *Which pod they belong to is now settled* — they are
-  60 further tiles each for the Nippon Sports and Italian Racing Jetpods, following those pods' 64-tile
-  sets at `$CFC5` and `$D785`. What made it readable was the count: there are **three** pod types and
-  **two** of these blocks, and the pod without one is the free starting pod, so each pod you can buy
-  carries 60 tiles more than the one you begin with. `$DC` bits 0-1 give the type and three routines
-  agree on it — `$991A`, bank 4 `$9535`, and the password encoder — and bank 4's arrays have a stride
-  of three, which fixes the count at three independently. What is still missing is the upload: nothing
-  hands `$9AE3` either source and `LDX #$3C` does not occur in bank 1, so the count is computed or it
-  is not a JSR to either uploader. Eight searches are recorded as negative in
+- **What uploads bank 1's `$D3C5` and `$DB85`.** *What they are is settled* — pre-mirrored copies of
+  the Nippon Sports and Italian Racing pod tile sets, rebuilt from one rule to 56/60 and 54/60 tiles
+  byte for byte. What is not settled is how either reaches the screen. Nothing hands `$9AE3` either
+  address, and neither `LDX #$3C` (60) nor `LDX #$7C` (124) occurs in bank 1. **The useful constraint
+  is now structural, not another search: the starting pod has no mirrored copy**, and all three pods
+  are drawn by the same code, so whatever draws a pod works without one. That makes dead data a live
+  possibility for the first time — but this project has published "nothing reaches this" eight times
+  and been wrong eight times, so it is not the claim. Eight searches are listed as negative in
   `annotations/regions/45-bank1-tiles.json`; extend that list, do not repeat it. A debugger breakpoint
   on a read of `$D3C5` would settle it in one line, and this project's last two bank 1 breakthroughs
   both came that way.
-- **A tile count that does not match its neighbour is not evidence against an identification**, because
-  this ROM mirrors rotation art. The tow line covers sixteen directions with nine stored tiles: `$9382`
-  masks the angle at `$69` to `$3F` and shifts twice, and `$9391` rotates the same byte and keeps one
-  bit as a flip flag. So 60 tiles beside 64 needs no explaining away. **Check for a flip flag before
-  treating a frame count as arithmetic that has to come out even.**
+- **A block of "new art" may be a flipped copy of the block in front of it, and drawing it cannot tell
+  you.** A mirrored sprite looks like new art because that is what it looks like. Bank 1 `$D3C5` and
+  `$DB85` were drawn, compared by eye and by byte-difference against their neighbours, and written up
+  twice — first as unexplained, then as extra frames for the two purchasable Jetpods — before anyone
+  reversed the bits. Each is the pod set before it mirrored left to right: one rule,
+  `dest[4g+u] = hflip(source[58-4g + (1,0,3,2)[u]])`, reproduces 56 of 60 and 54 of 60 tiles byte for
+  byte, the rest being hand-touched frames. `tools/find-mirrors.py` runs all four NES tile transforms
+  over every uncompressed block pair in the ROM; these two pairs are the only ones it finds, so the
+  sweep is done and need not be repeated. **The byte-difference count is what misled: 688 of 960 bytes
+  differ between a block and its own mirror, which reads as "unrelated art".**
+- **The size difference was the answer, not the objection.** 60 tiles beside 64 looked like arithmetic
+  that would not come out; it is 64 minus the two rows at each end, which the mirror does not cover.
+  Twice now a count that failed to divide evenly has been the tell rather than the problem — the other
+  being the 1bpp font at seven bytes a glyph. **Before explaining away a count, ask what operation
+  produces exactly that number.**
 - **Bank 1's remaining 8 bytes**, and which key reaches `$E4C5`. The four tiles there draw the word
   FUEL and sit in the one hole in a run the screen loader's records otherwise cover end to end. The
   records chain by key and the chain skips `$54` to `$57`; the search loop at `$C8FD` has no not-found

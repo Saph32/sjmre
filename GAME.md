@@ -241,24 +241,38 @@ chosen by the same two bits at `$991A` and uploaded by `$9AE3` with a count of 6
 | Nippon Sports | `$CFC5`, 64 tiles | `$D3C5`, 60 tiles |
 | Italian Racing | `$D785`, 64 tiles | `$DB85`, 60 tiles |
 
-*Status: **Confirmed** (the three 64-tile sets and which pod each belongs to), **Lead** (what the two
-60-tile blocks are for).* The 64-tile extents come from the count the loader hands the uploader, so
-they are not guesses. The 960-byte blocks that follow two of the three are the interesting part: **the
-pod without one is the free one**, and each pod you can buy carries 60 tiles more than the pod you
-start with. Drawn as 2x2 frames they are a craft turning through a rotation, like the sets in front of
-them.
+*Status: **Confirmed**.* The 64-tile extents come from the count the loader hands the uploader, so they
+are not guesses. And the two 960-byte blocks are **not extra frames — they are pre-mirrored copies**.
 
-That 60 is not 64 is not an objection, because this ROM mirrors rotation art rather than storing every
-angle. The tow line is the worked example: `$9382` takes the angle from `$69`, masks it to `$3F` and
-shifts twice for sixteen directions, then `$9391` rotates the same byte and keeps one bit as a flip
-flag, and **nine stored tiles cover all sixteen directions**. Anything symmetric about its long axis
-only needs storing once per mirrored pair.
+Rebuilding `$D3C5` from `$CFC5` by one rule reproduces **56 of its 60 tiles byte for byte**, and
+`$DB85` from `$D785` reproduces 54 of 60:
 
-What is missing is the upload. Nothing in bank 1 hands `$9AE3` a source of `$D3C5` or `$DB85`, and
-`LDX #$3C` — 60 tiles — does not occur in the bank at all. The shape of the answer is visible: `$9AE3`
-leaves its advanced pointer in `$10`/`$11`, so the instant the Nippon set finishes it holds exactly
-`$D3C5`. But nothing re-enters `$9AE3` past its `STA $10`, so whatever continues from there is not that
-routine. The eight searches already run are listed in `annotations/regions/45-bank1-tiles.json`.
+```
+dest[4g + u] = hflip(source[58 - 4g + (1,0,3,2)[u]])        g = 0..14
+```
+
+Read the source in rows of two tiles, walk the rows backwards from tile 58, and for each row swap its
+two tiles and reverse the bits of every byte — which is exactly what mirroring a two-tile-wide sprite
+does. Walking backwards is not an oddity: mirroring a rotation reverses its sequence.
+
+**The size falls out of the rule.** 60 is 64 − 4 because the mirror covers source tiles 2–61; the first
+and last rows have no mirrored copy. The tiles the rule misses are hand-touched — for the Nippon pod
+they are one whole row-pair, `dest 28–31`, sitting where source 30–33 would map and unique under all
+four flips; for the Italian pod, six scattered singles. That is what an artist does for the frames where
+a straight mirror reads wrongly.
+
+`tools/find-mirrors.py` runs this check over every uncompressed tile block in the ROM. These two pairs
+are the only ones it finds.
+
+**Still open: how either block reaches the screen.** Nothing hands `$9AE3` either address; neither
+`LDX #$3C` (60) nor `LDX #$7C` (124, a pod plus its mirror) occurs in bank 1. The strongest constraint
+is now structural rather than a search — **the starting pod has no mirrored copy at all**, and all three
+pods are drawn by the same code, so whatever draws a pod must work without one. Either these are dead
+data from the art pipeline, or something only the purchasable pods reach uses them. Neither is claimed:
+this project has published "nothing reaches this" eight times and been wrong eight times. Note that the
+engine demonstrably *can* mirror at run time — the tow line does it, taking the angle from `$69`,
+masking to `$3F` and shifting twice for sixteen directions, with `$9391` keeping one bit as a flip flag
+so that **nine stored tiles cover all sixteen directions**.
 
 ### The speed table
 
