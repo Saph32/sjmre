@@ -315,12 +315,12 @@ whose bytes had been scattered across the gap list looking like a dozen separate
 **Bank 1 is 8 bytes short of complete.** It went 76.9% -> 93.3% when the screen tile loader at `$C88C`
 was read: three tables at `$C980` naming 29 tile blocks, found from a debugger breakpoint. It then went
 93.3% -> 99.976% by claiming its last four tile blocks on evidence that is about extent rather than
-purpose — see `annotations/regions/45-bank1-tiles.json`. **Two of those four have no reader**, the
-960-byte pair at `$D3C5` and `$DB85`, and the annotation lists the seven searches behind that. Read it
-before doing any of them again. The most interesting is negative: `$9AE3` leaves its advanced pointer
-in `$10`/`$11`, so after the type 1/3 hull it holds exactly `$D3C5` and after the type 2 hull exactly
-`$DB85` — but no `JSR` anywhere enters `$9AE3` past its `STA $10`, so the arithmetic that makes the
-reading obvious has no mechanism behind it. **Coverage is not understanding here and the entries say so.**
+purpose — see `annotations/regions/45-bank1-tiles.json`. **Two of those four still have no reader**, the
+960-byte pair at `$D3C5` and `$DB85`, though it is now known whose they are: 60 further tiles each for
+the two purchasable Jetpods. `$9AE3` leaves its advanced pointer in `$10`/`$11`, so after the Nippon
+set it holds exactly `$D3C5` and after the Italian set exactly `$DB85` — but no `JSR` anywhere enters
+`$9AE3` past its `STA $10`, so the arithmetic that makes the reading obvious still has no mechanism
+behind it. **Coverage is not understanding here and the entries say so.**
 
 The Jetman question is answered, and the answer carried a lesson. Entry 21 at `$8B84` never fetches
 `$F185`; the player CHR loader at `$98F1` does, and it names none of its sources as an operand —
@@ -362,15 +362,23 @@ Good next targets:
   bank's public entry table**, so these bytes cannot be the head of the routine that follows. The code
   reading is dead rather than untested — the only legal decode writes `$307A`, a read-only PPUSTATUS
   mirror, and reads `$77A0`, open bus on AxROM. Extend the list, do not repeat it.
-- **Who reads bank 1's `$D3C5` and `$DB85`.** Both are now claimed as 60 tiles each, on extent rather
-  than on purpose, and the bank is 8 bytes from complete — so this no longer moves coverage and is
-  worth doing anyway, because it is the last real unknown in the bank. Seven searches are recorded as
-  negative in `annotations/regions/45-bank1-tiles.json`; extend that list, do not repeat it. The one
-  fact any answer has to survive: **there are three hulls and only two of these blocks.** The type 0
-  hull at `$CBC5` is followed by the type 1/3 hull, not by 960 spare bytes, so the tidy reading — one
-  continuation per hull, at base + 1024, which is exactly where `$9AE3` leaves `$10`/`$11` — cannot be
-  the whole story. A debugger breakpoint on a read of `$D3C5` would settle it in one line, and this
-  project's last two bank 1 breakthroughs both came that way.
+- **What uploads bank 1's `$D3C5` and `$DB85`.** *Which pod they belong to is now settled* — they are
+  60 further tiles each for the Nippon Sports and Italian Racing Jetpods, following those pods' 64-tile
+  sets at `$CFC5` and `$D785`. What made it readable was the count: there are **three** pod types and
+  **two** of these blocks, and the pod without one is the free starting pod, so each pod you can buy
+  carries 60 tiles more than the one you begin with. `$DC` bits 0-1 give the type and three routines
+  agree on it — `$991A`, bank 4 `$9535`, and the password encoder — and bank 4's arrays have a stride
+  of three, which fixes the count at three independently. What is still missing is the upload: nothing
+  hands `$9AE3` either source and `LDX #$3C` does not occur in bank 1, so the count is computed or it
+  is not a JSR to either uploader. Eight searches are recorded as negative in
+  `annotations/regions/45-bank1-tiles.json`; extend that list, do not repeat it. A debugger breakpoint
+  on a read of `$D3C5` would settle it in one line, and this project's last two bank 1 breakthroughs
+  both came that way.
+- **A tile count that does not match its neighbour is not evidence against an identification**, because
+  this ROM mirrors rotation art. The tow line covers sixteen directions with nine stored tiles: `$9382`
+  masks the angle at `$69` to `$3F` and shifts twice, and `$9391` rotates the same byte and keeps one
+  bit as a flip flag. So 60 tiles beside 64 needs no explaining away. **Check for a flip flag before
+  treating a frame count as arithmetic that has to come out even.**
 - **Bank 1's remaining 8 bytes**, and which key reaches `$E4C5`. The four tiles there draw the word
   FUEL and sit in the one hole in a run the screen loader's records otherwise cover end to end. The
   records chain by key and the chain skips `$54` to `$57`; the search loop at `$C8FD` has no not-found

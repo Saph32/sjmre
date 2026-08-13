@@ -1517,10 +1517,30 @@ you can already state, and check the two agree. Both numbers were available in u
 <p>Bank 1 went 93.3% to 99.976% on the back of it, but not by finding readers. Its last four tile blocks
 are claimed on extent: an exact multiple of sixteen, both edges pinned by uploads that carry their own
 counts, and coherent sprite art when drawn. Two of the four &mdash; 960 bytes each, sitting 1,024 past
-the type 1/3 and type 2 hulls &mdash; still have nothing that reads them, and the annotation lists all
-seven searches rather than offering a guess. The tidiest reading is that each hull is followed by its
-own continuation, which is precisely where <code>$9AE3</code> leaves its pointer. There are three hulls
-and two blocks. <b>Coverage went up; that question is still open, and the map says so.</b></p>""")
+two of the three pod tile sets &mdash; still have nothing that reads them, and the annotation lists all
+eight searches rather than offering a guess. The tidiest reading was that each pod is followed by its
+own continuation, which is precisely where <code>$9AE3</code> leaves its pointer. That reading had one
+problem: three pods, two blocks.</p>
+<h3>The count was the answer, not the objection</h3>
+<p>The project owner then named them: further frames for the Nippon Sports and Italian Racing Jetpods.
+That is checkable, and what makes it fit is the very asymmetry that had looked like a defect. There are
+three pods and two blocks <em>because the pod without one is the free one</em> &mdash; the shop sells
+exactly two Jetpods, items 15 and 16 at $10,000 and $25,000, and each of them carries 60 tiles more
+than the pod you start with. <code>$DC</code> bits 0&ndash;1 hold the type, three routines agree on it,
+and bank 4's parallel arrays have a stride of three, which fixes the count at three without reference to
+any of this.</p>
+<p>The other objection dissolved the same way. Sixty tiles beside sixty-four looks like an arithmetic
+problem until you remember what this ROM does with rotation art &mdash; it mirrors it. The tow line is
+the worked example, and it was already written up here:</p>
+{listing(banks[1], 0x9382, 0x939C, SYMBOLS)}
+<p class='cap'>The angle at <code>$69</code>, masked to <code>$3F</code> and shifted twice for sixteen
+directions; then the same byte rotated four places and one bit kept as a flip flag. Nine stored tiles
+cover all sixteen directions.</p>
+<p>So a frame count does not have to come out even, and treating 60 as evidence against the
+identification would have been the same mistake as cutting three animation frames because they would not
+draw against the sheet I had picked. <b>What is still missing is the upload</b>: nothing in bank 1 hands
+<code>$9AE3</code> either address, and <code>LDX #$3C</code> does not occur in the bank at all. Whose
+they are is settled; how they reach the screen is not, and the entries say which is which.</p>""")
 
     # --- 28. where it stands ---------------------------------------------------------
     rows = []

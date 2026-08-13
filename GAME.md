@@ -232,6 +232,34 @@ with exactly that index, uploading one of three tile blocks to CHR `$0000`:
 
 Twenty-three tiles each, which is what three variants of one object should look like.
 
+Those are bank 4's pictures, for the shop. **The tiles the player actually flies with are in bank 1**,
+chosen by the same two bits at `$991A` and uploaded by `$9AE3` with a count of 64 in `X`:
+
+| Pod | In-game set | Follows it |
+| --- | --- | --- |
+| starting | `$CBC5`, 64 tiles | — |
+| Nippon Sports | `$CFC5`, 64 tiles | `$D3C5`, 60 tiles |
+| Italian Racing | `$D785`, 64 tiles | `$DB85`, 60 tiles |
+
+*Status: **Confirmed** (the three 64-tile sets and which pod each belongs to), **Lead** (what the two
+60-tile blocks are for).* The 64-tile extents come from the count the loader hands the uploader, so
+they are not guesses. The 960-byte blocks that follow two of the three are the interesting part: **the
+pod without one is the free one**, and each pod you can buy carries 60 tiles more than the pod you
+start with. Drawn as 2x2 frames they are a craft turning through a rotation, like the sets in front of
+them.
+
+That 60 is not 64 is not an objection, because this ROM mirrors rotation art rather than storing every
+angle. The tow line is the worked example: `$9382` takes the angle from `$69`, masks it to `$3F` and
+shifts twice for sixteen directions, then `$9391` rotates the same byte and keeps one bit as a flip
+flag, and **nine stored tiles cover all sixteen directions**. Anything symmetric about its long axis
+only needs storing once per mirrored pair.
+
+What is missing is the upload. Nothing in bank 1 hands `$9AE3` a source of `$D3C5` or `$DB85`, and
+`LDX #$3C` — 60 tiles — does not occur in the bank at all. The shape of the answer is visible: `$9AE3`
+leaves its advanced pointer in `$10`/`$11`, so the instant the Nippon set finishes it holds exactly
+`$D3C5`. But nothing re-enters `$9AE3` past its `STA $10`, so whatever continues from there is not that
+routine. The eight searches already run are listed in `annotations/regions/45-bank1-tiles.json`.
+
 ### The speed table
 
 The upgraded pods are faster, so **there should be a per-pod speed or acceleration table**.
