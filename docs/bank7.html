@@ -35,6 +35,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
 td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
 a{color:var(--accent)}
 .stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
        border-bottom:1px solid var(--line);margin-bottom:2rem}

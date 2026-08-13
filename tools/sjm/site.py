@@ -94,6 +94,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
 td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
 a{color:var(--accent)}
 .stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
        border-bottom:1px solid var(--line);margin-bottom:2rem}
@@ -454,6 +457,8 @@ def build_text(rm: RomMap, root) -> str:
         f"<tr><td class='n'>{h(code)}</td><td class='n'>{h(glyph)}</td><td>{h(note)}</td></tr>"
         for code, (glyph, note) in textmod.PUNCTUATION.items())
 
+    shop = _shop(rm)
+
     return page("Text - Solar Jetman ROM map", "text.html", f"""
 <h1>Text</h1>
 <p class='lede'>The game stores plain ASCII &mdash; which was established rather than assumed.</p>
@@ -482,15 +487,68 @@ these is read off a string whose real wording is not in doubt &mdash; <code>: 19
 is the copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC. The text below is shown with
 these applied.</p>
 <table><tr><th>Stored</th><th>Shows as</th><th></th></tr>{punct}</table>
+{shop}
 <h2>The blocks</h2>
 <div class='note'><b>Not yet annotated</b>
 <p>None of the blocks below is recorded as a region yet: no pointer table has been found for any of
 them, so while several abut traced code at one end &mdash; which pins that edge exactly &mdash; the
-other edge is still provisional. They are catalogued rather than claimed. The bank 1 message table is
-no longer among them: its split pointer table at <code>$9C72</code>/<code>$9CA6</code> was found, so it
-is a proper region now, with all 52 entries listed on <a href='bank1.html'>the bank 1 page</a>.</p>
+other edge is still provisional. They are catalogued rather than claimed. Two blocks have left this
+list because their splitters were found: the bank 1 message table, which has a split pointer table at
+<code>$9C72</code>/<code>$9CA6</code> and now lists all 52 entries on
+<a href='bank1.html'>the bank 1 page</a>, and the shop inventory above. <b>Cargo names are the block
+still unsplit</b> &mdash; and since both of the solved ones kept their splitter immediately after the
+stream, that is where to look.</p>
 </div>
 {"".join(body)}""")
+
+
+def _shop(rm: RomMap) -> str:
+    """The sixteen equipment names, their lengths and their prices, read out of the ROM."""
+    bank = rm.rom[rm.meta["banks"][1]["offset"] :][:32768]
+
+    def at(a):
+        return bank[a - 0x8000]
+
+    rows, pos = [], 0x959A
+    for i in range(16):
+        length = at(0x96A7 + i)
+        # $00 is the word gap, not a space - the names hold no $20 anywhere. Rendering the
+        # raw byte drops the gaps silently in HTML, which is how this table first read
+        # HOMINGMISSILES.
+        name = "".join(" " if at(pos + k) == textmod.GAP else chr(at(pos + k))
+                       for k in range(length))
+        pos += length
+        # The reader's bases are one below each array because the index starts at 1.
+        price = (at(0x96F6 + i + 1) | (at(0x9706 + i + 1) << 8)) * 10
+        pinned = " class='hit'" if i >= 14 else ""
+        rows.append(f"<tr{pinned}><td class='n'>{i + 1}</td><td>{h(name)}</td>"
+                    f"<td class='n'>{length}</td><td class='n'>${price:,}</td></tr>")
+    total = pos - 0x959A
+
+    return f"""<h2>The shop inventory</h2>
+<p>Sixteen items, and the whole of it is in bank 1: the names run together at <code>$959A</code>, the
+lengths that split them at <code>$96A7</code>, and the prices at <code>$96F7</code>. The table below is
+read out of those three blocks rather than typed &mdash; the names are sliced by the stored lengths and
+the prices are the stored values times ten, which is what the reader at <code>$972B</code> does to
+them.</p>
+<table><tr><th>#</th><th>Name</th><th>Bytes</th><th>Price</th></tr>{"".join(rows)}</table>
+<p class='cap'>The two rows picked out are the ones where the ROM and an outside source agree
+independently.</p>
+<div class='note'><b>What the splitter proves, and what it does not</b>
+<p>The name stream carries no separators at all, so for a long time it could be read but not divided.
+The sixteen bytes at <code>$96A7</code> divide it: they sum to {total}, which is the exact distance from
+<code>$959A</code> to <code>$96A7</code> itself, and slicing by them yields sixteen well-formed names
+with no stray spaces at either end. The stream and the table bound each other, which is why both are
+annotated regions now.</p>
+<p>The prices are a weaker claim and are labelled as one. Sixteen round decimal amounts in a row is not
+something arbitrary bytes do, and entries 15 and 16 land on $10,000 and $25,000 at exactly the two
+positions the name list puts the two purchasable pods &mdash; the same two figures a community
+walkthrough gives. That is what makes it a price table. But the middle fourteen do not match that
+walkthrough's pairing of names to prices, and the index is not used directly: <code>$9717</code> reads
+it out of the RAM array at <code>$014A</code> and adds 2 to any value of 13 or more on some screens.
+Either the walkthrough has the middle prices on the wrong names, or the index is not the item number.
+A write breakpoint on <code>$014A</code> fires during ordinary gameplay, so that address is reused for
+other things and does not settle it.</p></div>"""
 
 
 # ------------------------------------------------------------------------ graphics

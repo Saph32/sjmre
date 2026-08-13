@@ -270,6 +270,9 @@ with the ROM is itself worth recording.
 | 15 | NIPPON SPORTS JETPOD | 20 | **$10,000** | $10,000 |
 | 16 | ITALIAN RACING JETPOD | 21 | **$25,000** | $25,000 |
 
+The names are stored with `$00` as the word gap, not `$20` — the stream contains 23 of the former and
+none of the latter — which is the same code the message renderer treats as a word break.
+
 **The splitter is found.** Bank 1 `$96A7` is sixteen bytes, one per name, and they are the lengths — 15,
 12, 11, 10, 12, 22, 20, 22, 13, 15, 17, 25, 14, 20, 20, 21. They sum to 269, which is the exact size of
 the run-together stream at `$959A`, and splitting by them gives sixteen well-formed names. That closes

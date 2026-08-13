@@ -35,6 +35,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
 td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
 a{color:var(--accent)}
 .stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
        border-bottom:1px solid var(--line);margin-bottom:2rem}
@@ -126,13 +129,40 @@ these is read off a string whose real wording is not in doubt &mdash; <code>: 19
 is the copyright line, <code>TRADEWEST^INC]</code> is TRADEWEST, INC. The text below is shown with
 these applied.</p>
 <table><tr><th>Stored</th><th>Shows as</th><th></th></tr><tr><td class='n'>:</td><td class='n'>©</td><td>copyright sign</td></tr><tr><td class='n'>]</td><td class='n'>.</td><td>full stop</td></tr><tr><td class='n'>^</td><td class='n'>,</td><td>comma</td></tr><tr><td class='n'>;</td><td class='n'>-</td><td>dash</td></tr><tr><td class='n'>\</td><td class='n'>-</td><td>dash, a second code for it</td></tr></table>
+<h2>The shop inventory</h2>
+<p>Sixteen items, and the whole of it is in bank 1: the names run together at <code>$959A</code>, the
+lengths that split them at <code>$96A7</code>, and the prices at <code>$96F7</code>. The table below is
+read out of those three blocks rather than typed &mdash; the names are sliced by the stored lengths and
+the prices are the stored values times ten, which is what the reader at <code>$972B</code> does to
+them.</p>
+<table><tr><th>#</th><th>Name</th><th>Bytes</th><th>Price</th></tr><tr><td class='n'>1</td><td>HOMING MISSILES</td><td class='n'>15</td><td class='n'>$400</td></tr><tr><td class='n'>2</td><td>ANTI GRAVITY</td><td class='n'>12</td><td class='n'>$1,000</td></tr><tr><td class='n'>3</td><td>SMART BOMBS</td><td class='n'>11</td><td class='n'>$2,500</td></tr><tr><td class='n'>4</td><td>TIME BOMBS</td><td class='n'>10</td><td class='n'>$150</td></tr><tr><td class='n'>5</td><td>STAR BULLETS</td><td class='n'>12</td><td class='n'>$400</td></tr><tr><td class='n'>6</td><td>MULTI WARHEAD MISSILES</td><td class='n'>22</td><td class='n'>$400</td></tr><tr><td class='n'>7</td><td>TITANIUM BULLET PACK</td><td class='n'>20</td><td class='n'>$800</td></tr><tr><td class='n'>8</td><td>MILITARY BULLET SYSTEM</td><td class='n'>22</td><td class='n'>$1,600</td></tr><tr><td class='n'>9</td><td>SUPER SHIELDS</td><td class='n'>13</td><td class='n'>$500</td></tr><tr><td class='n'>10</td><td>MOMENTUM KILLER</td><td class='n'>15</td><td class='n'>$800</td></tr><tr><td class='n'>11</td><td>EFFICIENT ENGINES</td><td class='n'>17</td><td class='n'>$500</td></tr><tr><td class='n'>12</td><td>DOUBLE STRENGTH THRUSTERS</td><td class='n'>25</td><td class='n'>$1,000</td></tr><tr><td class='n'>13</td><td>MAPPING DEVICE</td><td class='n'>14</td><td class='n'>$1,500</td></tr><tr><td class='n'>14</td><td>SUPER MAPPING DEVICE</td><td class='n'>20</td><td class='n'>$5,000</td></tr><tr class='hit'><td class='n'>15</td><td>NIPPON SPORTS JETPOD</td><td class='n'>20</td><td class='n'>$10,000</td></tr><tr class='hit'><td class='n'>16</td><td>ITALIAN RACING JETPOD</td><td class='n'>21</td><td class='n'>$25,000</td></tr></table>
+<p class='cap'>The two rows picked out are the ones where the ROM and an outside source agree
+independently.</p>
+<div class='note'><b>What the splitter proves, and what it does not</b>
+<p>The name stream carries no separators at all, so for a long time it could be read but not divided.
+The sixteen bytes at <code>$96A7</code> divide it: they sum to 269, which is the exact distance from
+<code>$959A</code> to <code>$96A7</code> itself, and slicing by them yields sixteen well-formed names
+with no stray spaces at either end. The stream and the table bound each other, which is why both are
+annotated regions now.</p>
+<p>The prices are a weaker claim and are labelled as one. Sixteen round decimal amounts in a row is not
+something arbitrary bytes do, and entries 15 and 16 land on $10,000 and $25,000 at exactly the two
+positions the name list puts the two purchasable pods &mdash; the same two figures a community
+walkthrough gives. That is what makes it a price table. But the middle fourteen do not match that
+walkthrough's pairing of names to prices, and the index is not used directly: <code>$9717</code> reads
+it out of the RAM array at <code>$014A</code> and adds 2 to any value of 13 or more on some screens.
+Either the walkthrough has the middle prices on the wrong names, or the index is not the item number.
+A write breakpoint on <code>$014A</code> fires during ordinary gameplay, so that address is reused for
+other things and does not settle it.</p></div>
 <h2>The blocks</h2>
 <div class='note'><b>Not yet annotated</b>
 <p>None of the blocks below is recorded as a region yet: no pointer table has been found for any of
 them, so while several abut traced code at one end &mdash; which pins that edge exactly &mdash; the
-other edge is still provisional. They are catalogued rather than claimed. The bank 1 message table is
-no longer among them: its split pointer table at <code>$9C72</code>/<code>$9CA6</code> was found, so it
-is a proper region now, with all 52 entries listed on <a href='bank1.html'>the bank 1 page</a>.</p>
+other edge is still provisional. They are catalogued rather than claimed. Two blocks have left this
+list because their splitters were found: the bank 1 message table, which has a split pointer table at
+<code>$9C72</code>/<code>$9CA6</code> and now lists all 52 entries on
+<a href='bank1.html'>the bank 1 page</a>, and the shop inventory above. <b>Cargo names are the block
+still unsplit</b> &mdash; and since both of the solved ones kept their splitter immediately after the
+stream, that is where to look.</p>
 </div>
 <h3>Star system names</h3><p class='meta mono'>bank 0 &middot; <b>$97EA</b> &middot; file 0x0017FA &middot; 37 bytes</p><p>SYSTEM followed by the system names, stored as fixed-width runs. The block ends exactly where traced code resumes at $980F, so that edge is certain.</p><div class='strings'>SYSTEM ZANDORFROBOFMUGRIMSHOBASXEXORM</div><h3>Cargo names</h3><p class='meta mono'>bank 0 &middot; <b>$9F34</b> &middot; file 0x001F44 &middot; 207 bytes</p><p>The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. A length table has still to be found before these can be split up properly.</p><div class='strings'>TENNIS / BALLSHAMBURGERSJELLYBEANSEMPTY / CONTAINERSABSOLUTELY / NOTHINGTRIBBLESBANANASSPEAKERSSOFT / DRINKSGEOLOGICAL / SAMPLESROBOT / KITENGLISH / PHONE / BOXCOMPUTER / GEAREASTER / ISLAND / HEADSSOME / GRASSMICROWAVE / OVENSA / PILE</div><h3>Credits</h3><p class='meta mono'>bank 0 &middot; <b>$D1A2</b> &middot; file 0x0051B2 &middot; 296 bytes</p><p>The credits roll, laid out with $FE position codes and $FC / $FF line breaks.</p><div class='strings'>SOLAR JETMAN CREDITS
 CONCEPT BY
