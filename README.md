@@ -344,21 +344,27 @@ file, one track per APU channel. Songs loop, so the export stops at two minutes 
 and the pitch slides are the ROM's. Everything about the *sound* is a choice made in the exporter,
 because MIDI has no NES in it: the instruments are General MIDI programs picked by family, the noise
 channel's periods are bucketed onto four GM drums by an invented mapping, and the triangle gets a fixed
-velocity because it has no volume on real hardware. Vibrato and the two volume envelopes are not
-modelled.
+velocity because it has no volume on real hardware. The two volume envelopes are not modelled.
 
-Pitch slides are, as pitch bends, because a slide changes the *tune* rather than the tone — song 2 is
-four notes and four slides, and without them there is nothing left of it. The sequencer model tracks
-the same 16-bit period the ROM does, `$065A`/`$065B,X`, and runs `$A436` on exactly the frames the
-sequencer does not step on; every frame a slide moves that period becomes a bend against the period the
-note was struck with. Because a new note reloads the period from the table, the wheel recentres at each
-note — but only when a slide had actually left it off centre, so songs with no slides carry no bend
-messages at all.
+**Both things that move a note's pitch while it sounds are**, as pitch bends: the slides at `$A43B` and
+the vibrato at `$A488`. They share the non-step frame path and the same 16-bit period at
+`$065A`/`$065B,X`, so the model runs `$A436` on exactly the frames the sequencer does not step on and
+turns every frame either of them moves that period into a bend against the period the note was struck
+with. A new note reloads the period from the table, so the wheel recentres there — but only when
+something had actually left it off centre.
 
-Slides go deep. Song 2's second note falls **52 semitones**, nearly four octaves, which is far past the
-two semitones a synth assumes. So each file declares its own bend range through RPN 0, sized to that
-song: 2 semitones for song 18, 52 for song 2. A synth that ignores RPN plays the slides shallow rather
-than wrong. `--bend-range N` overrides it.
+Slides matter because they change the *tune*: song 2 is four notes and four slides, and without them
+there is nothing left of it. Its second note falls 52 semitones, nearly four octaves. Vibrato is
+usually the opposite — a twentieth of a semitone, felt rather than heard — but the settings are
+per-note and a deep one on a high note is a siren, not a wobble. Song 12 reaches 58 semitones, and
+**14 times across the whole set the period carries out of its 11 bits** the way the ROM's own 16-bit
+add does, jumping the pitch and corrupting the length-counter bits above it. Those are reproduced
+rather than smoothed away.
+
+Because excursions run that wide, each file declares its own bend range through RPN 0, sized to that
+song: 2 semitones for most, 58 for song 12. A synth that ignores RPN plays it all shallow rather than
+wrong. `--bend-range N` overrides it and `--no-vibrato` leaves the wobble out while keeping the slides,
+which costs about 40% of the file size.
 
 ## Roadmap
 

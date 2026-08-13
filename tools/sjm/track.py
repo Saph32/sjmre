@@ -278,19 +278,20 @@ def noise_period(index: int) -> int:
     return (((index * 2) & 0xFF) - 0x83) % 0x100 >> 1 & 0x0F
 
 
-def play(read, heads, tempo: int, max_frames: int):
+def play(read, heads, tempo: int, max_frames: int, vibrato: bool = True):
     """Run the sequencer over four tracks and report the notes it strikes.
 
     ``heads`` is one track address per channel and ``tempo`` the song's byte from `$A320`.
     This mirrors `$A383` frame by frame: the accumulator carry is the step, a step decrements
     each channel's duration, and a channel that reaches zero reads events until it hits a note.
-    Frames that are *not* steps run `$A436` instead, and the pitch slide there is modelled -
-    it moves the note's period while the note sounds, so leaving it out changes the tune and
-    not merely the tone. Vibrato and the volume envelopes are still not modelled.
+    Frames that are *not* steps run `$A436` instead. Both things there that move a sounding
+    note's pitch are modelled: the slide at `$A43B` and the vibrato at `$A488`, which share the
+    16-bit period at `$065A`/`$065B,X`. The volume envelopes are still not modelled. Pass
+    ``vibrato=False`` to run the slides alone.
 
     Returns ``(notes, bends)``. ``notes`` is in frame order with ``frames`` set to the sounding
-    length; ``bends`` carries one entry per frame on which a slide has the channel's timer away
-    from the note's own period.
+    length; ``bends`` carries one entry per frame on which a slide or the vibrato has the
+    channel's timer away from the note's own period.
     """
     acc = 0
     live = [h is not None for h in heads]
@@ -311,6 +312,9 @@ def play(read, heads, tempo: int, max_frames: int):
     base_timer = [0] * 4
     # $06D8, $06B9, $06AB, $06B8, $06BA, $06BB - rate, delay, countdown, steps, step, reversed
     sl_rate, sl_delay, sl_count, sl_steps, sl_step, sl_rev = ([0] * 4 for _ in range(6))
+    # $0698, $0699, $069A, $069B, $067B - half-swing length (also the on/off flag), the
+    # countdown to reversing, frames per tick, its countdown, and the signed period step
+    vb_depth, vb_half, vb_rate, vb_tick, vb_step = ([0] * 4 for _ in range(5))
 
     def close(ch: int, frame: int) -> None:
         note = pending[ch]
@@ -323,24 +327,38 @@ def play(read, heads, tempo: int, max_frames: int):
         step, acc = acc > 0xFF, acc & 0xFF
         if not step:
             for ch in range(4):                            # $A436, the non-step frame path
-                if not live[ch] or not sl_rate[ch]:
+                if not live[ch]:
                     continue
-                if sl_delay[ch]:
-                    sl_delay[ch] -= 1
+                if sl_rate[ch]:                            # $A43B, pitch slide
+                    run = True
                     if sl_delay[ch]:
-                        continue
-                sl_count[ch] = (sl_count[ch] - 1) & 0xFF
-                if sl_count[ch]:
-                    continue
-                sl_count[ch] = sl_rate[ch]
-                sl_steps[ch] = (sl_steps[ch] - 1) & 0xFF
-                if not sl_steps[ch]:
-                    sl_rate[ch] = 0                        # that was the last increment
-                delta = sl_step[ch]
-                if sl_rev[ch]:
-                    sl_rev[ch] -= 1
-                    delta = (-delta) & 0xFF
-                period[ch] = (period[ch] + delta - (0x100 if delta & 0x80 else 0)) & 0xFFFF
+                        sl_delay[ch] -= 1
+                        run = not sl_delay[ch]
+                    if run:
+                        sl_count[ch] = (sl_count[ch] - 1) & 0xFF
+                        if not sl_count[ch]:
+                            sl_count[ch] = sl_rate[ch]
+                            sl_steps[ch] = (sl_steps[ch] - 1) & 0xFF
+                            if not sl_steps[ch]:
+                                sl_rate[ch] = 0            # that was the last increment
+                            delta = sl_step[ch]
+                            if sl_rev[ch]:
+                                sl_rev[ch] -= 1
+                                delta = (-delta) & 0xFF
+                            period[ch] = (period[ch] + delta
+                                          - (0x100 if delta & 0x80 else 0)) & 0xFFFF
+                if vibrato and vb_depth[ch]:               # $A488, vibrato
+                    vb_tick[ch] = (vb_tick[ch] - 1) & 0xFF
+                    if not vb_tick[ch]:
+                        vb_tick[ch] = vb_rate[ch]
+                        if period[ch] & 0x7FF:             # $A4A0 leaves a rest alone
+                            delta = vb_step[ch]
+                            period[ch] = (period[ch] + delta
+                                          - (0x100 if delta & 0x80 else 0)) & 0xFFFF
+                            vb_half[ch] = (vb_half[ch] - 1) & 0xFF
+                            if not vb_half[ch]:
+                                vb_half[ch] = vb_depth[ch]
+                                vb_step[ch] = (-vb_step[ch]) & 0xFF
                 if pending[ch] is not None and ch != 3:
                     timer = period[ch] & 0x7FF
                     if timer != base_timer[ch]:
@@ -374,6 +392,10 @@ def play(read, heads, tempo: int, max_frames: int):
                     # $A3FF and $A40E: the low byte comes from the table, the high byte keeps
                     # its top five bits and takes the table's low three. A new note therefore
                     # wipes whatever a slide had accumulated, though the slide itself runs on.
+                    # $A3E9 restarts the vibrato half-swing at half its length, rounded up -
+                    # note the ADC #$00, which command 8's own LSR at $A740 does not have. So
+                    # every note begins centred, while the swing's direction carries over.
+                    vb_half[ch] = (vb_depth[ch] >> 1) + (vb_depth[ch] & 1)
                     low, high = period_of(read, index) if index <= 60 else (0, 0)
                     period[ch] = (((period[ch] >> 8) & 0xF8) | (high & 7)) << 8 | low
                     base_timer[ch] = period[ch] & 0x7FF
@@ -393,6 +415,13 @@ def play(read, heads, tempo: int, max_frames: int):
                 if byte == 3:                              # instrument
                     volume[ch] = ops[0] & 0x1F
                     period[ch] = (ops[2] << 8) | (period[ch] & 0xFF)
+                elif byte == 8:                            # vibrato on, $A73A
+                    vb_depth[ch] = ops[0]
+                    vb_half[ch] = ops[0] >> 1              # plain LSR here, no rounding up
+                    vb_rate[ch] = vb_tick[ch] = (ops[1] + 1) & 0xFF
+                    vb_step[ch] = (-ops[2]) & 0xFF
+                elif byte == 9:                            # vibrato off
+                    vb_depth[ch] = 0
                 elif byte in (10, 11):                     # pitch slide, $A780 then the sign
                     sl_delay[ch] = ops[0]
                     sl_rate[ch] = sl_count[ch] = (ops[1] + 1) & 0xFF

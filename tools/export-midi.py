@@ -14,14 +14,20 @@ about how it *sounds* is a choice made here, because MIDI has no NES in it:
     $A3F9 computes them, and those are bucketed onto four GM drums by how fast the noise
     runs - fast to a hi-hat, slow to a bass drum. That mapping is invented here.
   - The triangle has no volume on real hardware, so it gets a fixed velocity.
-  - Vibrato and the two volume envelopes are still not modelled.
+  - The two volume envelopes are still not modelled.
 
-Pitch slides *are*, as pitch bends, because a slide changes the tune and not merely the
-tone: five songs use them and one of them is four notes and four slides. The sequencer
-model tracks the same 16-bit period the ROM does, and every frame a slide moves it becomes
-a bend against the period the note was struck with. Slides here run to 52 semitones, far
-past the two a synth assumes, so each file declares its own range through RPN 0, sized to
-that song. A synth that ignores RPN plays the slides shallow rather than wrong.
+Both things that move a note's pitch while it sounds *are* modelled, as pitch bends: the
+slides at $A43B and the vibrato at $A488, which share the non-step frame path and the same
+16-bit period at $065A/$065B. Every frame either of them moves that period becomes a bend
+against the period the note was struck with.
+
+Most vibrato here is a wobble of a twentieth of a semitone, but the settings are per-note
+and a deep one on a high note is a siren rather than a wobble: song 12 reaches 58 semitones,
+and 14 times across the whole set the period carries out of its 11 bits the way the ROM's
+own 16-bit add does, jumping the pitch. Those are reproduced rather than smoothed. Because
+excursions run that wide, each file declares its own bend range through RPN 0, sized to the
+song - 2 semitones for song 18, 58 for song 12. A synth that ignores RPN plays it all
+shallow rather than wrong. --no-vibrato leaves the wobble out and keeps the slides.
 
 Songs loop forever - every jump in the data points backwards - so the export stops at a
 fixed length, two minutes by default.
@@ -109,7 +115,7 @@ def midi(tracks: list[list[tuple[int, bytes]]], division: int, name: str) -> byt
 
 
 def export(read, heads, tempo: int, seconds: float, name: str,
-           bend_range: int | None = None) -> tuple[bytes, int, int, float]:
+           bend_range: int | None = None, vibrato: bool = True) -> tuple[bytes, int, int, float]:
     """Render one song. One MIDI tick is one NES frame, so the tempo meta event carries it.
 
     Returns the file, the number of notes that sounded, the pitch-bend range it declared and
@@ -117,7 +123,7 @@ def export(read, heads, tempo: int, seconds: float, name: str,
     went further than the range and got clamped.
     """
     frames = int(seconds * FRAMES_PER_SECOND)
-    notes, bends = play(read, heads, tempo, frames)
+    notes, bends = play(read, heads, tempo, frames, vibrato)
 
     # A slide moves the period a long way - one of these falls nearly four octaves - so the
     # bend range is chosen per song rather than assumed. A synth that ignores RPN 0 falls back
@@ -187,6 +193,8 @@ def main() -> int:
     ap.add_argument("--seconds", type=float, default=120.0, help="length cap (default: 120)")
     ap.add_argument("--bend-range", type=int, default=None, metavar="SEMITONES",
                     help="fix the pitch-bend range instead of sizing it to each song's slides")
+    ap.add_argument("--no-vibrato", action="store_true",
+                    help="leave vibrato out; only pitch slides become bends")
     args = ap.parse_args()
 
     rm = load(ROOT)
@@ -209,7 +217,8 @@ def main() -> int:
             continue
         try:
             blob, sounded, bend_range, deepest = export(
-                read, heads, tempos[song], args.seconds, name, args.bend_range)
+                read, heads, tempos[song], args.seconds, name, args.bend_range,
+                not args.no_vibrato)
         except TrackError as exc:
             print("song %2d: %s" % (song, exc))
             continue
@@ -219,10 +228,12 @@ def main() -> int:
         path = out / ("song-%02d.mid" % song)
         path.write_bytes(blob)
         roles = walk(read, sorted(set(heads)), 0xAA17, 0xFE4C)
-        slides = sum(1 for a, r in roles.items() if r == "cmd" and read(a) in (10, 11))
+        cmds = [read(a) for a, r in roles.items() if r == "cmd"]
+        slides, vibratos = sum(c in (10, 11) for c in cmds), cmds.count(8)
         note = ""
-        if slides:
-            note = "  %d slides, bend range %d st" % (slides, bend_range)
+        if slides or vibratos:
+            parts = ([("%d slides" % slides)] if slides else []) +                     ([("%d vibratos" % vibratos)] if vibratos else [])
+            note = "  %s, bend range %d st" % (", ".join(parts), bend_range)
             if deepest > bend_range + 0.01:
                 note += " (deepest is %.1f st, clamped)" % deepest
         print("song %2d: tempo %3d, %5d notes -> %s%s"
