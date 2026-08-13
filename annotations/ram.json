@@ -165,6 +165,14 @@
       "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
     },
     {
+      "addr": 185,
+      "size": 1,
+      "name": "tileBase",
+      "group": "zp",
+      "source": "this project",
+      "description": "The tile number the current object's graphics block was uploaded to, added to every tile byte of its metasprite at $8F80 before the byte reaches the OAM buffer. $8D83 fills it by finding the sprite ID's range in $05CF or $05EF and reading the matching base from $05DF or $05F7. It defaults to zero, and that default is load-bearing: records holding absolute tile numbers pass through unchanged."
+    },
+    {
       "addr": 198,
       "size": 2,
       "name": "health",
@@ -467,6 +475,14 @@
       "group": "other",
       "source": "datacrystal",
       "description": "Health as displayed."
+    },
+    {
+      "addr": 1487,
+      "size": 48,
+      "name": "objectTileMap",
+      "group": "other",
+      "source": "this project",
+      "description": "The screen's tile allocation, filled by bank 1's screen loader at $C88C and read by the metasprite renderer at $8D83. Four arrays: $05CF holds sprite-ID range starts and $05DF the base tile each range's block was uploaded to, for object slots $0F and above; $05EF and $05F7 are the same pair for slots below $0F. The loader writes two entries per block - the range's start and end - and the renderer walks them two at a time testing id >= start and id < next start."
     },
     {
       "addr": 1535,

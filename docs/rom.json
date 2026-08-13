@@ -260,6 +260,14 @@
       "description": "Scratch used by the IRQ handler in banks 0, 4, 5 and 6 to preserve A while it rewrites the status byte on the stack."
     },
     {
+      "addr": 185,
+      "size": 1,
+      "name": "tileBase",
+      "group": "zp",
+      "source": "this project",
+      "description": "The tile number the current object's graphics block was uploaded to, added to every tile byte of its metasprite at $8F80 before the byte reaches the OAM buffer. $8D83 fills it by finding the sprite ID's range in $05CF or $05EF and reading the matching base from $05DF or $05F7. It defaults to zero, and that default is load-bearing: records holding absolute tile numbers pass through unchanged."
+    },
+    {
       "addr": 198,
       "size": 2,
       "name": "health",
@@ -562,6 +570,14 @@
       "group": "other",
       "source": "datacrystal",
       "description": "Health as displayed."
+    },
+    {
+      "addr": 1487,
+      "size": 48,
+      "name": "objectTileMap",
+      "group": "other",
+      "source": "this project",
+      "description": "The screen's tile allocation, filled by bank 1's screen loader at $C88C and read by the metasprite renderer at $8D83. Four arrays: $05CF holds sprite-ID range starts and $05DF the base tile each range's block was uploaded to, for object slots $0F and above; $05EF and $05F7 are the same pair for slots below $0F. The loader writes two entries per block - the range's start and end - and the renderer walks them two at a time testing id >= start and id < next start."
     },
     {
       "addr": 1535,
@@ -6283,13 +6299,26 @@
     {
       "id": "bank1.code_8B84",
       "offset": 35732,
-      "size": 730,
+      "size": 511,
       "kind": "code",
       "name": "Fetch a two-tile record",
       "bank": 1,
       "cpu_addr": 35716,
-      "sha1": "bcfa97e88d6a9b6a6d9a44104b2a115a64e9a3bb",
-      "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 into a 16-bit offset with four ASL/ROL pairs, and adds one of four bases chosen by bit 7 of $05: clear takes $F185, the Jetman tiles; set takes $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03. It copies 32 bytes - two tiles - through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on, ready for a following call, so a caller can walk consecutive tiles to build a figure larger than one pair. The stride of 16 against a copy of 32 means consecutive indices share a tile. Which base a caller reaches has now been traced rather than assumed: there is exactly one caller in the ROM, bank 0's $C31C, and it always sets $05 to $80 at $C301, so it always takes a pod-type base and never $F185. The instruction that would clear bit 7, LDA #$00 at $C305, cannot be reached - nothing branches to it and the BNE at $C303 is taken unconditionally because A holds $80. So no traced path fetches the Jetman tiles at all; whatever draws Jetman has not been found. The region runs to $8E5D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "sha1": "71606f6d7704b32900221ad9f913ed114134d5e0",
+      "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 into a 16-bit offset with four ASL/ROL pairs, and adds one of four bases chosen by bit 7 of $05: clear takes $F185, the Jetman tiles; set takes $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03. It copies 32 bytes - two tiles - through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on, ready for a following call, so a caller can walk consecutive tiles to build a figure larger than one pair. The stride of 16 against a copy of 32 means consecutive indices share a tile. Which base a caller reaches has now been traced rather than assumed: there is exactly one caller in the ROM, bank 0's $C31C, and it always sets $05 to $80 at $C301, so it always takes a pod-type base and never $F185. The instruction that would clear bit 7, LDA #$00 at $C305, cannot be reached - nothing branches to it and the BNE at $C303 is taken unconditionally because A holds $80. So no traced path fetches the Jetman tiles at all; whatever draws Jetman has not been found. The region runs to $8D82: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 36243,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_8D83",
+      "offset": 36243,
+      "size": 219,
+      "kind": "code",
+      "name": "Find an object\u2019s tile base",
+      "bank": 1,
+      "cpu_addr": 36227,
+      "sha1": "b3f64583becbe6d0ba099c12d7554412657e4bc2",
+      "description": "Turns a sprite ID into the tile number its graphics were uploaded to. Picks $05CF or $05EF depending on whether the object slot is $0F or above, then walks that array two entries at a time testing the ID against a range start and the next start; on a match it reads the parallel base from $05DF or $05F7 into $B9. Those arrays were filled by the screen loader at $C88C, which knows where it put each block. $B9 is preset to zero, so an ID in no range leaves the metasprite's tile numbers untouched - which is how records with absolute tiles and records with block-relative tiles share one renderer. The region runs to $8E5D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 36462,
       "fields": []
     },
@@ -7491,7 +7520,7 @@
       "bank": 1,
       "cpu_addr": 43983,
       "sha1": "0488bdd70892aa4976bf4079c3799d5d8a00a88f",
-      "description": "The larger of the two metasprite record blocks: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object. This is not quite every sprite in the game, which is how it read until the block at $A54C was identified: twenty-five more records live there, in the same format, reached from the tail of the $AA1B pointer table. 384 records in total across the two blocks.",
+      "description": "The larger of the two metasprite record blocks: 359 records tiling $ABCF to $C88B end to end, the last ending flush against traced code at $C88C. A record is a count byte followed by count four-byte entries - signed X offset, signed Y offset, tile, attribute - and the reader at $8C80 adds each offset to the object's 16-bit position with sign extension, negating the X offset first when bit 6 of $17 is set: horizontal flip is done arithmetically, one shape serving both directions. A count of zero is a three-byte shorthand - just a tile and attribute for a single sprite. Of 358 record boundaries, 302 parse as count-plus-4n exactly, 55 are the zero shorthand, and one record at $ADC8 overlaps the following target. Three pointer tables reach in: $A859 indexed backwards from $20, $A899 for object slots $0F and up, $AA1B for slots below. The largest record has 62 entries - 62 hardware sprites for one object. This is not quite every sprite in the game, which is how it read until the block at $A54C was identified: twenty-five more records live there, in the same format, reached from the tail of the $AA1B pointer table. 384 records in total across the two blocks. ANSWERED: what sheet these tile numbers index. They are not absolute into any sheet - they are relative to the block the object's own tiles were uploaded to, and the renderer adds the base. $8D83 takes the sprite ID and searches the range starts the screen loader filed in $05CF or $05EF, testing id >= start and id < the next start; on a hit it reads the matching base tile from $05DF or $05F7 into $B9. $8F7D then reads a record's tile byte and $8F80 adds $B9 before $8F82 writes it to the OAM tile slot. When no range matches, $B9 keeps the zero $8D87 gave it, so records that do carry absolute tile numbers - the pod, Jetman, the status tiles - pass through untouched. Both conventions live in one renderer. This is why searching for a single sheet failed: there is no single sheet. Sprite IDs $7E-$82 are five ball-enemy variants whose records use tiles $00-$11 in 2x2 groups, and their block at $ED95 is 18 tiles - the same 18. Across the 29 blocks the screen loader names, 21 ranges use exactly as many distinct tiles as their block holds, numbered from $00.",
       "end": 51356,
       "fields": []
     },
@@ -7530,7 +7559,7 @@
       "bank": 1,
       "cpu_addr": 51892,
       "sha1": "32b695f3f67a7637427d3ffd2c3b50c9ffc55dc7",
-      "description": "Nineteen five-byte records searched by key at $C8FD, which strides Y by five between comparisons. Each record is two key bytes, a 16-bit source pointer and a tile count: $C92E and $C933 read the pointer into $10/$11, $C938 takes the count into X, and $C942 calls the uploader at $C966, which copies 16 bytes per tile. Ninety-five bytes is nineteen records with nothing over, and both edges are named by the code - $CAB4 is loaded as an immediate at $C8E8 and $CB13 at $C953. These nineteen records and the ten at $CB13 are what opened bank 1. Their pointers and counts describe 29 tile blocks covering 4,912 bytes that had been unclaimed, and the counts are exact: every run of consecutive blocks ends flush against a region this project had already claimed by another route - $E0B5, $E255, $F185, $F4C5 and $FA6E. Five independent landings.",
+      "description": "Nineteen five-byte records searched by key at $C8FD, which strides Y by five between comparisons. Each record is two key bytes, a 16-bit source pointer and a tile count: $C92E and $C933 read the pointer into $10/$11, $C938 takes the count into X, and $C942 calls the uploader at $C966, which copies 16 bytes per tile. Ninety-five bytes is nineteen records with nothing over, and both edges are named by the code - $CAB4 is loaded as an immediate at $C8E8 and $CB13 at $C953. These nineteen records and the ten at $CB13 are what opened bank 1. Their pointers and counts describe 29 tile blocks covering 4,912 bytes that had been unclaimed, and the counts are exact: every run of consecutive blocks ends flush against a region this project had already claimed by another route - $E0B5, $E255, $F185, $F4C5 and $FA6E. Five independent landings. The two key bytes are the ends of a sprite-ID range: they chain, one record's second byte being the next record's first, and the ranges are what the renderer searches at $8D83. So a record reads: sprite IDs from b0 up to b1 are drawn from this block. That is the answer to a question GAME.md section 7 carried for a long time - the metasprite tile numbers are relative to the block, base zero, and the loader files the base per range into $05DF or $05F7.",
       "end": 52003,
       "fields": []
     },
@@ -7543,7 +7572,7 @@
       "bank": 1,
       "cpu_addr": 51987,
       "sha1": "cbdd17f8fb2fa65a4ac41efe1edf19e44c7513ae",
-      "description": "Ten more five-byte records in the same shape as $CAB4. The loader switches to this table at $C94D: having finished with the first one it compares the high byte of its pointer against $B4 and, if it matches, writes $CB13 into $06/$07 and starts again. So the two tables are searched in sequence, and which one a key was found in also decides where the answer is filed - $C90B branches on the same comparison to store into $05CF or $05EF. Fifty bytes is ten records exactly, and the block ends at $CB44, immediately before the eight tiles at $CB45 that were already annotated.",
+      "description": "Ten more five-byte records in the same shape as $CAB4. The loader switches to this table at $C94D: having finished with the first one it compares the high byte of its pointer against $B4 and, if it matches, writes $CB13 into $06/$07 and starts again. So the two tables are searched in sequence, and which one a key was found in also decides where the answer is filed - $C90B branches on the same comparison to store into $05CF or $05EF. Fifty bytes is ten records exactly, and the block ends at $CB44, immediately before the eight tiles at $CB45 that were already annotated. The two key bytes are the ends of a sprite-ID range: they chain, one record's second byte being the next record's first, and the ranges are what the renderer searches at $8D83. So a record reads: sprite IDs from b0 up to b1 are drawn from this block. That is the answer to a question GAME.md section 7 carried for a long time - the metasprite tile numbers are relative to the block, base zero, and the loader files the base per range into $05DF or $05F7.",
       "end": 52053,
       "fields": []
     },

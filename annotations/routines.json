@@ -219,6 +219,12 @@
     },
     {
       "bank": 1,
+      "addr": 36227,
+      "name": "Find an object’s tile base",
+      "description": "Turns a sprite ID into the tile number its graphics were uploaded to. Picks $05CF or $05EF depending on whether the object slot is $0F or above, then walks that array two entries at a time testing the ID against a range start and the next start; on a match it reads the parallel base from $05DF or $05F7 into $B9. Those arrays were filled by the screen loader at $C88C, which knows where it put each block. $B9 is preset to zero, so an ID in no range leaves the metasprite's tile numbers untouched - which is how records with absolute tiles and records with block-relative tiles share one renderer."
+    },
+    {
+      "bank": 1,
       "addr": 36446,
       "name": "Draw an object's metasprite",
       "description": "Builds the OAM entries for one object from its metasprite record. Gathers flip flags into $17 - bit 7 of $0355 and a bit shifted out of $4A - then selects the pointer table by slot: objects $0F and up index $A899/$A95A with their sprite ID, lower slots use $AA1B/$AAF5, with special cases at $8E77 for slots below 3 and for the carried object. The record walker adds each entry's signed offsets to the object position with sign extension, negating the X offset when bit 6 of $17 is set, so a flipped object reuses the same shape mirrored."

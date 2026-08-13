@@ -566,29 +566,48 @@ the object type in `$3B`. If a per-type score table exists, 42 entries is a good
 
 ### What tile sheet the world-object sprites are drawn from
 
-> **Checked, absent.** The metasprite records in bank 1 store tile *numbers*, so drawing them means
-> knowing which pattern table those numbers index. For the world-object table at `$A899` — object slots
-> `$0F` and up — that sheet has not been found. What was tried, and what it ruled out:
->
-> - **All 28 decoded graphics blocks** in the ROM of 64 tiles or more, each used as the sheet. The
->   project owner judged every one wrong by eye.
-> - **The obvious wrong-pattern-table theory, ruled in and then out.** Sprites really are fetched from
->   pattern table 1 on a play screen: bank 2 `$926C` sets PPUCTRL to `$1A`, whose bit 3 selects `$1000`
->   for sprites. So the sheet *is* the per-screen block bank 2 loads there — but composing against those
->   blocks is still wrong.
-> - **The composite, rebuilt by replaying the loader.** Bank 2's screen loader does not just decompress
->   one block: it patches the table afterwards at `$12D0` from `$D1CD`, or at `$12A0` and `$1820` from
->   `$CCA3` and `$CE8E`, chosen by the graphics set in `$09` and by `currentMapId`. Six composites — three
->   graphics sets times two patch paths — were built by replaying that sequence. All still wrong.
-> - **Three things ruled out in the code rather than by eye.** The renderer writes the record's tile byte
->   to OAM unmodified at `$8CE2`, so no base is added to it; the game runs 8×8 sprites, not 8×16, since
->   the dominant PPUCTRL value is `$10` and the records space rows 8 apart; and the OAM attribute is only
->   ever altered for flip and palette.
->
-> What that leaves: the patch path branches further than the six combinations tried — `$87AF` tests `$9B`
-> and `$87B6` tests `currentMapId`, and two more destinations at `$15C0` and `$1B00` appear later in the
-> same routine. Either one of those untried combinations is the answer, or the `$A899` records are not
-> enemies at all and are being drawn on a screen whose table is built somewhere else entirely.
+*Status: **Confirmed**. Answered.* **There is no single sheet, which is why looking for one failed.**
+The metasprite records at bank 1 `$ABCF` and `$A54C` store tile numbers **relative to the block that
+object's own graphics were uploaded to**, starting at zero, and the renderer adds the base.
+
+The mechanism, end to end:
+
+1. Bank 1's screen loader at `$C88C` reads the current screen's list at `$C980` and, for each entry,
+   finds a five-byte record in the keyed tables at `$CAB4` or `$CB13`. The two key bytes are the ends of
+   a **sprite-ID range** — they chain, one record's second byte being the next record's first.
+2. It uploads that record's block to pattern table 0, tracking a running tile index in `$09` that starts
+   at `$41`, and files the range start and the base tile into `$05CF`/`$05DF` (object slots `$0F` and up)
+   or `$05EF`/`$05F7` (slots below).
+3. At draw time `$8D83` takes the object's sprite ID, walks those arrays two entries at a time testing
+   *id ≥ start* and *id < next start*, and puts the matching base in `$B9`.
+4. `$8F7D` reads a record's tile byte, `$8F80` adds `$B9`, `$8F82` writes it to the OAM tile slot.
+
+`$B9` is preset to zero at `$8D87`, and that default is load-bearing: a sprite ID in no range leaves its
+record's tiles untouched, so the pod, Jetman and the status tiles — which *do* carry absolute numbers —
+go through the same renderer unchanged. Two conventions, one code path.
+
+**The evidence.** The project owner recognised ball-like enemies in the newly-claimed block at `$ED95`,
+18 tiles. That block's record covers sprite IDs `$7E`–`$83`, and those five records use tiles `$00`–`$11`
+in 2×2 groups — 18 distinct tiles, numbered from zero, for an 18-tile block:
+
+| ID | tiles |
+| --- | --- |
+| `$7E` | `0C 0D 0A 0B` |
+| `$7F` | `10 11 0E 0F` |
+| `$80` | `04 05 02 03` |
+| `$81` | `08 09 06 07` |
+| `$82` | `01 00` |
+
+Across all 29 blocks the loader names, **21 ranges use exactly as many distinct tiles as their block
+holds**, numbered from `$00`. Of the eight that do not, five are narrow table-2 ranges sitting inside a
+wider table-1 range — searched only when the first table misses, so their tiles are relative to the
+larger block — and three use high tile numbers with no matching range, which is the `$B9` = 0 case.
+
+**Why the earlier attempts failed.** Twenty-eight standalone blocks and six replayed composites were
+judged wrong by eye, and every one of them was a reasonable guess against the wrong model: the numbers
+in the records are not indices into a sheet at all. No amount of picking better sheets was going to
+work. The thing that broke it was a debugger breakpoint landing in the loader, and then the owner
+recognising an enemy in the tiles it uploads.
 
 ## 8. Password system
 

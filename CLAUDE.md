@@ -122,6 +122,10 @@ Knowing these saves hours:
   stop. Walking two runs per screen for exactly 42 screens arrives at `$CAB4` — which is the address the
   same routine loads as an immediate eight instructions later for the table that follows. A walk that
   ends on a constant the code names is not a boundary you have to argue for.
+- **A tile number in a record is not always an index into a sheet.** Bank 1's metasprites store tiles
+  relative to a per-object base the screen loader records, and the renderer adds it at `$8F80`. Before
+  matching drawn tiles against a sheet by eye, check whether anything is added to the tile byte between
+  the record and OAM - one `ADC` decides whether the numbers mean anything absolute at all.
 - **Five bases a fixed distance apart is five parallel arrays, and the distance is the entry count.**
   Bank 4 `$80F3` is the cleanest instance in the ROM: `find-readers` reports five bases exactly 42
   apart, the reader is `LDY $3B` — the screen selector — and 5 x 42 is 210, which is the gap to the
@@ -246,15 +250,12 @@ the way to find it is to walk the traced code tracking the constants each call s
 searching for the address. `find-readers` searches for the address, and nothing in this ROM's graphics
 path ever writes one down.
 
-Set aside, with the attempts recorded: **which sheet the world-object metasprites are drawn from**
-(GAME.md §7). Bank 1's screen loader has since been found to upload 29 blocks of unmistakable
-world-object tiles, but to **pattern table 0** at `$0410`, while sprites come from pattern table 1 - so
-it is a new sheet, not obviously that one. The better lead it does give is `$05CF`/`$05DF` and
-`$05EF`/`$05F7`, which the loader fills with the tile index each object's block was uploaded to: find
-what reads those and you find what draws the objects. Sprites do come from pattern table 1 — bank 2 `$926C` sets PPUCTRL `$1A` — and bank 2's
-screen loader builds that table from a per-screen block plus patches. Twenty-eight standalone blocks and
-six replayed composites were all judged wrong by eye. Do not re-run those; the untried ground is the
-rest of the patch branching at `$87AF`/`$87B6` and the destinations at `$15C0` and `$1B00`.
+**The world-object sheet question is answered** (GAME.md §7). There is no single sheet: metasprite tile
+numbers are *relative* to the block that object's graphics were uploaded to. Bank 1's screen loader at
+`$C88C` files each sprite-ID range's base tile into `$05CF`/`$05DF` and `$05EF`/`$05F7`; `$8D83` looks up
+the range and puts the base in `$B9`; `$8F80` adds it to every tile byte on the way to OAM. `$B9`
+defaults to zero, so records with absolute tiles share the same renderer. Twenty-eight sheets were tried
+by eye and all failed, because the model was wrong rather than the sheets.
 
 Good next targets:
 
