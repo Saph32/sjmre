@@ -132,6 +132,149 @@
       "cpu_addr": 53145,
       "sha1": "d025b5c1c0830679b59e758cd73e1e5474a8d220",
       "description": "The records the 26 pointers select. Nine bytes each, and the nine is the reader's own stride rather than a division of the block: $D040 does LDA ($10),Y / CMP $0393,X, and on no match TYA / CLC / ADC #$09 / TAY and goes round again, so it searches by the first byte of each record with a step of nine. $0393 is objectCustom in the RAM map. THE CHECK THAT MAKES THIS SAFE is that the pointers agree with the stride without being asked to. Sorting the eight distinct targets and taking each list as running to the next gives sizes 27, 18, 36, 18, 9, 27 and 18 - every one a multiple of nine, totalling 153, which is the block to the byte and 17 records with nothing over. Neither fact was used to derive the other: the stride comes from the ADC #$09 and the boundaries come from the pointer values. The search loop has no not-found exit, ending on BNE, so a record with the wanted first byte is assumed always to be present. What the nine bytes hold is not decoded."
+    },
+    {
+      "id": "bank7.tbl_B399",
+      "offset": 242601,
+      "size": 129,
+      "kind": "data",
+      "name": "Sine table, 129 entries, peak $40",
+      "bank": 7,
+      "cpu_addr": 45977,
+      "sha1": "d33988ad20d4db636ea7859a0a848a43aa14a4f6",
+      "description": "01 03 05 07 09 0B 0D 0E 10 ... rising to $40 at entries 64-71 and falling symmetrically to 01, with a final 00. A sine scaled to a peak of 64. It is read at four bases, all inside itself, which is the whole point of the shape: $B64A does ADC $B399,Y / STA $0200,X and $B619 does ADC $B3D9,Y / STA $025D,X - and $B3D9 is $B399 plus 64, a quarter of 256, so the second read is the first shifted ninety degrees. One table, two components. $025D is the middle byte of the 24-bit Y position and $0200 is an object field on the same $1F stride, so these are position offsets being added, not velocities. THE COUNT OF 129 IS WHAT THE TWO BASES REQUIRE, and that is the argument for it rather than dividing the gap: with bases 64 apart and an index running 0 to 64, the shifted read reaches $B399 + 128, so the table needs 129 bytes and the last is the 00. 129 + 8 + 32 is 169, the gap exactly. Two further bases sit inside it, $B3DA and $B3DF at offsets 65 and 70, read at $B489 and $B482 into $04/$06 and $05/$07 - two more phases of the same curve. $8856 in this bank does the same trick with sixteen entries and an ADC #$08 on the index instead of a second base."
+    },
+    {
+      "id": "bank7.tbl_B41A",
+      "offset": 242730,
+      "size": 8,
+      "kind": "data",
+      "name": "Sprite IDs, eight-frame cycle",
+      "bank": 7,
+      "cpu_addr": 46106,
+      "sha1": "e68d446be44e303f1ada3b745a3f3d80d4c09159",
+      "description": "8D 8E 8E 8F 8F 90 90 8D - eight entries read at $B5C4 into $0374,X, objectSpriteId. Four distinct IDs over eight slots with each held for two, then back to the first: an animation that plays out and returns. The base is $B41A itself, not one below, so the index starts at 0 here."
+    },
+    {
+      "id": "bank7.tbl_B422",
+      "offset": 242738,
+      "size": 32,
+      "kind": "data",
+      "name": "Sprite IDs, 32-frame cycle",
+      "bank": 7,
+      "cpu_addr": 46114,
+      "sha1": "4198648f3f046065deb928a0b500e731307e9eb8",
+      "description": "91 92 92 93 93 94 94 95 95 94 94 93 93 92 92 91 91 92 92 93 93 94 94 95 95 94 94 93 93 92 92 91 - read at $B5AD into $0374,X. Five IDs, $91 to $95, each held for two frames, up and back and up and back: the second sixteen repeat the first. Thirty-two entries is what the bases give - it begins eight past $B41A and runs to $B442, which is where the gap ends and the next claimed region begins - and the sequence being periodic over sixteen while the array is thirty-two is in the data, not an assumption about the index range."
+    },
+    {
+      "id": "bank7.tbl_8B10",
+      "offset": 232224,
+      "size": 136,
+      "kind": "data",
+      "name": "Triangular lookup, 16 ragged rows",
+      "bank": 7,
+      "cpu_addr": 35600,
+      "sha1": "bee67c8fa2968aef8001242d6686519df7d516d9",
+      "description": "A ragged two-dimensional table: row n holds n+1 entries, so the sixteen rows hold 1+2+...+16 = 136 bytes, which is the block to the byte. The row starts come from $8B98 and the index is built at $8A82 as LDA $8B98,Y / CLC / ADC $04 / TAY / LDA $8B10,Y - row offset plus column. THE SHAPE IS CONFIRMED BY THE DATA, not assumed from the arithmetic: every one of the sixteen rows so cut is non-decreasing and every one ends on $3F. A constant along the diagonal is what a two-argument angle lookup gives, because the diagonal is where the two arguments are equal. The value range is 0 to $3F, which is this game's angle unit - the tow line at $9386 masks its angle with #$3F for sixty-four directions - and the reader's next instructions are LSR A / TAY / LDA $0355 / AND #$01, halving the value and picking up a sign bit, which is how a quarter-turn reading becomes a full-circle one. WHAT IS NOT ESTABLISHED is the function. Reading row n, column c as the ratio (c+1)/(n+1) and the value as an angle scaled so that 45 degrees is $3F predicts 19.7, 37.2, 51.6, 63 for row 3, against the actual 23, 42, 57, 63 - the right shape and consistently high, so it is arctangent-like and is not plain arctangent on that scaling. It is described here as a lookup with a proven layout and an unproven formula."
+    },
+    {
+      "id": "bank7.tbl_8B98",
+      "offset": 232360,
+      "size": 16,
+      "kind": "data",
+      "name": "Row starts: the triangular numbers",
+      "bank": 7,
+      "cpu_addr": 35736,
+      "sha1": "b920ce3a81d3509009d54da9250d5e9ea26eb660",
+      "description": "00 01 03 06 0A 0F 15 1C 24 2D 37 42 4E 5B 69 78 - decimal 0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91, 105, 120. These are exactly T(n) = n(n+1)/2 for n = 0 to 15, checked against the formula rather than eyeballed, and that is what proves the table in front of them is triangular rather than merely variable-length. Read at $8A82 and $8A9E, added to $04 or $05 to index $8B10. Sixteen entries ending at $8BA8, where the gap ends. The last entry is 120 and the row it starts has 16 members, so 136 - the whole of $8B10 - is accounted for with nothing before the first row or after the last."
+    },
+    {
+      "id": "bank7.code_AC40",
+      "offset": 240720,
+      "size": 96,
+      "kind": "code",
+      "name": "Object spawner with no found caller",
+      "bank": 7,
+      "cpu_addr": 44096,
+      "sha1": "2ac5776fc2e2f01d917eb1096adcaf346da3371b",
+      "description": "Ninety-six bytes decoding as 37 instructions with no illegal opcode, ending on the RTS at $AC9F. It calls $B82C, $B7E3, $D2CE and $B08F, copies $0336,X and $0355,X - the two velocity sign flags - into slot Y, and sets that slot's velocity high bytes from the pair of four-entry tables at $ACB8 and $ACBA, indexed by $0422,X AND #$03. Then a second arm from $AC7A does the same in the other direction, into slot X. Both edges are pinned: $AC3F is the RTS that ends the claimed routine before it, and $ACA0 is where the instruction stream stops decoding and the data begins. NO CALLER HAS BEEN FOUND, and here is what that was tested against. The byte pair 40 AC does not occur anywhere in bank 7, so there is no JSR, JMP or branch to it and no contiguous pointer. It is not in the bank's $8000 jump table. It is in none of the three resolved dispatch tables - $AA4D, $AA9D and $C5AF were each dumped and checked - though those reach $AB64, $AB65, $AB82, $ABC5, $AB1E, $AB80, $ABE0 and $ABF8, so the routines either side of this one are dispatched and this one is not. A split-pointer sweep over all strides finds one candidate, $B025, which is the operand of ORA #$40. What has not been tested: nothing outside bank 7 can reach it except through the jump table, since AxROM swaps all 32 KB. This project has published unreachability eight times and been wrong eight times, so the claim here is only that these five searches came back empty. The routine's near-identical neighbour at $AB64 IS dispatched, which is the strongest hint about where to look."
+    },
+    {
+      "id": "bank7.tbl_ACA0",
+      "offset": 240816,
+      "size": 38,
+      "kind": "data",
+      "name": "Tables after $AC40, two of them read",
+      "bank": 7,
+      "cpu_addr": 44192,
+      "sha1": "b22ca7a357d3706384f7c3ef6e2adbb213a9f87d",
+      "description": "Thirty-eight bytes between the RTS at $AC9F and the next claimed region at $ACC6. Two of them are accounted for exactly and the rest are not, which is why this is one region rather than several. ACCOUNTED FOR: $ACB8 and $ACBA are four-entry arrays, fixed by the AND #$03 at $AC59 and $AC81, read into $02F8 and $02BA - the Y and X velocity high bytes. They overlap: $ACB8 holds 02 01 01 02 and $ACBA holds 01 02 02 01, sharing the two bytes at $ACBA and $ACBB. That is the same deliberate overlap bank 0's mode dispatch has, where slot 0 of each array is unused, and it is worth expecting rather than treating as an error. NOT ACCOUNTED FOR: the 24 bytes at $ACA0 and the 8 at $ACBE. No absolute-indexed read anywhere in bank 7 is based on $ACA0, $ACA8, $ACB0, $ACBC or $ACC0. The first 24 lay out as three groups of eight - BF C0 C0 BF BF C0 C0 BF, then 00 00 00 00 01 01 01 01, then 00 00 81 81 81 81 00 00 - which reads as three parallel eight-entry arrays with the symmetry those two four-entry ones have, but nothing reads them and the grouping is by eye. It is recorded as a shape, not a claim."
+    },
+    {
+      "id": "bank7.tbl_C89E",
+      "offset": 247982,
+      "size": 12,
+      "kind": "data",
+      "name": "Sprite IDs, twelve-frame cycle",
+      "bank": 7,
+      "cpu_addr": 51358,
+      "sha1": "241b4aaf5533636c1408418e37191803e203ee82",
+      "description": "64 65 66 67 66 65 65 66 67 66 65 64 - twelve entries read at $C88C into $0374,X, objectSpriteId. Four IDs played up, down, up and down again, which is one animation cycle. The count is the distance to the next base at $C8AA, not a division of the gap."
+    },
+    {
+      "id": "bank7.tbl_C8AA",
+      "offset": 247994,
+      "size": 13,
+      "kind": "data",
+      "name": "X sign per frame, with an $FF terminator",
+      "bank": 7,
+      "cpu_addr": 51370,
+      "sha1": "a0c2140d754c1fe964b4c2c15c98ea46480fae16",
+      "description": "00 00 00 00 00 00 01 01 01 01 01 00 FF - twelve flags stored to $0336,X, objectXVelNeg, and then a thirteenth byte of $FF. The thirteenth is not slack and not a miscount: the reader at $C892 does LDA $C8AA,Y / BMI $C89B, so a negative value is a stop, and $FF is the only negative byte here. That is what makes 25 the right size for this pair rather than 24 - 12 plus 13 - and it is the branch that says so, not the arithmetic. The block ends at $C8B7, where the next claimed region begins."
+    },
+    {
+      "id": "bank7.tbl_CA18",
+      "offset": 248360,
+      "size": 4,
+      "kind": "data",
+      "name": "Sprite IDs, four frames",
+      "bank": 7,
+      "cpu_addr": 51736,
+      "sha1": "83eae46ad6577e94bedfe8e0eb4849e87fc45c51",
+      "description": "55 56 57 56, read at $C9FB into $0374,X. Four entries, fixed by the next base at $CA1C."
+    },
+    {
+      "id": "bank7.tbl_CA1C",
+      "offset": 248364,
+      "size": 4,
+      "kind": "data",
+      "name": "X sign, four frames",
+      "bank": 7,
+      "cpu_addr": 51740,
+      "sha1": "479e04f3d12d112b5c04c9ee67e4b1e6e201ea4e",
+      "description": "00 00 00 01, read at $CA01 into $0336,X. Pairs with $CA18: three frames one way and the fourth the other."
+    },
+    {
+      "id": "bank7.tbl_CA20",
+      "offset": 248368,
+      "size": 8,
+      "kind": "data",
+      "name": "Sprite IDs, eight frames",
+      "bank": 7,
+      "cpu_addr": 51744,
+      "sha1": "9ffac49e48532f704158d757fc9f7a36e03f0cbb",
+      "description": "58 59 57 59 58 5B 5A 5B, read at $CA0B into $0374,X by a second routine of the same shape. Eight entries, fixed by the next base at $CA28. It shares tile $57 with $CA18's set, so the two animations are of the same object."
+    },
+    {
+      "id": "bank7.tbl_CA28",
+      "offset": 248376,
+      "size": 8,
+      "kind": "data",
+      "name": "X sign, eight frames",
+      "bank": 7,
+      "cpu_addr": 51752,
+      "sha1": "7c2fa0782abb9184672202760781d018cf85a4a0",
+      "description": "00 00 00 01 01 01 00 00, read at $CA11 into $0336,X. Unlike $C8AA this one has no $FF and its reader does not test the sign, so eight is the whole of it. The four arrays here fill $CA18 to $CA30 - 4 + 4 + 8 + 8 is 24, the gap exactly - and the last ends where the next claimed region begins."
     }
   ]
 }

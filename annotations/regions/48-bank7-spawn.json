@@ -1,0 +1,49 @@
+{
+  "comment": "Bank 7's 200-byte gap at $8033, which partitions into four arrays with nothing over: 97 + 97 + 3 + 3. It contains one of the four sites in the ROM that store an object type from a table rather than an immediate - CLAUDE.md names bank 7 $8094 as one of them, and this is the table it reads.",
+  "regions": [
+    {
+      "id": "bank7.tbl_8033",
+      "offset": 229443,
+      "size": 97,
+      "kind": "data",
+      "name": "Per-slot value, 97 entries",
+      "bank": 7,
+      "cpu_addr": 32819,
+      "sha1": "777c0f9609d81c80c074800de7431a5f16eba34a",
+      "description": "Read at $8150 as LDA $8033,Y / STA $0200,X, so it fills the object array at $0200 - which annotations already warn is an object field on the $1F stride and not the OAM buffer, the DMA going from page $07. The bytes look arbitrary rather than structured: F0 10 F0 10 F0 10 F0 10 F0 10 then a long run with no pattern, which is what a hand-authored per-position value looks like. THE INDEX, and it is the same one $8094 takes: $811E does TXA / ASL A five times / STA $04 / TYA / CLC / ADC $04 / TAY, so it is screen * 32 + row. X comes from matching $3B against the three screen IDs at $80F8 and Y from ($4F negated, shifted right once), a value derived from the scroll position. Three screens of 32 rows is 96, and the arrays are 97 - see the note on the count under $8094."
+    },
+    {
+      "id": "bank7.tbl_8094",
+      "offset": 229540,
+      "size": 97,
+      "kind": "data",
+      "name": "Object type per slot, 97 entries",
+      "bank": 7,
+      "cpu_addr": 32916,
+      "sha1": "3fff8cdc81201394e7bd8fc89745fc35a618574f",
+      "description": "Read at $8156 as LDA $8094,Y / STA $0317,X - the object type byte - and then immediately TAY to index the sprite table at $80F4. CLAUDE.md lists four sites in the ROM that store into $0317 from a table rather than from an immediate, and names bank 7 $8094 as one of them; this is that table. EVERY ONE OF THE 97 BYTES IS 1, 2 OR 3, with counts 30, 36 and 31. Only three types occur, which is why the sprite table after it has exactly three entries. THE COUNT is 97 and not 96, and the argument is the partition rather than the index arithmetic. The index reaches 2 * 32 + 31 = 95 for three screens of 32 rows, which would make 96 enough; but 96 leaves $8093 stranded between the two arrays and $80F4 stranded before the sprite table, and 97 leaves nothing over anywhere - 97 + 97 + 3 + 3 is 200 exactly. $8093 also reads as part of $8033's data rather than as filler, being an ordinary-looking $A2 in a run of ordinary-looking bytes, and $80F4 is a valid type value. This is the scrap-beside-a-table case CLAUDE.md records from bank 0's mode dispatch, where the odd byte turned out to be the missing entry. Whether the last entry of each array is ever indexed is not established."
+    },
+    {
+      "id": "bank7.tbl_80F5",
+      "offset": 229637,
+      "size": 3,
+      "kind": "data",
+      "name": "Sprite ID per object type",
+      "bank": 7,
+      "cpu_addr": 33013,
+      "sha1": "4557e6b95ebbbbb19e30d108e76377647ca59388",
+      "description": "$65, $A1, $A5 - one sprite ID for each of the three types, read at $815D as LDA $80F4,Y / STA $0374,X with Y holding the type just loaded from $8094. The reader's base is $80F4, one byte below this region, because the types start at 1 and slot 0 is never used; $80F4 is the last entry of the type array and is not part of this table. That is the same trick as bank 0's per-item money table, whose bases sit three below the table because the item ID starts at 1, and bank 1's price table, whose base lands on the RTS in front of it. $0374 is objectSpriteId in the RAM map."
+    },
+    {
+      "id": "bank7.tbl_80F8",
+      "offset": 229640,
+      "size": 3,
+      "kind": "data",
+      "name": "The three screens this spawner serves",
+      "bank": 7,
+      "cpu_addr": 33016,
+      "sha1": "b3f0556b6a3065b2beab4e2006bd5defc8282ab5",
+      "description": "00 04 08. $8112 loads $3B - currentMapId - and walks this list with CMP $80F8,X / BEQ / INX / BNE, taking the matched X as the screen group that $811E multiplies by 32. Three entries, which is what makes the arrays 3 x 32 rather than any other shape, and the position in that list rather than the screen number is what indexes them. The loop has no not-found exit, the same pattern as bank 1's keyed tile search and this bank's own nine-byte record walk at $D040, so whatever calls this is expected to be on screen 0, 4 or 8 already. These three bytes end at $80FB, where the routine that reads them begins."
+    }
+  ]
+}

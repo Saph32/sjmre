@@ -282,15 +282,16 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.1% documented, 870 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
-99.976%, bank 2 **35 bytes** short at 99.893% and bank 6 **ten bytes** short at 99.969%, and none of
-the three may be written up as finished. **Bank 0 is now the least documented at 95.8%** — 1,384 bytes
-— with bank 7 at 97.3%, 884 bytes.
+99.4% documented, 887 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
+99.976%, bank 2 **35 bytes** short at 99.893%, bank 6 **ten bytes** short at 99.969% and bank 7 **180
+bytes** short at 99.451%, and none of the four may be written up as finished. **Bank 0 is the only one
+with real work left, at 95.8% — 1,384 bytes.**
 
-Bank 7 went 95.4% -> 97.3% in one pass of the standard loop: `find-readers.py`, disassemble the sites
-it names, keep the tables the reader accounts for. Nothing clever was needed, and the entry counts all
-came from base spacing or an index mask rather than from dividing a gap. See
-`annotations/regions/46-bank7-launch.json` and `47-bank7-tables.json`.
+Bank 7 went 95.4% -> 99.45% in one session and nothing clever was involved: `find-readers.py`,
+disassemble the sites it names, keep the tables the reader accounts for. **Every entry count came from
+base spacing, an index mask, or a terminator the reader branches on — never from dividing a gap**, and
+each block then landed on its neighbour with nothing over. See `annotations/regions/46-bank7-launch.json`,
+`47-bank7-tables.json` and `48-bank7-spawn.json`.
 
 **Bank 2 went 86% -> 99.9% in one session** and it fell the same way the other four did: not a hard
 bank, one unlooked-for mechanism holding several gaps that looked like separate problems. The
