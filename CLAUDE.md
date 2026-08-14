@@ -282,10 +282,15 @@ Knowing these saves hours:
 
 ## Where it stands
 
-98.9% documented, 851 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
+99.1% documented, 870 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
 99.976%, bank 2 **35 bytes** short at 99.893% and bank 6 **ten bytes** short at 99.969%, and none of
-the three may be written up as finished. **Banks 7 and 0 are now the only ones with real work left**,
-at 95.4% and 95.8% — 1,518 and 1,384 bytes.
+the three may be written up as finished. **Bank 0 is now the least documented at 95.8%** — 1,384 bytes
+— with bank 7 at 97.3%, 884 bytes.
+
+Bank 7 went 95.4% -> 97.3% in one pass of the standard loop: `find-readers.py`, disassemble the sites
+it names, keep the tables the reader accounts for. Nothing clever was needed, and the entry counts all
+came from base spacing or an index mask rather than from dividing a gap. See
+`annotations/regions/46-bank7-launch.json` and `47-bank7-tables.json`.
 
 **Bank 2 went 86% -> 99.9% in one session** and it fell the same way the other four did: not a hard
 bank, one unlooked-for mechanism holding several gaps that looked like separate problems. The
@@ -304,7 +309,12 @@ own, and `$0648,X` decides which one reaches the hardware. The music keeps runni
 effect and one full write at `$A543` reconnects it mid-note. Coverage did not move, because bank 4 was already at 100%; what changed is that
 21,933 bytes of it are now understood rather than merely accounted for.
 
-Every jump table in the ROM is resolved — `annotations/dispatch.json` has an empty `unresolved` list.
+`annotations/dispatch.json` has an empty `unresolved` list, and **that is a weaker statement than it
+sounds**. It says every table the file knows about is resolved. Bank 7 `$C5AF` was a five-entry split
+dispatch sitting in a 321-byte gap, registered by nobody, so it was never unresolved — it was absent.
+Adding it to `dispatch.json` let `trace-code.py` follow it and took 241 bytes of handlers with it.
+**A gap whose first bytes are a run of plausible addresses is a table nobody registered**; the tell is
+a repeated high byte, `C5 C5 C5 C6 C6` in this case, sitting where a low-byte array would end.
 
 Four banks fell in quick succession and for the same reason. Bank 0 went 69.6% -> 93.1% when the NMI
 vector was resolved; bank 6 went 70.2% -> 99.969% when its last two graphics loaders were read; bank 7

@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 259205,
-    "undocumented": 2955,
-    "fraction": 0.988728
+    "documented": 259839,
+    "undocumented": 2321,
+    "fraction": 0.991147
   },
   "symbols": [
     {
@@ -18807,6 +18807,32 @@
       "fields": []
     },
     {
+      "id": "bank7.tbl_8856",
+      "offset": 231526,
+      "size": 16,
+      "kind": "data",
+      "name": "Quarter-wave magnitude table, 16 directions",
+      "bank": 7,
+      "cpu_addr": 34902,
+      "sha1": "c689997f86b47b99c0a07469cc78a91970374bc2",
+      "description": "40 3E 3B 35 2D 23 18 0C 00 0C 18 23 2D 35 3B 3E - symmetric about entry 8, peaking at $40 and falling to zero. $86C4 does AND #$0F / TAY / LDA $8856,Y / STA $61, which fixes sixteen entries by the mask rather than by the gap, then TYA / CLC / ADC #$08 / AND #$0F / TAY and reads the same array again into $62. Eight entries is a quarter turn of sixteen, so the second read is the first shifted ninety degrees: $61 and $62 come out as the two components of a direction, from one table. The peak of $40 is 64, which is what a magnitude scaled to a power of two looks like before whatever multiplies it. Both edges are pinned - the gap began at $8856, and $8866 is the base of the next array.",
+      "end": 231542,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_8866",
+      "offset": 231542,
+      "size": 32,
+      "kind": "data",
+      "name": "Sign toggle, 32 entries",
+      "bank": 7,
+      "cpu_addr": 34918,
+      "sha1": "b31d39af379a1ef9e02176826c2f002dee629585",
+      "description": "Thirty-two bytes, every one 0 or 1: nine zeros, then fifteen ones, then eight zeros. Read at $87DA and $881F as EOR $8866,Y, which is why it is a toggle rather than a value - EOR with 0 or 1 flips bit 0 of whatever sign the caller already had. Thirty-two entries is twice the sixteen of $8856, so the index here is a finer angle than the one that array takes. The extent is pinned at both ends: $8856's sixteen end exactly here, and 32 bytes reach $8886, where the gap stops. The asymmetry - nine zeros at the start against eight at the end - is in the ROM and is not a miscount; what it means has not been worked out, and no reading is offered.",
+      "end": 231574,
+      "fields": []
+    },
+    {
       "id": "bank7.code_8886",
       "offset": 231574,
       "size": 650,
@@ -20986,6 +21012,58 @@
       "fields": []
     },
     {
+      "id": "bank7.tbl_B108",
+      "offset": 241944,
+      "size": 11,
+      "kind": "data",
+      "name": "Eleven-entry array, first of four",
+      "bank": 7,
+      "cpu_addr": 45320,
+      "sha1": "322f32147ab8a9faae312df46ce3e95c5c2058b1",
+      "description": "EB 15 00 F4 0C F4 0C 00 F4 0C 00 - signed, and in plus/minus pairs: $EB is -21 against 21, $F4 is -12 against 12. Read at $B134 as LDA $B108,Y / STA $04. This is one of four arrays whose bases are exactly eleven apart, and 4 x 11 is 44, which is the gap to the byte. The count is the spacing, not the division.",
+      "end": 241955,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_B113",
+      "offset": 241955,
+      "size": 11,
+      "kind": "data",
+      "name": "Eleven-entry array, second of four",
+      "bank": 7,
+      "cpu_addr": 45331,
+      "sha1": "1175fa51a9244c9f25c09ff523f07195d61de84b",
+      "description": "08 08 F0 F9 F9 FD FD F4 03 03 0C, read at $B138 into $05. With $B108 in $04 this is the second half of a signed pair, so the two together are an offset - what it offsets is not established, because $04/$05 are set here and used past the end of this routine.",
+      "end": 241966,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_B11E",
+      "offset": 241966,
+      "size": 11,
+      "kind": "data",
+      "name": "Y velocity sign, eleven entries",
+      "bank": 7,
+      "cpu_addr": 45342,
+      "sha1": "e2df2471dc18a52daaf16b29d97fc6c5b1a551cc",
+      "description": "FF FF 00 00 00 00 00 00 01 01 01. Read at $B13E, pushed, and stored at $B14B to $0355,Y, which annotations/ram.json carries from Data Crystal as objectYVelNeg. The three values $FF, 0 and 1 read as a sign - negative, none, positive - rather than as a flag, which is worth noting because the motion step only tests bit 0 and would see $FF and 1 alike.",
+      "end": 241977,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_B129",
+      "offset": 241977,
+      "size": 11,
+      "kind": "data",
+      "name": "X velocity sign, eleven entries",
+      "bank": 7,
+      "cpu_addr": 45353,
+      "sha1": "f1213be617e9896bb390c0efeb12bf1b43aac755",
+      "description": "01 00 FF 03 00 03 00 FF 03 00 FF, read at $B142 and stored to $0336,Y - objectXVelNeg. Same three-way sign as $B11E except for the 3s, which do not fit a sign and are not explained here. Its eleven bytes end at $B134, which is the instruction that reads the first of these four arrays, so the block is bounded by its own reader.",
+      "end": 241988,
+      "fields": []
+    },
+    {
       "id": "bank7.code_B134",
       "offset": 241988,
       "size": 613,
@@ -21194,16 +21272,260 @@
       "fields": []
     },
     {
-      "id": "bank7.code_C6F0",
-      "offset": 247552,
-      "size": 213,
-      "kind": "code",
-      "name": "Bank 7 code at $C6F0",
+      "id": "bank7.dispatch_C5AF",
+      "offset": 247231,
+      "size": 10,
+      "kind": "pointer_table",
+      "name": "Jump table at $C5AF (bank 7)",
       "bank": 7,
-      "cpu_addr": 50928,
-      "sha1": "476da7c82ca896c70f37a15ef8f5d50b1cdf89ea",
-      "description": "213 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 50607,
+      "sha1": "a22e6f3c755adaedfb3055ee9e4295c75d57eb91",
+      "description": "Five handlers entered from $BD7E, indexed by $0422,X - a per-object field the handlers themselves advance. $C6F0 sets $0336,X to 1, loads Y from $0422,X, reads $C5AF,Y and $C5B4,Y into $10/$11 and jumps to the shared indirect tail at $BD7E, the same tail the 53-entry type dispatch at $AA9D uses. The bases are five apart, which fixes the entry count, and both edges of the table are pinned by structure rather than by argument: the unclaimed stretch began at exactly $C5AF, so the low array starts where the gap starts, and ten bytes later at $C5B9 is the first of the five targets, so the table cannot be longer. The five are $C5B9, $C5D2, $C5F3, $C601 and $C612, and they read as the states of one animation or timer - each decrements or increments $0403,X, and on reaching a bound writes a new value there and steps $0422,X to move to the next state. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "Low byte of $C5B9.",
+          "file_offset": 247231,
+          "cpu_addr": 50607
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C5B9.",
+          "file_offset": 247236,
+          "cpu_addr": 50612
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "d2",
+          "description": "Low byte of $C5D2.",
+          "file_offset": 247232,
+          "cpu_addr": 50608
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C5D2.",
+          "file_offset": 247237,
+          "cpu_addr": 50613
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "f3",
+          "description": "Low byte of $C5F3.",
+          "file_offset": 247233,
+          "cpu_addr": 50609
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C5F3.",
+          "file_offset": 247238,
+          "cpu_addr": 50614
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "01",
+          "description": "Low byte of $C601.",
+          "file_offset": 247234,
+          "cpu_addr": 50610
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C601.",
+          "file_offset": 247239,
+          "cpu_addr": 50615
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "12",
+          "description": "Low byte of $C612.",
+          "file_offset": 247235,
+          "cpu_addr": 50611
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C612.",
+          "file_offset": 247240,
+          "cpu_addr": 50616
+        }
+      ],
+      "end": 247241
+    },
+    {
+      "id": "bank7.code_C5B9",
+      "offset": 247241,
+      "size": 123,
+      "kind": "code",
+      "name": "Bank 7 code at $C5B9",
+      "bank": 7,
+      "cpu_addr": 50617,
+      "sha1": "399db37012dac20efe267f72fc9b724e6e611985",
+      "description": "123 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 247364,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C634",
+      "offset": 247364,
+      "size": 16,
+      "kind": "data",
+      "name": "Launch offset, first byte",
+      "bank": 7,
+      "cpu_addr": 50740,
+      "sha1": "7bad29d06e9f70ecc1fd2bcc643307c0aa5a13a6",
+      "description": "Sixteen bytes read at $C6BD as LDA $C634,Y / STA $04, the first of a pair with $C644 that goes into $04/$05. Signed, and small: 00 00 05 FB 05 FB 08 F8 08 F8 0A F6 0A F6 06 FA, where $FB is -5, $F8 is -8, $F6 is -10 and $FA is -6. The values come in plus/minus pairs on consecutive entries, which is what an offset does either side of a centre line. What $04/$05 are used for after $C6C7 is not established here, so this is named for how it is loaded rather than for what it does.",
+      "end": 247380,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C644",
+      "offset": 247380,
+      "size": 16,
+      "kind": "data",
+      "name": "Launch offset, second byte",
+      "bank": 7,
+      "cpu_addr": 50756,
+      "sha1": "7c7211c4295353248eb4805e3530fc2f1b31cfa6",
+      "description": "The other half of the pair, read at $C6C2 into $05. Also signed and small: FA 07 F8 F8 08 08 FA FA 06 06 FC FC 04 04 01 01. Sixteen entries, the same count the other four arrays have, fixed by the bases being 16 apart rather than by counting the values.",
+      "end": 247396,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C654",
+      "offset": 247396,
+      "size": 16,
+      "kind": "data",
+      "name": "X velocity per direction",
+      "bank": 7,
+      "cpu_addr": 50772,
+      "sha1": "92b1dfa473888bfab5be6e940beab9267aba493a",
+      "description": "Read at $C6A1 and turned into a velocity rather than stored as one: ASL A / ROL $02BA,X / ASL A / STA $029B,X / ROL $02BA,X, so the byte is shifted left twice into the 16-bit pair $029B/$02BA. annotations/ram.json has those as objectXVelLo and objectXVelHi from Data Crystal, which is what names this array - the code was not read for its meaning first and then matched to the RAM map, the RAM map was already there. Values 00 00 20 20 20 20 50 50 50 50 60 60 60 60 80 80: five distinct magnitudes spread over sixteen slots, rising from zero to $80 while $C664 falls from $80 to zero. That shape, with the sign flags in $C674, is sixteen directions built from five magnitude pairs and a sign - not sixteen independent speeds.",
+      "end": 247412,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C664",
+      "offset": 247412,
+      "size": 16,
+      "kind": "data",
+      "name": "Y velocity per direction",
+      "bank": 7,
+      "cpu_addr": 50788,
+      "sha1": "84e89b5f1f2b7bf8d852442be10bbccdd353273d",
+      "description": "The Y counterpart, read at $C6AF and shifted the same way into $02D9/$02F8 - objectYVelLo and objectYVelHi. Its values are $C654's reversed: 80 80 60 60 60 60 50 50 50 50 20 20 20 20 00 00. The two arrays together are the reason this reads as a direction table rather than a per-item one: the pair (X, Y) takes only five distinct values across the sixteen entries, moving from all-Y to all-X.",
+      "end": 247428,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C674",
+      "offset": 247428,
+      "size": 16,
+      "kind": "data",
+      "name": "Y velocity sign per direction",
+      "bank": 7,
+      "cpu_addr": 50804,
+      "sha1": "ab01608fbd42d73811738c5d0e0bcbcf1edc1703",
+      "description": "Read at $C6C7 and stored to $0355,Y, which annotations/ram.json carries as objectYVelNeg, the Y velocity negative flag. Sixteen bytes, all 0 or 1: 00 01 00 00 01 01 00 00 01 01 00 00 01 01 00 00. This is what lets five magnitude pairs cover sixteen directions - the magnitudes repeat and the sign distinguishes them. THE INDEX is Y = $03B2,X minus one, taken at $C690: LDA $03B2,X / SEC / SBC #$01 / TAY. annotations/regions already record $03B2 as holding the item ID for objects placed from a screen's item list, and this project once declared it 'not a type tag' after surveying immediates. Whether the byte here is an item ID or a direction is not settled by anything above: what is settled is that the arrays have sixteen entries and are read with that index minus one, so slot 0 belongs to $03B2 = 1. The five arrays partition the 80-byte gap exactly, with the last ending where the next claimed region begins.",
+      "end": 247444,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C684",
+      "offset": 247444,
+      "size": 321,
+      "kind": "code",
+      "name": "Bank 7 code at $C684",
+      "bank": 7,
+      "cpu_addr": 50820,
+      "sha1": "8820f699c182e5f7b8fef19819cb60f14f985129",
+      "description": "321 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 247765,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C7C5",
+      "offset": 247765,
+      "size": 4,
+      "kind": "data",
+      "name": "Sprite ID per quadrant",
+      "bank": 7,
+      "cpu_addr": 51141,
+      "sha1": "8ab2dfb426df73e03e43cc0a6c1359ffaf9cff38",
+      "description": "7E 7F 7F 7E, read at $C7B1 into $0374,X - objectSpriteId. The index is masked with AND #$03 at $C7AE, which is what fixes four entries. Two distinct IDs over four slots, mirrored about the middle, which is a two-frame object shown at four orientations.",
+      "end": 247769,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C7C9",
+      "offset": 247769,
+      "size": 4,
+      "kind": "data",
+      "name": "X velocity sign per quadrant",
+      "bank": 7,
+      "cpu_addr": 51145,
+      "sha1": "0e0a3dd6848401cae8648080edb788737f3fdca5",
+      "description": "00 00 01 01, read at $C7B7 into $0336,X - objectXVelNeg. Paired with $C7C5: the sprite ID is symmetric about the middle and the sign is not, which is the pattern for reusing one drawing for two facings.",
+      "end": 247773,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C7CD",
+      "offset": 247773,
+      "size": 4,
+      "kind": "data",
+      "name": "Sprite ID per quadrant, second set",
+      "bank": 7,
+      "cpu_addr": 51149,
+      "sha1": "c4e87c2f4efabfe1c3a7717793d1653ec428300b",
+      "description": "80 81 81 80 - the same shape as $C7C5 one object along, read at $C7FA into $0374,X by a second site that masks its index the same way. The two sprite IDs are $80 and $81 where the first pair used $7E and $7F.",
+      "end": 247777,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_C7D1",
+      "offset": 247777,
+      "size": 4,
+      "kind": "data",
+      "name": "X velocity sign per quadrant, second set",
+      "bank": 7,
+      "cpu_addr": 51153,
+      "sha1": "0e0a3dd6848401cae8648080edb788737f3fdca5",
+      "description": "00 00 01 01, read at $C800 into $0336,X. Byte for byte identical to $C7C9 - same four values, same SHA-1 - and kept as its own region because it has its own base and its own reader. The four arrays here fill $C7C5 to $C7D4 with nothing over.",
+      "end": 247781,
       "fields": []
     },
     {
@@ -21269,6 +21591,32 @@
       "sha1": "918a4857e7fea3221ce65ebfcdeb48b7ebb0d660",
       "description": "508 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 249717,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_CF65",
+      "offset": 249717,
+      "size": 52,
+      "kind": "pointer_table",
+      "name": "Per-screen record lists, 26 entries",
+      "bank": 7,
+      "cpu_addr": 53093,
+      "sha1": "6e041c3d447090c4404ebdd910ed86dab1944332",
+      "description": "A split pointer table read at $D034 and $D039: LDY $3B / LDA $CF65,Y / STA $10 / LDA $CF7F,Y / STA $11. $3B is currentMapId, the screen selector that bank 3 indexes its 42 layouts with. The bases are 26 apart, which fixes 26 entries and the 52-byte extent together, and $CF99 - the first byte past the table - is also the lowest pointer in it, so the table cannot be longer or shorter. Eight distinct targets among the 26; the repeats are screens sharing a list. Six entries point at $D032, which is one past the last record and is the first byte of the routine that reads them, so those screens have no list - the walk would read its own opcodes as record bytes if it ever ran on them.",
+      "end": 249769,
+      "fields": []
+    },
+    {
+      "id": "bank7.tbl_CF99",
+      "offset": 249769,
+      "size": 153,
+      "kind": "data",
+      "name": "Seventeen nine-byte records",
+      "bank": 7,
+      "cpu_addr": 53145,
+      "sha1": "d025b5c1c0830679b59e758cd73e1e5474a8d220",
+      "description": "The records the 26 pointers select. Nine bytes each, and the nine is the reader's own stride rather than a division of the block: $D040 does LDA ($10),Y / CMP $0393,X, and on no match TYA / CLC / ADC #$09 / TAY and goes round again, so it searches by the first byte of each record with a step of nine. $0393 is objectCustom in the RAM map. THE CHECK THAT MAKES THIS SAFE is that the pointers agree with the stride without being asked to. Sorting the eight distinct targets and taking each list as running to the next gives sizes 27, 18, 36, 18, 9, 27 and 18 - every one a multiple of nine, totalling 153, which is the block to the byte and 17 records with nothing over. Neither fact was used to derive the other: the stride comes from the ADC #$09 and the boundaries come from the pointer values. The search loop has no not-found exit, ending on BNE, so a record with the wanted first byte is assumed always to be present. What the nine bytes hold is not decoded.",
+      "end": 249922,
       "fields": []
     },
     {
@@ -21989,13 +22337,6 @@
       "cpu_addr": 33431
     },
     {
-      "offset": 231526,
-      "size": 48,
-      "end": 231574,
-      "bank": 7,
-      "cpu_addr": 34902
-    },
-    {
       "offset": 232224,
       "size": 152,
       "end": 232376,
@@ -22008,13 +22349,6 @@
       "end": 240854,
       "bank": 7,
       "cpu_addr": 44096
-    },
-    {
-      "offset": 241944,
-      "size": 44,
-      "end": 241988,
-      "bank": 7,
-      "cpu_addr": 45320
     },
     {
       "offset": 242601,
@@ -22094,20 +22428,6 @@
       "cpu_addr": 50142
     },
     {
-      "offset": 247231,
-      "size": 321,
-      "end": 247552,
-      "bank": 7,
-      "cpu_addr": 50607
-    },
-    {
-      "offset": 247765,
-      "size": 16,
-      "end": 247781,
-      "bank": 7,
-      "cpu_addr": 51141
-    },
-    {
       "offset": 247982,
       "size": 25,
       "end": 248007,
@@ -22134,13 +22454,6 @@
       "end": 249209,
       "bank": 7,
       "cpu_addr": 52581
-    },
-    {
-      "offset": 249717,
-      "size": 205,
-      "end": 249922,
-      "bank": 7,
-      "cpu_addr": 53093
     },
     {
       "offset": 250606,

@@ -77,6 +77,17 @@
       "count": 53,
       "dispatch_at": 48476,
       "description": "Fifty-three handlers entered from $BD7E, taken when an object's type byte is negative. The dispatcher at $BD55 walks all 31 object slots reading $0317,X and branches on the sign; Y is the type byte unmasked, so with bases of $AA17 and $AA4C the arrays proper begin at $AA9D and $AAD2. This table was recorded as unresolved for a long time, on the stated grounds that entries at Y=$82 and $83 do not decode as code. The grounds were sound and the inference from them was wrong: $82 and $83 are not in the table. It starts at Y=$86. Two independent facts fix that. The unclaimed stretch here runs $AA9D-$AB06, and $AA9D is exactly $AA17 + $86, so the low array begins at the first type the table covers; and the stretch is 106 bytes, which is 53 low bytes and 53 high bytes with nothing over, putting the last entry at Y=$BA. Every one of those 53 entries decodes as code end to end with no illegal opcode, which the old reading could not achieve at any starting point that included $82. The set of type bytes that actually occur was got without decoding the screen format, by dumping the four tables that feed $0317: bank 4 $A2BE holds a run of $86 to $A9 with $96 missing, bank 0 $DEC2 adds $B3 and $B7, and bank 2 $86CD contributes $82 - which lands outside this table and is handled elsewhere, exactly as the boundary predicts. Bank 0's table also holds $BB, $CF, $D0, $D7 and $D8, all of them past $BA and none of them dispatched here."
+    },
+    {
+      "id": "bank7.dispatch_C5AF",
+      "bank": 7,
+      "lo": 50607,
+      "hi": 50612,
+      "stride": 1,
+      "first": 0,
+      "count": 5,
+      "dispatch_at": 50936,
+      "description": "Five handlers entered from $BD7E, indexed by $0422,X - a per-object field the handlers themselves advance. $C6F0 sets $0336,X to 1, loads Y from $0422,X, reads $C5AF,Y and $C5B4,Y into $10/$11 and jumps to the shared indirect tail at $BD7E, the same tail the 53-entry type dispatch at $AA9D uses. The bases are five apart, which fixes the entry count, and both edges of the table are pinned by structure rather than by argument: the unclaimed stretch began at exactly $C5AF, so the low array starts where the gap starts, and ten bytes later at $C5B9 is the first of the five targets, so the table cannot be longer. The five are $C5B9, $C5D2, $C5F3, $C601 and $C612, and they read as the states of one animation or timer - each decrements or increments $0403,X, and on reaching a bound writes a new value there and steps $0422,X to move to the next state."
     }
   ],
   "unresolved": []

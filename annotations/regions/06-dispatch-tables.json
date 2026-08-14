@@ -2834,6 +2834,99 @@
           "description": "High byte of $ACC6."
         }
       ]
+    },
+    {
+      "id": "bank7.dispatch_C5AF",
+      "offset": 247231,
+      "size": 10,
+      "kind": "pointer_table",
+      "name": "Jump table at $C5AF (bank 7)",
+      "bank": 7,
+      "cpu_addr": 50607,
+      "sha1": "a22e6f3c755adaedfb3055ee9e4295c75d57eb91",
+      "description": "Five handlers entered from $BD7E, indexed by $0422,X - a per-object field the handlers themselves advance. $C6F0 sets $0336,X to 1, loads Y from $0422,X, reads $C5AF,Y and $C5B4,Y into $10/$11 and jumps to the shared indirect tail at $BD7E, the same tail the 53-entry type dispatch at $AA9D uses. The bases are five apart, which fixes the entry count, and both edges of the table are pinned by structure rather than by argument: the unclaimed stretch began at exactly $C5AF, so the low array starts where the gap starts, and ten bytes later at $C5B9 is the first of the five targets, so the table cannot be longer. The five are $C5B9, $C5D2, $C5F3, $C601 and $C612, and they read as the states of one animation or timer - each decrements or increments $0403,X, and on reaching a bound writes a new value there and steps $0422,X to move to the next state. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "Low byte of $C5B9."
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C5B9."
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "d2",
+          "description": "Low byte of $C5D2."
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C5D2."
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "f3",
+          "description": "Low byte of $C5F3."
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "c5",
+          "description": "High byte of $C5F3."
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "01",
+          "description": "Low byte of $C601."
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C601."
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "12",
+          "description": "Low byte of $C612."
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "c6",
+          "description": "High byte of $C612."
+        }
+      ]
     }
   ]
 }

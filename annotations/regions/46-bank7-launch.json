@@ -1,0 +1,60 @@
+{
+  "comment": "Bank 7's 80-byte gap at $C634, which turned out to be the cleanest instance in the ROM of an idiom this project already had written down: five bases a fixed distance apart are five parallel arrays, and the distance is the entry count. find-readers.py names all five, 16 apart, and 5 x 16 is 80 - the gap to the byte. It came out of resolving the five-entry dispatch table at $C5AF, which the tracer then followed into the code that reads these.",
+  "regions": [
+    {
+      "id": "bank7.tbl_C634",
+      "offset": 247364,
+      "size": 16,
+      "kind": "data",
+      "name": "Launch offset, first byte",
+      "bank": 7,
+      "cpu_addr": 50740,
+      "sha1": "7bad29d06e9f70ecc1fd2bcc643307c0aa5a13a6",
+      "description": "Sixteen bytes read at $C6BD as LDA $C634,Y / STA $04, the first of a pair with $C644 that goes into $04/$05. Signed, and small: 00 00 05 FB 05 FB 08 F8 08 F8 0A F6 0A F6 06 FA, where $FB is -5, $F8 is -8, $F6 is -10 and $FA is -6. The values come in plus/minus pairs on consecutive entries, which is what an offset does either side of a centre line. What $04/$05 are used for after $C6C7 is not established here, so this is named for how it is loaded rather than for what it does."
+    },
+    {
+      "id": "bank7.tbl_C644",
+      "offset": 247380,
+      "size": 16,
+      "kind": "data",
+      "name": "Launch offset, second byte",
+      "bank": 7,
+      "cpu_addr": 50756,
+      "sha1": "7c7211c4295353248eb4805e3530fc2f1b31cfa6",
+      "description": "The other half of the pair, read at $C6C2 into $05. Also signed and small: FA 07 F8 F8 08 08 FA FA 06 06 FC FC 04 04 01 01. Sixteen entries, the same count the other four arrays have, fixed by the bases being 16 apart rather than by counting the values."
+    },
+    {
+      "id": "bank7.tbl_C654",
+      "offset": 247396,
+      "size": 16,
+      "kind": "data",
+      "name": "X velocity per direction",
+      "bank": 7,
+      "cpu_addr": 50772,
+      "sha1": "92b1dfa473888bfab5be6e940beab9267aba493a",
+      "description": "Read at $C6A1 and turned into a velocity rather than stored as one: ASL A / ROL $02BA,X / ASL A / STA $029B,X / ROL $02BA,X, so the byte is shifted left twice into the 16-bit pair $029B/$02BA. annotations/ram.json has those as objectXVelLo and objectXVelHi from Data Crystal, which is what names this array - the code was not read for its meaning first and then matched to the RAM map, the RAM map was already there. Values 00 00 20 20 20 20 50 50 50 50 60 60 60 60 80 80: five distinct magnitudes spread over sixteen slots, rising from zero to $80 while $C664 falls from $80 to zero. That shape, with the sign flags in $C674, is sixteen directions built from five magnitude pairs and a sign - not sixteen independent speeds."
+    },
+    {
+      "id": "bank7.tbl_C664",
+      "offset": 247412,
+      "size": 16,
+      "kind": "data",
+      "name": "Y velocity per direction",
+      "bank": 7,
+      "cpu_addr": 50788,
+      "sha1": "84e89b5f1f2b7bf8d852442be10bbccdd353273d",
+      "description": "The Y counterpart, read at $C6AF and shifted the same way into $02D9/$02F8 - objectYVelLo and objectYVelHi. Its values are $C654's reversed: 80 80 60 60 60 60 50 50 50 50 20 20 20 20 00 00. The two arrays together are the reason this reads as a direction table rather than a per-item one: the pair (X, Y) takes only five distinct values across the sixteen entries, moving from all-Y to all-X."
+    },
+    {
+      "id": "bank7.tbl_C674",
+      "offset": 247428,
+      "size": 16,
+      "kind": "data",
+      "name": "Y velocity sign per direction",
+      "bank": 7,
+      "cpu_addr": 50804,
+      "sha1": "ab01608fbd42d73811738c5d0e0bcbcf1edc1703",
+      "description": "Read at $C6C7 and stored to $0355,Y, which annotations/ram.json carries as objectYVelNeg, the Y velocity negative flag. Sixteen bytes, all 0 or 1: 00 01 00 00 01 01 00 00 01 01 00 00 01 01 00 00. This is what lets five magnitude pairs cover sixteen directions - the magnitudes repeat and the sign distinguishes them. THE INDEX is Y = $03B2,X minus one, taken at $C690: LDA $03B2,X / SEC / SBC #$01 / TAY. annotations/regions already record $03B2 as holding the item ID for objects placed from a screen's item list, and this project once declared it 'not a type tag' after surveying immediates. Whether the byte here is an item ID or a direction is not settled by anything above: what is settled is that the arrays have sixteen entries and are read with that index minus one, so slot 0 belongs to $03B2 = 1. The five arrays partition the 80-byte gap exactly, with the last ending where the next claimed region begins."
+    }
+  ]
+}
