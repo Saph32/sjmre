@@ -1,0 +1,104 @@
+{
+  "comment": "Bank 0's 154-byte gap at $F7B3 is the title screen's menu: colours, two string pointers with their lengths and screen positions, a cursor sprite pair, two value tables and the three strings. It partitions exactly - 42 + 2 + 2 + 2 + 2 + 8 + 26 + 26 + 44 is 154 - and every boundary is a base another reader names, not a division.",
+  "regions": [
+    {
+      "id": "bank0.tbl_F7B3",
+      "offset": 30659,
+      "size": 42,
+      "kind": "data",
+      "name": "Six colour arrays of seven",
+      "bank": 0,
+      "cpu_addr": 63411,
+      "sha1": "47d5cda659ba3cfbd1db7e330c7ec8ff49c5f602",
+      "description": "Six parallel arrays, bases $F7B3, $F7BA, $F7C1, $F7C8, $F7CF and $F7D6 - five consecutive gaps of exactly seven - read with one index at $824D through $826A into $77, $78, $79, $7B/$7F, $7C/$80 and $7D/$81. THE COUNT IS THE CODE'S: $8271 does CPY #$06, so Y runs 0 to 6, which is seven, and 6 x 7 is 42, ending where the next base begins. The values are NES palette entries and read as such - $0F, $30, $38, $28, $18, $08, $00, $22, $31 - so the seven steps are a colour cycle for the menu, three of the six arrays being written to two zero-page slots each."
+    },
+    {
+      "id": "bank0.tbl_F7DD",
+      "offset": 30701,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu string pointers, low bytes",
+      "bank": 0,
+      "cpu_addr": 63453,
+      "sha1": "5f8dd34ab150282e9f6c76bb9ec705c78879e5c0",
+      "description": "$21, $2B. Read at $82CD into $10 with the high bytes from $F7DF, giving $F821 and $F82B - which are exactly where this block's two menu strings start. Two entries, fixed by the next base being two along, and confirmed by the targets landing on string heads rather than anywhere."
+    },
+    {
+      "id": "bank0.tbl_F7DF",
+      "offset": 30703,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu string pointers, high bytes",
+      "bank": 0,
+      "cpu_addr": 63455,
+      "sha1": "81387bbfdd00aaa4dc94cdc43c3de00c12b1892e",
+      "description": "$F8, $F8. Read at $82D2 into $11. Four two-entry arrays run from $F7DD to $F7E4, each base two above the last, which is the shape of a two-record table with four fields rather than of four separate tables."
+    },
+    {
+      "id": "bank0.tbl_F7E1",
+      "offset": 30705,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu string lengths",
+      "bank": 0,
+      "cpu_addr": 63457,
+      "sha1": "fc8dcbde55e055246289659d2909b15d42ed74bd",
+      "description": "10 and 8, read at $82D7 straight into Y. THIS IS THE CHECK ON THE WHOLE RECORD: the string at $F821 is START GAME, ten characters, and the one at $F82B is CONTINUE, eight. The pointer and the length were read from different arrays and agree, and the second string begins exactly ten bytes after the first."
+    },
+    {
+      "id": "bank0.tbl_F7E3",
+      "offset": 30707,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu line screen positions",
+      "bank": 0,
+      "cpu_addr": 63459,
+      "sha1": "bd655e9fcd6a880c886781ffa4b5f212b196a2d7",
+      "description": "$4C and $8D, read at $82E5 into $56 with LDA #$22 / STA $55 immediately after - so $55/$56 is a PPU address of $224C and $228D. Those are nametable rows 18 and 20, columns 12 and 13, which is where two stacked menu lines belong. The fourth and last field of the two-entry record that begins at $F7DD."
+    },
+    {
+      "id": "bank0.tbl_F7E5",
+      "offset": 30709,
+      "size": 8,
+      "kind": "data",
+      "name": "Cursor sprites, two OAM entries",
+      "bank": 0,
+      "cpu_addr": 63461,
+      "sha1": "cf0ba38097f307b913eb46802fff3b0dd09f9648",
+      "description": "A1 85 01 56, A1 85 01 AD. Copied wholesale into OAM by $834D: LDY #$07 / LDA $F7E5,Y / STA $0700,Y / DEY / BPL, so eight bytes to $0700 - which annotations record as the real OAM buffer, page $07, the one the DMA sends. Read as OAM these are two sprites with the same Y of $A1 and the same tile $85 and attribute $01, at X = $56 and $AD: a matched pair either side of a menu line, which is what a selection cursor looks like."
+    },
+    {
+      "id": "bank0.tbl_F7ED",
+      "offset": 30717,
+      "size": 26,
+      "kind": "data",
+      "name": "Interleaved pairs, thirteen of them",
+      "bank": 0,
+      "cpu_addr": 63469,
+      "sha1": "eb322f8be8b51956d6f0cb950fe106550a36d909",
+      "description": "09 D6 0A D4 0C D2 0E D0 10 CE 12 CC 14 CA 16 C9 36 A9 56 89 76 69 96 49 B6 29 - read at $8324, incremented and stored to $56, which is the low half of the PPU address pair used just above. Taken as thirteen pairs the first of each rises 09, 0A, 0C, 0E, 10, 12, 14, 16, 36, 56, 76, 96, B6 and the second falls D6, D4, D2, D0, CE, CC, CA, C9, A9, 89, 69, 49, 29 - two sequences moving in opposite directions, which is a path rather than a set of unrelated values. Twenty-six bytes reach $F807, the next base. What the path drives is not established."
+    },
+    {
+      "id": "bank0.tbl_F807",
+      "offset": 30743,
+      "size": 26,
+      "kind": "data",
+      "name": "Tile values for the menu rows",
+      "bank": 0,
+      "cpu_addr": 63495,
+      "sha1": "dfa5614000e0f36df28611b81c8af3f99db4e8af",
+      "description": "10 13 then twelve of 14, then 11 12 then ten of 15. Read at $830E and written to both $0102 and $0103, the print buffer. Two runs of the same shape - a distinct pair of values then a long run of one - which is what a bordered row of tiles looks like: two ends and a fill. Twenty-six bytes ending at $F821, where the strings begin."
+    },
+    {
+      "id": "bank0.text_F821",
+      "offset": 30769,
+      "size": 44,
+      "kind": "text",
+      "name": "The three title-screen strings",
+      "bank": 0,
+      "cpu_addr": 63521,
+      "sha1": "d885de8d8af60b179d202e0a201f4edbae5861d3",
+      "description": "START GAME at $F821, CONTINUE at $F82B, and the copyright line at $F833 - stored as ': COPYRIGHT 1990 RARE LTD]', which through the font's punctuation table is a copyright sign, then COPYRIGHT 1990 RARE LTD and a full stop. The first two are bounded by the pointer and length arrays at $F7DD and $F7E1 rather than by anything in the bytes. The third is copied by $8341 as LDA $F832,Y / STA $0101,Y / DEY / BNE, counting down, so its base is one below the string and the loop stops before index 0 - the same one-below convention this ROM uses for 1-based tables. Twenty-six characters from $F833 to $F84C, which is the last byte before the next claimed region. 10 + 8 + 26 is 44, and the three together end the block exactly."
+    }
+  ]
+}

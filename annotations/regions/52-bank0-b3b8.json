@@ -1,0 +1,71 @@
+{
+  "comment": "Bank 0's 174-byte gap at $B3B8: a five-entry split pointer table and the five nametable write lists it selects. The lists chain - each one's terminator lands exactly on the next pointer, and the last ends where the gap does - so nothing here is bounded by judgement.",
+  "regions": [
+    {
+      "id": "bank0.tbl_B3B8",
+      "offset": 13256,
+      "size": 10,
+      "kind": "pointer_table",
+      "name": "Five write lists",
+      "bank": 0,
+      "cpu_addr": 46008,
+      "sha1": "c18ea4b25d040a4db680e74cc487a33f650a79c1",
+      "description": "A split pointer table read at $B476 and $B47B: LDY $0C / LDA $B3B8,Y / STA $10 / LDA $B3BD,Y / STA $11, then LDY #$00 / LDA ($10),Y to walk the list. The bases are five apart, which fixes five entries and the ten-byte extent together. The targets are $B3C2, $B3E7, $B40C, $B431 and $B456 - and $B3C2 is the first byte past the table, so the table cannot be longer, while the fifth list runs to the end of the gap, so it cannot be shorter."
+    },
+    {
+      "id": "bank0.nt_B3C2",
+      "offset": 13266,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 0",
+      "bank": 0,
+      "cpu_addr": 46018,
+      "sha1": "22c2d4f9133a8ceb0602f40f6ef89b280af5458a",
+      "description": "Six writes then an $FF terminator, in the format address-high, address-low, count, then that many bytes. Reading it out: $20C3 gets 3 bytes, $20E3 gets 3, $2103 gets 3, $2122 gets 4, $2143 gets 3, $2164 gets 2. THE FORMAT IS PROVED BY WHERE IT STOPS, not asserted from the shape: walking six records this way arrives at byte 37, and 37 past $B3C2 is $B3E7, which is the second entry of the pointer table in front of it. All five lists close the same way and the last ends at $B466, the end of the gap. A parse that lands on four independently-recorded constants in a row is not a guess. The addresses step by $20 - one nametable row - and by $21 within a row, so this writes a block six rows tall around nametable column 3."
+    },
+    {
+      "id": "bank0.nt_B3E7",
+      "offset": 13303,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 1",
+      "bank": 0,
+      "cpu_addr": 46055,
+      "sha1": "743d21e1fa522b0e150de64c2b50279c1914b9fe",
+      "description": "The same six destinations as list 0 with different tile bytes - $20C3, $20E3, $2103, $2122, $2143, $2164 - so the four 37-byte lists are four versions of one drawing rather than four different ones. Its last three writes are byte-for-byte identical to list 0's, which is why the two lists have the same length."
+    },
+    {
+      "id": "bank0.nt_B40C",
+      "offset": 13340,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 2",
+      "bank": 0,
+      "cpu_addr": 46092,
+      "sha1": "87d51f85d999b99c8e4a6232dd4d82ab9f30c1d3",
+      "description": "Six writes to the same six addresses, tiles $E2 through $EF. Ends at $B431, the fourth pointer."
+    },
+    {
+      "id": "bank0.nt_B431",
+      "offset": 13377,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 3",
+      "bank": 0,
+      "cpu_addr": 46129,
+      "sha1": "7fc3d0dab2bbbf9f4c482fd09e4b7f53d1492659",
+      "description": "The fourth of the matching set, tiles $F0 through $FF. Ends at $B456, the fifth pointer."
+    },
+    {
+      "id": "bank0.nt_B456",
+      "offset": 13414,
+      "size": 16,
+      "kind": "data",
+      "name": "Nametable write list 4",
+      "bank": 0,
+      "cpu_addr": 46166,
+      "sha1": "9634ff97aa96767cad03b213cfa567e44d520248",
+      "description": "The odd one out: three writes rather than six, of two bytes each, and to $2257, $2277 and $2297 rather than the $20C3 group - a different place on the screen, eight rows lower. Sixteen bytes with the terminator, ending at $B466, which is where the gap ends and the next claimed region begins. That the short list is the one the chain finishes on is what closes the partition: 10 + 37 + 37 + 37 + 37 + 16 is 174."
+    }
+  ]
+}

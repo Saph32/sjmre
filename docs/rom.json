@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 260946,
-    "undocumented": 1214,
-    "fraction": 0.995369
+    "documented": 261308,
+    "undocumented": 852,
+    "fraction": 0.99675
   },
   "symbols": [
     {
@@ -2843,6 +2843,84 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_B3B8",
+      "offset": 13256,
+      "size": 10,
+      "kind": "pointer_table",
+      "name": "Five write lists",
+      "bank": 0,
+      "cpu_addr": 46008,
+      "sha1": "c18ea4b25d040a4db680e74cc487a33f650a79c1",
+      "description": "A split pointer table read at $B476 and $B47B: LDY $0C / LDA $B3B8,Y / STA $10 / LDA $B3BD,Y / STA $11, then LDY #$00 / LDA ($10),Y to walk the list. The bases are five apart, which fixes five entries and the ten-byte extent together. The targets are $B3C2, $B3E7, $B40C, $B431 and $B456 - and $B3C2 is the first byte past the table, so the table cannot be longer, while the fifth list runs to the end of the gap, so it cannot be shorter.",
+      "end": 13266,
+      "fields": []
+    },
+    {
+      "id": "bank0.nt_B3C2",
+      "offset": 13266,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 0",
+      "bank": 0,
+      "cpu_addr": 46018,
+      "sha1": "22c2d4f9133a8ceb0602f40f6ef89b280af5458a",
+      "description": "Six writes then an $FF terminator, in the format address-high, address-low, count, then that many bytes. Reading it out: $20C3 gets 3 bytes, $20E3 gets 3, $2103 gets 3, $2122 gets 4, $2143 gets 3, $2164 gets 2. THE FORMAT IS PROVED BY WHERE IT STOPS, not asserted from the shape: walking six records this way arrives at byte 37, and 37 past $B3C2 is $B3E7, which is the second entry of the pointer table in front of it. All five lists close the same way and the last ends at $B466, the end of the gap. A parse that lands on four independently-recorded constants in a row is not a guess. The addresses step by $20 - one nametable row - and by $21 within a row, so this writes a block six rows tall around nametable column 3.",
+      "end": 13303,
+      "fields": []
+    },
+    {
+      "id": "bank0.nt_B3E7",
+      "offset": 13303,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 1",
+      "bank": 0,
+      "cpu_addr": 46055,
+      "sha1": "743d21e1fa522b0e150de64c2b50279c1914b9fe",
+      "description": "The same six destinations as list 0 with different tile bytes - $20C3, $20E3, $2103, $2122, $2143, $2164 - so the four 37-byte lists are four versions of one drawing rather than four different ones. Its last three writes are byte-for-byte identical to list 0's, which is why the two lists have the same length.",
+      "end": 13340,
+      "fields": []
+    },
+    {
+      "id": "bank0.nt_B40C",
+      "offset": 13340,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 2",
+      "bank": 0,
+      "cpu_addr": 46092,
+      "sha1": "87d51f85d999b99c8e4a6232dd4d82ab9f30c1d3",
+      "description": "Six writes to the same six addresses, tiles $E2 through $EF. Ends at $B431, the fourth pointer.",
+      "end": 13377,
+      "fields": []
+    },
+    {
+      "id": "bank0.nt_B431",
+      "offset": 13377,
+      "size": 37,
+      "kind": "data",
+      "name": "Nametable write list 3",
+      "bank": 0,
+      "cpu_addr": 46129,
+      "sha1": "7fc3d0dab2bbbf9f4c482fd09e4b7f53d1492659",
+      "description": "The fourth of the matching set, tiles $F0 through $FF. Ends at $B456, the fifth pointer.",
+      "end": 13414,
+      "fields": []
+    },
+    {
+      "id": "bank0.nt_B456",
+      "offset": 13414,
+      "size": 16,
+      "kind": "data",
+      "name": "Nametable write list 4",
+      "bank": 0,
+      "cpu_addr": 46166,
+      "sha1": "9634ff97aa96767cad03b213cfa567e44d520248",
+      "description": "The odd one out: three writes rather than six, of two bytes each, and to $2257, $2277 and $2297 rather than the $20C3 group - a different place on the screen, eight rows lower. Sixteen bytes with the terminator, ending at $B466, which is where the gap ends and the next claimed region begins. That the short list is the one the chain finishes on is what closes the partition: 10 + 37 + 37 + 37 + 37 + 16 is 174.",
+      "end": 13430,
+      "fields": []
+    },
+    {
       "id": "bank0.code_B466",
       "offset": 13430,
       "size": 101,
@@ -3698,6 +3776,97 @@
       "sha1": "25278df9fc8210fa7ae93f73bcc92ed07d8e1d9c",
       "description": "138 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 24274,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DEC2",
+      "offset": 24274,
+      "size": 5,
+      "kind": "data",
+      "name": "Object type, five entries",
+      "bank": 0,
+      "cpu_addr": 57026,
+      "sha1": "139ffd1ad833093a017eb97ae5a91a17a934ec5d",
+      "description": "26 27 27 27 27, read at $DEA3 into $0317,X - the object type byte. CLAUDE.md lists four sites in the ROM that store a type from a table rather than an immediate and names bank 0 $DEC2 as one of them; this is that table. Two types only, $26 and $27, one of the first and four of the second. It is the first of six parallel arrays whose bases sit exactly five apart, and the count of five is the code's own: $DEB7 does CPY #$05.",
+      "end": 24279,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DEC7",
+      "offset": 24279,
+      "size": 5,
+      "kind": "data",
+      "name": "X position, five entries",
+      "bank": 0,
+      "cpu_addr": 57031,
+      "sha1": "9f97eacc76a5b7e44d3470cc08daae6be0f546a2",
+      "description": "BB CF D7 D0 D8, read at $DE91 into $0200,X - objectXLo in the RAM map, and the array that annotations warn is an object field on the $1F stride rather than the OAM buffer.",
+      "end": 24284,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DECC",
+      "offset": 24284,
+      "size": 5,
+      "kind": "data",
+      "name": "Y position, five entries",
+      "bank": 0,
+      "cpu_addr": 57036,
+      "sha1": "6bc0c91b0694f044da0fc5a91307d141856ef7dd",
+      "description": "8D 27 27 2F 2F, read at $DE97 into $025D,X - objectYLo. With $DEC7 these place five objects: one at (BB,8D) on its own and four in two pairs sharing a Y.",
+      "end": 24289,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DED1",
+      "offset": 24289,
+      "size": 5,
+      "kind": "data",
+      "name": "Sprite ID, five entries",
+      "bank": 0,
+      "cpu_addr": 57041,
+      "sha1": "e01cb77134c20d2ccc1fa126c046623bbf2926fd",
+      "description": "B3 B7 B7 B7 B7, read at $DE9D into $0374,X - objectSpriteId. It splits the same way the type array does, one of the first value and four of the second, so the two agree about which object is the odd one out without either being derived from the other.",
+      "end": 24294,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DED6",
+      "offset": 24294,
+      "size": 5,
+      "kind": "data",
+      "name": "X velocity sign, five entries",
+      "bank": 0,
+      "cpu_addr": 57046,
+      "sha1": "8bf9833d5a9cbd8c5986dff2e65d4b6dcde4046b",
+      "description": "00 00 01 00 01, read at $DEA9 into $0336,X - objectXVelNeg.",
+      "end": 24299,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DEDB",
+      "offset": 24299,
+      "size": 5,
+      "kind": "data",
+      "name": "Y velocity sign, five entries",
+      "bank": 0,
+      "cpu_addr": 57051,
+      "sha1": "d717516f6175bbc099c2c4e9e04cdf95766dfd07",
+      "description": "00 00 00 80 80, read at $DEAF into $0355,X - objectYVelNeg. $80 rather than $01 here, where $DED6 uses $01; the motion step tests bit 0, so these two arrays are not written in the same units, and that is in the ROM rather than a misreading.",
+      "end": 24304,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_DEE0",
+      "offset": 24304,
+      "size": 4,
+      "kind": "data",
+      "name": "One OAM sprite",
+      "bank": 0,
+      "cpu_addr": 57056,
+      "sha1": "971d5d323f34ba216af584d781df477875d02b71",
+      "description": "82 FE 20 B9, copied to $0700 by $DE75: LDX #$03 / LDA $DEE0,X / STA $0700,X / DEX / BPL. Four bytes to the head of the real OAM buffer, so this is one sprite - Y $82, tile $FE, attribute $20, X $B9. Its four bytes end at $DEE4, where the next claimed region begins, and 6 x 5 + 4 is 34, the gap exactly.",
+      "end": 24308,
       "fields": []
     },
     {
@@ -5779,6 +5948,123 @@
       "sha1": "72cf046e8a24844b35e461c7a0a99dfbee112fa2",
       "description": "Copies one of the palette sets into the buffer at $76, which mirrors PPU $3F00. A selects the set: the source comes from the split pointer pair at $F71E/$F71F, the length from $F772,X and the offset into the buffer from $F756,X. Set $13 is the one the jetpack animation uses, 31 bytes from $F676 into buffer $01, which fills every background and sprite palette but the universal colour. The region runs to $F7B2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 30659,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7B3",
+      "offset": 30659,
+      "size": 42,
+      "kind": "data",
+      "name": "Six colour arrays of seven",
+      "bank": 0,
+      "cpu_addr": 63411,
+      "sha1": "47d5cda659ba3cfbd1db7e330c7ec8ff49c5f602",
+      "description": "Six parallel arrays, bases $F7B3, $F7BA, $F7C1, $F7C8, $F7CF and $F7D6 - five consecutive gaps of exactly seven - read with one index at $824D through $826A into $77, $78, $79, $7B/$7F, $7C/$80 and $7D/$81. THE COUNT IS THE CODE'S: $8271 does CPY #$06, so Y runs 0 to 6, which is seven, and 6 x 7 is 42, ending where the next base begins. The values are NES palette entries and read as such - $0F, $30, $38, $28, $18, $08, $00, $22, $31 - so the seven steps are a colour cycle for the menu, three of the six arrays being written to two zero-page slots each.",
+      "end": 30701,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7DD",
+      "offset": 30701,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu string pointers, low bytes",
+      "bank": 0,
+      "cpu_addr": 63453,
+      "sha1": "5f8dd34ab150282e9f6c76bb9ec705c78879e5c0",
+      "description": "$21, $2B. Read at $82CD into $10 with the high bytes from $F7DF, giving $F821 and $F82B - which are exactly where this block's two menu strings start. Two entries, fixed by the next base being two along, and confirmed by the targets landing on string heads rather than anywhere.",
+      "end": 30703,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7DF",
+      "offset": 30703,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu string pointers, high bytes",
+      "bank": 0,
+      "cpu_addr": 63455,
+      "sha1": "81387bbfdd00aaa4dc94cdc43c3de00c12b1892e",
+      "description": "$F8, $F8. Read at $82D2 into $11. Four two-entry arrays run from $F7DD to $F7E4, each base two above the last, which is the shape of a two-record table with four fields rather than of four separate tables.",
+      "end": 30705,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7E1",
+      "offset": 30705,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu string lengths",
+      "bank": 0,
+      "cpu_addr": 63457,
+      "sha1": "fc8dcbde55e055246289659d2909b15d42ed74bd",
+      "description": "10 and 8, read at $82D7 straight into Y. THIS IS THE CHECK ON THE WHOLE RECORD: the string at $F821 is START GAME, ten characters, and the one at $F82B is CONTINUE, eight. The pointer and the length were read from different arrays and agree, and the second string begins exactly ten bytes after the first.",
+      "end": 30707,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7E3",
+      "offset": 30707,
+      "size": 2,
+      "kind": "data",
+      "name": "Menu line screen positions",
+      "bank": 0,
+      "cpu_addr": 63459,
+      "sha1": "bd655e9fcd6a880c886781ffa4b5f212b196a2d7",
+      "description": "$4C and $8D, read at $82E5 into $56 with LDA #$22 / STA $55 immediately after - so $55/$56 is a PPU address of $224C and $228D. Those are nametable rows 18 and 20, columns 12 and 13, which is where two stacked menu lines belong. The fourth and last field of the two-entry record that begins at $F7DD.",
+      "end": 30709,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7E5",
+      "offset": 30709,
+      "size": 8,
+      "kind": "data",
+      "name": "Cursor sprites, two OAM entries",
+      "bank": 0,
+      "cpu_addr": 63461,
+      "sha1": "cf0ba38097f307b913eb46802fff3b0dd09f9648",
+      "description": "A1 85 01 56, A1 85 01 AD. Copied wholesale into OAM by $834D: LDY #$07 / LDA $F7E5,Y / STA $0700,Y / DEY / BPL, so eight bytes to $0700 - which annotations record as the real OAM buffer, page $07, the one the DMA sends. Read as OAM these are two sprites with the same Y of $A1 and the same tile $85 and attribute $01, at X = $56 and $AD: a matched pair either side of a menu line, which is what a selection cursor looks like.",
+      "end": 30717,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F7ED",
+      "offset": 30717,
+      "size": 26,
+      "kind": "data",
+      "name": "Interleaved pairs, thirteen of them",
+      "bank": 0,
+      "cpu_addr": 63469,
+      "sha1": "eb322f8be8b51956d6f0cb950fe106550a36d909",
+      "description": "09 D6 0A D4 0C D2 0E D0 10 CE 12 CC 14 CA 16 C9 36 A9 56 89 76 69 96 49 B6 29 - read at $8324, incremented and stored to $56, which is the low half of the PPU address pair used just above. Taken as thirteen pairs the first of each rises 09, 0A, 0C, 0E, 10, 12, 14, 16, 36, 56, 76, 96, B6 and the second falls D6, D4, D2, D0, CE, CC, CA, C9, A9, 89, 69, 49, 29 - two sequences moving in opposite directions, which is a path rather than a set of unrelated values. Twenty-six bytes reach $F807, the next base. What the path drives is not established.",
+      "end": 30743,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F807",
+      "offset": 30743,
+      "size": 26,
+      "kind": "data",
+      "name": "Tile values for the menu rows",
+      "bank": 0,
+      "cpu_addr": 63495,
+      "sha1": "dfa5614000e0f36df28611b81c8af3f99db4e8af",
+      "description": "10 13 then twelve of 14, then 11 12 then ten of 15. Read at $830E and written to both $0102 and $0103, the print buffer. Two runs of the same shape - a distinct pair of values then a long run of one - which is what a bordered row of tiles looks like: two ends and a fill. Twenty-six bytes ending at $F821, where the strings begin.",
+      "end": 30769,
+      "fields": []
+    },
+    {
+      "id": "bank0.text_F821",
+      "offset": 30769,
+      "size": 44,
+      "kind": "text",
+      "name": "The three title-screen strings",
+      "bank": 0,
+      "cpu_addr": 63521,
+      "sha1": "d885de8d8af60b179d202e0a201f4edbae5861d3",
+      "description": "START GAME at $F821, CONTINUE at $F82B, and the copyright line at $F833 - stored as ': COPYRIGHT 1990 RARE LTD]', which through the font's punctuation table is a copyright sign, then COPYRIGHT 1990 RARE LTD and a full stop. The first two are bounded by the pointer and length arrays at $F7DD and $F7E1 rather than by anything in the bytes. The third is copied by $8341 as LDA $F832,Y / STA $0101,Y / DEY / BNE, counting down, so its base is one below the string and the loop stops before index 0 - the same one-below convention this ROM uses for 1-based tables. Twenty-six characters from $F833 to $F84C, which is the last byte before the next claimed region. 10 + 8 + 26 is 44, and the three together end the block exactly.",
+      "end": 30813,
       "fields": []
     },
     {
@@ -22461,13 +22747,6 @@
       "cpu_addr": 44979
     },
     {
-      "offset": 13256,
-      "size": 174,
-      "end": 13430,
-      "bank": 0,
-      "cpu_addr": 46008
-    },
-    {
       "offset": 14307,
       "size": 3,
       "end": 14310,
@@ -22601,13 +22880,6 @@
       "cpu_addr": 56884
     },
     {
-      "offset": 24274,
-      "size": 34,
-      "end": 24308,
-      "bank": 0,
-      "cpu_addr": 57026
-    },
-    {
       "offset": 26105,
       "size": 12,
       "end": 26117,
@@ -22641,13 +22913,6 @@
       "end": 29622,
       "bank": 0,
       "cpu_addr": 62371
-    },
-    {
-      "offset": 30659,
-      "size": 154,
-      "end": 30813,
-      "bank": 0,
-      "cpu_addr": 63411
     },
     {
       "offset": 36911,
