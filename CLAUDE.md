@@ -282,10 +282,17 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.4% documented, 887 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
+99.5% documented, 900 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
 99.976%, bank 2 **35 bytes** short at 99.893%, bank 6 **ten bytes** short at 99.969% and bank 7 **180
 bytes** short at 99.451%, and none of the four may be written up as finished. **Bank 0 is the only one
-with real work left, at 95.8% — 1,384 bytes.**
+with real work left, at 97.0% — 981 bytes**, and its remaining gaps still have live `find-readers` hits.
+
+**The cargo manifest is split.** `annotations/text.json` carried bank 0's cargo names for a long time
+with the note that "a length table has still to be found before these can be split up properly". It is
+the eighteen offsets at `$9F22`: `$A043` builds the pointer from them and `$A052` takes each length as
+the difference between neighbours, so there is one more offset than there are names. Seventeen names,
+the last offset equal to the stream length exactly, and every slice an English phrase. It also corrected
+the stream's recorded length from 207 to 215, which had been cutting A PILE OF GEMS short.
 
 Bank 7 went 95.4% -> 99.45% in one session and nothing clever was involved: `find-readers.py`,
 disassemble the sites it names, keep the tables the reader accounts for. **Every entry count came from

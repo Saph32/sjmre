@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 260543,
-    "undocumented": 1617,
-    "fraction": 0.993832
+    "documented": 260946,
+    "undocumented": 1214,
+    "fraction": 0.995369
   },
   "symbols": [
     {
@@ -1586,6 +1586,45 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_9F12",
+      "offset": 7970,
+      "size": 16,
+      "kind": "data",
+      "name": "Nibble to digit character",
+      "bank": 0,
+      "cpu_addr": 40722,
+      "sha1": "1684143ffe9e32424310b054dae542e05a379989",
+      "description": "Sixteen ASCII bytes, '0143865498728380'. Read three times over at $A0CF, $A0DA and $A0E5, each as LDA $5x / AND #$0F / TAY / LDA $9F12,Y, storing to $0102, $0103 and $0104 - so three nibbles taken from $5A, $5B and $5C become three digit characters in a row. The mask is what fixes sixteen entries. It is not the identity: digits repeat and the order is scrambled, which is what turns three arbitrary RAM bytes into a plausible-looking three-digit number rather than a legible one. Ten distinct characters over sixteen slots, with 8 appearing four times and 0 and 3 three times each.",
+      "end": 7986,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_9F22",
+      "offset": 7986,
+      "size": 18,
+      "kind": "data",
+      "name": "Cargo name offsets, eighteen entries",
+      "bank": 0,
+      "cpu_addr": 40738,
+      "sha1": "67279d04864e1176001e922b8157e0852227c524",
+      "description": "THE LENGTH TABLE annotations/text.json recorded as missing. Eighteen offsets into the character stream at $9F34: 0, 12, 22, 32, 48, 66, 74, 81, 89, 100, 118, 127, 144, 157, 176, 186, 201, 215. $A043 does LDX $68 / LDA $9F22,X / CLC / ADC #$34 / ... / ADC #$9F to build the pointer, so the base of the stream is $9F34 and is named by the code rather than inferred. The length comes from the next entry: $A052 does LDA $9F23,X / SEC / SBC $9F22,X, one base above its neighbour, which is why there are eighteen offsets for seventeen names. TWO THINGS CHECK IT. The last offset is 215, and the stream from $9F34 to the end of the gap is 215 bytes, so the eighteenth entry bounds the last name exactly and nothing is left over. And every one of the seventeen slices is an English phrase, which for arbitrary boundaries does not happen: TENNIS BALLS, HAMBURGERS, JELLYBEANS, EMPTY CONTAINERS, ABSOLUTELY NOTHING, TRIBBLES, BANANAS, SPEAKERS, SOFT DRINKS, GEOLOGICAL SAMPLES, ROBOT KIT, ENGLISH PHONE BOX, COMPUTER GEAR, EASTER ISLAND HEADS, SOME GRASS, MICROWAVE OVENS, A PILE OF GEMS. 16 + 18 + 215 is 249, the gap to the byte.",
+      "end": 8004,
+      "fields": []
+    },
+    {
+      "id": "bank0.text_9F34",
+      "offset": 8004,
+      "size": 215,
+      "kind": "text",
+      "name": "Cargo names, seventeen of them",
+      "bank": 0,
+      "cpu_addr": 40756,
+      "sha1": "e629669fbe80ea1e2eefa0d3a854e2aeb65e4496",
+      "description": "The run-together character stream the offsets at $9F22 split. $00 appears inside a name where it breaks across lines and never between names - the boundaries are not in the stream at all, which is why this could be read but not divided until the offset table turned up. $A05C copies the selected name into the buffer at $0102 with the length in $52. CORRECTION to the length: this stream was carried in annotations/text.json as 207 bytes. It is 215 - the last offset is 215 and the block runs to $A00A, the byte before the next claimed region - so the old figure cut the final name, A PILE OF GEMS, short by eight characters. The index in $68 selects which name; what sets $68 is not established here.",
+      "end": 8219,
+      "fields": []
+    },
+    {
       "id": "bank0.code_A00B",
       "offset": 8219,
       "size": 263,
@@ -2505,6 +2544,84 @@
       "end": 10366
     },
     {
+      "id": "bank0.tbl_A86E",
+      "offset": 10366,
+      "size": 13,
+      "kind": "data",
+      "name": "Flags per entry, first of five arrays",
+      "bank": 0,
+      "cpu_addr": 43118,
+      "sha1": "d969eb7564f912459578d3c106d98ec881bc38b4",
+      "description": "00 00 00 00 80 00 80 00 C0 00 C0 00 00. Read at $A8C2 as LDA $A86E,Y and used as flags immediately - BPL branches away on bit 7, and after a call to $BC3C the same value is tested with AND #$40. Only $00, $80 and $C0 occur, which is what a two-bit flag byte looks like. THE INDEX is A minus $1D, built at $A8BE as SEC / SBC #$1D / TAY, so the caller's value runs from 29 upward. Thirteen entries, fixed by the spacing of the five bases at $A86E, $A87B, $A888, $A895 and $A8A2 - four consecutive gaps of exactly 13.",
+      "end": 10379,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_A87B",
+      "offset": 10379,
+      "size": 13,
+      "kind": "data",
+      "name": "Second of five arrays",
+      "bank": 0,
+      "cpu_addr": 43131,
+      "sha1": "869ade8f763854089d4c1187a1d21fd1881e61fe",
+      "description": "45 41 44 86 00 41 00 03 00 23 00 21 14, read at $A8DE. The five arrays share one index and are read at $A8C2, $A8DE, $A8E7, $A8F0 and $A8F9, three of them feeding calls to $BC3C.",
+      "end": 10392,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_A888",
+      "offset": 10392,
+      "size": 13,
+      "kind": "data",
+      "name": "Third of five arrays",
+      "bank": 0,
+      "cpu_addr": 43144,
+      "sha1": "6af4b7b621f01f918a8415dbcffdc19ebc9d8d3c",
+      "description": "00 42 43 42 00 41 00 04 00 24 00 22 13, read at $A8E7. Entry for entry it tracks $A87B closely - where that has 41 this has 41, where that has 03 this has 04 - so the two are variants of one thing rather than unrelated quantities.",
+      "end": 10405,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_A895",
+      "offset": 10405,
+      "size": 13,
+      "kind": "data",
+      "name": "Fourth of five arrays",
+      "bank": 0,
+      "cpu_addr": 43157,
+      "sha1": "7bc52fc8615d20a54a2dd381c2047692e4e62c37",
+      "description": "00 00 00 03 00 86 00 03 00 03 00 01 22, read at $A8F0.",
+      "end": 10418,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_A8A2",
+      "offset": 10418,
+      "size": 12,
+      "kind": "data",
+      "name": "Fifth of five arrays, less its shared last byte",
+      "bank": 0,
+      "cpu_addr": 43170,
+      "sha1": "66a8c44f9bce150ab5f4151b5bc2255ce98522e3",
+      "description": "00 00 05 04 00 87 00 04 00 04 00 02, read at $A8F9. THIS ARRAY HAS THIRTEEN ENTRIES AND THIS REGION HOLDS TWELVE. Its thirteenth is $A8AE, which is also the low base of the pointer table that follows, and the build refuses overlapping regions - so the byte is claimed once, in $A8AE, and explained in both places. The overlap is safe for the same reason bank 0's mode dispatch can overlap its two arrays by a byte: slot 0 of the pointer table is never used, so $A8AE only ever acts as this array's last entry. Its value, $21, follows the pattern of the other arrays' last entries - 00, 14, 13, 22, 21 - rather than looking like a pointer low byte.",
+      "end": 10430,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_A8AE",
+      "offset": 10430,
+      "size": 15,
+      "kind": "pointer_table",
+      "name": "Eight RAM pointers, low and high overlapping",
+      "bank": 0,
+      "cpu_addr": 43182,
+      "sha1": "d6c06a8c5fbe40521e3ee94c597296223727396a",
+      "description": "A split pointer table read at $A90D and $A912: AND #$07 / TAX / LDA $A8AE,X / STA $10 / LDA $A8B5,X / STA $11, then LDX #$00 / LDA ($10,X). The mask fixes eight entries. The bases are only seven apart, so the low array $A8AE-$A8B5 and the high array $A8B5-$A8BC share the byte at $A8B5 - the second overlap in this block, and the same shape as the mode dispatch at $95F1 where slot 0 of each array is unused. WHAT THE POINTERS ARE is the check that makes this certain, because it could have come out as nonsense. Seven of the eight resolve to addresses annotations/ram.json already names: $004C scrollX, $004E scrollY, $0200 objectXLo, $025D objectYLo, $005D frameCounter, $029B objectXVelLo, $02D9 objectYVelLo. The eighth is slot 0, which reads $D921 - a ROM address, and the only one that is not RAM - so slot 0 is the unused one, which is exactly what the overlap requires. Seven meaningful RAM addresses out of seven is not something an arbitrary byte pairing produces. Fifteen bytes reach $A8BD, where the routine that reads them begins.",
+      "end": 10445,
+      "fields": []
+    },
+    {
       "id": "bank0.code_A8BD",
       "offset": 10445,
       "size": 250,
@@ -2580,6 +2697,58 @@
       "sha1": "99de778e831cf57bec33fda6235b0fbe8689fc2b",
       "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades. The region runs to $AB96: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 11175,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_AB97",
+      "offset": 11175,
+      "size": 26,
+      "kind": "data",
+      "name": "Twenty-six entries, read then masked",
+      "bank": 0,
+      "cpu_addr": 43927,
+      "sha1": "c72d19ef60454c434423eb289e20bd6b101a987a",
+      "description": "82 84 66 47 86 07 C6 07 8D 0E 0D 8D 0D 8D 8E CE 11 D1 D3 D5 95 D5 17 19 1A 3F. Read at $AABD as LDA $AB97,Y / TAY / AND #$1F, so the byte is both an index in its own right and a five-bit field. Twenty-six entries, fixed by the next base at $ABB1 being 26 along.",
+      "end": 11201,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_ABB1",
+      "offset": 11201,
+      "size": 26,
+      "kind": "data",
+      "name": "Twenty-six entries, a small value set",
+      "bank": 0,
+      "cpu_addr": 43953,
+      "sha1": "02ff30bbf10563133422fb22031274a1c791d3ac",
+      "description": "01 09 01 05 06 05 06 05 01 09 0A 09 0A 09 01 09 01 05 01 05 06 05 01 09 01 00. Six distinct values - 0, 1, 5, 6, 9, $0A - over 26 slots, read at $AADB and $AB0B, and the reader branches immediately on zero (BNE $AAFC) before storing to $46, so 0 means absent. Twenty-six again, the same count as $AB97 and the same index, so the two are parallel.",
+      "end": 11227,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_ABCB",
+      "offset": 11227,
+      "size": 12,
+      "kind": "data",
+      "name": "Twelve entries, evenly stepped",
+      "bank": 0,
+      "cpu_addr": 43979,
+      "sha1": "af9cd1adf8b5c2aabf86d8f7f7e6862fc6739298",
+      "description": "12 14 16 16 18 18 1A 1A 1C 1C 1C 1E - non-decreasing, stepping by two with repeats, read at $ADDA and $AE49 and added to $E1. Twelve entries, fixed by the next base at $ABD7.",
+      "end": 11239,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_ABD7",
+      "offset": 11239,
+      "size": 11,
+      "kind": "data",
+      "name": "Eleven entries, high nibbles only",
+      "bank": 0,
+      "cpu_addr": 43991,
+      "sha1": "bd8ddfc3c465f3c85ba5e6ba452593c72db41d86",
+      "description": "40 50 10 70 40 90 C0 D0 20 B0 D0 - every one a multiple of $10, read at $AD79, $ADA1 and $AE52 and compared against $4E, which annotations/ram.json has as scrollY. So these are screen-space positions with the low nibble unused. Eleven entries, fixed by the next base at $ABE2. WHAT FOLLOWS IS NOT CLAIMED. The sixteen bytes from $ABE2 to $ABF1 are read at $AD1B and $AD20 as LDA $ABE2,Y / STA $10 / LDA $ABE3,Y / STA $11 - two bases one apart, which is how a contiguous little-endian pointer array is read rather than a split one - and then LDY $ED / LDA ($10),Y with a BPL on the result. The index is $EC and the reader skips out when it is zero. Taking Y as an even offset gives $E560, $20AB, $FFFF, $0030 and so on, which is not a coherent set of targets; taking Y as 1 gives $ABE5, a pointer into these same sixteen bytes at a run that does start with a positive byte and contains negative ones, which is what the BPL wants. Neither reading is good enough to publish, so the bytes are left in the gap rather than claimed on the better of two guesses. What sets $EC would settle it.",
+      "end": 11250,
       "fields": []
     },
     {
@@ -22250,13 +22419,6 @@
       "cpu_addr": 40679
     },
     {
-      "offset": 7970,
-      "size": 249,
-      "end": 8219,
-      "bank": 0,
-      "cpu_addr": 40722
-    },
-    {
       "offset": 8482,
       "size": 8,
       "end": 8490,
@@ -22278,18 +22440,11 @@
       "cpu_addr": 42293
     },
     {
-      "offset": 10366,
-      "size": 79,
-      "end": 10445,
-      "bank": 0,
-      "cpu_addr": 43118
-    },
-    {
-      "offset": 11175,
-      "size": 91,
+      "offset": 11250,
+      "size": 16,
       "end": 11266,
       "bank": 0,
-      "cpu_addr": 43927
+      "cpu_addr": 44002
     },
     {
       "offset": 11922,

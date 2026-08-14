@@ -1,0 +1,38 @@
+{
+  "comment": "Bank 0's 249-byte gap at $9F12, which is the cargo manifest and the two tables that drive it. annotations/text.json has carried the character stream as a block since early on with the note that 'a length table has still to be found before these can be split up properly'. This is that table, and the split it gives is exact.",
+  "regions": [
+    {
+      "id": "bank0.tbl_9F12",
+      "offset": 7970,
+      "size": 16,
+      "kind": "data",
+      "name": "Nibble to digit character",
+      "bank": 0,
+      "cpu_addr": 40722,
+      "sha1": "1684143ffe9e32424310b054dae542e05a379989",
+      "description": "Sixteen ASCII bytes, '0143865498728380'. Read three times over at $A0CF, $A0DA and $A0E5, each as LDA $5x / AND #$0F / TAY / LDA $9F12,Y, storing to $0102, $0103 and $0104 - so three nibbles taken from $5A, $5B and $5C become three digit characters in a row. The mask is what fixes sixteen entries. It is not the identity: digits repeat and the order is scrambled, which is what turns three arbitrary RAM bytes into a plausible-looking three-digit number rather than a legible one. Ten distinct characters over sixteen slots, with 8 appearing four times and 0 and 3 three times each."
+    },
+    {
+      "id": "bank0.tbl_9F22",
+      "offset": 7986,
+      "size": 18,
+      "kind": "data",
+      "name": "Cargo name offsets, eighteen entries",
+      "bank": 0,
+      "cpu_addr": 40738,
+      "sha1": "67279d04864e1176001e922b8157e0852227c524",
+      "description": "THE LENGTH TABLE annotations/text.json recorded as missing. Eighteen offsets into the character stream at $9F34: 0, 12, 22, 32, 48, 66, 74, 81, 89, 100, 118, 127, 144, 157, 176, 186, 201, 215. $A043 does LDX $68 / LDA $9F22,X / CLC / ADC #$34 / ... / ADC #$9F to build the pointer, so the base of the stream is $9F34 and is named by the code rather than inferred. The length comes from the next entry: $A052 does LDA $9F23,X / SEC / SBC $9F22,X, one base above its neighbour, which is why there are eighteen offsets for seventeen names. TWO THINGS CHECK IT. The last offset is 215, and the stream from $9F34 to the end of the gap is 215 bytes, so the eighteenth entry bounds the last name exactly and nothing is left over. And every one of the seventeen slices is an English phrase, which for arbitrary boundaries does not happen: TENNIS BALLS, HAMBURGERS, JELLYBEANS, EMPTY CONTAINERS, ABSOLUTELY NOTHING, TRIBBLES, BANANAS, SPEAKERS, SOFT DRINKS, GEOLOGICAL SAMPLES, ROBOT KIT, ENGLISH PHONE BOX, COMPUTER GEAR, EASTER ISLAND HEADS, SOME GRASS, MICROWAVE OVENS, A PILE OF GEMS. 16 + 18 + 215 is 249, the gap to the byte."
+    },
+    {
+      "id": "bank0.text_9F34",
+      "offset": 8004,
+      "size": 215,
+      "kind": "text",
+      "name": "Cargo names, seventeen of them",
+      "bank": 0,
+      "cpu_addr": 40756,
+      "sha1": "e629669fbe80ea1e2eefa0d3a854e2aeb65e4496",
+      "description": "The run-together character stream the offsets at $9F22 split. $00 appears inside a name where it breaks across lines and never between names - the boundaries are not in the stream at all, which is why this could be read but not divided until the offset table turned up. $A05C copies the selected name into the buffer at $0102 with the length in $52. CORRECTION to the length: this stream was carried in annotations/text.json as 207 bytes. It is 215 - the last offset is 215 and the block runs to $A00A, the byte before the next claimed region - so the old figure cut the final name, A PILE OF GEMS, short by eight characters. The index in $68 selects which name; what sets $68 is not established here."
+    }
+  ]
+}

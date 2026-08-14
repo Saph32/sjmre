@@ -474,6 +474,7 @@ def build_text(rm: RomMap, root) -> str:
         for code, (glyph, note) in textmod.PUNCTUATION.items())
 
     shop = _shop(rm)
+    cargo = _cargo(rm)
 
     return page("Text - Solar Jetman ROM map", "text.html", f"""
 <h1>Text</h1>
@@ -509,6 +510,7 @@ it is the last glyph, a small T and M side by side, so the title screen says SOL
 trademark sign rather than a dash.</p>
 <table><tr><th>Stored</th><th>Shows as</th><th></th></tr>{punct}</table>
 {shop}
+{cargo}
 <h2>The blocks</h2>
 <div class='note'><b>Not yet annotated</b>
 <p>None of the blocks below is recorded as a region yet: no pointer table has been found for any of
@@ -521,6 +523,47 @@ still unsplit</b> &mdash; and since both of the solved ones kept their splitter 
 stream, that is where to look.</p>
 </div>
 {"".join(body)}""")
+
+
+def _cargo(rm: RomMap) -> str:
+    """The seventeen cargo names, sliced by the offset table that splits them.
+
+    The stream carries no separators - $00 is a line break inside a name, never between
+    two - so this was readable but undividable until the offsets at $9F22 turned up. They
+    are rendered here rather than typed, so the page cannot drift from the ROM.
+    """
+    bank = rm.rom[rm.meta["banks"][0]["offset"] :][:32768]
+
+    def at(a):
+        return bank[a - 0x8000]
+
+    offs = [at(0x9F22 + i) for i in range(18)]
+    rows = []
+    for i in range(17):
+        start, end = offs[i], offs[i + 1]
+        name = "".join(" " if at(0x9F34 + k) == textmod.GAP else chr(at(0x9F34 + k))
+                       for k in range(start, end))
+        rows.append(f"<tr><td class='n'>{i}</td><td>{h(name)}</td>"
+                    f"<td class='n'>{start}</td><td class='n'>{end - start}</td></tr>")
+    digits = "".join(chr(at(0x9F12 + i)) for i in range(16))
+
+    return f"""<h2>The cargo manifest</h2>
+<p>Seventeen names, run together at <code>$9F34</code> with nothing between them, split by the eighteen
+offsets at <code>$9F22</code>. This table is sliced out of the ROM by the build rather than typed.</p>
+<table><tr><th>#</th><th>Name</th><th>Offset</th><th>Bytes</th></tr>{"".join(rows)}</table>
+<div class='note'><b>Why the split is certain</b>
+<p>Eighteen offsets for seventeen names, because the reader takes the length as the difference between
+neighbours: <code>$A052</code> does <code>LDA $9F23,X / SEC / SBC $9F22,X</code>, one base above the
+other. The last offset is {offs[-1]}, and the stream runs exactly {offs[-1]} bytes to the start of the
+next claimed region &mdash; so the eighteenth entry bounds the last name and nothing is left over. Every
+one of the seventeen slices is then an English phrase, which arbitrary boundaries do not produce.</p>
+<p>This block sat here for a long time described as needing a length table before it could be divided.
+It was also recorded as 207 bytes; it is {offs[-1]}, and the old figure cut the last name short.</p></div>
+<p>Beside them sits <code>$9F12</code>, sixteen digit characters &mdash; <code>{h(digits)}</code>
+&mdash; indexed by a nibble. <code>$A0CF</code> reads it three times, from <code>$5A</code>,
+<code>$5B</code> and <code>$5C</code>, into three consecutive bytes of the print buffer. It is not the
+identity and the digits repeat, so three arbitrary RAM bytes come out as a plausible number rather than
+a legible one.</p>"""
 
 
 def _shop(rm: RomMap) -> str:

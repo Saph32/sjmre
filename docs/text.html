@@ -173,6 +173,23 @@ it out of the RAM array at <code>$014A</code> and adds 2 to any value of 13 or m
 Either the walkthrough has the middle prices on the wrong names, or the index is not the item number.
 A write breakpoint on <code>$014A</code> fires during ordinary gameplay, so that address is reused for
 other things and does not settle it.</p></div>
+<h2>The cargo manifest</h2>
+<p>Seventeen names, run together at <code>$9F34</code> with nothing between them, split by the eighteen
+offsets at <code>$9F22</code>. This table is sliced out of the ROM by the build rather than typed.</p>
+<table><tr><th>#</th><th>Name</th><th>Offset</th><th>Bytes</th></tr><tr><td class='n'>0</td><td>TENNIS BALLS</td><td class='n'>0</td><td class='n'>12</td></tr><tr><td class='n'>1</td><td>HAMBURGERS</td><td class='n'>12</td><td class='n'>10</td></tr><tr><td class='n'>2</td><td>JELLYBEANS</td><td class='n'>22</td><td class='n'>10</td></tr><tr><td class='n'>3</td><td>EMPTY CONTAINERS</td><td class='n'>32</td><td class='n'>16</td></tr><tr><td class='n'>4</td><td>ABSOLUTELY NOTHING</td><td class='n'>48</td><td class='n'>18</td></tr><tr><td class='n'>5</td><td>TRIBBLES</td><td class='n'>66</td><td class='n'>8</td></tr><tr><td class='n'>6</td><td>BANANAS</td><td class='n'>74</td><td class='n'>7</td></tr><tr><td class='n'>7</td><td>SPEAKERS</td><td class='n'>81</td><td class='n'>8</td></tr><tr><td class='n'>8</td><td>SOFT DRINKS</td><td class='n'>89</td><td class='n'>11</td></tr><tr><td class='n'>9</td><td>GEOLOGICAL SAMPLES</td><td class='n'>100</td><td class='n'>18</td></tr><tr><td class='n'>10</td><td>ROBOT KIT</td><td class='n'>118</td><td class='n'>9</td></tr><tr><td class='n'>11</td><td>ENGLISH PHONE BOX</td><td class='n'>127</td><td class='n'>17</td></tr><tr><td class='n'>12</td><td>COMPUTER GEAR</td><td class='n'>144</td><td class='n'>13</td></tr><tr><td class='n'>13</td><td>EASTER ISLAND HEADS</td><td class='n'>157</td><td class='n'>19</td></tr><tr><td class='n'>14</td><td>SOME GRASS</td><td class='n'>176</td><td class='n'>10</td></tr><tr><td class='n'>15</td><td>MICROWAVE OVENS</td><td class='n'>186</td><td class='n'>15</td></tr><tr><td class='n'>16</td><td>A PILE OF GEMS</td><td class='n'>201</td><td class='n'>14</td></tr></table>
+<div class='note'><b>Why the split is certain</b>
+<p>Eighteen offsets for seventeen names, because the reader takes the length as the difference between
+neighbours: <code>$A052</code> does <code>LDA $9F23,X / SEC / SBC $9F22,X</code>, one base above the
+other. The last offset is 215, and the stream runs exactly 215 bytes to the start of the
+next claimed region &mdash; so the eighteenth entry bounds the last name and nothing is left over. Every
+one of the seventeen slices is then an English phrase, which arbitrary boundaries do not produce.</p>
+<p>This block sat here for a long time described as needing a length table before it could be divided.
+It was also recorded as 207 bytes; it is 215, and the old figure cut the last name short.</p></div>
+<p>Beside them sits <code>$9F12</code>, sixteen digit characters &mdash; <code>0143865498728380</code>
+&mdash; indexed by a nibble. <code>$A0CF</code> reads it three times, from <code>$5A</code>,
+<code>$5B</code> and <code>$5C</code>, into three consecutive bytes of the print buffer. It is not the
+identity and the digits repeat, so three arbitrary RAM bytes come out as a plausible number rather than
+a legible one.</p>
 <h2>The blocks</h2>
 <div class='note'><b>Not yet annotated</b>
 <p>None of the blocks below is recorded as a region yet: no pointer table has been found for any of
@@ -184,7 +201,7 @@ list because their splitters were found: the bank 1 message table, which has a s
 still unsplit</b> &mdash; and since both of the solved ones kept their splitter immediately after the
 stream, that is where to look.</p>
 </div>
-<h3>Cargo names</h3><p class='meta mono'>bank 0 &middot; <b>$9F34</b> &middot; file 0x001F44 &middot; 207 bytes</p><p>The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. A length table has still to be found before these can be split up properly.</p><div class='strings'>TENNIS / BALLSHAMBURGERSJELLYBEANSEMPTY / CONTAINERSABSOLUTELY / NOTHINGTRIBBLESBANANASSPEAKERSSOFT / DRINKSGEOLOGICAL / SAMPLESROBOT / KITENGLISH / PHONE / BOXCOMPUTER / GEAREASTER / ISLAND / HEADSSOME / GRASSMICROWAVE / OVENSA / PILE</div><h3>Credits</h3><p class='meta mono'>bank 0 &middot; <b>$D1A2</b> &middot; file 0x0051B2 &middot; 296 bytes</p><p>The credits roll, laid out with $FE position codes and $FC / $FF line breaks.</p><div class='strings'>SOLAR JETMAN CREDITS
+<h3>Cargo names</h3><p class='meta mono'>bank 0 &middot; <b>$9F34</b> &middot; file 0x001F44 &middot; 215 bytes</p><p>The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. THE LENGTH TABLE IS FOUND: eighteen offsets at $9F22, used by $A043 to build the pointer and by $A052 to take each length as the difference between neighbouring entries. Seventeen names, listed split further down this page. Two corrections came with it - this block was recorded as 207 bytes and is 215, the old figure cutting the last name short, and the note that a length table had still to be found is now answered.</p><div class='strings'>TENNIS / BALLSHAMBURGERSJELLYBEANSEMPTY / CONTAINERSABSOLUTELY / NOTHINGTRIBBLESBANANASSPEAKERSSOFT / DRINKSGEOLOGICAL / SAMPLESROBOT / KITENGLISH / PHONE / BOXCOMPUTER / GEAREASTER / ISLAND / HEADSSOME / GRASSMICROWAVE / OVENSA / PILE / OF / GEMS</div><h3>Credits</h3><p class='meta mono'>bank 0 &middot; <b>$D1A2</b> &middot; file 0x0051B2 &middot; 296 bytes</p><p>The credits roll, laid out with $FE position codes and $FC / $FF line breaks.</p><div class='strings'>SOLAR JETMAN CREDITS
 CONCEPT BY
 RARE
 SOFTWARE  BY

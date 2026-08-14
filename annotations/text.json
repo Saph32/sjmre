@@ -6,9 +6,9 @@
       "name": "Cargo names",
       "bank": 0,
       "cpu_addr": 40756,
-      "length": 207,
+      "length": 215,
       "raw_gaps": true,
-      "description": "The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. A length table has still to be found before these can be split up properly."
+      "description": "The cargo manifest, stored as one run-together character stream. $00 appears only inside a name where it breaks across lines - it never separates one name from the next, and the item boundaries are not in the stream at all. THE LENGTH TABLE IS FOUND: eighteen offsets at $9F22, used by $A043 to build the pointer and by $A052 to take each length as the difference between neighbouring entries. Seventeen names, listed split further down this page. Two corrections came with it - this block was recorded as 207 bytes and is 215, the old figure cutting the last name short, and the note that a length table had still to be found is now answered."
     },
     {
       "id": "bank0.credits",
