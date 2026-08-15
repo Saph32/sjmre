@@ -137,22 +137,33 @@
       "offset": 3249,
       "size": 77,
       "kind": "code",
-      "name": "Bank 0 code at $8CA1",
+      "name": "Set up the EQUIP screen",
       "bank": 0,
       "cpu_addr": 36001,
       "sha1": "bb25b53f92351d0172d333c58d19915dae499193",
-      "description": "77 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "The trading post's other half. Blanks PPUMASK, far-calls bank 1 entry $5A - $96CA, which returns all three equipped items to stock - then builds the shelf at $014A from the player's own inventory: Y walks $0600 for the twelve items that can be equipped and every non-zero count appends its item number. $A9 is left holding the last index, and $8CE0 arrives at the shared tail with A zero, so $63 comes out clear and everything downstream draws the equip variant. The mapping devices and the Jetpods are outside the twelve on purpose - nothing equips them. The region runs to $8CED: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_8D00",
       "offset": 3344,
-      "size": 1452,
+      "size": 262,
       "kind": "code",
-      "name": "Bank 0 code at $8D00",
+      "name": "Set up the BUY screen",
       "bank": 0,
       "cpu_addr": 36096,
-      "sha1": "71b92e1df388560b7bad7d2e9efffdce95646b49",
-      "description": "1452 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "b336de6432167e7de6a40bd462664c5e4df14106",
+      "description": "Builds the trading post's shelf from the four stock lists at $8CEE. X starts at $EA, the star system number, and the walk stops when X goes negative rather than at the end of list X, so the shelf is cumulative: one further list unlocked per system. Each item number is written to $0149 indexed by itself, which makes the shelf a set; $8D3A then strikes out what the player cannot buy - in a pod shop numbers 13 and 14 unless the pod bits in $DC allow it, elsewhere number 13 if either mapping-device flag is set and 14 if $060D is - and $8D70 compacts the holes out, leaving the items in ascending order with $A9 at the last index. $8DA3 sets A to $80 so the shared tail puts bit 7 in $63 and the buy variant is drawn. The region runs to $8E05: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_8E06",
+      "offset": 3606,
+      "size": 1190,
+      "kind": "code",
+      "name": "The trading post, once a frame",
+      "bank": 0,
+      "cpu_addr": 36358,
+      "sha1": "258ed552b49761c6446b0cb1625592e4f62cd504",
+      "description": "Where vblank handler $B7EB resumes, which is the instruction after the JSR $D82B at $8E03 that installed it - the mode's setup and its body back to back, the pattern find-entries.py looks for. Per frame it advances the strip by $AC pixels and steps the cursor $AA when a whole 64-pixel box has passed, sets the scroll, calls $DB3E for the sprite and purchase work, far-calls bank 1 entry $2A - $942F - for the name and the A button, and reads the pad: bit 6 is B and leaves, bit 1 and bit 0 are left and right and set $AC to $FE or $02 unless the strip is already moving or the cursor is against 0 or $A9. The region runs to $92AB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_92C4",
@@ -212,13 +223,24 @@
     {
       "id": "bank0.code_96A7",
       "offset": 5815,
-      "size": 192,
+      "size": 57,
       "kind": "code",
-      "name": "Bank 0 code at $96A7",
+      "name": "Draw the five price digits",
       "bank": 0,
       "cpu_addr": 38567,
-      "sha1": "02c127fa76bfcb46616533f08a4ddc02e5407d4c",
-      "description": "192 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "781f0e4f0577577a8ebb6b1150bedf2602c3321f",
+      "description": "Sets PPUADDR to $222D and writes the top halves of the five digits at $017E through the table at $9693, then $224D and the bottoms through $969D - the price, double height, centred above the item box. $017E is filled by bank 1's converter at $975D from the price $9717 works out, which is why the display is five digits and the account below it is six. The region runs to $96DF: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_96E0",
+      "offset": 5872,
+      "size": 135,
+      "kind": "code",
+      "name": "Draw the six money digits",
+      "bank": 0,
+      "cpu_addr": 38624,
+      "sha1": "02948f596d451d0b98aafa69657c0cba9e2e9043",
+      "description": "The same shape as $96A7 one routine up, but for the player's account: six digits at $2295 and $22B5, with a test that makes room for a sign tile. $9767 is a third copy with the parameters frozen for the top of the play screen. The region runs to $9766: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_980F",
@@ -806,13 +828,24 @@
     {
       "id": "bank0.code_DB23",
       "offset": 23347,
-      "size": 466,
+      "size": 27,
       "kind": "code",
-      "name": "Bank 0 code at $DB23",
+      "name": "Fill nine OAM slots with a 3x3 picture",
       "bank": 0,
       "cpu_addr": 56099,
-      "sha1": "50466d30a2e68ccfad9dc553272b26327adaa106",
-      "description": "466 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "ad7a2e9e03cd73ceab80f3a432afb53b431beb3d",
+      "description": "Writes nine sprite entries into the OAM buffer at $0700 on the usual four-byte stride, starting at the offset in Y and adding $04 or $00 to A each time - entered at $DB23 for consecutive tile numbers and at $DB28 for nine copies of one byte. Nine because a trading post item picture is 3x3 tiles; the caller at $DBDF hands it $77 plus nine times the item number, and $DC59 hands it $F8 to park all nine off-screen. The region runs to $DB3D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_DB3E",
+      "offset": 23374,
+      "size": 439,
+      "kind": "code",
+      "name": "The trading post's sprites and its till",
+      "bank": 0,
+      "cpu_addr": 56126,
+      "sha1": "8fff55becbe6c653806acb8156056fcb86937292",
+      "description": "Two jobs a frame. First the till: while $AD says a purchase is pending, every eighth frame it finds the most significant non-zero digit of the price at $017E, decrements it and subtracts that power of ten from the account through $DA30, so the balance visibly counts down; when nothing is left it credits the item - INC $05FF,X, or the pod bits of $DC if this is a pod shop - and clears $AD. Then the sprites: nine OAM entries for the selected item's picture at tile $77 plus nine times its number, nine more for the box around it, and the two tiles of the YOU OWN digit into $0147 and $0148 by way of the digit tables at $9693 and $969D. The rest of it stamps the next item's picture into the nametable a column at a time as the strip scrolls. The region runs to $DCF4: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_DD1A",
@@ -1114,24 +1147,35 @@
     {
       "id": "bank1.code_942F",
       "offset": 37951,
-      "size": 363,
+      "size": 353,
       "kind": "code",
-      "name": "Bank 1 code at $942F",
+      "name": "The trading post's name line and A button",
       "bank": 1,
       "cpu_addr": 37935,
-      "sha1": "bd3757a5e8f97839c5f33c8279afbe04312a9196",
-      "description": "363 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "29ec4172e186edbc057f18c4719e3e8ca4d39f6c",
+      "description": "Bank 1 entry $2A, called once a frame by bank 0's $8E06. Points $10/$11 at the name stream, works out the price, and handles A: with $63 bit 7 clear it equips or unequips the item under the cursor, and with it set it tries to buy. The equip half splits the sixteen items into three slots by number - 1 to 6 in $D1 as a code from $96B7, 7 and 8 in $050E as the index less five, 9 upwards in $D3 as the raw index - and moves the count between $0600 and the slot so that what is in use is out of stock. The buy half refuses at nine of a consumable, at one of a mapping device, and at a pod the player already has, and otherwise sets $AD and lets bank 0 count the money out. Then it renders: the item number picks a length from $96A7 and an offset that is the sum of every length before it, and the name is copied into the row buffer at $0102 with 32 minus the length, halved, leading blanks - which is what centres it. The region runs to $958F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9590",
+      "offset": 38304,
+      "size": 10,
+      "kind": "code",
+      "name": "Put one item back in stock",
+      "bank": 1,
+      "cpu_addr": 38288,
+      "sha1": "22420ee4ac9cf44bc23d0f4be0ee29ce24cc162c",
+      "description": "INC $0600,Y and leave Y alone - three instructions, called from each of the three equipment slots when the thing they were holding is swapped out. Equipping decrements the count and this is the other direction, which is why the shop's YOU OWN figure drops by one when you select something. The region runs to $9599: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_96CA",
       "offset": 38618,
       "size": 45,
       "kind": "code",
-      "name": "Bank 1 code at $96CA",
+      "name": "Return all three equipped items to stock",
       "bank": 1,
       "cpu_addr": 38602,
       "sha1": "1e937626b5cc9b7a99e7c98c37e0af241e369487",
-      "description": "45 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Bank 1 entry $5A, called by bank 0 $8CB9 as the equip screen opens. Empties $D3, $050E and $D1 in turn, incrementing the matching $0600 slot for each - the raw index for $D3, the index plus five for $050E, and for $D1 the item number from $96C1 less one. Three slots, three different encodings, unwound in the same routine, which is the clearest statement in the ROM of what each encoding is. The region runs to $96F6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_9717",
@@ -1411,13 +1455,46 @@
     {
       "id": "bank2.code_905D",
       "offset": 69741,
-      "size": 623,
+      "size": 60,
       "kind": "code",
-      "name": "Bank 2 code at $905D",
+      "name": "Upload the selected weapon's status icon",
       "bank": 2,
       "cpu_addr": 36957,
-      "sha1": "2e31d69c65b27d5c9678337a2a4b19ea6a95205b",
-      "description": "623 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "731b753d7cf90f0cd71ab88cf55b123c32eeaaec",
+      "description": "Takes the weapon code from $D1, turns it into a picture number through the eight-entry table at $9055, multiplies by $90 - nine tiles of sixteen bytes - and uploads that many bytes from $DD40 to CHR $1C30. So the icon on the status bar is one of the trading post's own item pictures, and this table is a third independent statement of which item each weapon code means: it agrees with bank 1's $96C1 on all eight entries. The region runs to $9098: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_9099",
+      "offset": 69801,
+      "size": 52,
+      "kind": "code",
+      "name": "Upload the fourteen item pictures",
+      "bank": 2,
+      "cpu_addr": 37017,
+      "sha1": "99d7e627596a3ee5da5a60d1ac7d2e2157f1f32c",
+      "description": "Sets the CHR destination from X and Y through $9556, copies 108 tiles from $DD40, then 18 more from $E400 or, when the planet in $3B has both low bits set, from $E520. 126 tiles is fourteen shop items at nine tiles each, and the second block is the two slots that hold the mapping devices in an ordinary shop and the two Jetpods in a pod shop. $90CD calls it twice, once for PPU $1600 and once for PPU $0800, because the pictures are drawn both as background and as sprites. The region runs to $90CC: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_90CD",
+      "offset": 69853,
+      "size": 170,
+      "kind": "code",
+      "name": "Load the trading post's graphics",
+      "bank": 2,
+      "cpu_addr": 37069,
+      "sha1": "2671bc3db306aa7de9a49333c36fe131f7719288",
+      "description": "Bank 2 entry 1. The item pictures twice over through $9099, the screen's own tiles - $D79C for the buy screen or $DA02 for the equip screen, chosen by BIT $63 - the attribute table from $92EE or $930F, fourteen bytes of palette into $0077, and for the equip screen a nametable from $934C. Then it stamps the first three item pictures into the nametable and, on the buy screen, four more blocks of tiles that draw the rest of the furniture. The region runs to $9176: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_9177",
+      "offset": 70023,
+      "size": 341,
+      "kind": "code",
+      "name": "Stamp the first three item pictures",
+      "bank": 2,
+      "cpu_addr": 37239,
+      "sha1": "f30b01259c7161e0df3afe530dd3324b7ad579e1",
+      "description": "Walks the first three entries of the shelf at $014A and writes each one's 3x3 picture into the nametable at $212E, $2136 and $213E - eight columns apart, which is the 64-pixel box the strip scrolls by. The tile number is $57 plus nine times the item number, from the same multiply bank 0 uses for the sprite copy. Only three, because only three boxes can be on screen at once; bank 0 $DC67 draws the rest a column at a time as they scroll in, and the third box's last column is skipped because it runs off the edge of the nametable. The region runs to $92CB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_92E4",

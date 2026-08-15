@@ -45,6 +45,24 @@
     },
     {
       "bank": 0,
+      "addr": 36001,
+      "name": "Set up the EQUIP screen",
+      "description": "The trading post's other half. Blanks PPUMASK, far-calls bank 1 entry $5A - $96CA, which returns all three equipped items to stock - then builds the shelf at $014A from the player's own inventory: Y walks $0600 for the twelve items that can be equipped and every non-zero count appends its item number. $A9 is left holding the last index, and $8CE0 arrives at the shared tail with A zero, so $63 comes out clear and everything downstream draws the equip variant. The mapping devices and the Jetpods are outside the twelve on purpose - nothing equips them."
+    },
+    {
+      "bank": 0,
+      "addr": 36096,
+      "name": "Set up the BUY screen",
+      "description": "Builds the trading post's shelf from the four stock lists at $8CEE. X starts at $EA, the star system number, and the walk stops when X goes negative rather than at the end of list X, so the shelf is cumulative: one further list unlocked per system. Each item number is written to $0149 indexed by itself, which makes the shelf a set; $8D3A then strikes out what the player cannot buy - in a pod shop numbers 13 and 14 unless the pod bits in $DC allow it, elsewhere number 13 if either mapping-device flag is set and 14 if $060D is - and $8D70 compacts the holes out, leaving the items in ascending order with $A9 at the last index. $8DA3 sets A to $80 so the shared tail puts bit 7 in $63 and the buy variant is drawn."
+    },
+    {
+      "bank": 0,
+      "addr": 36358,
+      "name": "The trading post, once a frame",
+      "description": "Where vblank handler $B7EB resumes, which is the instruction after the JSR $D82B at $8E03 that installed it - the mode's setup and its body back to back, the pattern find-entries.py looks for. Per frame it advances the strip by $AC pixels and steps the cursor $AA when a whole 64-pixel box has passed, sets the scroll, calls $DB3E for the sprite and purchase work, far-calls bank 1 entry $2A - $942F - for the name and the A button, and reads the pad: bit 6 is B and leaves, bit 1 and bit 0 are left and right and set $AC to $FE or $02 unless the strip is already moving or the cursor is against 0 or $A9."
+    },
+    {
+      "bank": 0,
       "addr": 37914,
       "name": "The GAME OVER sequence",
       "description": "Not entered by any JSR or JMP in the bank: it is the resume point the vblank handler at $B634 jumps to instead of returning, so the mode re-enters here once a frame and the body spins at $949B waiting for the next one. While frameCounter is below $0D it far-calls bank 1 entry 27 to stage the next 32 bytes of CHR. On the frame it equals $0D it spawns object slots $17 and $18 with type $0C and sprite IDs $B7 and $B8 - the two halves of the words. From then on it reads the sixteen-entry table at $94CE with (frameCounter >> 2) & $0F and writes it to slot $17's Y, then reads it again four entries further round for slot $18, which is what makes the letters bob out of phase with their neighbours. At $F0 the spin ends and the teardown at $949D runs."
@@ -60,6 +78,18 @@
       "addr": 38399,
       "name": "Read the controllers",
       "description": "Strobes $4016 with LDX #$01 / STX / DEX / STX, then reads both pads eight times over with the loop written out in full rather than looped - LDA $4016 / ROR A / ROL $04 for controller 1 and the same through $4017 into $05. Unrolling costs bytes and saves the loop overhead on a routine that runs every frame. Because the first bit shifted in ends up in bit 7, the buffers take the standard NES order: A, B, Select, Start, Up, Down, Left, Right from bit 7 down."
+    },
+    {
+      "bank": 0,
+      "addr": 38567,
+      "name": "Draw the five price digits",
+      "description": "Sets PPUADDR to $222D and writes the top halves of the five digits at $017E through the table at $9693, then $224D and the bottoms through $969D - the price, double height, centred above the item box. $017E is filled by bank 1's converter at $975D from the price $9717 works out, which is why the display is five digits and the account below it is six."
+    },
+    {
+      "bank": 0,
+      "addr": 38624,
+      "name": "Draw the six money digits",
+      "description": "The same shape as $96A7 one routine up, but for the player's account: six digits at $2295 and $22B5, with a test that makes room for a sign tile. $9767 is a third copy with the parameters frozen for the top of the play screen."
     },
     {
       "bank": 0,
@@ -195,6 +225,18 @@
     },
     {
       "bank": 0,
+      "addr": 56099,
+      "name": "Fill nine OAM slots with a 3x3 picture",
+      "description": "Writes nine sprite entries into the OAM buffer at $0700 on the usual four-byte stride, starting at the offset in Y and adding $04 or $00 to A each time - entered at $DB23 for consecutive tile numbers and at $DB28 for nine copies of one byte. Nine because a trading post item picture is 3x3 tiles; the caller at $DBDF hands it $77 plus nine times the item number, and $DC59 hands it $F8 to park all nine off-screen."
+    },
+    {
+      "bank": 0,
+      "addr": 56126,
+      "name": "The trading post's sprites and its till",
+      "description": "Two jobs a frame. First the till: while $AD says a purchase is pending, every eighth frame it finds the most significant non-zero digit of the price at $017E, decrements it and subtracts that power of ten from the account through $DA30, so the balance visibly counts down; when nothing is left it credits the item - INC $05FF,X, or the pod bits of $DC if this is a pod shop - and clears $AD. Then the sprites: nine OAM entries for the selected item's picture at tile $77 plus nine times its number, nine more for the box around it, and the two tiles of the YOU OWN digit into $0147 and $0148 by way of the digit tables at $9693 and $969D. The rest of it stamps the next item's picture into the nametable a column at a time as the strip scrolls."
+    },
+    {
+      "bank": 0,
       "addr": 57800,
       "name": "Look up screen data pointer",
       "description": "Bank 0's entry 8, called by bank 3's screen loader immediately after it has assembled its own three pointers. Indexes the split table at $E1D5/$E1FF by the screen selector $3B and leaves the result in $32/$33, so each screen gets a fourth data block to go with its layout, metatiles and map."
@@ -252,6 +294,24 @@
       "addr": 37713,
       "name": "Upload the tow-line tile",
       "description": "Reached by JMP from $9192, inside the timed chain of PPU writes that runs around $9195. If bit 6 of $D2 is set it hands off to $92AB, the award graphics; otherwise it needs carriedObject ($66) non-zero and that object's $0422 entry zero, and then points PPUADDR at $0CF0 - tile $CF of pattern table 0 - and falls into the unrolled run at $93A0 that pushes one 16-byte tile from $805D into PPUDATA. The record is chosen by angle: $69 masked with $3F and shifted right twice gives sixteen directions, $941B supplies a sprite ID for $0376, $940B turns the same index into the record offset, and $9399 stores a flip flag taken from bit 5 of the angle. Both exits jump back into the timed chain, at $9195 or through the delay loop at $9403."
+    },
+    {
+      "bank": 1,
+      "addr": 37935,
+      "name": "The trading post's name line and A button",
+      "description": "Bank 1 entry $2A, called once a frame by bank 0's $8E06. Points $10/$11 at the name stream, works out the price, and handles A: with $63 bit 7 clear it equips or unequips the item under the cursor, and with it set it tries to buy. The equip half splits the sixteen items into three slots by number - 1 to 6 in $D1 as a code from $96B7, 7 and 8 in $050E as the index less five, 9 upwards in $D3 as the raw index - and moves the count between $0600 and the slot so that what is in use is out of stock. The buy half refuses at nine of a consumable, at one of a mapping device, and at a pod the player already has, and otherwise sets $AD and lets bank 0 count the money out. Then it renders: the item number picks a length from $96A7 and an offset that is the sum of every length before it, and the name is copied into the row buffer at $0102 with 32 minus the length, halved, leading blanks - which is what centres it."
+    },
+    {
+      "bank": 1,
+      "addr": 38288,
+      "name": "Put one item back in stock",
+      "description": "INC $0600,Y and leave Y alone - three instructions, called from each of the three equipment slots when the thing they were holding is swapped out. Equipping decrements the count and this is the other direction, which is why the shop's YOU OWN figure drops by one when you select something."
+    },
+    {
+      "bank": 1,
+      "addr": 38602,
+      "name": "Return all three equipped items to stock",
+      "description": "Bank 1 entry $5A, called by bank 0 $8CB9 as the equip screen opens. Empties $D3, $050E and $D1 in turn, incrementing the matching $0600 slot for each - the raw index for $D3, the index plus five for $050E, and for $D1 the item number from $96C1 less one. Three slots, three different encodings, unwound in the same routine, which is the clearest statement in the ROM of what each encoding is."
     },
     {
       "bank": 1,
@@ -354,6 +414,30 @@
       "addr": 33180,
       "name": "Apply a preset velocity",
       "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities."
+    },
+    {
+      "bank": 2,
+      "addr": 36957,
+      "name": "Upload the selected weapon's status icon",
+      "description": "Takes the weapon code from $D1, turns it into a picture number through the eight-entry table at $9055, multiplies by $90 - nine tiles of sixteen bytes - and uploads that many bytes from $DD40 to CHR $1C30. So the icon on the status bar is one of the trading post's own item pictures, and this table is a third independent statement of which item each weapon code means: it agrees with bank 1's $96C1 on all eight entries."
+    },
+    {
+      "bank": 2,
+      "addr": 37017,
+      "name": "Upload the fourteen item pictures",
+      "description": "Sets the CHR destination from X and Y through $9556, copies 108 tiles from $DD40, then 18 more from $E400 or, when the planet in $3B has both low bits set, from $E520. 126 tiles is fourteen shop items at nine tiles each, and the second block is the two slots that hold the mapping devices in an ordinary shop and the two Jetpods in a pod shop. $90CD calls it twice, once for PPU $1600 and once for PPU $0800, because the pictures are drawn both as background and as sprites."
+    },
+    {
+      "bank": 2,
+      "addr": 37069,
+      "name": "Load the trading post's graphics",
+      "description": "Bank 2 entry 1. The item pictures twice over through $9099, the screen's own tiles - $D79C for the buy screen or $DA02 for the equip screen, chosen by BIT $63 - the attribute table from $92EE or $930F, fourteen bytes of palette into $0077, and for the equip screen a nametable from $934C. Then it stamps the first three item pictures into the nametable and, on the buy screen, four more blocks of tiles that draw the rest of the furniture."
+    },
+    {
+      "bank": 2,
+      "addr": 37239,
+      "name": "Stamp the first three item pictures",
+      "description": "Walks the first three entries of the shelf at $014A and writes each one's 3x3 picture into the nametable at $212E, $2136 and $213E - eight columns apart, which is the 64-pixel box the strip scrolls by. The tile number is $57 plus nine times the item number, from the same multiply bank 0 uses for the sprite copy. Only three, because only three boxes can be on screen at once; bank 0 $DC67 draws the rest a column at a time as they scroll in, and the third box's last column is skipped because it runs off the edge of the nametable."
     },
     {
       "bank": 2,

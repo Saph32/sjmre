@@ -188,12 +188,119 @@ to check once bank 7's tables are read.
 
 ## 2. The trading post
 
-Between planets you can spend points at the Interstellar Marketing Co. Trading Post.
+Between planets you can spend points at the Interstellar Marketing Co. Trading Post. **The whole screen
+is now traced** — where it appears, what it stocks, what the pictures are, and what buying and equipping
+do. There is a page for it on the site.
 
-- Shops appear **after every other planet**. *Status: **Lead**.* Guides say purchases happen "after every
-  other stage" and refer to numbered stores ("Store #3"), which is consistent with the common claim that
-  even-numbered planets have shops, but I have not seen the numbering stated precisely enough to rely on.
-- Pod upgrades become available at **planets 4, 8 and 12**. *Status: **Lead**.*
+- Shops appear **after every other planet**. *Status: **Confirmed**.* Bank 0 `$898B` is
+  `LDA $3B / LSR A / BCC`: an odd planet index goes to the shop setup at `$8D00`, an even one carries
+  straight on. `$3B` is the planet less one here, so the shops follow planets 2, 4, 6, 8, 10 and 12.
+  This replaces a **Lead** that rested on guides saying "after every other stage".
+- Pod upgrades become available at **planets 4, 8 and 12**. *Status: **Confirmed**.* Every piece of the
+  pod machinery is gated on `$3B & 3 == 3`, which is planet indices 3, 7 and 11 — the stock filter at
+  `$8D32`, the name shift at bank 1 `$9525`, the price shift at `$971D`, and the picture sheet at
+  bank 2 `$90AF`.
+
+### Which shop stocks what
+
+Bank 0 `$8CEE` is four zero-terminated lists, annotated for a long time as "fourteen things" with no
+idea what the things were. They are item numbers, and `$8D1C` walks them with `X = $EA`, the **star
+system** number. The walk stops when X goes *negative*, not at the end of list X, so the shelf is
+**cumulative — one further list unlocked per system**:
+
+| List | Unlocked in | Items |
+| --- | --- | --- |
+| 0 | ZANDOR | 1 HOMING MISSILES, 4 TIME BOMBS, 7 TITANIUM BULLET PACK, 11 EFFICIENT ENGINES, 13 MAPPING DEVICE |
+| 1 | FROBOF | 2 ANTI GRAVITY, 6 MULTI WARHEAD MISSILES, 9 SUPER SHIELDS, 14 SUPER MAPPING DEVICE |
+| 2 | MUGRIM | 5 STAR BULLETS, 10 MOMENTUM KILLER, 12 DOUBLE STRENGTH THRUSTERS |
+| 3 | SHOBAS | 3 SMART BOMBS, 8 MILITARY BULLET SYSTEM |
+
+`$EA` is the same byte `$9826` prints as the digit in **SYSTEM n** and `$983A` indexes the five system
+names at `$97F1` with, and `$8771` computes it as the planet divided by three. So:
+
+| Shop after planet | `$3B` | `$EA` | On the shelf | Pods? |
+| --- | --- | --- | --- | --- |
+| 2 | 1 | 0 | 5 items | |
+| 4 | 3 | 1 | 9 items | **yes** |
+| 6 | 5 | 1 | 9 items | |
+| 8 | 7 | 2 | 12 items | **yes** |
+| 10 | 9 | 3 | all 14 | |
+| 12 | 11 | 3 | all 14 | **yes** |
+
+Two details fall out. Each number is stored into `$0149` **indexed by its own value**, so the shelf is a
+set and `$8D70`'s compaction always leaves it in ascending item order however the lists are written. And
+items 15 and 16 are in no list at all: in a pod shop, numbers 13 and 14 are *reread* as 15 and 16 by the
+`INY / INY` at `$9525` and `$971D`, and the picture sheet swaps to `$E520` under the same test.
+
+The stock is also filtered against what the player already has (`$8D3A`): number 13 disappears once
+either mapping device is owned, 14 once the super one is, and a Jetpod once `$DC`'s pod bits say you have
+it.
+
+### Where the item pictures are
+
+*Status: **Confirmed**.* **Bank 2 `$DD40`, 108 tiles, plus `$E400` or `$E520`, 18 tiles** — fourteen
+pictures at **nine tiles each, drawn 3×3**. `$9099` uploads the pair, and `$90CD` calls it **twice**:
+to PPU `$1600` (background tile `$60` up) for the small pictures in the scrolling boxes, and to PPU
+`$0800` (sprite tile `$80` up) for the big one under the name.
+
+Nothing here is inferred from the pixels. Both drawing paths — bank 2 `$918A` and bank 0 `$DBCF` — put
+the item number in `$04` and 9 in `$05`, far-call bank 7's multiply at `$8BF5`, and add `$57` for the
+background tile or `$77` for the sprite tile. Item 1 lands on exactly the two tiles the two uploads
+start at. 14 × 9 = 126 tiles, and fourteen is also the number of item numbers in the four stock lists.
+
+The three blocks had been claimed by extent since the CHR uploaders were found, with no idea what they
+held. What they hold reads back off the sheet: item 5 STAR BULLETS is a starburst, item 6 MULTI WARHEAD
+MISSILES is a cluster of small warheads, item 7 TITANIUM BULLET PACK is a crate — and drawing `$E400`
+and `$E520` side by side puts two hand instruments in the last two slots against two spacecraft.
+
+> These are not bank 4's pod pictures at `$959C`/`$96E1`/`$983B`. Those are 23 tiles and show the pod you
+> fly; these are nine and go in a shop box.
+
+### The rest of the screen
+
+| What | Where |
+| --- | --- |
+| Screen tiles | bank 2 `$D79C` (BUY) or `$DA02` (EQUIP), chosen by `BIT $63` at `$90F6` |
+| YOU OWN / OF THEM / FIRE A TO SELECT / FIRE B TO EXIT | bank 1 message 2, `$9D16`, with row and column codes |
+| Logo and IN YOUR ACCOUNT | bank 1 message 3, `$9CDA` — tiles `$01`–`$18` in a 7-wide block, requested only on the BUY screen |
+| Item name, centred | bank 1 `$942F`, into the row buffer at `$0102` with (32 − length) ÷ 2 blanks in front |
+| Price, five digits | bank 0 `$96A7`, from `$017E`, double height at `$222D`/`$224D` |
+| Account, six digits | bank 0 `$96E0` |
+| YOU OWN *n* | two tiles into `$0147`/`$0148` at `$DC40`, drawn by the vblank handler at `$B84E` |
+
+`$63` is the screen selector: bit 7 set is BUY, clear is EQUIP. It settles what bank 2's `$D79C`
+annotation left open — the two RLE blocks that call site chooses between are the two versions of *this*
+screen.
+
+**Scrolling.** `$AC` is ±2 pixels a frame, `$AB` accumulates, and a box is 64 pixels wide, so a move
+takes 32 frames and `$8E39` ends it when `$AB & $3F` returns to zero. The cursor `$AA` steps when the
+strip has moved a whole box, not when the button is pressed, and `$8EA8` refuses a new press mid-move.
+Only three pictures are stamped at setup (`$9177`, eight columns apart); `$DC67` draws the rest a column
+at a time as they scroll in.
+
+**Buying** (`$94CC`) refuses at **nine** of a consumable, at **one** of a mapping device, and at a pod
+you already own. On success `$AD` goes up and `$DB3E` counts the price out of the account one decimal
+place every eighth frame until `$017E` is empty, then credits the item.
+
+**Equipping** (`$945D`) moves the count out of `$0600` into one of three slots, so what is in use is out
+of stock — which is why the YOU OWN figure drops when you select something. The split is by item number,
+and each slot encodes it differently:
+
+| Items | Slot | Held as |
+| --- | --- | --- |
+| 1–6, the weapons | `$D1` | a code from `$96B7` |
+| 7–8, the bullet packs | `$050E` | index − 5 |
+| 9–16 | `$D3` | the raw index |
+
+`$96CA` unwinds all three when the equip screen opens, which is the clearest statement in the ROM of
+what each encoding is.
+
+> **A mapping the code cannot reach.** `$96B7[9]` = 3, `$96C1[3]` = 10 and bank 2's `$9057` = 9 all say
+> weapon code 3 is MOMENTUM KILLER. Nothing produces it: `CPX #$06` at `$9469` sends item 10 to the `$D3`
+> slot, so `$94C4` is never reached with that index. Three tables in two banks agreeing on a mapping the
+> code excludes reads like an item that changed slots late in development, but that is a story, not a
+> finding. Searched and negative: every writer of `$D1` in the ROM (`$8480`, `$9247`, `$93D3`, `$C781`,
+> `$94C7`, `$96F4`) and the table at `$844C` that `$8480` reads.
 
 **The menu box is in the ROM as plain text.** Bank 2 `$822C` is ten rows of twelve bytes holding
 EXPLORE, EQUIP, POD, BLAST, OFF and BUY in ASCII, framed with tiles `$31`–`$36` — a top edge, a
@@ -324,15 +431,30 @@ both blocks at once and answers what this section previously said to look for.
 multiplies each by ten (it doubles into `$04/$05`, shifts that left twice more into a copy, and adds the
 two — 8x + 2x). Found from a debugger breakpoint the project owner hit while the shop was loading.
 
-*Status of the pairing: **Confirmed** for entries 15 and 16, **Lead** for the rest.* The two pods land on
-$10,000 and $25,000 at exactly the two positions the name list puts them, which is what makes the table a
-price table rather than a coincidence. The middle fourteen do not match the walkthrough's name-to-price
-pairing, though every price it lists appears somewhere in the table. Two readings remain: the walkthrough
-has the middle prices attached to the wrong names — this section warned in advance that community price
-lists get misremembered — or the index is not the item number. The second is live, because `$9717` does
-not use the item number directly: it reads the index out of the RAM array at `$014A`, then adds 2 to any
-value of 13 or more when the screen selector's low two bits are 3. Tracing what fills `$014A` would
-settle it.
+*Status of the pairing: **Confirmed**, all sixteen.* **Corrected from Lead.** This section used to offer
+two readings it could not separate — that the walkthrough had the middle prices on the wrong names, or
+that the index was not the item number — and the second is now closed.
+
+The index *is* the item number, because **the name is looked up from the same byte**. `$9717` reads
+`$014A,Y` for the price and `$9519` reads the same `$014A,Y` for the name, and both then apply the same
+adjustment: `CPY #$0D / INY / INY` at `$971D`, `CPY #$0C / INY / INY` at `$9525`, both gated on
+`$3B & 3 == 3`. One byte, two lookups, the same shift — there is no room for the name and the price to
+come apart. So the walkthrough simply has the middle prices attached to the wrong names, which is what
+this section warned in advance that community price lists do.
+
+Independent of the code: a screenshot of the shop supplied by the project owner shows HOMING MISSILES
+priced 00400, and entry 1 is 40 × 10.
+
+**A correction that came out of the same trace.** The two mapping-device flags were published here and
+in `annotations/ram.json` **the wrong way round**: `$060C` is MAPPING DEVICE and `$060D` is SUPER MAPPING
+DEVICE, not the reverse. The labels had come from the outside password generator's table of map types,
+and three places in the ROM disagree with it — the shop reaches the inventory as `$05FF,X` with X the
+item number, so buying number 13 sets `$060C` and 14 sets `$060D`; the shelf filter at `$8D5A` strikes
+number 13 if *either* flag is set and 14 only if `$060D` is, which is an upgrade path one way round and
+nonsense the other; and the map screen at `$E0C0` tests `$060D` alone and hides a sprite when it is
+clear, so `$060D` is the one that draws more. The price table agrees too: 13 is $1,500 and 14 is $5,000.
+`PASSWORD.md`'s map-type table is corrected by the same evidence — value 1 is the Super Mapping Device
+and value 2 the Mapping Device.
 
 
 ## 3. Cargo and treasure

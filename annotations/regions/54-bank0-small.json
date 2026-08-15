@@ -39,11 +39,11 @@
       "offset": 3326,
       "size": 18,
       "kind": "data",
-      "name": "Four zero-terminated lists",
+      "name": "The trading post's four stock lists",
       "bank": 0,
       "cpu_addr": 36078,
       "sha1": "9db4ab9f05e23bfbfdb7959b13a2c50bd8db478b",
-      "description": "01 04 07 0B 0D 00 | 02 06 09 0E 00 | 05 0A 0C 00 | 03 08 00. The reader at $8D20 does LDA $8CEE,Y / BNE, so zero ends a list, and $8D25 decrements X on each one - it is walking to the Xth list. Four lists of 5, 4, 3 and 2 entries with a terminator each: 5+1 + 4+1 + 3+1 + 2+1 is 18, the gap to the byte. The fourteen values used across them run $01 to $0E with none repeated, so together the lists partition a set of fourteen things into four groups."
+      "description": "01 04 07 0B 0D 00 | 02 06 09 0E 00 | 05 0A 0C 00 | 03 08 00. The reader at $8D20 does LDA $8CEE,Y / BNE, so zero ends a list, and $8D25 decrements X on each one - it is walking to the Xth list. Four lists of 5, 4, 3 and 2 entries with a terminator each: 5+1 + 4+1 + 3+1 + 2+1 is 18, the gap to the byte. The fourteen values used across them run $01 to $0E with none repeated, so together the lists partition a set of fourteen things into four groups. WHAT THE FOURTEEN THINGS ARE: they are shop item numbers, and this is the trading post's stock. $8D00 builds the shelf with them. X starts at $EA, the star system number, and the walk does not stop at the end of list X - it stops when X goes negative, so the shelf holds lists 0 through $EA and the stock is cumulative, one new list unlocked per system. Every entry it passes is written to $0149 indexed by its own value, which makes the shelf a set rather than a sequence, and $8D70 then compacts it - so the strip is always in ascending item number order however the lists are written. Fourteen is the same fourteen as the item picture sheet bank 2 uploads at $9099, which is 126 tiles at nine tiles an item; items 15 and 16, the two Jetpods, appear in no list because they are reached by rewriting numbers 13 and 14 in the shops where the screen selector's low two bits are 3. The lists in order are: 1 HOMING MISSILES, 4 TIME BOMBS, 7 TITANIUM BULLET PACK, 11 EFFICIENT ENGINES, 13 MAPPING DEVICE; then 2 ANTI GRAVITY, 6 MULTI WARHEAD MISSILES, 9 SUPER SHIELDS, 14 SUPER MAPPING DEVICE; then 5 STAR BULLETS, 10 MOMENTUM KILLER, 12 DOUBLE STRENGTH THRUSTERS; then 3 SMART BOMBS, 8 MILITARY BULLET SYSTEM."
     },
     {
       "id": "bank0.tbl_9973",

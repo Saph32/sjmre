@@ -111,12 +111,25 @@ table.cmds td.n{white-space:nowrap}
 .animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
 .animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
              background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
 footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
        font-size:.83rem}
-</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class='on'>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class='on'>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='shop.html' class=''>Trading post</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
 <h1>Text</h1>
 <p class='lede'>The game stores plain ASCII &mdash; which was established rather than assumed.</p>
 <h2>Finding the encoding</h2>
@@ -155,24 +168,26 @@ lengths that split them at <code>$96A7</code>, and the prices at <code>$96F7</co
 read out of those three blocks rather than typed &mdash; the names are sliced by the stored lengths and
 the prices are the stored values times ten, which is what the reader at <code>$972B</code> does to
 them.</p>
-<table><tr><th>#</th><th>Name</th><th>Bytes</th><th>Price</th></tr><tr><td class='n'>1</td><td>HOMING MISSILES</td><td class='n'>15</td><td class='n'>$400</td></tr><tr><td class='n'>2</td><td>ANTI GRAVITY</td><td class='n'>12</td><td class='n'>$1,000</td></tr><tr><td class='n'>3</td><td>SMART BOMBS</td><td class='n'>11</td><td class='n'>$2,500</td></tr><tr><td class='n'>4</td><td>TIME BOMBS</td><td class='n'>10</td><td class='n'>$150</td></tr><tr><td class='n'>5</td><td>STAR BULLETS</td><td class='n'>12</td><td class='n'>$400</td></tr><tr><td class='n'>6</td><td>MULTI WARHEAD MISSILES</td><td class='n'>22</td><td class='n'>$400</td></tr><tr><td class='n'>7</td><td>TITANIUM BULLET PACK</td><td class='n'>20</td><td class='n'>$800</td></tr><tr><td class='n'>8</td><td>MILITARY BULLET SYSTEM</td><td class='n'>22</td><td class='n'>$1,600</td></tr><tr><td class='n'>9</td><td>SUPER SHIELDS</td><td class='n'>13</td><td class='n'>$500</td></tr><tr><td class='n'>10</td><td>MOMENTUM KILLER</td><td class='n'>15</td><td class='n'>$800</td></tr><tr><td class='n'>11</td><td>EFFICIENT ENGINES</td><td class='n'>17</td><td class='n'>$500</td></tr><tr><td class='n'>12</td><td>DOUBLE STRENGTH THRUSTERS</td><td class='n'>25</td><td class='n'>$1,000</td></tr><tr><td class='n'>13</td><td>MAPPING DEVICE</td><td class='n'>14</td><td class='n'>$1,500</td></tr><tr><td class='n'>14</td><td>SUPER MAPPING DEVICE</td><td class='n'>20</td><td class='n'>$5,000</td></tr><tr class='hit'><td class='n'>15</td><td>NIPPON SPORTS JETPOD</td><td class='n'>20</td><td class='n'>$10,000</td></tr><tr class='hit'><td class='n'>16</td><td>ITALIAN RACING JETPOD</td><td class='n'>21</td><td class='n'>$25,000</td></tr></table>
-<p class='cap'>The two rows picked out are the ones where the ROM and an outside source agree
-independently.</p>
+<table><tr><th>#</th><th>Name</th><th>Bytes</th><th>Price</th></tr><tr class='hit'><td class='n'>1</td><td>HOMING MISSILES</td><td class='n'>15</td><td class='n'>$400</td></tr><tr class='hit'><td class='n'>2</td><td>ANTI GRAVITY</td><td class='n'>12</td><td class='n'>$1,000</td></tr><tr class='hit'><td class='n'>3</td><td>SMART BOMBS</td><td class='n'>11</td><td class='n'>$2,500</td></tr><tr class='hit'><td class='n'>4</td><td>TIME BOMBS</td><td class='n'>10</td><td class='n'>$150</td></tr><tr class='hit'><td class='n'>5</td><td>STAR BULLETS</td><td class='n'>12</td><td class='n'>$400</td></tr><tr class='hit'><td class='n'>6</td><td>MULTI WARHEAD MISSILES</td><td class='n'>22</td><td class='n'>$400</td></tr><tr class='hit'><td class='n'>7</td><td>TITANIUM BULLET PACK</td><td class='n'>20</td><td class='n'>$800</td></tr><tr class='hit'><td class='n'>8</td><td>MILITARY BULLET SYSTEM</td><td class='n'>22</td><td class='n'>$1,600</td></tr><tr class='hit'><td class='n'>9</td><td>SUPER SHIELDS</td><td class='n'>13</td><td class='n'>$500</td></tr><tr class='hit'><td class='n'>10</td><td>MOMENTUM KILLER</td><td class='n'>15</td><td class='n'>$800</td></tr><tr class='hit'><td class='n'>11</td><td>EFFICIENT ENGINES</td><td class='n'>17</td><td class='n'>$500</td></tr><tr class='hit'><td class='n'>12</td><td>DOUBLE STRENGTH THRUSTERS</td><td class='n'>25</td><td class='n'>$1,000</td></tr><tr class='hit'><td class='n'>13</td><td>MAPPING DEVICE</td><td class='n'>14</td><td class='n'>$1,500</td></tr><tr class='hit'><td class='n'>14</td><td>SUPER MAPPING DEVICE</td><td class='n'>20</td><td class='n'>$5,000</td></tr><tr class='hit'><td class='n'>15</td><td>NIPPON SPORTS JETPOD</td><td class='n'>20</td><td class='n'>$10,000</td></tr><tr class='hit'><td class='n'>16</td><td>ITALIAN RACING JETPOD</td><td class='n'>21</td><td class='n'>$25,000</td></tr></table>
+<p class='cap'>Every row is pinned now. What the shop does with all of this &mdash; which planets have
+one, what each stocks, where the pictures are and what buying and equipping do &mdash; is on
+<a href='shop.html'>the trading post page</a>.</p>
 <div class='note'><b>What the splitter proves, and what it does not</b>
 <p>The name stream carries no separators at all, so for a long time it could be read but not divided.
 The sixteen bytes at <code>$96A7</code> divide it: they sum to 269, which is the exact distance from
 <code>$959A</code> to <code>$96A7</code> itself, and slicing by them yields sixteen well-formed names
 with no stray spaces at either end. The stream and the table bound each other, which is why both are
 annotated regions now.</p>
-<p>The prices are a weaker claim and are labelled as one. Sixteen round decimal amounts in a row is not
-something arbitrary bytes do, and entries 15 and 16 land on $10,000 and $25,000 at exactly the two
-positions the name list puts the two purchasable pods &mdash; the same two figures a community
-walkthrough gives. That is what makes it a price table. But the middle fourteen do not match that
-walkthrough's pairing of names to prices, and the index is not used directly: <code>$9717</code> reads
-it out of the RAM array at <code>$014A</code> and adds 2 to any value of 13 or more on some screens.
-Either the walkthrough has the middle prices on the wrong names, or the index is not the item number.
-A write breakpoint on <code>$014A</code> fires during ordinary gameplay, so that address is reused for
-other things and does not settle it.</p></div>
+<p><b>The prices used to be the weaker claim, and are not any more.</b> Sixteen round decimal amounts in
+a row is not something arbitrary bytes do, and entries 15 and 16 land on $10,000 and $25,000 at exactly
+the two positions the name list puts the two purchasable pods &mdash; the same two figures a community
+walkthrough gives. That is what made it a price table. The middle fourteen still do not match that
+walkthrough, and this page used to offer two readings of the disagreement: the walkthrough has the
+prices on the wrong names, or the index is not the item number. The second is closed. <b>The name is
+looked up from the same byte as the price</b> &mdash; <code>$9717</code> reads <code>$014A,Y</code> and
+so does <code>$9519</code>, and both then apply the same <code>INY / INY</code> in a pod shop, at
+<code>$971D</code> and <code>$9525</code>. One byte, two lookups, the same shift, so the pairing above
+is the game's own. See <a href='shop.html'>the trading post page</a>.</p></div>
 <h2>The cargo manifest</h2>
 <p>Seventeen names, run together at <code>$9F34</code> with nothing between them, split by the eighteen
 offsets at <code>$9F22</code>. This table is sliced out of the ROM by the build rather than typed.</p>

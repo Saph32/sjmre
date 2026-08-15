@@ -1,5 +1,5 @@
 {
-  "comment": "Bank 1's shop data: the sixteen equipment names, the lengths that split them, and the price table. Opened by a debugger breakpoint the project owner supplied while the shop was loading.",
+  "comment": "Bank 1's shop data: the sixteen equipment names, the lengths that split them, the price table, and the two tables that convert between an item number and the weapon code in $D1. What the shop does with all of it is written up in GAME.md section 2 and on the Trading post page.",
   "regions": [
     {
       "id": "bank1.text_959A",
@@ -28,22 +28,22 @@
       "offset": 38599,
       "size": 10,
       "kind": "data",
-      "name": "Ten-entry table read with the shop tables",
+      "name": "Item index to weapon code",
       "bank": 1,
       "cpu_addr": 38583,
       "sha1": "97582dd494a19672304b50f6636570753224b8d1",
-      "description": "Ten bytes - 01 02 04 05 08 06 00 00 00 03 - read at $94C4 with X. Ten entries is fixed by the bases either side of it, $96A7 and $96C1. The values are small indices and three of them are zero. What they select is not established."
+      "description": "Ten bytes - 01 02 04 05 08 06 00 00 00 03 - read at $94C4 as $96B7,X with X an inventory index, and the result stored in $D1. Ten entries is fixed by the bases either side of it, $96A7 and $96C1. This is the forward half of a pair: $96C1 is read with $D1 and gives back an item number, and running the two against each other closes for every entry the shop can reach. Index 0 gives code 1 gives item 1; index 1 gives 2 gives 2; index 2 gives 4 gives 3; index 3 gives 5 gives 4; index 4 gives 8 gives 5; index 5 gives 6 gives 6. Bank 2's icon table at $9055, which is indexed by $D1 to pick which of the fourteen shop pictures to draw on the status bar, agrees with $96C1 on all eight of its entries and was written by a different hand in a different bank. WHAT DOES NOT CLOSE, and it is recorded rather than explained: index 9 holds code 3, $96C1 entry 3 holds item 10, and bank 2's $9057 holds picture 9 - all three say weapon code 3 is MOMENTUM KILLER. Nothing can produce it. The equip handler splits on CPX #$06 at $9469, so an inventory index of 9 goes to the $D3 slot at $9471 and never reaches $94C4 at all. Three tables in two banks agree on a mapping the code excludes, which reads like an item that moved between equipment slots late, but that is a story and not a finding. What was searched: every writer of $D1 in the ROM - bank 0 $8480, $9247, $93D3 and $C781, bank 1 $94C7 and $96F4 - and the table at $844C that $8480 reads, which holds codes 1, 8 and 6."
     },
     {
       "id": "bank1.tbl_96C1",
       "offset": 38609,
       "size": 9,
       "kind": "data",
-      "name": "Nine-entry table indexed by $D1",
+      "name": "Weapon code to item number",
       "bank": 1,
       "cpu_addr": 38593,
       "sha1": "3db3343abef324a8f31280e6cb6944844fbcc8de",
-      "description": "Nine bytes - 00 01 02 0A 03 04 06 00 05 - read at $94AF and $96EA with the index in $D1, the result used as a counter that is immediately decremented. Nine entries reaches the end of the block, which is where the code at $96CA resumes."
+      "description": "Nine bytes - 00 01 02 0A 03 04 06 00 05 - read at $94AF and $96EA as $96C1,Y with the weapon code from $D1 in Y, and the result is an item number: the code immediately does TAY / DEY to turn it into an inventory index and hands it to $9590, which puts that item back in stock. Nine entries reaches the end of the block, which is where the code at $96CA resumes. It is the inverse of $96B7 - see that entry, including the one code all three tables define and nothing produces."
     },
     {
       "id": "bank1.tbl_96F7",
@@ -54,7 +54,7 @@
       "bank": 1,
       "cpu_addr": 38647,
       "sha1": "fde6c71b23ca0d8ec33742e23fec2bf5929de94b",
-      "description": "A split pair of sixteen 16-bit values, low bytes at $96F7 and high at $9707, read at $9730 and $972B. The reader's bases are $96F6 and $9706, one below each array, because the index starts at 1 - $96F6 is the RTS that ends the routine before this block. Sixteen entries fills the 32 bytes exactly. The values are 40, 100, 250, 15, 40, 40, 80, 160, 50, 80, 50, 100, 150, 500, 1000 and 2500, and the reader multiplies each by ten: it doubles the entry into $04/$05, shifts that left twice more into a copy, and adds the two, which is 8x + 2x. So the amounts are 400, 1000, 2500, 150, 400, 400, 800, 1600, 500, 800, 500, 1000, 1500, 5000, 10000 and 25000. Sixteen round decimal amounts in a row is not something binary data does by accident, and the project owner reports hitting this read while the shop was loading, which is where prices are wanted. Taken in order against the sixteen names at $959A, entries 15 and 16 give 10000 and 25000 for NIPPON SPORTS JETPOD and ITALIAN RACING JETPOD - the two prices a community walkthrough gives, at the two positions the name list puts the pods. The middle entries do not match that walkthrough's name-to-price pairing, although every price it lists does appear somewhere in this table. Two readings survive and this project cannot yet separate them: the walkthrough has the middle prices attached to the wrong names - GAME.md section 2 warned in advance that community price lists are exactly the sort of thing that gets misremembered - or the index is not the item number. The second is live because the index is not used directly: $9717 reads it out of the RAM array at $014A and then adds 2 to any value of 13 or more when the screen selector's low two bits are 3. Until what fills $014A is traced, the pairing of the middle fourteen entries to names is a lead and is labelled as one."
+      "description": "A split pair of sixteen 16-bit values, low bytes at $96F7 and high at $9707, read at $9730 and $972B. The reader's bases are $96F6 and $9706, one below each array, because the index starts at 1 - $96F6 is the RTS that ends the routine before this block. Sixteen entries fills the 32 bytes exactly. The values are 40, 100, 250, 15, 40, 40, 80, 160, 50, 80, 50, 100, 150, 500, 1000 and 2500, and the reader multiplies each by ten: it doubles the entry into $04/$05, shifts that left twice more into a copy, and adds the two, which is 8x + 2x. So the amounts are 400, 1000, 2500, 150, 400, 400, 800, 1600, 500, 800, 500, 1000, 1500, 5000, 10000 and 25000. CORRECTION, and it is the pairing that is corrected rather than any number. This entry used to offer two readings it could not separate: that a community walkthrough had the middle prices on the wrong names, or that the index was not the item number. The second is now closed. The index is the item number, and the proof is that the name uses the same byte: $9717 loads $014A,Y and $9519 loads the same $014A,Y, and both then apply the same adjustment - CPY #$0D / INY / INY here at $971D, CPY #$0C / INY / INY at $9525, both gated on the screen selector's low two bits being 3, which is the shop where stock numbers 13 and 14 stand for the two Jetpods. One byte, two lookups, the same shift; there is no room for the name and the price to come apart. So the pairing above is the game's, and the walkthrough has the middle prices attached to the wrong names. Independently: a screenshot of the shop supplied by the project owner shows HOMING MISSILES priced 00400, and entry 1 is 40 times ten."
     }
   ]
 }

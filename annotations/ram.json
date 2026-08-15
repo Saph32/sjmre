@@ -141,6 +141,14 @@
       "description": "Incremented once per NMI by the sound-tick handler at $FF91. Code elsewhere polls it to wait for a frame."
     },
     {
+      "addr": 99,
+      "size": 1,
+      "name": "shopScreenMode",
+      "group": "zp",
+      "source": "this project",
+      "description": "Which trading-post screen is running: bit 7 set for the BUY screen, clear for the EQUIP screen. Set at bank 0 $8DA5 - $8CE0 arrives with 0, $8DA3 with $80 - and tested with BIT/BPL at $8DDE, $8E79, $8ECB, $B810, $B861 and bank 1 $9456. It also picks the screen's own tiles: bank 2 $90F6 does the same BIT and decompresses $D79C for the buy screen or $DA02 for the equip screen. The byte is not reserved for the shop; $BC42 and $BD15 use it for something else while the game is running."
+    },
+    {
       "addr": 102,
       "size": 1,
       "name": "carriedObject",
@@ -189,6 +197,46 @@
       "description": "The 32-byte palette, mirroring PPU $3F00-$3F1F. Everything that changes a colour writes here, and the upload routines push it to the PPU: $B90D sends $0087-$0095 to $3F11 onwards and $B94D sends $0077 onwards to $3F01. Palette data in the ROM is copied into this buffer rather than sent to the PPU directly, which is why palette tables are found by looking for writes to $0076-$0095."
     },
     {
+      "addr": 169,
+      "size": 1,
+      "name": "shopLastIndex",
+      "group": "zp",
+      "source": "this project",
+      "description": "The highest valid index into the stock list at $014A - the count of items on the shelf minus one. Set at $8CDE for the equip screen and $8DA1 for the buy screen, and the only thing it does afterwards is bound the cursor: $8EB8 refuses a right press when $AA already equals it. Reused by the bonus zone at $CF82."
+    },
+    {
+      "addr": 170,
+      "size": 1,
+      "name": "shopCursor",
+      "group": "zp",
+      "source": "this project",
+      "description": "Index into the stock list at $014A of the item the trading post is showing. Stepped by the scroll at $8E1C and $8E34 rather than by the button press, so it changes when the strip has moved a whole box. Reused by the bonus zone at $CF7E."
+    },
+    {
+      "addr": 171,
+      "size": 1,
+      "name": "shopScrollPos",
+      "group": "zp",
+      "source": "this project",
+      "description": "How far the item strip has scrolled, in pixels, accumulated two at a time. A box is 64 pixels wide, so $8E39 clears both this and $AC when $AB & $3F comes back to zero, which is what ends a move. $8EA8 refuses a new button press while it is non-zero, so presses cannot queue."
+    },
+    {
+      "addr": 172,
+      "size": 1,
+      "name": "shopScrollStep",
+      "group": "zp",
+      "source": "this project",
+      "description": "The trading post's scroll velocity: $02 scrolling right, $FE ($-2$) scrolling left, zero when the strip is at rest. Written by the button handler at $8EC6 and cleared by $8E3F when the strip lands on the next box."
+    },
+    {
+      "addr": 173,
+      "size": 1,
+      "name": "shopBuyPending",
+      "group": "zp",
+      "source": "this project",
+      "description": "Non-zero once a purchase has been accepted and the price is being counted out of the player's account. Set at bank 1 $9505, and cleared at bank 0 $DB8C when the last price digit reaches zero - which is also where the item is credited. While it is set, bank 1 $944D..$9450 ignores the A button and $8E75 skips the whole input path, so nothing can be bought twice."
+    },
+    {
       "addr": 185,
       "size": 1,
       "name": "irqSaveA",
@@ -235,6 +283,22 @@
       "group": "zp",
       "source": "both",
       "description": "Money. Confirmed here as six decimal digits, one per byte, most significant first - $CB is hundred-thousands and $D0 units. The password encoder packs them one digit per nibble, which is why the maximum is 999,999. Data Crystal calls this money; in this game score and money are the same quantity."
+    },
+    {
+      "addr": 209,
+      "size": 1,
+      "name": "equippedWeapon",
+      "group": "zp",
+      "source": "this project",
+      "description": "Which of the six weapons - items 1 to 6 - is selected, as a code rather than as an item number. Bank 1 $94C4 stores it from the table at $96B7 and $94AF converts it back through $96C1; bank 2 $905D uses it a third way, indexing $9054 to pick the icon drawn on the status bar. Zero means none. See annotations/regions/34-bank1-shop.json for the one code all three tables define and nothing produces."
+    },
+    {
+      "addr": 211,
+      "size": 1,
+      "name": "equippedDevice",
+      "group": "zp",
+      "source": "this project",
+      "description": "Which of items 9 to 16 is selected, held as the raw inventory index rather than as an item number or a code. Bank 1 $9485 stores X here, having reached that path through CPX #$08 at $946D. Zero means none, which costs slot 0 - but slot 0 is item 1, a weapon, so it cannot collide."
     },
     {
       "addr": 220,
@@ -307,6 +371,22 @@
       "group": "other",
       "source": "this project",
       "description": "A 32-byte buffer holding one row of nametable tiles. Bank 5's $80D5 copies a row of the planet nametable into it, and bank 7's status-row animation writes here too."
+    },
+    {
+      "addr": 327,
+      "size": 2,
+      "name": "shopCountDigit",
+      "group": "page1",
+      "source": "this project",
+      "description": "The two tiles of the double-height digit in YOU OWN n OF THEM, looked up from the digit tables at bank 0 $9693 and $969D by $DC40 and drawn by the trading post's vblank handler at $B84E. For a Jetpod the index is 0 or 1 rather than a count, because you own one or none."
+    },
+    {
+      "addr": 330,
+      "size": 16,
+      "name": "shopStock",
+      "group": "page1",
+      "source": "this project",
+      "description": "The trading post's shelf: the item numbers on offer, in ascending order, zero-terminated. Built by bank 0 $8D00 for the BUY screen from the four lists at $8CEE, and by $8CA1 for the EQUIP screen from whatever the player owns. $AA indexes it and $A9 bounds it. Everything else on the screen is derived from one byte of it - the name at bank 1 $9533, the price at $972B, the picture at $9197 and $DBDA, and the inventory slot at $94F3."
     },
     {
       "addr": 382,
@@ -469,6 +549,14 @@
       "description": "RAM pointer the NMI entry stub at $FFE3 jumps through. Bank 0 installs $FF91 here at $D7DE; changing it swaps the whole per-frame handler."
     },
     {
+      "addr": 1294,
+      "size": 1,
+      "name": "equippedBullets",
+      "group": "zp",
+      "source": "this project",
+      "description": "Which bullet pack is selected: 0 none, 1 TITANIUM BULLET PACK, 2 MILITARY BULLET SYSTEM. Items 7 and 8, stored as the inventory index minus five - bank 1 $94A3 subtracts it and $948F adds it back. Third of the three equipment slots, beside $D1 and $D3, and the three are returned to stock together by $96CA."
+    },
+    {
       "addr": 1295,
       "size": 1,
       "name": "soundOff",
@@ -549,20 +637,28 @@
       "description": "Selects the tile set. Bank 5's planet loader uses it to pick every block it uploads, and bank 3 masks it with 3 to choose a metatile set. Fewer sets exist than planets, so this is not a planet number."
     },
     {
-      "addr": 1548,
-      "size": 1,
-      "name": "hasSuperMap",
+      "addr": 1536,
+      "size": 16,
+      "name": "inventory",
       "group": "other",
       "source": "this project",
-      "description": "Super Mapping Device flag. Written by the password unpacker at $98C7 from bit 1 of nibble 8, and read back by the encoder at $97D2."
+      "description": "How many of each shop item the player owns, one byte per item, indexed by item number minus one. The shop reaches it as $05FF,X with X the item number, which is why $05FF - graphicsSet - sits immediately in front of it. Consumables cap at 8 (bank 1 $94FF refuses a purchase at 9), and $060C and $060D, the last two slots this array reaches, are the two mapping-device flags the password saves. Equipping an item decrements its count and unequipping puts it back, so the count is stock in hand rather than stock owned."
     },
     {
-      "addr": 1549,
+      "addr": 1548,
       "size": 1,
       "name": "hasMap",
       "group": "other",
       "source": "this project",
-      "description": "Mapping Device flag. Written by the password unpacker at $98C0 from bit 0 of nibble 8, and read back by the encoder at $97D6."
+      "description": "Mapping Device owned. CORRECTION: this byte and $060D were published here the other way round, as hasSuperMap and hasMap. The labels came from the outside password generator's table of map types, not from the ROM, and three places in the ROM disagree with it. The trading post settles it: stock number 13 is MAPPING DEVICE and 14 is SUPER MAPPING DEVICE in the name stream at bank 1 $959A, and the shop indexes the inventory as $05FF,X with X the stock number - so 13 lands here and 14 on $060D. Bank 0 $DB87 does INC $05FF,X to credit a purchase and bank 1 $94F3 does LDA $05FF,X to refuse a second one. The stock filter at $8D5A is the shape that makes it coherent: number 13 is removed from the shelf if either flag is set, number 14 only if $060D is, which is the upgrade path you would expect and is nonsense the other way round. The map screen agrees independently - $E0C0 tests $060D alone and hides a sprite when it is clear, so $060D is the one that draws more. So does the price table, where item 13 is $1,500 and item 14 is $5,000. Written by the password unpacker at $98C7 from bit 1 of nibble 8, read back by the encoder at $97D2, and see PASSWORD.md, whose map-type table is corrected by the same evidence."
+    },
+    {
+      "addr": 1549,
+      "size": 1,
+      "name": "hasSuperMap",
+      "group": "other",
+      "source": "this project",
+      "description": "Super Mapping Device owned. CORRECTION: see $060C - the two were published swapped. This is the flag bank 0 $E0C0 tests on the map screen, hiding a sprite with Y $F8 when it is clear, so this is the device that puts more on the map. Bought as stock number 14, credited by INC $05FF,X at $DB87. Written by the password unpacker at $98C0 from bit 0 of nibble 8, read back by the encoder at $97D6."
     },
     {
       "addr": 1550,

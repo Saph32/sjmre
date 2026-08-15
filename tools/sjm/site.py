@@ -40,6 +40,7 @@ NAV = [
     ("text.html", "Text"),
     ("graphics.html", "Graphics"),
     ("sound.html", "Sound"),
+    ("shop.html", "Trading post"),
     ("password.html", "Password"),
     ("ram.html", "RAM map"),
 ]
@@ -171,6 +172,19 @@ table.cmds td.n{white-space:nowrap}
 .animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
 .animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
              background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -584,7 +598,7 @@ def _shop(rm: RomMap) -> str:
         pos += length
         # The reader's bases are one below each array because the index starts at 1.
         price = (at(0x96F6 + i + 1) | (at(0x9706 + i + 1) << 8)) * 10
-        pinned = " class='hit'" if i >= 14 else ""
+        pinned = " class='hit'"
         rows.append(f"<tr{pinned}><td class='n'>{i + 1}</td><td>{h(name)}</td>"
                     f"<td class='n'>{length}</td><td class='n'>${price:,}</td></tr>")
     total = pos - 0x959A
@@ -596,23 +610,25 @@ read out of those three blocks rather than typed &mdash; the names are sliced by
 the prices are the stored values times ten, which is what the reader at <code>$972B</code> does to
 them.</p>
 <table><tr><th>#</th><th>Name</th><th>Bytes</th><th>Price</th></tr>{"".join(rows)}</table>
-<p class='cap'>The two rows picked out are the ones where the ROM and an outside source agree
-independently.</p>
+<p class='cap'>Every row is pinned now. What the shop does with all of this &mdash; which planets have
+one, what each stocks, where the pictures are and what buying and equipping do &mdash; is on
+<a href='shop.html'>the trading post page</a>.</p>
 <div class='note'><b>What the splitter proves, and what it does not</b>
 <p>The name stream carries no separators at all, so for a long time it could be read but not divided.
 The sixteen bytes at <code>$96A7</code> divide it: they sum to {total}, which is the exact distance from
 <code>$959A</code> to <code>$96A7</code> itself, and slicing by them yields sixteen well-formed names
 with no stray spaces at either end. The stream and the table bound each other, which is why both are
 annotated regions now.</p>
-<p>The prices are a weaker claim and are labelled as one. Sixteen round decimal amounts in a row is not
-something arbitrary bytes do, and entries 15 and 16 land on $10,000 and $25,000 at exactly the two
-positions the name list puts the two purchasable pods &mdash; the same two figures a community
-walkthrough gives. That is what makes it a price table. But the middle fourteen do not match that
-walkthrough's pairing of names to prices, and the index is not used directly: <code>$9717</code> reads
-it out of the RAM array at <code>$014A</code> and adds 2 to any value of 13 or more on some screens.
-Either the walkthrough has the middle prices on the wrong names, or the index is not the item number.
-A write breakpoint on <code>$014A</code> fires during ordinary gameplay, so that address is reused for
-other things and does not settle it.</p></div>"""
+<p><b>The prices used to be the weaker claim, and are not any more.</b> Sixteen round decimal amounts in
+a row is not something arbitrary bytes do, and entries 15 and 16 land on $10,000 and $25,000 at exactly
+the two positions the name list puts the two purchasable pods &mdash; the same two figures a community
+walkthrough gives. That is what made it a price table. The middle fourteen still do not match that
+walkthrough, and this page used to offer two readings of the disagreement: the walkthrough has the
+prices on the wrong names, or the index is not the item number. The second is closed. <b>The name is
+looked up from the same byte as the price</b> &mdash; <code>$9717</code> reads <code>$014A,Y</code> and
+so does <code>$9519</code>, and both then apply the same <code>INY / INY</code> in a pod shop, at
+<code>$971D</code> and <code>$9525</code>. One byte, two lookups, the same shift, so the pairing above
+is the game's own. See <a href='shop.html'>the trading post page</a>.</p></div>"""
 
 
 # ------------------------------------------------------------------------ graphics
@@ -1649,6 +1665,300 @@ corrected.</p></div>
 {("<h2>A discrepancy carried as published</h2>" + disc) if disc else ""}""")
 
 
+# ------------------------------------------------------------------------ trading post
+
+# Where each piece of the trading post lives. Only entries whose mechanism is traced end to
+# end belong here; anything merely consistent goes in the prose with its status.
+SHOP_PARTS = [
+    ("Screen tiles", "bank 2 <code>$D79C</code> BUY / <code>$DA02</code> EQUIP",
+     "Two RLE blocks, one call site, chosen by <code>BIT $63</code> at <code>$90F6</code>."),
+    ("Item pictures", "bank 2 <code>$DD40</code> + <code>$E400</code>/<code>$E520</code>",
+     "126 tiles, uploaded twice by <code>$90CD</code> &mdash; PPU <code>$1600</code> for the strip, "
+     "PPU <code>$0800</code> for the big one."),
+    ("YOU OWN / OF THEM / FIRE A TO SELECT / FIRE B TO EXIT", "bank 1 message 2, <code>$9D16</code>",
+     "One message with <code>$FE col row</code> codes between the lines."),
+    ("Logo and IN YOUR ACCOUNT", "bank 1 message 3, <code>$9CDA</code>",
+     "Tiles <code>$01</code>&ndash;<code>$18</code> in a 7-wide block at rows 2&ndash;5, then two "
+     "lines of text. Requested only on the BUY screen, at <code>$8DE2</code>."),
+    ("The item name, centred", "bank 1 <code>$942F</code>",
+     "Sliced out of the run-together stream and copied into the row buffer at <code>$0102</code> "
+     "behind (32 &minus; length) &divide; 2 blanks."),
+    ("The price, five digits", "bank 0 <code>$96A7</code>",
+     "Double height at <code>$222D</code> and <code>$224D</code>, from the digits at "
+     "<code>$017E</code> through the tile tables at <code>$9693</code>/<code>$969D</code>."),
+    ("The account, six digits", "bank 0 <code>$96E0</code>", "The same routine with a sign test."),
+    ("The YOU OWN digit", "bank 0 <code>$DC40</code>",
+     "Two tiles into <code>$0147</code>/<code>$0148</code>, drawn by the vblank handler at "
+     "<code>$B84E</code>."),
+]
+
+SHOP_SLOTS = [
+    ("1&ndash;6", "the six weapons", "$D1", "a code from the table at $96B7",
+     "$94C4 stores it; $94AF turns it back into an item through $96C1"),
+    ("7&ndash;8", "the two bullet packs", "$050E", "the inventory index less five",
+     "$94A3 subtracts the five, $948F adds it back"),
+    ("9&ndash;16", "shields, engines, devices, pods", "$D3", "the raw inventory index",
+     "$9485 stores X straight in"),
+]
+
+
+def _shop_rom(rm: RomMap) -> dict:
+    """Read the trading post out of the ROM: names, prices, stock lists, pictures.
+
+    Everything this page states about *which* items and *which* shops is derived here by
+    running the ROM's own arithmetic, not by transcribing a table. The two loops that matter
+    are the system number at bank 0 $8771 and the stock walk at $8D1C, and both are copied
+    instruction for instruction below - including the detail that the walk stops when X goes
+    negative rather than at the end of list X, which is what makes the stock cumulative.
+    """
+    b0 = rm.rom[rm.meta["banks"][0]["offset"] :][:32768]
+    b1 = rm.rom[rm.meta["banks"][1]["offset"] :][:32768]
+    b2 = rm.rom[rm.meta["banks"][2]["offset"] :][:32768]
+
+    names, prices, pos = [], [], 0x959A
+    for i in range(16):
+        length = b1[0x96A7 + i - 0x8000]
+        names.append("".join(" " if b1[pos + k - 0x8000] == textmod.GAP
+                             else chr(b1[pos + k - 0x8000]) for k in range(length)))
+        pos += length
+        # Both arrays are read one below their base because the index starts at 1.
+        prices.append((b1[0x96F6 + i + 1 - 0x8000] | (b1[0x9706 + i + 1 - 0x8000] << 8)) * 10)
+
+    # The four zero-terminated lists at $8CEE, split on their terminators.
+    lists, cur = [], []
+    for byte in b0[0x8CEE - 0x8000 : 0x8D00 - 0x8000]:
+        if byte:
+            cur.append(byte)
+        else:
+            lists.append(cur)
+            cur = []
+
+    def system_of(mapid: int) -> int:
+        """$8771: subtract three until it borrows or hits zero, counting the successes."""
+        y, a = 0, mapid
+        while True:
+            a -= 3
+            if a < 0:
+                return y
+            y += 1
+            if a == 0:
+                return y
+
+    def shelf_of(mapid: int) -> list[int]:
+        """$8D1C, with nothing owned, then the pod rewrite the name and price lookups apply."""
+        x, on = system_of(mapid), set()
+        for group in lists:
+            on.update(group)
+            x -= 1
+            if x < 0:
+                break
+        pod = mapid & 3 == 3
+        return [(n + 2 if pod and n >= 13 else n) for n in sorted(on)]
+
+    # A picture is nine tiles; the sheet is twelve items then two that depend on the shop.
+    sheet = b2[0xDD40 - 0x8000 : 0xDD40 - 0x8000 + 108 * 16]
+    tail = {"map": b2[0xE400 - 0x8000 : 0xE400 - 0x8000 + 18 * 16],
+            "pod": b2[0xE520 - 0x8000 : 0xE520 - 0x8000 + 18 * 16]}
+
+    def picture(item: int, variant: str = "map") -> bytes:
+        """Item n's nine tiles, addressed the way the ROM addresses them: by stock number.
+
+        The picture is the one place a pod shop does NOT use the rewritten item number. The
+        rewrite is stock 13 -> item 15 and stock 14 -> item 16, applied at $9525 for the name
+        and $971D for the price only; $918A and $DBCF go on using the raw byte out of $014A.
+        So the inverse here is item - 2, and getting it wrong by one is not a subtle bug in
+        the output - it silently slides every pod down a slot, which is how this shipped once
+        with the Nippon pod drawn as DOUBLE STRENGTH THRUSTERS.
+        """
+        stock = item - 2 if item >= 15 else item
+        if stock >= 13:
+            return tail[variant][(stock - 13) * 144 : (stock - 12) * 144]
+        return sheet[(stock - 1) * 144 : stock * 144]
+
+    shops = [{"planet": m + 1, "mapid": m, "system": system_of(m), "shelf": shelf_of(m),
+              "pod": m & 3 == 3}
+             for m in range(13) if m & 1]
+
+    return {"names": names, "prices": prices, "lists": lists, "shops": shops,
+            "picture": picture, "stream": pos - 0x959A}
+
+
+def build_shop(rm: RomMap) -> str:
+    """The trading post, end to end. Read out of the ROM by _shop_rom rather than typed."""
+    d = _shop_rom(rm)
+    names, prices, picture = d["names"], d["prices"], d["picture"]
+
+    def figure(item: int, variant: str = "map", scale: int = 4) -> str:
+        return (f"<figure><img alt='{h(names[item - 1])}' "
+                f"src='{png_data_uri(picture(item, variant), 3, scale)}'>"
+                f"<figcaption>{item}<br><b>{h(names[item - 1])}</b><br>${prices[item - 1]:,}"
+                f"</figcaption></figure>")
+
+    gallery = "".join(figure(i) for i in range(1, 15))
+    pods = "".join(figure(i, "pod") for i in (15, 16))
+
+    items = "".join(
+        f"<tr><td class='n'>{i + 1}</td><td>{h(names[i])}</td><td class='n'>{len(names[i])}</td>"
+        f"<td class='n'>${prices[i]:,}</td></tr>" for i in range(16))
+
+    systems = ["ZANDOR", "FROBOF", "MUGRIM", "SHOBAS", "XEXORM"]
+    groups = "".join(
+        f"<tr><td class='n'>{n}</td><td>{h(systems[n])}</td><td>"
+        + ", ".join(f"{v}&nbsp;{h(names[v - 1])}" for v in group) + "</td></tr>"
+        for n, group in enumerate(d["lists"]))
+
+    shops = "".join(
+        f"<tr><td class='n'>{s['planet']}</td><td class='n'>${s['mapid']:02X}</td>"
+        f"<td class='n'>{s['system']}</td><td class='n'>{len(s['shelf'])}</td>"
+        f"<td>{', '.join(str(n) for n in s['shelf'])}</td>"
+        f"<td>{'yes' if s['pod'] else ''}</td></tr>" for s in d["shops"])
+
+    strips = "".join(
+        f"<h3>Planet {s['planet']} &mdash; {len(s['shelf'])} on the shelf</h3>"
+        "<div class='itemstrip'>"
+        + "".join(f"<img alt='{h(names[n - 1])}' title='{h(names[n - 1])}' "
+                  f"src='{png_data_uri(picture(n, 'pod' if s['pod'] else 'map'), 3, 3)}'>"
+                  for n in s["shelf"])
+        + "</div>" for s in d["shops"])
+
+    parts = "".join(f"<tr><td>{what}</td><td class='mono'>{where}</td><td>{note}</td></tr>"
+                    for what, where, note in SHOP_PARTS)
+    slots = "".join(
+        f"<tr><td class='n'>{a}</td><td>{b}</td><td class='n'>{h(c)}</td><td>{h(e)}</td>"
+        f"<td>{h(f)}</td></tr>" for a, b, c, e, f in SHOP_SLOTS)
+
+    return page("The trading post - Solar Jetman ROM map", "shop.html", f"""
+<h1>The trading post</h1>
+<p class='lede'>Sixteen things to buy, fourteen pictures, six shops and no two of them stocking the
+same shelf. All of it is traced, and everything on this page is read out of the ROM rather than
+transcribed.</p>
+<div class='stats'>
+  <div><b>16</b><span>items</span></div>
+  <div><b>14</b><span>pictures</span></div>
+  <div><b>6</b><span>shops</span></div>
+  <div><b>9</b><span>tiles a picture</span></div>
+  <div><b>4</b><span>stock lists</span></div>
+</div>
+
+<h2>The item pictures</h2>
+<p>These are bank 2 <code>$DD40</code>, 108 tiles, followed by <code>$E400</code>, 18 more. Nine tiles
+an item, drawn 3&times;3. The blocks had been claimed by extent since bank 2's CHR uploaders were
+found, with nothing said about what they showed.</p>
+<div class='items'>{gallery}</div>
+<p>Nothing above is identified by eye. Both routines that draw a picture &mdash; bank 2
+<code>$918A</code> for the background copy and bank 0 <code>$DBCF</code> for the sprite copy &mdash;
+put the item number in <code>$04</code> and 9 in <code>$05</code>, far-call bank 7's multiply at
+<code>$8BF5</code>, and add <code>$57</code> or <code>$77</code>. Item 1 therefore lands on background
+tile <code>$60</code> and sprite tile <code>$80</code>, which is exactly where <code>$90CD</code>'s two
+uploads start: PPU <code>$1600</code> and PPU <code>$0800</code>. Fourteen pictures at nine tiles is
+126, and fourteen is also how many item numbers the four stock lists hold.</p>
+<p>The pictures do corroborate it, which is worth having but is not what the claim rests on: 5 STAR
+BULLETS is a starburst, 6 MULTI WARHEAD MISSILES is a cluster of small warheads, 7 TITANIUM BULLET
+PACK is a crate.</p>
+
+<h3>The last two slots change shop to shop</h3>
+<p>In a pod shop the 18-tile tail comes from <code>$E520</code> instead, and the same two slots hold
+this:</p>
+<div class='items'>{pods}</div>
+<p>The switch is <code>LDA $3B / AND #$03 / CMP #$03</code> at <code>$90AF</code> &mdash; planets 4, 8
+and 12 &mdash; and it is the same test that rewrites stock numbers 13 and 14 as items 15 and 16 for
+the name at bank 1 <code>$9525</code> and for the price at <code>$971D</code>. Two hand instruments
+against two spacecraft in the same two slots is what settles which is which.</p>
+<div class='note'><b>Not the pods you fly</b>
+<p>Bank 4's <code>$959C</code>, <code>$96E1</code> and <code>$983B</code> are also pod pictures, and
+they are 23 tiles each and show the craft you are flying. These are nine tiles and go in a shop
+box.</p></div>
+
+<h2>Where the shops are</h2>
+<p>Bank 0 <code>$898B</code> is three instructions: <code>LDA $3B / LSR A / BCC</code>. An odd planet
+index goes to the shop setup at <code>$8D00</code>, an even one carries on. <code>$3B</code> is the
+planet less one, so the shops follow the even-numbered planets.</p>
+<p>What each one stocks comes from the four zero-terminated lists at <code>$8CEE</code>, walked by
+<code>$8D1C</code> with X starting at <code>$EA</code> &mdash; the <b>star system</b> number, the same
+byte <code>$9826</code> prints as the digit in SYSTEM&nbsp;n. The walk stops when X goes negative
+rather than at the end of list X, so the shelf is cumulative and each system unlocks one more list.</p>
+<table><tr><th>List</th><th>Unlocked in</th><th>Items</th></tr>{groups}</table>
+<table><tr><th>Shop after planet</th><th>$3B</th><th>System</th><th>On the shelf</th>
+<th>Items, in strip order</th><th>Pods</th></tr>{shops}</table>
+<p class='cap'>The fifth column is the shelf as the player meets it. In a pod shop <code>$014A</code>
+itself still holds 13 and 14; 15 and 16 are what the name and price lookups make of them.</p>
+<p>Two details fall out of how the shelf is built. Each number is stored into <code>$0149</code>
+indexed by <i>its own value</i>, which makes it a set rather than a sequence, so <code>$8D70</code>'s
+compaction always leaves it in ascending item order however the lists happen to be written. And items
+15 and 16 appear in no list at all &mdash; they are numbers 13 and 14 reread. The shelf is filtered
+against what the player already owns as well: 13 goes once either mapping device is owned, 14 once the
+super one is, and a Jetpod once <code>$DC</code> says you have it.</p>
+
+<h2>Every shelf, drawn</h2>
+<p>The same walk, rendered. This is what the strip of boxes holds at each shop, left to right.</p>
+{strips}
+
+<h2>The sixteen items</h2>
+<p>Names sliced out of the run-together stream at bank 1 <code>$959A</code> by the sixteen lengths at
+<code>$96A7</code>, which sum to {d['stream']} &mdash; the exact size of the stream. Prices are the
+stored values times ten, which is what the reader at <code>$972B</code> does to them (it doubles into
+<code>$04</code>/<code>$05</code>, shifts that left twice more into a copy, and adds the two).</p>
+<table><tr><th>#</th><th>Name</th><th>Bytes</th><th>Price</th></tr>{items}</table>
+<div class='note'><b>The pairing, corrected from a Lead</b>
+<p>This project long carried the name-to-price pairing as confirmed for the two pods and a lead for the
+other fourteen, because a community walkthrough disagrees about the middle and because
+<code>$9717</code> does not use the item number directly &mdash; it reads it out of <code>$014A</code>
+and adds 2 to any value of 13 or more in a pod shop.</p>
+<p>That is closed now, and by the plainest possible argument: <b>the name is looked up from the same
+byte</b>. <code>$9717</code> reads <code>$014A,Y</code> for the price, <code>$9519</code> reads the
+same <code>$014A,Y</code> for the name, and both then apply the same adjustment &mdash;
+<code>CPY #$0D / INY / INY</code> at <code>$971D</code>, <code>CPY #$0C / INY / INY</code> at
+<code>$9525</code>. One byte, two lookups, the same shift; the name and the price cannot come apart.
+The walkthrough has the middle prices on the wrong names. Independently, a screenshot of the shop
+supplied by the project owner shows HOMING MISSILES priced 00400, and entry 1 is 40 &times; 10.</p>
+</div>
+
+<h2>What is on the screen, and where each piece comes from</h2>
+<table><tr><th>What</th><th>Where</th><th></th></tr>{parts}</table>
+<p><code>$63</code> is the screen selector: bit 7 set is BUY, clear is EQUIP, written at
+<code>$8DA5</code>. It is also what settles the open question in bank 2's <code>$D79C</code>
+annotation &mdash; the two RLE blocks that one call site chooses between are the two versions of this
+screen.</p>
+<h3>Scrolling</h3>
+<p><code>$AC</code> is &plusmn;2 pixels a frame and <code>$AB</code> accumulates it. A box is 64 pixels
+wide, so a move takes 32 frames and <code>$8E39</code> ends it when <code>$AB &amp; $3F</code> returns
+to zero. The cursor <code>$AA</code> steps when the strip has travelled a whole box rather than when
+the button goes down, and <code>$8EA8</code> refuses a fresh press while a move is running, so presses
+cannot queue. Only three pictures are stamped into the nametable at setup, by <code>$9177</code>, eight
+columns apart; <code>$DC67</code> draws the rest a column at a time as they scroll in.</p>
+
+<h2>Buying</h2>
+<p><code>$94CC</code> checks the money, then refuses on three grounds: <b>nine</b> of a consumable
+(<code>CMP #$09 / BCS</code>), <b>one</b> of a mapping device, or a pod the player already has. On
+success it raises <code>$AD</code> and bank 0's <code>$DB3E</code> counts the price out of the account
+&mdash; the most significant non-zero digit of <code>$017E</code> decremented once every eighth frame,
+one power of ten off the balance each time &mdash; and when nothing is left it credits the item with
+<code>INC $05FF,X</code>, or writes the pod into <code>$DC</code>'s low two bits. Nothing can be bought
+twice, because <code>$AD</code> makes both the A button and the whole input path skip.</p>
+
+<h2>Equipping</h2>
+<p>The EQUIP screen builds its shelf from the player's own inventory instead: <code>$8CA1</code> walks
+the first twelve slots of <code>$0600</code> and appends the item number of every non-zero count. The
+mapping devices and the pods are outside those twelve on purpose &mdash; nothing equips them.</p>
+<p>Selecting moves the count out of <code>$0600</code> into one of three slots, so what is in use is
+out of stock, which is why the YOU OWN figure drops by one when you select something. The split is by
+item number and each slot encodes it differently:</p>
+<table><tr><th>Items</th><th></th><th>Slot</th><th>Held as</th><th>Where</th></tr>{slots}</table>
+<p><code>$96CA</code> unwinds all three when the equip screen opens, which is the clearest statement in
+the ROM of what each encoding is.</p>
+<div class='note'><b>A mapping three tables agree on and no code can reach</b>
+<p><code>$96B7[9]</code> is 3, <code>$96C1[3]</code> is 10, and bank 2's <code>$9057</code> &mdash; the
+table that picks which of these same pictures goes on the status bar &mdash; is 9. All three say weapon
+code 3 means MOMENTUM KILLER, item 10. Nothing produces it: <code>CPX #$06</code> at <code>$9469</code>
+sends item 10 to the <code>$D3</code> slot, so <code>$94C4</code> is never reached with that index.</p>
+<p>Three tables in two banks agreeing on a mapping the code excludes reads like an item that changed
+equipment slots late in development. That is a story and not a finding, and it is not claimed here.
+What <i>is</i> claimed is that the searches came back empty: every writer of <code>$D1</code> in the
+256 KB &mdash; <code>$8480</code>, <code>$9247</code>, <code>$93D3</code>, <code>$C781</code>,
+<code>$94C7</code>, <code>$96F4</code> &mdash; and the table at <code>$844C</code> that
+<code>$8480</code> reads, which holds codes 1, 8 and 6.</p></div>""")
+
+
 # ------------------------------------------------------------------------ password
 
 def build_password(rm: RomMap) -> str:
@@ -1799,6 +2109,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("text.html", build_text(rm, root))
     emit("graphics.html", build_graphics(rm, root))
     emit("sound.html", build_sound(rm, root))
+    emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))
     for meta in rm.meta["banks"]:

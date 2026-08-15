@@ -77,14 +77,25 @@ packs, the momentum killer — is not saved.
 | Value | Meaning |
 | --- | --- |
 | 0 | none |
-| 1 | Mapping Device |
-| 2 | Super Mapping Device |
+| 1 | **Super** Mapping Device |
+| 2 | Mapping Device |
 | 3 | invalid — **the ROM rejects it** |
 
 *Confirmed:* bank 1 `$98AD` masks the low two bits, compares with 3 and branches to an error return.
 The two valid bits are then separated into flags at `$060D` and `$060C`, and the level bits are shifted
 down and stored — so one nibble carries three independent things and the ROM unpacks all three in
 eleven instructions.
+
+**Correction: values 1 and 2 were the other way round here.** This table read 1 as the Mapping Device and
+2 as the Super Mapping Device, taken from the outside generator rather than from the ROM. The unpacking
+is not in doubt — `$98C0` puts bit 0 in `$060D` and `$98C7` puts bit 1 in `$060C` — what was wrong is
+which flag is which device, and it was wrong in `annotations/ram.json` too. The trading post settles it:
+the shop reaches the inventory as `$05FF,X` with X the item number, so buying item 13 MAPPING DEVICE sets
+`$060C` and item 14 SUPER MAPPING DEVICE sets `$060D`. Two further checks agree. The shelf filter at
+bank 0 `$8D5A` removes item 13 if *either* flag is set and item 14 only if `$060D` is, which is a sensible
+upgrade path one way round and nonsense the other; and the map screen at `$E0C0` tests `$060D` alone,
+parking a sprite off-screen with Y `$F8` when it is clear, so `$060D` is the device that puts more on the
+map. See GAME.md §2.
 
 ## How the ROM builds a password
 
