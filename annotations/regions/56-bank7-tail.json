@@ -1,0 +1,203 @@
+{
+  "comment": "Bank 7's last 180 bytes. Fourteen are tables whose readers name them and whose counts come from an index mask, a base spacing or an $FF terminator. Four are code - $B81E, $BB98, $BC07 and $BF0A - decoding with no illegal opcode between them, and three of the four have NO FOUND ENTRY. This is what that was tested against, once for all of them: no JSR or JMP anywhere in bank 7 names them; no branch in any traced code in the bank reaches them, checked by walking every branch instruction and computing its target; none is among the seventeen entries of the bank's $8000 jump table; none is in any of the three resolved dispatch tables, each dumped and checked; and none appears as the LDX #lo / LDY #hi pair that installs a RAM vector, in either order. AxROM swaps all 32 KB, so nothing outside bank 7 can reach them except through the jump table. THIS IS NOT AN UNREACHABILITY CLAIM - this project has published one eight times and been wrong eight times. Two of the four are structurally explained even so: $B81E is two bytes that preset X and fall into a claimed routine, and $BC07 is called by $BB98, so the pair stand or fall together.",
+  "regions": [
+    {
+      "id": "bank7.tbl_8297",
+      "offset": 230055,
+      "size": 19,
+      "kind": "data",
+      "name": "Three $FF-terminated lists",
+      "bank": 7,
+      "cpu_addr": 33431,
+      "sha1": "2b4f0768f3dfa5f30c63d697905ee00a9aeeb2c2",
+      "description": "00 01 02 03 FF | 04 05 06 07 08 FF | 09 0A 0B 0C 0D 0E 0F FF. Read at $8288 and $AB75. Lists of four, five and seven with a terminator each: 4+1 + 5+1 + 7+1 is 19, the gap to the byte. The sixteen values are $00 to $0F with none repeated and none missing, so the three lists partition a set of sixteen - the terminator is what divides them and the completeness of the set is what says the division is right."
+    },
+    {
+      "id": "bank7.tbl_B46B",
+      "offset": 242811,
+      "size": 10,
+      "kind": "data",
+      "name": "Ten values, a palindrome",
+      "bank": 7,
+      "cpu_addr": 46187,
+      "sha1": "ceedc7cb546d2c2c201fc90a349b8c9ff49b7de3",
+      "description": "00 07 09 0B 0E 0E 0B 09 07 00 - symmetric about the middle and rising to $0E. No absolute-indexed read in bank 7 is based here, so unlike its neighbours this one has no reader and the count of ten is the gap rather than a structure. The shape is the only evidence about it: a symmetric ramp is what a half-cycle of an animation or a two-ended offset looks like, and that is a resemblance, not a reading."
+    },
+    {
+      "id": "bank7.code_B81E",
+      "offset": 243758,
+      "size": 2,
+      "kind": "code",
+      "name": "Second entry to the free-slot search",
+      "bank": 7,
+      "cpu_addr": 47134,
+      "sha1": "646aedbc9a5ee5991e3ddf685c9e4b5b6eaba485",
+      "description": "LDX #$17 - two bytes, and they are the head of the routine at $B820, which is claimed and traced and does LDA $0317,X / BEQ / INX / CPX #$1F to find a free object slot. $B81D is the RTS that ends the routine before, so this is a fresh entry point that presets X to 23 and falls straight into the search; whatever reaches $B820 directly supplies its own X. Bank 0 $D9CF is the same search written out with LDY instead, and it is in the same position - unclaimed, with nothing calling it. NO ENTRY HAS BEEN FOUND for it; the searches are listed once in this file's comment."
+    },
+    {
+      "id": "bank7.code_BB98",
+      "offset": 244648,
+      "size": 36,
+      "kind": "code",
+      "name": "Y-axis distance between two objects",
+      "bank": 7,
+      "cpu_addr": 48024,
+      "sha1": "01ae8fe983f74233be06afa0ef47bfbb0dbf2613",
+      "description": "STY $14 / JSR $BC07 / JSR $BBAD / LDY $14 / RTS, then a second routine from $BBA3: TAY / AND #$F8 / STA $61 / TYA / AND #$07 / STA $62 / LDY $14 / LDA $025D,Y / SEC / SBC $025D,Y / LDA $027C,Y / SBC $027C,Y. Thirty-six bytes, seventeen instructions, no illegal opcode. $025D and $027C are the middle and high bytes of the 24-bit Y position, so the tail is a 16-bit subtraction of one object's Y from another's. The first six instructions split a byte into its top five bits and its bottom three - a coordinate divided into a tile and a pixel offset - and bank 0 $BD0B is those same six instructions, also unclaimed until now. IT CALLS $BC07, which is the next region here, so the two stand or fall together. NO ENTRY HAS BEEN FOUND for it; the searches are listed once in this file's comment."
+    },
+    {
+      "id": "bank7.code_BC07",
+      "offset": 244759,
+      "size": 25,
+      "kind": "code",
+      "name": "X-axis distance between two objects",
+      "bank": 7,
+      "cpu_addr": 48135,
+      "sha1": "be385209c918aee1f80c9defe7636b17133c7892",
+      "description": "TAY / AND #$F8 / STA $61 / TYA / AND #$07 / STA $62 / LDY $14 / LDA $0200,Y / SEC / SBC $0200,Y / LDA $021F,Y / SBC $021F,Y - twenty-five bytes, twelve instructions, no illegal opcode. The X twin of $BB98's tail, reading $0200 and $021F where that reads $025D and $027C. Unlike its sibling this one is reached: $BB9A does JSR $BC07. So it is entered, by code that is itself entered by nothing found - which is exactly why the two are claimed together and why neither is called unreachable."
+    },
+    {
+      "id": "bank7.tbl_BD81",
+      "offset": 245137,
+      "size": 4,
+      "kind": "data",
+      "name": "Four sprite IDs",
+      "bank": 7,
+      "cpu_addr": 48513,
+      "sha1": "c90236ac9eb4aec92719e362ed31e9ab413729cd",
+      "description": "B9 BA BB B9, read at $BD8D into $0374,X after LSR A / AND #$03, which is what fixes four entries. Three distinct tiles over four slots with the first repeated last - a three-frame cycle that returns."
+    },
+    {
+      "id": "bank7.code_BF0A",
+      "offset": 245530,
+      "size": 33,
+      "kind": "code",
+      "name": "Flip the Y velocity sign and re-enter",
+      "bank": 7,
+      "cpu_addr": 48906,
+      "sha1": "50b9eec3507b5b4c62c8f85f243bbfce7c7f76c9",
+      "description": "LDA #$01 / STA $0403,X / LDA $0355,X / BEQ / LDA #$10 / JSR $B934 / BNE / LDA $0355,X / EOR #$01 / STA $0355,X / LDA #$10 / JSR $B8EC / JMP $BFA3. Thirty-three bytes, thirteen instructions, no illegal opcode, ending on a JMP into claimed code. $0355 is objectYVelNeg, so the EOR #$01 is a bounce - the object reverses its Y direction - and the two calls with $10 in A are a sound or effect request either side of it. NO ENTRY HAS BEEN FOUND for it; the searches are listed once in this file's comment."
+    },
+    {
+      "id": "bank7.tbl_BFBC",
+      "offset": 245708,
+      "size": 4,
+      "kind": "data",
+      "name": "Four sprite offsets",
+      "bank": 7,
+      "cpu_addr": 49084,
+      "sha1": "862c54dab15977d00aa01ebc89b1a0ec12ffa1ce",
+      "description": "04 08 04 00, read at $BFB1 and added to $0422,X before going to $0374,X - so these are offsets onto a base sprite ID rather than IDs themselves. Four entries, and symmetric like $BD81's."
+    },
+    {
+      "id": "bank7.tbl_C0B4",
+      "offset": 245956,
+      "size": 8,
+      "kind": "data",
+      "name": "Eight sprite IDs",
+      "bank": 7,
+      "cpu_addr": 49332,
+      "sha1": "f12035422a263ab640a38ebed89b697fc465a084",
+      "description": "B4 B5 B6 B6 B6 B6 B6 B5. Read at $C0AD into $0374,X, the index having just been stored to $0422,X at $C0A9 - so the object's own animation counter selects the frame. Eight entries, fixed by the next base at $C0BC."
+    },
+    {
+      "id": "bank7.tbl_C0BC",
+      "offset": 245964,
+      "size": 4,
+      "kind": "data",
+      "name": "Four X velocity signs",
+      "bank": 7,
+      "cpu_addr": 49340,
+      "sha1": "3f096541a26b4800990ade37ff48bc9849b9d3cc",
+      "description": "00 01 00 00, read at $C0D4 into $0336,X - objectXVelNeg. The index is A minus $43 at $C0D1, so the caller's value starts at $43. Four entries, fixed by the next base."
+    },
+    {
+      "id": "bank7.tbl_C0C0",
+      "offset": 245968,
+      "size": 4,
+      "kind": "data",
+      "name": "Four Y velocity signs",
+      "bank": 7,
+      "cpu_addr": 49344,
+      "sha1": "e5c9487dbb8a517f05a869c9bef74285bf1434b6",
+      "description": "00 00 00 81, read at $C0DA on the same index as $C0BC. Only the last entry is set, and it is $81 rather than $01 - the same two-units problem bank 0's $DED6 and $DEDB have, where one array writes a sign as bit 0 and another as bit 7 and the motion step only tests bit 0."
+    },
+    {
+      "id": "bank7.tbl_C0C4",
+      "offset": 245972,
+      "size": 4,
+      "kind": "data",
+      "name": "Four sprite bases",
+      "bank": 7,
+      "cpu_addr": 49348,
+      "sha1": "bab44d048c137ea09f2cde6e140c4596076d4795",
+      "description": "96 96 98 98, read at $C0FB with ADC after LSR A / AND #$01 - so a two-frame flicker is added to a per-entry base. Four entries ending at $C0C8, where the next claimed region begins, so the four arrays fill the 20-byte gap with nothing over."
+    },
+    {
+      "id": "bank7.tbl_C289",
+      "offset": 246425,
+      "size": 4,
+      "kind": "data",
+      "name": "Four values indexed by $13",
+      "bank": 7,
+      "cpu_addr": 49801,
+      "sha1": "d70fcbf16dd6be22c5ce75864fef62fa7319f1b4",
+      "description": "03 01 05 07, read at $C26A with the index taken straight from $13. Four entries filling the gap."
+    },
+    {
+      "id": "bank7.tbl_C3DE",
+      "offset": 246766,
+      "size": 7,
+      "kind": "data",
+      "name": "Six sprite IDs and a terminator",
+      "bank": 7,
+      "cpu_addr": 50142,
+      "sha1": "79799f75a988d28ba6c2bbb193f00980800e30c5",
+      "description": "27 28 29 2F 30 31 FF. Read at $C3F5. Two runs of three consecutive tiles and then $FF, which is the terminator convention this bank uses at $C8AA as well - and there the reader branches on the sign, which is what makes $FF a stop rather than a value. Six entries and the marker, filling the gap."
+    },
+    {
+      "id": "bank7.tbl_C910",
+      "offset": 248096,
+      "size": 4,
+      "kind": "data",
+      "name": "Four sprite IDs",
+      "bank": 7,
+      "cpu_addr": 51472,
+      "sha1": "b16693131bf3baf54dfaa8168d4516ff07d37f08",
+      "description": "37 62 63 62, read at $C903 into $0374,X after ASL A / AND #$03. The mask fixes four entries and the next base at $C914 confirms it."
+    },
+    {
+      "id": "bank7.tbl_C914",
+      "offset": 248100,
+      "size": 3,
+      "kind": "data",
+      "name": "Three values",
+      "bank": 7,
+      "cpu_addr": 51476,
+      "sha1": "4c4c8e19efcfffb21bdc1dceae1f33d022081598",
+      "description": "19 14 1E, read at $C93C into $04 with the index taken as A minus $5D, so the caller's value starts at $5D. Three entries ending at $C917, where the next claimed region begins - 4 + 3 is the seven-byte gap."
+    },
+    {
+      "id": "bank7.tbl_CD65",
+      "offset": 249205,
+      "size": 4,
+      "kind": "data",
+      "name": "Four sprite IDs",
+      "bank": 7,
+      "cpu_addr": 52581,
+      "sha1": "435bc74fff94842d24559c1eecd37daa17f6a97e",
+      "description": "44 45 46 45, read at $CD5A into $0374,X after AND #$03. Four consecutive-ish tiles played up and back, the same three-frame shape as $BD81."
+    },
+    {
+      "id": "bank7.tbl_D2DE",
+      "offset": 250606,
+      "size": 5,
+      "kind": "data",
+      "name": "Five sprite IDs",
+      "bank": 7,
+      "cpu_addr": 53982,
+      "sha1": "528b8d27333aa51bb2fb8145670420e521b8581c",
+      "description": "86 87 87 86 85, read at $D22D into $0374,X. The reader then does CPY #$02 and branches, so entry 2 is special-cased by the caller rather than by the table. Five entries filling the gap."
+    }
+  ]
+}

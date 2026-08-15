@@ -282,18 +282,26 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.88% documented, 956 regions. **Banks 3, 4 and 5 are complete.** No bank is now more than 180 bytes
-short: bank 1 **8 bytes** at 99.976%, bank 6 **ten** at 99.969%, bank 2 **35** at 99.893%, bank 0
-**82** at 99.750%, bank 7 **180** at 99.451%. **None of the five may be written up as finished.**
+99.95% documented, 974 regions. **Banks 3, 4, 5 and 7 are complete.** What is left is 135 bytes in
+four banks: bank 1 **8 bytes** at 99.976%, bank 6 **ten** at 99.969%, bank 2 **35** at 99.893% and
+bank 0 **82** at 99.750%. **None of the four may be written up as finished**, and no gap left anywhere
+is larger than 16 bytes.
 
-**The remaining 315 bytes are a different kind of problem from the last several thousand.** They are
-not gaps waiting for a reader — `find-readers.py` is empty on bank 0 now, and what is left there is
-seven fragments of clean code, four to thirteen instructions each, that nothing in the ROM reaches by
-`JSR`, `JMP`, branch, jump table, dispatch table or RAM-vector install. See
-`annotations/regions/55-bank0-fragments.json`, which lists those six searches once for all of them.
-**That file must not be read as an unreachability claim** — this project has made one eight times and
-been wrong eight times. Two of the seven fall through into claimed regions, so those two are heads of
-routines already documented and the boundary is an artefact of where the trace began.
+**Bank 7 reaching 100% is an accounting statement, and the entries say so.** Fourteen of its last
+eighteen regions are tables whose readers name them; the other four are code, and *three of the four
+have no found entry* — see `annotations/regions/56-bank7-tail.json`, which lists the five searches once
+for all of them. The same is true of bank 0's seven fragments in `55-bank0-fragments.json`. **Neither
+file may be read as an unreachability claim**: this project has published one eight times and been
+wrong eight times. What those files assert is that the searches came back empty, which is a claim about
+the searches.
+
+**The last stretch was a different problem from the thousands of bytes before it.** Up to about 99%,
+every gap fell to `find-readers.py` and a disassembly. Below that, `find-readers` is empty and what
+remains is code — small routines that decode cleanly, end on an `RTS` or a `JMP` into claimed ground,
+and are reached by nothing static. **Two of them turned out to be heads of routines whose bodies were
+already claimed** (bank 7 `$B81E` presets `X` and falls into `$B820`; bank 0 `$BD0B` and `$BB76` do the
+same), so before writing another fragment up as orphaned, check whether the bytes *after* it are a
+traced region — the boundary may just be where the trace began.
 
 **The whole ROM is past 99.6% and the working loop has not changed**: `find-readers.py`, disassemble
 the sites it names, keep only the tables the reader accounts for. Across banks 7 and 0 that closed
