@@ -1,0 +1,104 @@
+{
+  "comment": "Bank 0's last clean-decoding fragments. Seven of the nine are code - between four and thirteen instructions each, no illegal opcode in any of them, and each ending on an RTS, a JMP into claimed code, or a fall-through into a traced region. NONE OF THE SEVEN HAS A FOUND ENTRY, and this is what that was tested against, once for all of them: no JSR or JMP anywhere in bank 0 names any of these addresses; no branch in any traced code in the bank reaches them, checked by walking every branch instruction and computing its target; none is in the bank's $8000 jump table; none is in any of the bank's resolved dispatch tables; none appears as the LDX #lo / LDY #hi pair that installs a RAM vector in this bank, in either order; and a split-pointer sweep at fourteen plausible strides returns only scattered singletons with no consistent spacing. Two of the seven fall through into claimed regions, so those two are heads of routines whose bodies are documented and the boundary is an artefact of where the trace began. This project has published unreachability eight times and been wrong eight times, so no such claim is made here - only that these six searches came back empty. AxROM swaps all 32 KB, so nothing outside bank 0 can reach them except through the jump table.",
+  "regions": [
+    {
+      "id": "bank0.tbl_8B23",
+      "offset": 2867,
+      "size": 17,
+      "kind": "data",
+      "name": "Four-byte records, and one that is cut",
+      "bank": 0,
+      "cpu_addr": 35619,
+      "sha1": "7dcbb222d1635d8aca9d616995e9b4dfa929ea04",
+      "description": "5C 90 AA 21 | 54 98 AB 21 | 5C A0 AC 21 | 54 A0 AC 21 | 5C. Four four-byte records with a strong shape - the first byte alternates $5C and $54, the last is $21 every time - and then a seventeenth byte, $5C, which starts a fifth record that does not fit. $8B34 is claimed code, traced and reached, so the record cannot continue there. Either the run really is four records and a stray byte, or the record size is not four. Nothing reads this block: no absolute-indexed load anywhere in the ROM is based on $8B23. It sits immediately after the claimed table at $8AF9, whose 42 bytes are read as three arrays by the routine at $8C7E below, so the obvious guess is that this is more of the same data - and that is a guess, which is why the region says only what the bytes are."
+    },
+    {
+      "id": "bank0.code_8C7E",
+      "offset": 3214,
+      "size": 35,
+      "kind": "code",
+      "name": "Fill three object fields from the $8AF9 tables",
+      "bank": 0,
+      "cpu_addr": 35966,
+      "sha1": "aa84a5bc48beb133e7bc1eedcd76a22607b663e2",
+      "description": "LDY $05FF / LDX #$0B / JSR $D3ED / LDA $8B00,Y / STA $020B / LDA $8B07,Y / STA $0268 / LDA $8B15,Y / STA $037F / LDA #$00 / STA $0287 / STA $022A / RTS. Thirty-five bytes decoding as thirteen instructions with no illegal opcode and ending on the RTS at $8CA0. The three arrays it reads are all inside the claimed table at $8AF9, at offsets 7, 14 and 28, which is what makes the decode trustworthy: the operands land on a block another annotation already bounds. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    },
+    {
+      "id": "bank0.tbl_A535",
+      "offset": 9541,
+      "size": 19,
+      "kind": "data",
+      "name": "Nineteen small values",
+      "bank": 0,
+      "cpu_addr": 42293,
+      "sha1": "3b6838a2c5716147bf33a6987d9e30993f79be34",
+      "description": "02 00 01 01 01 02 02 00 01 00 01 01 00 00 00 00 02 00 02 - nineteen bytes, every one 0, 1 or 2. Not code: decoded linearly it takes four illegal opcodes in fifteen. Nothing reads it - no absolute-indexed load in the ROM is based here - so the entry count is the gap and not a structure, which is worth saying plainly. Three-valued arrays elsewhere in this bank index something with three variants; that is a pattern, not evidence about these bytes."
+    },
+    {
+      "id": "bank0.code_BB76",
+      "offset": 15238,
+      "size": 9,
+      "kind": "code",
+      "name": "Test the X velocity sign",
+      "bank": 0,
+      "cpu_addr": 47990,
+      "sha1": "0a68cb481cc22b0b2cf0ddd837639730730f5e9f",
+      "description": "LDA $0336,X / AND #$80 / BEQ / BNE - nine bytes, four instructions, no illegal opcode. $0336 is objectXVelNeg in the RAM map. It does not end on a terminator: it runs into $BB7F, which is a traced and claimed region, so this is the head of a routine whose body is already documented and the boundary between them is where the trace started rather than where the routine does. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    },
+    {
+      "id": "bank0.code_BC28",
+      "offset": 15416,
+      "size": 14,
+      "kind": "code",
+      "name": "Clamp a position at $F3",
+      "bank": 0,
+      "cpu_addr": 48168,
+      "sha1": "ef10539907a4bd6e2155edbf72ab1b17502e5c79",
+      "description": "LDA $38 / CPY #$F4 / BCC / LDA #$F3 / STA $0200,X / JMP $BBCD - fourteen bytes, six instructions, no illegal opcode, ending on a JMP into claimed code. $0200 is objectXLo and $38 is one of the two clamp limits bank 2 builds from the screen record, which annotations already record. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    },
+    {
+      "id": "bank0.code_BD0B",
+      "offset": 15643,
+      "size": 10,
+      "kind": "code",
+      "name": "Split a byte into $61 and $62",
+      "bank": 0,
+      "cpu_addr": 48395,
+      "sha1": "fa2292ae16046801124242643c13a03c68db1594",
+      "description": "TAY / AND #$F8 / STA $61 / TYA / AND #$07 / STA $62 - ten bytes, six instructions, no illegal opcode. It splits A into its top five bits and its bottom three, which is a coordinate divided into a tile number and a pixel offset within the tile. It falls through into $BD15, a traced region, so like $BB76 this is the head of an already-claimed routine. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    },
+    {
+      "id": "bank0.code_D40E",
+      "offset": 21534,
+      "size": 25,
+      "kind": "code",
+      "name": "Subtract the X velocity from the X position",
+      "bank": 0,
+      "cpu_addr": 54286,
+      "sha1": "0b8d0fa71372b25520aa06de6c7385f3674082cb",
+      "description": "LDA $0197,X / SEC / SBC $029B,X / STA $0197,X / LDA $0200,X / SBC $02BA,X / STA $0200,X / BCS / DEC $021F,X / RTS. Twenty-five bytes, ten instructions, no illegal opcode, ending on RTS. Every address in it is named in annotations/ram.json - $029B and $02BA are objectXVelLo and objectXVelHi, $0200 is objectXLo - so this is a 24-bit position minus a 16-bit velocity with the borrow carried into $021F. That the RAM map names all five operands is what makes the decode more than plausible. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    },
+    {
+      "id": "bank0.code_D9CF",
+      "offset": 23007,
+      "size": 14,
+      "kind": "code",
+      "name": "Find a free object slot from 23 up",
+      "bank": 0,
+      "cpu_addr": 55759,
+      "sha1": "aae20da4c928c2cc55faf7a25e07efe9d2c75afa",
+      "description": "LDY #$17 / LDA $0317,Y / BEQ / INY / CPY #$1F / BNE / INY / RTS. Fourteen bytes, eight instructions, no illegal opcode, ending on RTS. It scans the object type array from slot $17 to $1F looking for a zero, which is the free-slot search this ROM does elsewhere; the bound of $1F matches the 31-slot object table that two independent sources fix. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    },
+    {
+      "id": "bank0.code_DA18",
+      "offset": 23080,
+      "size": 24,
+      "kind": "code",
+      "name": "Add to a 16-bit value and clamp at $E000",
+      "bank": 0,
+      "cpu_addr": 55832,
+      "sha1": "751cc35b3fa9853a6ce59c13124fa970bc7f67c0",
+      "description": "CLC / ADC $C6 / STA $C6 / LDA $C7 / ADC #$00 / STA $C7 / CMP #$E0 / BCC / LDA #$E0 / STA $C7 / LDA #$00 / STA $C6 / RTS. Twenty-four bytes, thirteen instructions, no illegal opcode, ending on RTS. A sixteen-bit add of A into $C6/$C7 with the result clamped to $E000. $C6 and $C8 are health and maxHealth in the RAM map, which is a neighbouring pair rather than these two, so what $C6/$C7 hold here is not settled by that. NO ENTRY HAS BEEN FOUND for it, and the searches behind that are listed once in this file's comment rather than repeated here."
+    }
+  ]
+}
