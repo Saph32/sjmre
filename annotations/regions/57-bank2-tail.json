@@ -1,0 +1,49 @@
+{
+  "comment": "Bank 2's last 35 bytes. The one worth reading is $9055, which find-readers.py could not see: its reader addresses it from a base one byte below the table, and that byte is inside the previous claimed region, so the base never appears in unclaimed bytes. The tool looks for bases in gaps, and this ROM's 1-based tables put their bases just outside one.",
+  "regions": [
+    {
+      "id": "bank2.pad_83E1",
+      "offset": 66545,
+      "size": 3,
+      "kind": "unknown",
+      "name": "Three bytes between two routines",
+      "bank": 2,
+      "cpu_addr": 33761,
+      "sha1": "b3940111c0444439cacad721dfb484bdb5328551",
+      "description": "31 41 59, sitting between the RTS at $83E0 that ends one traced routine and $83E4 where the next one begins. Nothing in bank 2 names the address - the byte pair E1 83 does not occur as an operand anywhere in the bank - and three bytes is too few for a table with an index. So this is filler, and the only thing that can be said about the values is an observation rather than a finding: read as hex digits they spell 314159, the first six digits of pi, and the three bytes occur exactly once in the 256 KB. That is the kind of thing a programmer leaves in a hole, and it is also the kind of pattern one sees in random bytes if one goes looking. It is recorded as a reading of the nibbles, not as a claim about intent, and nothing follows from it either way."
+    },
+    {
+      "id": "bank2.code_8FDE",
+      "offset": 69614,
+      "size": 16,
+      "kind": "code",
+      "name": "Zero the Y velocity when X is under two",
+      "bank": 2,
+      "cpu_addr": 36830,
+      "sha1": "6cdeb93033490a100cc75e16cb352593e57c9ecb",
+      "description": "CPX #$02 / BCC $8FE4 / SEC / RTS, then $8FE4: LDA #$00 / STA $02D9,X / STA $02F8,X / SEC / RTS. Sixteen bytes, nine instructions, no illegal opcode, and two exits that both end on RTS - so the extent is pinned by the code itself and not by the gap. $02D9 and $02F8 are objectYVelLo and objectYVelHi in the RAM map, so the routine clears an object's Y velocity for slots 0 and 1 and does nothing for the rest. Both paths set the carry, so the carry is not the result. $8FDD is the RTS that ends the traced region before it and $8FEE begins the next, so it sits between two routines. NO ENTRY HAS BEEN FOUND: the byte pairs DE 8F and E4 8F do not occur anywhere in bank 2, so there is no JSR, JMP or absolute operand naming either address, and no branch in any traced code in the bank reaches them - checked by walking every branch instruction and computing its target. Not a claim that nothing reaches it; this project has published that eight times and been wrong eight times."
+    },
+    {
+      "id": "bank2.tbl_9055",
+      "offset": 69733,
+      "size": 8,
+      "kind": "data",
+      "name": "Eight low bytes, read from a base one below",
+      "bank": 2,
+      "cpu_addr": 36949,
+      "sha1": "e9207f1620a448497fd011521d1d094b2e111c90",
+      "description": "00 01 09 02 03 05 00 04. Read at $905F as LDA $9054,X with X from $D1, then stored to $04 with $05 set to $90 by the immediate straight after, and a far call to bank 7 follows. THE BASE IS ONE BELOW THE TABLE, and $9054 is the RTS that ends the routine before - the same trick as bank 0's per-item money table, whose bases sit on the bytes in front of it, and bank 1's price table, whose base lands on an RTS. So the index starts at 1 and the eight bytes are entries 1 to 8, which is what the gap holds exactly. THIS IS WHY find-readers.py DID NOT FIND IT: the tool reports bases that fall in unclaimed bytes, and $9054 is inside the claimed region before this one, so a table addressed one below its own start is invisible to it. Worth knowing, because the idiom is common in this ROM. What the values mean is not established. They are small, repeat, and reach only 9; $05 being loaded with $90 immediately after suggests a $90xx address, but $9000 to $9009 is inside the traced routine at $8FEE and a bank 2 address would not survive the far call to bank 7 two instructions later, so that reading is recorded as rejected rather than adopted."
+    },
+    {
+      "id": "bank2.tbl_A1FE",
+      "offset": 74254,
+      "size": 8,
+      "kind": "data",
+      "name": "Single-bit masks",
+      "bank": 2,
+      "cpu_addr": 41470,
+      "sha1": "0ae152d2c9b060676b3ff07b809777b2d27b2ed9",
+      "description": "80 40 20 10 08 04 02 01 - one bit set per entry, highest first. Read at $A1F1 as AND $A1FE,Y with a BEQ straight after, so an index becomes a bit test. Eight entries for eight bits, filling the gap exactly. BYTE FOR BYTE IDENTICAL TO BANK 0'S $A112, same SHA-1: the two banks carry their own copy rather than sharing one, which is the same arrangement as the RLE decompressor that six banks each hold separately."
+    }
+  ]
+}

@@ -75,8 +75,8 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--line);
 <p class='lede'>How 262,160 anonymous bytes turn into a documented ROM &mdash; and how each
 discovery handed over the next one.</p>
 <div class='stats'>
-  <div><b>99.9%</b><span>documented</span></div>
-  <div><b>974</b><span>regions</span></div>
+  <div><b>100.0%</b><span>documented</span></div>
+  <div><b>978</b><span>regions</span></div>
   <div><b>56 KB</b><span>identified as code</span></div>
   <div><b>101 KB</b><span>identified as graphics</span></div>
 </div>
@@ -191,7 +191,7 @@ single one resolves to a real slot in a real entry table &mdash; none to a stray
 tables total 116 entries (9, 31, 23, 4, 12, 5, 15, 17 per bank), and
 that is the complete public interface of the game.</p></div>
 <h2><span class='num'>04</span>Following the code until it stops</h2>
-<p class='sub'>57,443 bytes proved executable</p>
+<p class='sub'>57,459 bytes proved executable</p>
 <p>With every entry point known, control flow can simply be followed: start at each entry, decode,
 take both sides of every branch, walk into every <code>JSR</code>, stop at <code>RTS</code>,
 <code>RTI</code> and indirect jumps. Whatever gets visited is code. Whatever does not is data, or
@@ -1676,8 +1676,8 @@ pods are drawn by the same code, so whatever draws a pod manages without one. Th
 live reading for the first time. It is not the claim: eight times this project has said nothing reaches
 a block, and eight times it was wrong.</p>
 <h2><span class='num'>28</span>Where it stands</h2>
-<p class='sub'>262,025 of 262,160 bytes</p>
-<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>32,686</td><td><div class='bar'><i style='width:99.7%;background:var(--good)'></i></div></td><td class='n'>99.7%</td></tr><tr><td class='n'>1</td><td class='n'>32,760</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>2</td><td class='n'>32,733</td><td><div class='bar'><i style='width:99.9%;background:var(--good)'></i></div></td><td class='n'>99.9%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>32,758</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>7</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr></table>
+<p class='sub'>262,060 of 262,160 bytes</p>
+<table><tr><th>Bank</th><th>Documented</th><th></th><th></th></tr><tr><td class='n'>0</td><td class='n'>32,686</td><td><div class='bar'><i style='width:99.7%;background:var(--good)'></i></div></td><td class='n'>99.7%</td></tr><tr><td class='n'>1</td><td class='n'>32,760</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>2</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>3</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>4</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>5</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>6</td><td class='n'>32,758</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr><tr><td class='n'>7</td><td class='n'>32,768</td><td><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div></td><td class='n'>100.0%</td></tr></table>
 <p>The pattern of the work is visible in that table. Progress comes from finding the routine that
 consumes a block of data, not from staring at the data. Bank 5 went from 1.7% to 100% in one step,
 because one loader explained all 30,615 bytes at once, and bank 0 from 69.6% to 93.0% in one step

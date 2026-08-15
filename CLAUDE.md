@@ -103,6 +103,13 @@ Knowing these saves hours:
   positive cut the candidate lists by roughly a third. A base where the gap *starts* at that exact address is
   the strongest hit, because both edges are then pinned. Parallel arrays show up as bases a fixed
   distance apart, and the distance is the entry count.
+- **`find-readers.py` cannot see a table addressed from one byte below itself**, and this ROM does that
+  often. The tool reports bases that fall in *unclaimed* bytes; a 1-based table puts its base on the
+  byte before it, which is usually the previous routine's `RTS` and therefore claimed, so the base never
+  appears in a gap and the table never gets reported. Bank 2's `$9055` sat unfound for that reason alone
+  — its reader is `LDA $9054,X` and `$9054` is the `RTS` ending the routine above. Bank 0's money table
+  at `$D52D`, bank 1's price table and bank 7's `$80F5` are the same shape. **When a small gap has no
+  reader, try the address one below it as a base before concluding anything.**
 - **Blocks are bounded by the next pointer.** Nothing records lengths. This is only safe when the
   result tiles exactly — check that it does, and say so in the description.
 - **Sources are built from immediates, not operands.** Bank 1's CHR loader at `$98F1` names none of the
@@ -282,10 +289,9 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.95% documented, 974 regions. **Banks 3, 4, 5 and 7 are complete.** What is left is 135 bytes in
-four banks: bank 1 **8 bytes** at 99.976%, bank 6 **ten** at 99.969%, bank 2 **35** at 99.893% and
-bank 0 **82** at 99.750%. **None of the four may be written up as finished**, and no gap left anywhere
-is larger than 16 bytes.
+99.96% documented, 978 regions. **Banks 2, 3, 4, 5 and 7 are complete.** What is left is 100 bytes in
+three banks: bank 1 **8 bytes** at 99.976%, bank 6 **ten** at 99.969% and bank 0 **82** at 99.750%.
+**None of the three may be written up as finished**, and no gap left anywhere is larger than 16 bytes.
 
 **Bank 7 reaching 100% is an accounting statement, and the entries say so.** Fourteen of its last
 eighteen regions are tables whose readers name them; the other four are code, and *three of the four
