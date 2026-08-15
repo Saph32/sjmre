@@ -1,0 +1,27 @@
+{
+  "comment": "Bank 1's last eight bytes, in two gaps of four. $901F is fully explained and has no caller, which is an odd pair of facts to hold at once: the four bytes preset X and jump two instructions into the OAM clear at $9091, so they are that routine's sprite-0-preserving entry, and what they do is not in doubt even though what invokes them is. $942B is four values with no reader, and the check that matters is that the two arrays in front of it are bounded by an index mask rather than by their own length - so these cannot be a seventeenth entry of either.",
+  "regions": [
+    {
+      "id": "bank1.code_901F",
+      "offset": 36911,
+      "size": 4,
+      "kind": "code",
+      "name": "Clear OAM but keep sprite 0",
+      "bank": 1,
+      "cpu_addr": 36895,
+      "sha1": "58ddf6421800850fa78a5bcd1847b57aba4dd1d3",
+      "description": "LDX #$04 / BNE $9093. Four bytes, and what they do is fixed by where they jump rather than by anything in themselves. $9091 is LDX #$00 and $9093 is the body: LDA #$F8 / STA $0700,X / INX four times / BNE / RTS, which writes $F8 into every fourth byte of the OAM buffer at page $07 - the Y coordinate of each sprite - so all 64 sprites go off screen. Entering at $9093 with X already 4 starts at sprite 1 instead, so this is the same clear with sprite 0 left alone. The BNE is unconditional in effect, because LDX #$04 leaves Z clear; it is a two-byte branch used where a three-byte JMP would do, which is why the stub fits in four. $901E is the RTS that ends the region before and $9023 begins the next, so both edges are pinned. NO CALLER HAS BEEN FOUND: the byte pair 1F 90 does not occur anywhere in bank 1, so nothing names it as a JSR, JMP or operand, and no absolute-indexed read in the bank has a base in the 256 bytes that could reach it. Not a claim that nothing reaches it - this project has published that eight times and been wrong eight times - but the purpose of the four bytes is not in doubt even so, because the routine they jump into is claimed and traced. Bank 7 $B81E is the same shape: two bytes that preset X and join a documented loop, with nothing calling them."
+    },
+    {
+      "id": "bank1.tbl_942B",
+      "offset": 37947,
+      "size": 4,
+      "kind": "data",
+      "name": "Four values after the tow-line table",
+      "bank": 1,
+      "cpu_addr": 37931,
+      "sha1": "078643ca4746c489597b74a8f9138d2e7dab1e7f",
+      "description": "00 03 0B 10, sitting between the tow-line table at $940B and the trading-post routine at $942F. Nothing reads them, and that is checked rather than assumed in the way this ROM requires. Two indexed reads in bank 1 have bases close enough to reach: $938B does LDA $941B,Y and $941B plus 16 is exactly $942B, and $939C does LDA $940B,Y where $940B plus 32 is also exactly $942B. Both are bounded by the same index, built at $9384 as the angle in $69 plus 4, masked with AND #$3F and shifted right twice - so Y is at most 15 and the two reads stop at $942A and $941A. That is the one arrangement that would have made these bytes a seventeenth entry of either array, and the mask rules it out. No other base in the bank can reach them and the byte pair 2B 94 does not occur anywhere in bank 1. The values rise - 0, 3, 11, 16 - with no even spacing, and four bytes is too few to have a shape. They are accounted for, not understood."
+    }
+  ]
+}
