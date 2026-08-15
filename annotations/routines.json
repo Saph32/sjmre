@@ -123,9 +123,9 @@
     },
     {
       "bank": 0,
-      "addr": 47359,
+      "addr": 47363,
       "name": "Upload the sprite palettes",
-      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop."
+      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop. Thirteen sites JSR it. CORRECTION: this was recorded at $B8FF, four bytes early, and because trace-code.py seeds from hand-named routines the trace began there and claimed four bytes that are not code at all - they are the tail of the high-byte array of the dispatch table at $B8EF. Nothing in the ROM references $B8FF; the thirteen JSRs all name $B903. The four stray bytes decoded as STA $B996,Y / LDA $3FA9,Y, both legal, and fell straight into the real routine, so the disassembly looked fine and no check complained."
     },
     {
       "bank": 0,

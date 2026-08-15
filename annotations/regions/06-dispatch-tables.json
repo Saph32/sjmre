@@ -2927,6 +2927,179 @@
           "description": "High byte of $C612."
         }
       ]
+    },
+    {
+      "id": "bank0.dispatch_B8EF",
+      "offset": 14591,
+      "size": 20,
+      "kind": "pointer_table",
+      "name": "Jump table at $B8EF (bank 0)",
+      "bank": 0,
+      "cpu_addr": 47343,
+      "sha1": "eb879828f5c940a5d22c6564a1b0fb27a5e41368",
+      "description": "Ten handlers entered from $B8EC through JMP ($0010). $B8E0 does LDY $60 / LDA $B8EF,Y / STA $10 / LDA $B8F9,Y / STA $11 and jumps. The bases are ten apart, which fixes the count, and the low array starts exactly where the traced run before it ends at $B8EE. Targets: $B94D, $9907, $9913, $997B, $9907, $9913, $9907, $96E6, $B94D and $B918 - three repeats among them, and $B918 was a 44-byte gap until this table was registered. THIS TABLE WAS NOT UNRESOLVED, IT WAS ABSENT, the same as bank 7 $C5AF; and finding it also corrected annotations/routines.json, which named the routine after it at $B8FF when it is at $B903. Those four bytes are this table's last four high bytes. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "4d",
+          "description": "Low byte of $B94D."
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "High byte of $B94D."
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "Low byte of $9907."
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9907."
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "13",
+          "description": "Low byte of $9913."
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9913."
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "7b",
+          "description": "Low byte of $997B."
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $997B."
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "Low byte of $9907."
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9907."
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "13",
+          "description": "Low byte of $9913."
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9913."
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "Low byte of $9907."
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9907."
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7.lo",
+          "kind": "pointer",
+          "bytes": "e6",
+          "description": "Low byte of $96E6."
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_7.hi",
+          "kind": "pointer",
+          "bytes": "96",
+          "description": "High byte of $96E6."
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8.lo",
+          "kind": "pointer",
+          "bytes": "4d",
+          "description": "Low byte of $B94D."
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_8.hi",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "High byte of $B94D."
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9.lo",
+          "kind": "pointer",
+          "bytes": "18",
+          "description": "Low byte of $B918."
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_9.hi",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "High byte of $B918."
+        }
+      ]
     }
   ]
 }

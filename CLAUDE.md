@@ -282,10 +282,10 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.7% documented, 922 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
+99.75% documented, 930 regions. **Banks 3, 4 and 5 are complete**; bank 1 is **8 bytes** short at
 99.976%, bank 2 **35 bytes** short at 99.893%, bank 6 **ten bytes** short at 99.969% and bank 7 **180
 bytes** short at 99.451%, and none of the four may be written up as finished. **Bank 0 is the only one
-with real work left, at 98.1% — 619 bytes**, and its remaining gaps still have live `find-readers` hits.
+with real work left, at 98.7% — 411 bytes**, and its remaining gaps still have live `find-readers` hits.
 
 **The whole ROM is past 99.6% and the working loop has not changed**: `find-readers.py`, disassemble
 the sites it names, keep only the tables the reader accounts for. Across banks 7 and 0 that closed
@@ -543,6 +543,15 @@ Good next targets:
   against an answer you already have before you trust it on one you do not.** It now also seeds from
   every `JMP abs` jump table and every resolved dispatch table, and both facts are in its docstring
   rather than only here.
+- Named a routine at `$B8FF` in `annotations/routines.json` when it is at `$B903`, four bytes along.
+  `trace-code.py` seeds from hand-named routines, so the trace began four bytes early and claimed as
+  code four bytes that are the tail of the high-byte array of the dispatch table at `$B8EF`. **Nothing
+  caught it, and nothing could have**: `99 96 B9` and `B9 A9 3F` decode as `STA $B996,Y` and
+  `LDA $3FA9,Y`, both legal, and fall straight into the real routine, so the disassembly read fine and
+  the no-illegal-opcode check passed. The tells were both about references rather than bytes — nothing
+  in the ROM names `$B8FF`, while thirteen `JSR`s name `$B903`, and the run began four bytes after the
+  previous one ended rather than at a called address. **A hand-entered address is an assertion the build
+  does not check; seeding the tracer from one turns a typo into claimed ground.**
 - Claimed bank 2's raw CHR blocks without a `codec` field, so they took the site's `"rle"` default and
   the graphics page drew all five as noise. **This is the second time**: `_tiles` already carried a
   docstring saying 29 uncompressed blocks had once been drawn as garbage with nothing complaining,

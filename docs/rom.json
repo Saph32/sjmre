@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 261308,
-    "undocumented": 852,
-    "fraction": 0.99675
+    "documented": 261516,
+    "undocumented": 644,
+    "fraction": 0.997543
   },
   "symbols": [
     {
@@ -1143,6 +1143,32 @@
       "sha1": "71b92e1df388560b7bad7d2e9efffdce95646b49",
       "description": "1452 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 4796,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_92AC",
+      "offset": 4796,
+      "size": 8,
+      "kind": "palette",
+      "name": "Two palettes of three",
+      "bank": 0,
+      "cpu_addr": 37548,
+      "sha1": "65a83f037de76ce108c6235c98a16c80335f12ba",
+      "description": "30 20 00 00, 0F 00 30 00 - two four-byte records of which only the first three bytes are read, into $8F, $90 and $91 at $9270, $9275 and $927A. The three bases are one apart, which is how a record's fields are read when the stride is in the index rather than the base; the index is masked with AND #$04 at $926D, so it takes only 0 and 4, which fixes two records of four. Every fourth byte is $00 and is never read. The values are NES palette entries - $30 white, $20 pale grey, $0F black, $00 dark grey.",
+      "end": 4804,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_92B4",
+      "offset": 4804,
+      "size": 16,
+      "kind": "palette",
+      "name": "Four palettes of three",
+      "bank": 0,
+      "cpu_addr": 37556,
+      "sha1": "856ff19cc4d1e5117058cd32483d8053d1fe27e1",
+      "description": "The same shape one group along and twice as long: four four-byte records read into $8B, $8C and $8D at $9285, $928A and $928F. Its index is masked with AND #$0C rather than #$04, so it takes 0, 4, 8 and 12 - four records where the group before has two, and the two masks are what fix the two sizes. 8 + 16 is 24, the gap exactly. The four are 30 20 00, 22 12 0F, 14 04 0F and 28 18 08: a white ramp, a blue, a purple and an orange.",
+      "end": 4820,
       "fields": []
     },
     {
@@ -2986,28 +3012,229 @@
       "fields": []
     },
     {
-      "id": "bank0.code_B8FF",
-      "offset": 14607,
-      "size": 25,
+      "id": "bank0.dispatch_B8EF",
+      "offset": 14591,
+      "size": 20,
+      "kind": "pointer_table",
+      "name": "Jump table at $B8EF (bank 0)",
+      "bank": 0,
+      "cpu_addr": 47343,
+      "sha1": "eb879828f5c940a5d22c6564a1b0fb27a5e41368",
+      "description": "Ten handlers entered from $B8EC through JMP ($0010). $B8E0 does LDY $60 / LDA $B8EF,Y / STA $10 / LDA $B8F9,Y / STA $11 and jumps. The bases are ten apart, which fixes the count, and the low array starts exactly where the traced run before it ends at $B8EE. Targets: $B94D, $9907, $9913, $997B, $9907, $9913, $9907, $96E6, $B94D and $B918 - three repeats among them, and $B918 was a 44-byte gap until this table was registered. THIS TABLE WAS NOT UNRESOLVED, IT WAS ABSENT, the same as bank 7 $C5AF; and finding it also corrected annotations/routines.json, which named the routine after it at $B8FF when it is at $B903. Those four bytes are this table's last four high bytes. Low bytes occupy the first half of the region, high bytes the second. Resolved by hand and fed back into the trace, which is how the code it reaches came to be documented.",
+      "fields": [
+        {
+          "offset": 0,
+          "size": 1,
+          "name": "entry_0.lo",
+          "kind": "pointer",
+          "bytes": "4d",
+          "description": "Low byte of $B94D.",
+          "file_offset": 14591,
+          "cpu_addr": 47343
+        },
+        {
+          "offset": 10,
+          "size": 1,
+          "name": "entry_0.hi",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "High byte of $B94D.",
+          "file_offset": 14601,
+          "cpu_addr": 47353
+        },
+        {
+          "offset": 1,
+          "size": 1,
+          "name": "entry_1.lo",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "Low byte of $9907.",
+          "file_offset": 14592,
+          "cpu_addr": 47344
+        },
+        {
+          "offset": 11,
+          "size": 1,
+          "name": "entry_1.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9907.",
+          "file_offset": 14602,
+          "cpu_addr": 47354
+        },
+        {
+          "offset": 2,
+          "size": 1,
+          "name": "entry_2.lo",
+          "kind": "pointer",
+          "bytes": "13",
+          "description": "Low byte of $9913.",
+          "file_offset": 14593,
+          "cpu_addr": 47345
+        },
+        {
+          "offset": 12,
+          "size": 1,
+          "name": "entry_2.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9913.",
+          "file_offset": 14603,
+          "cpu_addr": 47355
+        },
+        {
+          "offset": 3,
+          "size": 1,
+          "name": "entry_3.lo",
+          "kind": "pointer",
+          "bytes": "7b",
+          "description": "Low byte of $997B.",
+          "file_offset": 14594,
+          "cpu_addr": 47346
+        },
+        {
+          "offset": 13,
+          "size": 1,
+          "name": "entry_3.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $997B.",
+          "file_offset": 14604,
+          "cpu_addr": 47356
+        },
+        {
+          "offset": 4,
+          "size": 1,
+          "name": "entry_4.lo",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "Low byte of $9907.",
+          "file_offset": 14595,
+          "cpu_addr": 47347
+        },
+        {
+          "offset": 14,
+          "size": 1,
+          "name": "entry_4.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9907.",
+          "file_offset": 14605,
+          "cpu_addr": 47357
+        },
+        {
+          "offset": 5,
+          "size": 1,
+          "name": "entry_5.lo",
+          "kind": "pointer",
+          "bytes": "13",
+          "description": "Low byte of $9913.",
+          "file_offset": 14596,
+          "cpu_addr": 47348
+        },
+        {
+          "offset": 15,
+          "size": 1,
+          "name": "entry_5.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9913.",
+          "file_offset": 14606,
+          "cpu_addr": 47358
+        },
+        {
+          "offset": 6,
+          "size": 1,
+          "name": "entry_6.lo",
+          "kind": "pointer",
+          "bytes": "07",
+          "description": "Low byte of $9907.",
+          "file_offset": 14597,
+          "cpu_addr": 47349
+        },
+        {
+          "offset": 16,
+          "size": 1,
+          "name": "entry_6.hi",
+          "kind": "pointer",
+          "bytes": "99",
+          "description": "High byte of $9907.",
+          "file_offset": 14607,
+          "cpu_addr": 47359
+        },
+        {
+          "offset": 7,
+          "size": 1,
+          "name": "entry_7.lo",
+          "kind": "pointer",
+          "bytes": "e6",
+          "description": "Low byte of $96E6.",
+          "file_offset": 14598,
+          "cpu_addr": 47350
+        },
+        {
+          "offset": 17,
+          "size": 1,
+          "name": "entry_7.hi",
+          "kind": "pointer",
+          "bytes": "96",
+          "description": "High byte of $96E6.",
+          "file_offset": 14608,
+          "cpu_addr": 47360
+        },
+        {
+          "offset": 8,
+          "size": 1,
+          "name": "entry_8.lo",
+          "kind": "pointer",
+          "bytes": "4d",
+          "description": "Low byte of $B94D.",
+          "file_offset": 14599,
+          "cpu_addr": 47351
+        },
+        {
+          "offset": 18,
+          "size": 1,
+          "name": "entry_8.hi",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "High byte of $B94D.",
+          "file_offset": 14609,
+          "cpu_addr": 47361
+        },
+        {
+          "offset": 9,
+          "size": 1,
+          "name": "entry_9.lo",
+          "kind": "pointer",
+          "bytes": "18",
+          "description": "Low byte of $B918.",
+          "file_offset": 14600,
+          "cpu_addr": 47352
+        },
+        {
+          "offset": 19,
+          "size": 1,
+          "name": "entry_9.hi",
+          "kind": "pointer",
+          "bytes": "b9",
+          "description": "High byte of $B918.",
+          "file_offset": 14610,
+          "cpu_addr": 47362
+        }
+      ],
+      "end": 14611
+    },
+    {
+      "id": "bank0.code_B903",
+      "offset": 14611,
+      "size": 74,
       "kind": "code",
       "name": "Upload the sprite palettes",
       "bank": 0,
-      "cpu_addr": 47359,
-      "sha1": "89083a00d4415dc04183d703a58009c729327189",
-      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop. The region runs to $B917: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
-      "end": 14632,
-      "fields": []
-    },
-    {
-      "id": "bank0.code_B944",
-      "offset": 14676,
-      "size": 9,
-      "kind": "code",
-      "name": "Bank 0 code at $B944",
-      "bank": 0,
-      "cpu_addr": 47428,
-      "sha1": "6598442933c03f74fc3e04843f42a518250f3dbb",
-      "description": "9 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "cpu_addr": 47363,
+      "sha1": "54ed2033e693158cdc3b32754e77080b6cf10376",
+      "description": "Points PPUADDR at $3F11 and writes $0076,X for X from $11 to $1F, so the top half of the palette buffer goes to the sprite palettes in one loop. Thirteen sites JSR it. CORRECTION: this was recorded at $B8FF, four bytes early, and because trace-code.py seeds from hand-named routines the trace began there and claimed four bytes that are not code at all - they are the tail of the high-byte array of the dispatch table at $B8EF. Nothing in the ROM references $B8FF; the thirteen JSRs all name $B903. The four stray bytes decoded as STA $B996,Y / LDA $3FA9,Y, both legal, and fell straight into the real routine, so the disassembly looked fine and no check complained. The region runs to $B94C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 14685,
       "fields": []
     },
@@ -3454,6 +3681,45 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_CE97",
+      "offset": 20135,
+      "size": 9,
+      "kind": "data",
+      "name": "Nine flags, sign-tested",
+      "bank": 0,
+      "cpu_addr": 52887,
+      "sha1": "ce809ca21e7d14e28723bf963f107b3b627c1887",
+      "description": "00 0F 80 80 80 10 14 80 12. Read at $CD8E and branched on immediately with BPL, so bit 7 is the flag - four of the nine have it set. Nine entries, fixed by the next base at $CEA0 being nine along.",
+      "end": 20144,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_CEA0",
+      "offset": 20144,
+      "size": 9,
+      "kind": "data",
+      "name": "Nine sprite IDs",
+      "bank": 0,
+      "cpu_addr": 52896,
+      "sha1": "65f76a552e445a2b50e19e16ebc3b076cd78b84e",
+      "description": "00 27 00 00 00 3D 27 00 27, read at $CDAA into $0374,X - objectSpriteId. Three distinct values over nine slots with zero for most of them, which pairs with $CE97's flag: the entries that get a sprite are not the ones with bit 7 set.",
+      "end": 20153,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_CEA9",
+      "offset": 20153,
+      "size": 9,
+      "kind": "data",
+      "name": "Nine thresholds",
+      "bank": 0,
+      "cpu_addr": 52905,
+      "sha1": "026e183dcf6554062b2ea9615638b04f380c409c",
+      "description": "00 04 10 80 10 20 10 04 20, read at $CE89 as SBC $CEA9,Y against $C9 with the carry and zero results both branched on, so these are compared rather than stored - a per-entry threshold. Nine bytes ending at $CEB2, where the next claimed region begins, so the three arrays fill the 27-byte gap with nothing over.",
+      "end": 20162,
+      "fields": []
+    },
+    {
       "id": "bank0.code_CEB2",
       "offset": 20162,
       "size": 110,
@@ -3662,6 +3928,32 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_D787",
+      "offset": 22423,
+      "size": 30,
+      "kind": "data",
+      "name": "Nametable row addresses, high bytes",
+      "bank": 0,
+      "cpu_addr": 55175,
+      "sha1": "0b46e978e6f67aa456a98e2ed039ef7e8ef486b9",
+      "description": "Eight $20s, eight $21s, eight $22s and six $23s. Read at $D680 as LDA $D787,Y / STA $2006 / STA $35, the first of the two PPUADDR writes. Paired with $D7A5 it gives $2000, $2020, $2040 and so on in steps of $20 - the start of every row of the nametable. A nametable is 30 rows, and there are exactly 30 entries: 8 + 8 + 8 + 6, with the last group short because $2300 only reaches $23A0 before the attribute table. THE INDEX is A minus $1E at $D67D - SBC #$1E - so the caller's value starts at 30, and 30 is also the entry count, which is the sort of coincidence worth stating rather than leaning on. The extent is fixed by the second base being 30 along, not by the gap.",
+      "end": 22453,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_D7A5",
+      "offset": 22453,
+      "size": 30,
+      "kind": "data",
+      "name": "Nametable row addresses, low bytes",
+      "bank": 0,
+      "cpu_addr": 55205,
+      "sha1": "b5e6fab63c8432ca2023fa062cfd23d9f1863606",
+      "description": "00 20 40 60 80 A0 C0 E0 repeating, with the last group stopping at A0. Read at $D690 with ORA rather than LDA, which is why find-readers.py sees it at all - the opcode list only grew to cover ORA, ADC, SBC, AND and EOR after bank 1's collision table was found being read with ADC. Thirty entries ending at $D7C3, where the next claimed region begins, so the pair fills the 60-byte gap exactly.",
+      "end": 22483,
+      "fields": []
+    },
+    {
       "id": "bank0.code_D7C3",
       "offset": 22483,
       "size": 122,
@@ -3750,6 +4042,19 @@
       "sha1": "50466d30a2e68ccfad9dc553272b26327adaa106",
       "description": "466 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 23813,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_DCF5",
+      "offset": 23813,
+      "size": 37,
+      "kind": "code",
+      "name": "Two far-read helpers",
+      "bank": 0,
+      "cpu_addr": 56565,
+      "sha1": "bb03f69d7871ca7fc8a2d2d3ca6e1ec2ef5aac79",
+      "description": "Not a table at all - two short routines that read one byte from another bank and switch back. $DCF5 does LDA #$03 / STA $75 / STA $FFCE / LDA ($10),Y / PHA / LDA #$00 / STA $75 / STA $FFCB / PLA / RTS, and $DD08 does the same for bank 2 through $FFCD, reading ($9D),Y and returning with Y zeroed. $75 is the shadow copy of the bank number, kept because the hardware latch cannot be read back. THE ADDRESSES CONFIRM THE BANK NUMBERS without any inference: AxROM has bus conflicts, so a write must land on an address already holding the value being written, and $FFCB through $FFD2 hold 00 01 02 03 04 05 06 07 - checked here. So $FFCE is bank 3 and $FFCD is bank 2, and the value in A matches the address in both routines. 37 bytes decoding with no illegal opcode and ending on the RTS at $DD19. find-readers.py had offered $DCF5 as a table base read from $DD24; that is a false positive on code, and the reason to disassemble a candidate before dumping it.",
+      "end": 23850,
       "fields": []
     },
     {
@@ -22684,13 +22989,6 @@
       "cpu_addr": 36078
     },
     {
-      "offset": 4796,
-      "size": 24,
-      "end": 4820,
-      "bank": 0,
-      "cpu_addr": 37548
-    },
-    {
       "offset": 6531,
       "size": 8,
       "end": 6539,
@@ -22754,20 +23052,6 @@
       "cpu_addr": 47059
     },
     {
-      "offset": 14591,
-      "size": 16,
-      "end": 14607,
-      "bank": 0,
-      "cpu_addr": 47343
-    },
-    {
-      "offset": 14632,
-      "size": 44,
-      "end": 14676,
-      "bank": 0,
-      "cpu_addr": 47384
-    },
-    {
       "offset": 15238,
       "size": 9,
       "end": 15247,
@@ -22817,13 +23101,6 @@
       "cpu_addr": 50270
     },
     {
-      "offset": 20135,
-      "size": 27,
-      "end": 20162,
-      "bank": 0,
-      "cpu_addr": 52887
-    },
-    {
       "offset": 21534,
       "size": 25,
       "end": 21559,
@@ -22836,13 +23113,6 @@
       "end": 21601,
       "bank": 0,
       "cpu_addr": 54346
-    },
-    {
-      "offset": 22423,
-      "size": 60,
-      "end": 22483,
-      "bank": 0,
-      "cpu_addr": 55175
     },
     {
       "offset": 22605,
@@ -22864,13 +23134,6 @@
       "end": 23104,
       "bank": 0,
       "cpu_addr": 55832
-    },
-    {
-      "offset": 23813,
-      "size": 37,
-      "end": 23850,
-      "bank": 0,
-      "cpu_addr": 56565
     },
     {
       "offset": 24132,

@@ -88,6 +88,17 @@
       "count": 5,
       "dispatch_at": 50936,
       "description": "Five handlers entered from $BD7E, indexed by $0422,X - a per-object field the handlers themselves advance. $C6F0 sets $0336,X to 1, loads Y from $0422,X, reads $C5AF,Y and $C5B4,Y into $10/$11 and jumps to the shared indirect tail at $BD7E, the same tail the 53-entry type dispatch at $AA9D uses. The bases are five apart, which fixes the entry count, and both edges of the table are pinned by structure rather than by argument: the unclaimed stretch began at exactly $C5AF, so the low array starts where the gap starts, and ten bytes later at $C5B9 is the first of the five targets, so the table cannot be longer. The five are $C5B9, $C5D2, $C5F3, $C601 and $C612, and they read as the states of one animation or timer - each decrements or increments $0403,X, and on reaching a bound writes a new value there and steps $0422,X to move to the next state."
+    },
+    {
+      "id": "bank0.dispatch_B8EF",
+      "bank": 0,
+      "lo": 47343,
+      "hi": 47353,
+      "stride": 1,
+      "first": 0,
+      "count": 10,
+      "dispatch_at": 47330,
+      "description": "Ten handlers entered from $B8EC through JMP ($0010). $B8E0 does LDY $60 / LDA $B8EF,Y / STA $10 / LDA $B8F9,Y / STA $11 and jumps. The bases are ten apart, which fixes the count, and the low array starts exactly where the traced run before it ends at $B8EE. Targets: $B94D, $9907, $9913, $997B, $9907, $9913, $9907, $96E6, $B94D and $B918 - three repeats among them, and $B918 was a 44-byte gap until this table was registered. THIS TABLE WAS NOT UNRESOLVED, IT WAS ABSENT, the same as bank 7 $C5AF; and finding it also corrected annotations/routines.json, which named the routine after it at $B8FF when it is at $B903. Those four bytes are this table's last four high bytes."
     }
   ],
   "unresolved": []
