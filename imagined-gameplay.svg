@@ -1,0 +1,177 @@
+<svg viewBox="0 0 256 240" width="768" height="720" xmlns="http://www.w3.org/2000/svg" role="img" style="image-rendering:pixelated">
+<title>Imagined Solar Jetman gameplay screen</title>
+<desc>A 256 by 240 NES screen drawn from this repository's own findings rather than from the ROM's
+pixels. The top 125 scanlines are a scrolling cave playfield: the pod hovers dead centre horizontally,
+towing an orange crystal on a tile-built tow line, with a mothership landed on the left, a fuel
+canister, a blue crystal, and a ceiling-mounted limpet cannon firing. The bottom 115 scanlines are a
+fixed status panel with fuel and weapon meters, cash digits, lives, a map box, and a towing readout.
+
+What is evidence and what is invention:
+  Confirmed  split at scanline 125 (sprite 0 Y = $7C, bank 0 $8A25; GAME.md section 6)
+  Confirmed  pod centred horizontally (bank 6 $8938 subtracts $80 from X)
+  Confirmed  tow line built from nine drawn tiles (bank 1 $805D, $936B; section 4)
+  Confirmed  award 400 is the fifth of eight BCD values at bank 7 $B037, one per revolution
+  Confirmed  the towed object must be the orange crystal, item ID $0F (gate at bank 7 $AF81)
+  Confirmed  six-digit BCD money total at $CB-$D0
+  Confirmed  cargo name A PILE OF GEMS (bank 0 $9F34) and element UNOBTANIUM (bank 1 $A11B)
+  Lead       fuel and weapon meters in the status bar (project owner; meter tiles bank 7 $A430)
+  Invented   all terrain, and the shapes of the pod, mothership and limpet cannon. Bank 3's layout
+             format is undecoded and nothing in this repository says what any of them look like.
+</desc>
+
+<rect x="0" y="0" width="256" height="240" fill="#000000"/>
+
+<!-- ============ PLAYFIELD : scanlines 0-124 ============ -->
+<g>
+  <rect x="0" y="0" width="256" height="125" fill="#000814"/>
+  <!-- stars -->
+  <g fill="#5A5A7A">
+    <rect x="20" y="36" width="1" height="1"/><rect x="58" y="20" width="1" height="1"/>
+    <rect x="99" y="44" width="1" height="1"/><rect x="132" y="30" width="1" height="1"/>
+    <rect x="168" y="52" width="1" height="1"/><rect x="212" y="34" width="1" height="1"/>
+    <rect x="240" y="60" width="1" height="1"/><rect x="76" y="60" width="1" height="1"/>
+  </g>
+
+  <!-- ceiling rock -->
+  <polygon points="0,0 0,24 32,24 32,16 64,16 64,24 80,24 80,32 96,32 96,24 112,24 112,16 144,16 144,24 160,24 160,32 176,32 176,40 192,40 192,32 208,32 208,24 224,24 224,16 256,16 256,0" fill="#6B4A2B"/>
+  <polygon points="0,20 0,24 32,24 32,16 64,16 64,24 80,24 80,32 96,32 96,24 112,24 112,16 144,16 144,24 160,24 160,32 176,32 176,40 192,40 192,32 208,32 208,24 224,24 224,16 256,16 256,12 226,12 226,20 222,20 222,28 194,28 194,36 174,36 174,28 158,28 158,20 146,20 146,12 110,12 110,20 94,20 94,28 82,28 82,20 62,20 62,12 30,12 30,20" fill="#3F2A18"/>
+
+  <!-- floor rock -->
+  <polygon points="0,125 0,100 16,100 16,92 48,92 48,100 64,100 64,108 80,108 80,100 96,100 96,92 112,92 112,84 128,84 128,92 144,92 144,100 176,100 176,92 192,92 192,84 208,84 208,92 224,92 224,100 240,100 240,108 256,108 256,125" fill="#6B4A2B"/>
+  <polygon points="0,100 0,104 16,104 16,96 48,96 48,104 64,104 64,112 80,112 80,104 96,104 96,96 112,96 112,88 128,88 128,96 144,96 144,104 176,104 176,96 192,96 192,88 208,88 208,96 224,96 224,104 240,104 240,112 256,112 256,108 240,108 240,100 224,100 224,92 208,92 208,84 192,84 192,92 176,92 176,100 144,100 144,92 128,92 128,84 112,84 112,92 96,92 96,100 80,100 80,108 64,108 64,100 48,100 48,92 16,92 16,100" fill="#9C6B3F"/>
+  <g fill="#3F2A18">
+    <rect x="24" y="108" width="8" height="8"/><rect x="120" y="104" width="8" height="8"/>
+    <rect x="196" y="104" width="8" height="8"/><rect x="88" y="116" width="8" height="8"/>
+  </g>
+
+  <!-- mothership, landed left -->
+  <g>
+    <rect x="8" y="74" width="48" height="18" fill="#B8B8C8"/>
+    <rect x="8" y="74" width="48" height="4" fill="#E4E4F0"/>
+    <rect x="12" y="86" width="40" height="6" fill="#585868"/>
+    <rect x="22" y="80" width="20" height="8" fill="#101018"/>
+    <rect x="24" y="82" width="16" height="4" fill="#3CBCFC"/>
+    <g fill="#FCE000"><rect x="12" y="80" width="4" height="3"/><rect x="48" y="80" width="4" height="3"/></g>
+    <rect x="14" y="92" width="4" height="4" fill="#585868"/><rect x="46" y="92" width="4" height="4" fill="#585868"/>
+  </g>
+
+  <!-- limpet cannon on the ceiling + its shot -->
+  <g>
+    <rect x="178" y="40" width="14" height="7" fill="#585868"/>
+    <rect x="180" y="42" width="10" height="3" fill="#F83800"/>
+    <rect x="183" y="47" width="4" height="5" fill="#B8B8C8"/>
+    <rect x="184" y="58" width="2" height="4" fill="#FCE000"/>
+    <rect x="184" y="65" width="2" height="3" fill="#F83800"/>
+  </g>
+
+  <!-- fuel canister on the floor -->
+  <g>
+    <rect x="98" y="82" width="10" height="10" fill="#F83800"/>
+    <rect x="98" y="85" width="10" height="3" fill="#FCFCFC"/>
+    <rect x="100" y="80" width="6" height="2" fill="#B8B8C8"/>
+  </g>
+
+  <!-- blue crystal -->
+  <g>
+    <polygon points="234,96 240,102 234,110 228,102" fill="#3CBCFC"/>
+    <polygon points="234,96 240,102 234,102" fill="#A8E4FC"/>
+  </g>
+
+  <!-- tow line: nine drawn tiles cover sixteen directions -->
+  <g stroke="#FCFCFC" stroke-width="1" stroke-dasharray="3 2" opacity="0.9">
+    <line x1="128" y1="66" x2="150" y2="88"/>
+  </g>
+
+  <!-- the towed orange crystal, mid-spin -->
+  <g>
+    <polygon points="152,84 160,92 152,101 144,92" fill="#FCA044"/>
+    <polygon points="152,84 160,92 152,92" fill="#FCE0A0"/>
+    <path d="M140 92 A12 12 0 0 1 152 80" fill="none" stroke="#FCE000" stroke-width="1" opacity="0.8"/>
+    <path d="M164 92 A12 12 0 0 1 152 104" fill="none" stroke="#FCE000" stroke-width="1" opacity="0.8"/>
+    <polygon points="152,79 156,82 151,83" fill="#FCE000"/>
+  </g>
+
+  <!-- award sprite: one per revolution, 25 50 100 200 400 1000 2000 5000 then 1UP -->
+  <text x="168" y="80" font-family="ui-monospace,'Courier New',monospace" font-size="11" font-weight="bold" fill="#FCE000">400</text>
+
+  <!-- the pod: centred horizontally, X offset $80 = 128 -->
+  <g>
+    <polygon points="120,58 123,54 133,54 136,58 136,61 133,65 123,65 120,61" fill="#D8D8D8"/>
+    <polygon points="120,58 123,54 133,54 136,58" fill="#FCFCFC"/>
+    <rect x="124" y="56" width="8" height="4" fill="#3CBCFC"/>
+    <rect x="121" y="61" width="14" height="2" fill="#585868"/>
+    <polygon points="123,65 131,65 129,72 125,70" fill="#F83800"/>
+    <polygon points="125,65 129,65 128,69 126,68" fill="#FCE000"/>
+  </g>
+
+  <!-- sprite 0, parked on the split row -->
+  <rect x="0" y="124" width="8" height="1" fill="#FCFCFC" opacity="0.35"/>
+</g>
+
+<!-- ============ SPRITE 0 HIT : the split fires on scanline 125 ============ -->
+<rect x="0" y="125" width="256" height="2" fill="#585868"/>
+
+<!-- ============ STATUS PANEL : fixed, base nametable ============ -->
+<g>
+  <rect x="0" y="127" width="256" height="113" fill="#101038"/>
+  <rect x="0" y="127" width="256" height="1" fill="#2C2C6C"/>
+
+  <g font-family="ui-monospace,'Courier New',monospace" font-weight="bold" fill="#FCFCFC">
+
+    <!-- fuel meter -->
+    <text x="6" y="140" font-size="8">FUEL</text>
+    <rect x="5" y="143" width="100" height="12" fill="#000018"/>
+    <g>
+      <rect x="7" y="145" width="6" height="8" fill="#00A800"/><rect x="15" y="145" width="6" height="8" fill="#00A800"/>
+      <rect x="23" y="145" width="6" height="8" fill="#00A800"/><rect x="31" y="145" width="6" height="8" fill="#00A800"/>
+      <rect x="39" y="145" width="6" height="8" fill="#00A800"/><rect x="47" y="145" width="6" height="8" fill="#00A800"/>
+      <rect x="55" y="145" width="6" height="8" fill="#FCE000"/><rect x="63" y="145" width="6" height="8" fill="#FCE000"/>
+      <rect x="71" y="145" width="6" height="8" fill="#2C2C6C"/><rect x="79" y="145" width="6" height="8" fill="#2C2C6C"/>
+      <rect x="87" y="145" width="6" height="8" fill="#2C2C6C"/><rect x="95" y="145" width="6" height="8" fill="#2C2C6C"/>
+    </g>
+
+    <!-- weapon meter -->
+    <text x="6" y="170" font-size="8">WEAPON</text>
+    <rect x="5" y="173" width="100" height="12" fill="#000018"/>
+    <g>
+      <rect x="7" y="175" width="6" height="8" fill="#3CBCFC"/><rect x="15" y="175" width="6" height="8" fill="#3CBCFC"/>
+      <rect x="23" y="175" width="6" height="8" fill="#3CBCFC"/><rect x="31" y="175" width="6" height="8" fill="#3CBCFC"/>
+      <rect x="39" y="175" width="6" height="8" fill="#2C2C6C"/><rect x="47" y="175" width="6" height="8" fill="#2C2C6C"/>
+      <rect x="55" y="175" width="6" height="8" fill="#2C2C6C"/><rect x="63" y="175" width="6" height="8" fill="#2C2C6C"/>
+      <rect x="71" y="175" width="6" height="8" fill="#2C2C6C"/><rect x="79" y="175" width="6" height="8" fill="#2C2C6C"/>
+      <rect x="87" y="175" width="6" height="8" fill="#2C2C6C"/><rect x="95" y="175" width="6" height="8" fill="#2C2C6C"/>
+    </g>
+
+    <!-- money: six BCD digits -->
+    <text x="114" y="140" font-size="8" fill="#A8A8C0">CASH</text>
+    <text x="114" y="153" font-size="13" fill="#FCE000">047350</text>
+
+    <!-- lives -->
+    <text x="114" y="170" font-size="8" fill="#A8A8C0">LIVES</text>
+    <g>
+      <polygon points="116,175 118,173 124,173 126,175 126,177 124,180 118,180 116,177" fill="#D8D8D8"/>
+      <polygon points="130,175 132,173 138,173 140,175 140,177 138,180 132,180 130,177" fill="#D8D8D8"/>
+      <polygon points="144,175 146,173 152,173 154,175 154,177 152,180 146,180 144,177" fill="#D8D8D8"/>
+    </g>
+
+    <!-- map box, from the MAPPING DEVICE -->
+    <text x="176" y="140" font-size="8" fill="#A8A8C0">MAP</text>
+    <rect x="175" y="143" width="74" height="42" fill="#000018" stroke="#2C2C6C" stroke-width="1"/>
+    <g fill="#585868">
+      <rect x="179" y="147" width="10" height="8"/><rect x="191" y="147" width="10" height="8"/>
+      <rect x="203" y="157" width="10" height="8"/><rect x="215" y="147" width="10" height="8"/>
+      <rect x="179" y="167" width="10" height="8"/><rect x="227" y="167" width="10" height="8"/>
+      <rect x="191" y="167" width="10" height="8"/>
+    </g>
+    <rect x="203" y="157" width="10" height="8" fill="#3CBCFC"/>
+    <rect x="206" y="159" width="4" height="4" fill="#FCFCFC"/>
+
+    <!-- towing / analysis readout -->
+    <rect x="5" y="194" width="244" height="40" fill="#000018" stroke="#2C2C6C" stroke-width="1"/>
+    <text x="11" y="208" font-size="9" fill="#A8A8C0">TOWING</text>
+    <text x="70" y="208" font-size="9" fill="#FCA044">A PILE OF GEMS</text>
+    <text x="11" y="224" font-size="9" fill="#A8A8C0">ANALYSIS</text>
+    <text x="70" y="224" font-size="9" fill="#3CBCFC">UNOBTANIUM</text>
+  </g>
+</g>
+</svg>
