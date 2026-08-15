@@ -58,24 +58,46 @@
     {
       "id": "bank0.code_8587",
       "offset": 1431,
-      "size": 653,
+      "size": 474,
       "kind": "code",
       "name": "Bank 0 code at $8587",
       "bank": 0,
       "cpu_addr": 34183,
-      "sha1": "4e45d19110b8d474697b23677f618bf1e3fb25f4",
-      "description": "653 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "863b0b4aea373634359b92cb8b6b62169da300f3",
+      "description": "474 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_8761",
+      "offset": 1905,
+      "size": 37,
+      "kind": "code",
+      "name": "Enter the planet information screen",
+      "bank": 0,
+      "cpu_addr": 34657,
+      "sha1": "30a10d3ee6407b6004b8be8b4408534cb7e341b4",
+      "description": "Divides the screen selector $3B by three into $EA with a subtract-and-count loop, which is the star system index the panel at $980F prints, and then branches: screen 0 goes straight to the setup at $8786 and every other screen goes to $886A first. The division is the reason the system grouping works out to 1-3, 4-6, 7-9, 10-12 and 13 - it only does if the screen number and the planet number are the same thing. The region runs to $8785: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_8786",
+      "offset": 1942,
+      "size": 142,
+      "kind": "code",
+      "name": "Set up the planet information screen",
+      "bank": 0,
+      "cpu_addr": 34694,
+      "sha1": "15b4b5fa615e6c48755536b5aa9bdf5c570ec810",
+      "description": "The whole screen, in one straight run. Clears both nametable pages, picks the music from $3B, then far-calls bank 2 entry $0C for the font, bank 2 entry $1B to read the 27-byte screen record, bank 6 entry $27 to draw the screen, bank 1 entry $4B to encode the password, $D472 to print it, and bank 6 entry $21 for the globe and the attribute table. It then loads palette set 0, overwrites three of its colours with this planet's triple from $F463, calls $980F for the status panel and $F28A for sprite 0, and installs vblank handler $B78A. Reached from $8993 and $8ED2 as well as from $8781. The region runs to $8813: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_8814",
       "offset": 2084,
       "size": 386,
       "kind": "code",
-      "name": "Load a colour triple",
+      "name": "Load this planet's globe colours",
       "bank": 0,
       "cpu_addr": 34836,
       "sha1": "d5196e091b977abf3e07d607cd92435acde05866",
-      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background. The region runs to $8995: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "description": "Copies three bytes from $F463 + 3 * $3B into the palette buffer - at offset 9, background palette 2, unless the graphics set is 1, in which case offset $15, sprite palette 1. Which of the two it is follows the globe: variants 0 and 2 are drawn as background tiles and variant 1 as sprites, so the triple has to land in whichever palette the globe is actually using. Not an entry point - the setup above falls into it. The region runs to $8995: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_89A2",
@@ -234,13 +256,24 @@
     {
       "id": "bank0.code_96E0",
       "offset": 5872,
-      "size": 135,
+      "size": 6,
       "kind": "code",
       "name": "Draw the six money digits",
       "bank": 0,
       "cpu_addr": 38624,
-      "sha1": "02948f596d451d0b98aafa69657c0cba9e2e9043",
-      "description": "The same shape as $96A7 one routine up, but for the player's account: six digits at $2295 and $22B5, with a test that makes room for a sign tile. $9767 is a third copy with the parameters frozen for the top of the play screen. The region runs to $9766: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "b3fb48bb5827094203358809bb90a811fa6318c4",
+      "description": "The same shape as $96A7 one routine up, but for the player's account: six digits at $2295 and $22B5, with a test that makes room for a sign tile. $9767 is a third copy with the parameters frozen for the top of the play screen. The region runs to $96E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_96E6",
+      "offset": 5878,
+      "size": 129,
+      "kind": "code",
+      "name": "Draw the money",
+      "bank": 0,
+      "cpu_addr": 38630,
+      "sha1": "db6635b2128f923c11a7162565c193fcab526b81",
+      "description": "The six digits at $CB-$D0, drawn as two rows of half tiles: $9693 maps a digit to its top tile and $969D to its bottom, and the two rows go to $20B5 and $20B5 + $1F. The sign byte $CA picks tile $E4 when it is non-zero, which is the minus sign, in the cell to the left of the bottom row. Shared by the status bar and the planet information screen. The region runs to $9766: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_980F",
@@ -258,11 +291,11 @@
       "offset": 6539,
       "size": 1087,
       "kind": "code",
-      "name": "Bank 0 code at $997B",
+      "name": "Draw the two counters",
       "bank": 0,
       "cpu_addr": 39291,
       "sha1": "1fd392c2fb71fcbb4ca65cb1245b1c71821ec7fe",
-      "description": "1087 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Up to four icons each, from a shared tail at $9993 that writes one tile repeatedly with the count in X: $3D at $2090 and $20B0 with tiles $F4 and $F5, which is one icon two tiles tall, and $3E - lives - at $20D0 with tile $F6. What $3D counts is not established; $3E is the byte the password carries. The region runs to $9DB9: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_9DD0",
@@ -696,13 +729,35 @@
     {
       "id": "bank0.code_D33C",
       "offset": 21324,
-      "size": 177,
+      "size": 104,
       "kind": "code",
       "name": "Bank 0 code at $D33C",
       "bank": 0,
       "cpu_addr": 54076,
-      "sha1": "7f0bf9c726f633052c622830e52a23b39421115a",
-      "description": "177 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "f987a3e471dbe7f9f02b7595cb5517a721a6d5fe",
+      "description": "104 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_D3A4",
+      "offset": 21428,
+      "size": 8,
+      "kind": "code",
+      "name": "Select nametable page 0",
+      "bank": 0,
+      "cpu_addr": 54180,
+      "sha1": "3ae63c9f4ff9337e5c9a75fd08d71b2b930946bf",
+      "description": "Writes $00 to the bank latch and to its mirror $75. This is AxROM one-screen mirroring, so bit 4 of the latch chooses which single 1 KB page every address in $2000-$23FF lands in. Paired with $D3AC, and the pair is what lets two screens be drawn at the same PPU addresses: on the planet information screen the screen itself is page 0 and the status panel page 1. The region runs to $D3AB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_D3AC",
+      "offset": 21436,
+      "size": 65,
+      "kind": "code",
+      "name": "Select nametable page 1",
+      "bank": 0,
+      "cpu_addr": 54188,
+      "sha1": "4f6c8fd089930cafb91e795c4923604ba554ab39",
+      "description": "The counterpart of $D3A4, writing $10. $980F opens with this and ends by jumping to $D3A4, so everything it draws goes into the other page from the screen around it. The region runs to $D3EC: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_D3ED",
@@ -729,13 +784,24 @@
     {
       "id": "bank0.code_D451",
       "offset": 21601,
-      "size": 47,
+      "size": 33,
       "kind": "code",
       "name": "Bank 0 code at $D451",
       "bank": 0,
       "cpu_addr": 54353,
-      "sha1": "0d42b6ee52e79f431814113d0d08e2eb9ebb5e3b",
-      "description": "47 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "5c35f4bbc86fedf6700b0191a7806946cd26ed2a",
+      "description": "33 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_D472",
+      "offset": 21634,
+      "size": 14,
+      "kind": "code",
+      "name": "Print the password",
+      "bank": 0,
+      "cpu_addr": 54386,
+      "sha1": "7cbe437f78766ed590104511c8d63b1fbaad7a96",
+      "description": "Twelve bytes from $06EE straight to PPUDATA, with no address of its own - it prints wherever the previous call left the PPU. On the planet information screen that is $224E, set by bank 6 $8722 as the last thing that routine does, which is why searching for the password's screen position finds nothing near this loop. The region runs to $D47F: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_D480",
@@ -916,13 +982,24 @@
     {
       "id": "bank0.code_F279",
       "offset": 29321,
-      "size": 51,
+      "size": 17,
       "kind": "code",
       "name": "Bank 0 code at $F279",
       "bank": 0,
       "cpu_addr": 62073,
-      "sha1": "fb3758adeba123222c3dc05659b019e94a9d7ff6",
-      "description": "51 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "81c740b30b839f2fdee7548b5911bf8fc6a5df1b",
+      "description": "17 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_F28A",
+      "offset": 29338,
+      "size": 34,
+      "kind": "code",
+      "name": "Place sprite 0 for the split",
+      "bank": 0,
+      "cpu_addr": 62090,
+      "sha1": "614123f566ef4638ad4715880583f9b0e92b2508",
+      "description": "Builds the tile the sprite 0 hit needs and then places the sprite. The tile is $FF of pattern table 0: one byte of $80 - a single opaque pixel - written to $0FF0 and fifteen zeros after it. The four OAM bytes are copied from $F2AC, $BF $FF $20 $08, so the sprite sits at Y 191 and X 8 and the split fires on scanline 192. The region runs to $F2AB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_F2B0",
@@ -1114,13 +1191,24 @@
     {
       "id": "bank1.code_90B1",
       "offset": 37057,
-      "size": 506,
+      "size": 184,
       "kind": "code",
       "name": "Bank 1 code at $90B1",
       "bank": 1,
       "cpu_addr": 37041,
-      "sha1": "bf345f80894fc093f6d85cf3b67df9568fb3833f",
-      "description": "506 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "fd6438f83b31e4ffd1d3a84022ca3ed93e634831",
+      "description": "184 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank1.code_9169",
+      "offset": 37241,
+      "size": 322,
+      "kind": "code",
+      "name": "Wait for the sprite 0 hit and switch to the status bar",
+      "bank": 1,
+      "cpu_addr": 37225,
+      "sha1": "b20ddd835339f2d230133e77eb5ee0e50dc00b6d",
+      "description": "Spins on bit 6 of PPUSTATUS, turns rendering off, then selects nametable page 0 and writes one tile through $34/$35/$36 into it - a queued update, invisible because rendering is off. It then selects page 1, sets the PPU address to $2060 and the X scroll to 252, and turns the background back on with sprites off. So everything below the split comes from the other nametable page starting at row 3, shifted four pixels right, with no sprites over it. Reached from bank 0 $E1C1. The region runs to $92AA: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_92AB",
@@ -1268,13 +1356,24 @@
     {
       "id": "bank1.code_98F1",
       "offset": 39169,
-      "size": 498,
+      "size": 272,
       "kind": "code",
       "name": "Load the player's CHR tiles",
       "bank": 1,
       "cpu_addr": 39153,
-      "sha1": "37fa73f48057d3f6bdaec56aacde94e07c86804e",
-      "description": "Fills the sprite pattern table for whatever the player currently is. Sets PPUADDR to $0000, blanks 16 bytes, then reads the object type of slot 0 at $0317: types $01, $07 and $0A load 64 tiles of pod, from $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03, and anything else loads 18 tiles of Jetman from $F185. It then uploads a fixed series of further blocks to set PPU addresses - $FDF2, $FE22, $E0B5, $E255, $E2A5, $FE12, $DF45, $F000, $FDD2, $CB45 and $FB42 - each with its own tile count. This is the routine that actually fetches the Jetman tiles; entry 21 at $8B84 does not, which an earlier note here got wrong. It never mentions any of these addresses as an operand: every source is built from an LDA/LDY immediate pair, which is why a search for the address as an operand found nothing. The region runs to $9AE2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "397604f4ddf74fe6e33dc4b20ee5ec771a9eb33b",
+      "description": "Fills the sprite pattern table for whatever the player currently is. Sets PPUADDR to $0000, blanks 16 bytes, then reads the object type of slot 0 at $0317: types $01, $07 and $0A load 64 tiles of pod, from $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03, and anything else loads 18 tiles of Jetman from $F185. It then uploads a fixed series of further blocks to set PPU addresses - $FDF2, $FE22, $E0B5, $E255, $E2A5, $FE12, $DF45, $F000, $FDD2, $CB45 and $FB42 - each with its own tile count. This is the routine that actually fetches the Jetman tiles; entry 21 at $8B84 does not, which an earlier note here got wrong. It never mentions any of these addresses as an operand: every source is built from an LDA/LDY immediate pair, which is why a search for the address as an operand found nothing. The region runs to $9A00: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank1.code_9A01",
+      "offset": 39441,
+      "size": 226,
+      "kind": "code",
+      "name": "Load the status bar's tiles",
+      "bank": 1,
+      "cpu_addr": 39425,
+      "sha1": "b87ab006f728d59c40b5113309ae9caf1be77a83",
+      "description": "Decompresses bank 1 $FA6E to PPU $1E40 - the money digits' two halves, the counter icons and the meter caps, tiles $E4 upward. Then, if bit 7 of $9A is set, it goes on to load the player's sprite tiles. $9A6E calls it before adding five more tiles at $1D60. The region runs to $9AE2: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank1.code_9AE3",
@@ -1380,11 +1479,11 @@
       "offset": 65621,
       "size": 343,
       "kind": "code",
-      "name": "Bank 2 code at $8045",
+      "name": "Upload the font",
       "bank": 2,
       "cpu_addr": 32837,
       "sha1": "f8ab3c23f1cbbe50c901e386e109a6ba7feef741",
-      "description": "343 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Two copies of it. $8057 expands twelve digit glyphs from $DC96 to PPU $1300 and thirty-one letter glyphs from $DBB6 to $1410, so a tile number is the character's own ASCII code; then it runs the RLE block at $DCEA on after them. $8048 repeats the whole thing nine pages higher, at $1C00 and $1D10, and $804D puts a third copy of the $DCEA block at $1100. The glyphs are 1bpp at seven bytes each and $94B8 is what turns them into 16-byte tiles. The region runs to $819B: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_819C",
@@ -1422,13 +1521,24 @@
     {
       "id": "bank2.code_83E4",
       "offset": 66548,
-      "size": 717,
+      "size": 13,
       "kind": "code",
-      "name": "Bank 2 code at $83E4",
+      "name": "Point at the current screen's record",
       "bank": 2,
       "cpu_addr": 33764,
-      "sha1": "417a082e3a40d6f343c108224dad6a963424ae37",
-      "description": "717 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "23b13d0ade9f10d593790ff5b22eb927672531f8",
+      "description": "Puts bank 2's 27-byte record for screen $3B into $10/$11, from the split pointer table at $956E/$9598. Every reader of the record goes through here. The region runs to $83F0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank2.code_83F1",
+      "offset": 66561,
+      "size": 704,
+      "kind": "code",
+      "name": "Read the current screen's record",
+      "bank": 2,
+      "cpu_addr": 33777,
+      "sha1": "8811aa802eb75383a6b756cab425aeb58b39b4dd",
+      "description": "Unpacks the 27-byte record into zero page. Byte 11 is used twice - AND #$07 indexes $9567 for the graphics set that goes into $05FF, and AND #$F8 is the gravity that goes into $6F and is printed on the planet information screen, which is why every gravity in the game is a multiple of 8 and why one of them is negative. Bytes 0-3 are the scroll position, 4-7 place the pod, and byte 8 is the map width that $84DB halves into the maximum scroll X - the same byte the screen prints as the planet's diameter. The region runs to $86B0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank2.code_86E9",
@@ -1961,46 +2071,123 @@
     {
       "id": "bank6.code_867D",
       "offset": 198285,
-      "size": 105,
+      "size": 103,
       "kind": "code",
-      "name": "Bank 6 code at $867D",
+      "name": "Draw the planet information screen",
       "bank": 6,
       "cpu_addr": 34429,
-      "sha1": "33d8d580977ff809395d0c5ab826f87f9b750ea1",
-      "description": "105 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "ff0a3f0193d1a024e738053cb8a1060c3ad22d66",
+      "description": "Bank 6's entry $27, and the screen in one routine. Three decompressed blocks first - $DB99 to PPU $1800, $DF3C to $0010 and the starfield $DAD5 to $2000 - then message 51 through bank 1's text engine for the five fixed labels, then the gravity from $6F at $21EB and the diameter from $37 at $21FA through the number printer at $872A, then the planet's number and name centred on row 5. It exits having set the PPU address to $224E, which is where the caller's next call prints the password. The region runs to $86E3: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_86E4",
+      "offset": 198388,
+      "size": 2,
+      "kind": "code",
+      "name": "Print the planet's number and name",
+      "bank": 6,
+      "cpu_addr": 34532,
+      "sha1": "5e75f9085f06bab02b0b66c0398783f39503cee6",
+      "description": "Walks the records at $D2FD with LDX $3B, skipping one record per screen and using bit 7 of a byte as the terminator, then centres what it finds: the PPU address is $20AF minus half the record's length. The record is the printed text - '1 PRELUDON' number and all - so the number on screen is stored rather than computed. It ends by setting the PPU address to $224E for whatever prints next. The region runs to $86E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_86E6",
       "offset": 198390,
-      "size": 137,
+      "size": 68,
       "kind": "code",
       "name": "Draw the planet name",
       "bank": 6,
       "cpu_addr": 34534,
-      "sha1": "81bdfa2caae9f059d071e56952d69be4237aa67d",
-      "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off. The region runs to $876E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "e5d274575add448e51625deaf54d3bee06b632eb",
+      "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off. The region runs to $8729: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_872A",
+      "offset": 198458,
+      "size": 69,
+      "kind": "code",
+      "name": "Print a signed decimal number",
+      "bank": 6,
+      "cpu_addr": 34602,
+      "sha1": "934fb4cd9eb5df3aeab2a0599899a368a263ba3b",
+      "description": "Up to three digits with the sign in front: a negative value is negated and prefixed with tile $5C, a value of 100 or more prints a literal '1' and then its tens, and leading zeros are suppressed through a flag in $04. It is what puts Shishkebab's -24 on screen. The region runs to $876E: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_876F",
       "offset": 198527,
-      "size": 375,
+      "size": 26,
       "kind": "code",
-      "name": "Select by graphics set",
+      "name": "Draw the globe",
       "bank": 6,
       "cpu_addr": 34671,
-      "sha1": "e6faf964c664d1e6a6663b8e1e55d42d0e992728",
-      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set. The region runs to $88E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "53f931ae2b585d3870862923ad45a7388e81aa0e",
+      "description": "Bank 6's entry $21. Reads $05FF & 3 and picks one of three globes: set 0 draws the nametable globe based at tile $81 with nine grey sprites laid over it, set 1 draws sixteen sprites from tile $0A and then mirrors the bottom two rows, and set 2 draws the nametable globe based at $90. Whichever it picks, it falls into $87D1 to build the attribute table. Previously named 'Select by graphics set', which described the first four instructions rather than the routine. The region runs to $8788: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_8789",
+      "offset": 198553,
+      "size": 20,
+      "kind": "code",
+      "name": "Lay the cloud sprites over globe variant 0",
+      "bank": 6,
+      "cpu_addr": 34697,
+      "sha1": "68c70b8e66d23db1c06fdc15b225c2240e58e1c7",
+      "description": "Sets up the mask at $866F+$0A, base tile 1 and sprite palette 2, and calls $8873 at OAM offset $50. Nine sprites, drawn on top of the background globe at the same position, which is where Preludon's white patches come from. The region runs to $879C: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_879D",
+      "offset": 198573,
+      "size": 52,
+      "kind": "code",
+      "name": "Lay the sprite globe, and mirror it",
+      "bank": 6,
+      "cpu_addr": 34717,
+      "sha1": "ab6563f70e74ad4b0989b37936e4ede0c64f9b2a",
+      "description": "Sets up the full 16-cell mask at $866F+2, base tile $0A and sprite palette 1, calls $8873, and then rewrites the bottom two rows: sprites 12-15 take tiles $0E-$11 and sprites 16-19 take $0A-$0D, both with attribute $81 - palette 1 and the vertical flip bit. So the globe is eight tiles reflected, not sixteen tiles drawn. The region runs to $87D0: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_87D1",
+      "offset": 198625,
+      "size": 43,
+      "kind": "code",
+      "name": "Build and upload the attribute table",
+      "bank": 6,
+      "cpu_addr": 34769,
+      "sha1": "e776175dc9cacb70be048f70eecdd64fda81b1c8",
+      "description": "Clears the 64-byte buffer at $0102, calls $87FC to mark the globe's four quadrants as palette 2, and copies the lot to PPU $23C0. So the whole attribute table of the planet information screen is two colours: palette 0 everywhere and palette 2 over the globe. The region runs to $87FB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_87FC",
+      "offset": 198668,
+      "size": 119,
+      "kind": "code",
+      "name": "Mark the globe's attribute quadrants",
+      "bank": 6,
+      "cpu_addr": 34812,
+      "sha1": "9e1d6a5064ff0bb024d5ee0155668e0b8c3bdc88",
+      "description": "Four calls to $8819 at the corners of a 32x32 pixel box, ($70, $40) plus 16 in each direction. $8819 turns a pixel position into an attribute index and a quadrant and ORs the palette number in. The column comes out of four ROL A instructions rather than a shift, and the carry chain matters: $70 rotated that way gives 3, the column the globe is in, where (v >> 4) & 7 would give 7. The region runs to $8872: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_8873",
+      "offset": 198787,
+      "size": 115,
+      "kind": "code",
+      "name": "Lay a 4x4 masked shape as sprites",
+      "bank": 6,
+      "cpu_addr": 34931,
+      "sha1": "e66e488213474be2ca00661cebee3e804c6b11d5",
+      "description": "Sixteen cells at 8-pixel steps from ($70, $40), with a 16-bit mask from $866F + $07 deciding which of them exist. The tile number in $06 only advances on a cell that is set, so a mask with fourteen bits consumes fourteen tiles - which is how a square block of tiles becomes a circle. X is the byte offset into the OAM buffer at $0700 and $0C is the sprite attribute. The region runs to $88E5: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_88EE",
       "offset": 198910,
       "size": 64,
       "kind": "code",
-      "name": "Bank 6 code at $88EE",
+      "name": "Lay a 4x4 masked shape as nametable tiles",
       "bank": 6,
       "cpu_addr": 35054,
       "sha1": "a6b9dd6b2c290c30a5c262e7ecf9357057d67d3c",
-      "description": "64 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "The background counterpart of $8873, and it reads the same masks: $88E6 gives the mask offset and $88EA the first tile, both indexed by Y. Four rows of four from PPU $210E, writing a tile for a set bit and a zero for a clear one, with the tile number advancing only on set bits. The two tables have four entries each - base tiles $81, $90, $9E and $AD - which together account for tiles $81 to $B7 of the block uploaded at $1800 with nothing over. Only the first two are reached from the planet information screen. The region runs to $892D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_8938",

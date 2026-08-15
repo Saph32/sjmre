@@ -21,9 +21,21 @@
     },
     {
       "bank": 0,
+      "addr": 34657,
+      "name": "Enter the planet information screen",
+      "description": "Divides the screen selector $3B by three into $EA with a subtract-and-count loop, which is the star system index the panel at $980F prints, and then branches: screen 0 goes straight to the setup at $8786 and every other screen goes to $886A first. The division is the reason the system grouping works out to 1-3, 4-6, 7-9, 10-12 and 13 - it only does if the screen number and the planet number are the same thing."
+    },
+    {
+      "bank": 0,
+      "addr": 34694,
+      "name": "Set up the planet information screen",
+      "description": "The whole screen, in one straight run. Clears both nametable pages, picks the music from $3B, then far-calls bank 2 entry $0C for the font, bank 2 entry $1B to read the 27-byte screen record, bank 6 entry $27 to draw the screen, bank 1 entry $4B to encode the password, $D472 to print it, and bank 6 entry $21 for the globe and the attribute table. It then loads palette set 0, overwrites three of its colours with this planet's triple from $F463, calls $980F for the status panel and $F28A for sprite 0, and installs vblank handler $B78A. Reached from $8993 and $8ED2 as well as from $8781."
+    },
+    {
+      "bank": 0,
       "addr": 34836,
-      "name": "Load a colour triple",
-      "description": "Copies three bytes from the palette table at $F463, indexed by X, into the palette buffer at $0076,Y. Three at a time because an NES palette entry is three colours and a shared background."
+      "name": "Load this planet's globe colours",
+      "description": "Copies three bytes from $F463 + 3 * $3B into the palette buffer - at offset 9, background palette 2, unless the graphics set is 1, in which case offset $15, sprite palette 1. Which of the two it is follows the globe: variants 0 and 2 are drawn as background tiles and variant 1 as sprites, so the triple has to land in whichever palette the globe is actually using. Not an entry point - the setup above falls into it."
     },
     {
       "bank": 0,
@@ -93,9 +105,21 @@
     },
     {
       "bank": 0,
+      "addr": 38630,
+      "name": "Draw the money",
+      "description": "The six digits at $CB-$D0, drawn as two rows of half tiles: $9693 maps a digit to its top tile and $969D to its bottom, and the two rows go to $20B5 and $20B5 + $1F. The sign byte $CA picks tile $E4 when it is non-zero, which is the minus sign, in the cell to the left of the bottom row. Shared by the status bar and the planet information screen."
+    },
+    {
+      "bank": 0,
       "addr": 38927,
       "name": "Draw the approach screen header",
       "description": "Writes the star system line and its attributes for the planet information screen. Sets PPUADDR to $2081 through $F452, copies the seven bytes SYSTEM plus a terminator from $97EA, then prints the system number as a digit by adding $31 to $EA. Moves to $20C2 and copies six bytes of the system's name from $97F1 indexed by $EA times six - the multiply at $983A is the record size, and it is why the names need no separators. Finishes with an attribute row from $97E2 to PPU $23C8."
+    },
+    {
+      "bank": 0,
+      "addr": 39291,
+      "name": "Draw the two counters",
+      "description": "Up to four icons each, from a shared tail at $9993 that writes one tile repeatedly with the count in X: $3D at $2090 and $20B0 with tiles $F4 and $F5, which is one icon two tiles tall, and $3E - lives - at $20D0 with tile $F6. What $3D counts is not established; $3E is the byte the password carries."
     },
     {
       "bank": 0,
@@ -195,9 +219,27 @@
     },
     {
       "bank": 0,
+      "addr": 54180,
+      "name": "Select nametable page 0",
+      "description": "Writes $00 to the bank latch and to its mirror $75. This is AxROM one-screen mirroring, so bit 4 of the latch chooses which single 1 KB page every address in $2000-$23FF lands in. Paired with $D3AC, and the pair is what lets two screens be drawn at the same PPU addresses: on the planet information screen the screen itself is page 0 and the status panel page 1."
+    },
+    {
+      "bank": 0,
+      "addr": 54188,
+      "name": "Select nametable page 1",
+      "description": "The counterpart of $D3A4, writing $10. $980F opens with this and ends by jumping to $D3A4, so everything it draws goes into the other page from the screen around it."
+    },
+    {
+      "bank": 0,
       "addr": 54253,
       "name": "Clear object slot",
       "description": "Writes zero to the same index X of ten parallel per-object arrays: $0197, $023E, $029B, $02BA, $02D9, $02F8, $0336, $0355, $0393 and $03B2. Those arrays are spaced $1F apart in pairs, so the object table holds 31 slots. This is how a slot is freed."
+    },
+    {
+      "bank": 0,
+      "addr": 54386,
+      "name": "Print the password",
+      "description": "Twelve bytes from $06EE straight to PPUDATA, with no address of its own - it prints wherever the previous call left the PPU. On the planet information screen that is $224E, set by bank 6 $8722 as the last thing that routine does, which is why searching for the password's screen position finds nothing near this loop."
     },
     {
       "bank": 0,
@@ -243,6 +285,12 @@
     },
     {
       "bank": 0,
+      "addr": 62090,
+      "name": "Place sprite 0 for the split",
+      "description": "Builds the tile the sprite 0 hit needs and then places the sprite. The tile is $FF of pattern table 0: one byte of $80 - a single opaque pixel - written to $0FF0 and fifteen zeros after it. The four OAM bytes are copied from $F2AC, $BF $FF $20 $08, so the sprite sits at Y 191 and X 8 and the split fires on scanline 192."
+    },
+    {
+      "bank": 0,
       "addr": 62477,
       "name": "Start a frame and serve one sound request",
       "description": "Called at the top of a mode's per-frame body from nineteen places, several of them the resume points vblank handlers jump to. Restores PPUCTRL from $00, then drains the sound-effect request queue: one slot per frame, picked by bit 0 of the frame counter $5D, so the two slots at $F3/$F4 and $F5/$F6 alternate. A slot holds a bank 4 entry offset and an effect number; the routine clears the slot, checks bit 7 of $050F, and far-calls bank 4. The hold counter $F7, while it is running, clears both slots instead. So effect requests are drained by the main loop even though the sequencer that plays them runs in the NMI."
@@ -282,6 +330,12 @@
       "addr": 36446,
       "name": "Draw an object's metasprite",
       "description": "Builds the OAM entries for one object from its metasprite record. Gathers flip flags into $17 - bit 7 of $0355 and a bit shifted out of $4A - then selects the pointer table by slot: objects $0F and up index $A899/$A95A with their sprite ID, lower slots use $AA1B/$AAF5, with special cases at $8E77 for slots below 3 and for the carried object. The record walker adds each entry's signed offsets to the object position with sign extension, negating the X offset when bit 6 of $17 is set, so a flipped object reuses the same shape mirrored."
+    },
+    {
+      "bank": 1,
+      "addr": 37225,
+      "name": "Wait for the sprite 0 hit and switch to the status bar",
+      "description": "Spins on bit 6 of PPUSTATUS, turns rendering off, then selects nametable page 0 and writes one tile through $34/$35/$36 into it - a queued update, invisible because rendering is off. It then selects page 1, sets the PPU address to $2060 and the X scroll to 252, and turns the background back on with sprites off. So everything below the split comes from the other nametable page starting at row 3, shifted four pixels right, with no sprites over it. Reached from bank 0 $E1C1."
     },
     {
       "bank": 1,
@@ -363,6 +417,12 @@
     },
     {
       "bank": 1,
+      "addr": 39425,
+      "name": "Load the status bar's tiles",
+      "description": "Decompresses bank 1 $FA6E to PPU $1E40 - the money digits' two halves, the counter icons and the meter caps, tiles $E4 upward. Then, if bit 7 of $9A is set, it goes on to load the player's sprite tiles. $9A6E calls it before adding five more tiles at $1D60."
+    },
+    {
+      "bank": 1,
       "addr": 39651,
       "name": "Upload tiles to CHR RAM",
       "description": "Copies X tiles of 16 bytes each from the pointer in A/Y straight to PPUDATA, advancing the pointer a tile at a time. The count in X is what fixes the extent of every block it reads, so those blocks need no boundary guessing. Paired with $9B01, which sets PPUADDR from X and Y as the high and low bytes."
@@ -411,9 +471,27 @@
     },
     {
       "bank": 2,
+      "addr": 32837,
+      "name": "Upload the font",
+      "description": "Two copies of it. $8057 expands twelve digit glyphs from $DC96 to PPU $1300 and thirty-one letter glyphs from $DBB6 to $1410, so a tile number is the character's own ASCII code; then it runs the RLE block at $DCEA on after them. $8048 repeats the whole thing nine pages higher, at $1C00 and $1D10, and $804D puts a third copy of the $DCEA block at $1100. The glyphs are 1bpp at seven bytes each and $94B8 is what turns them into 16-byte tiles."
+    },
+    {
+      "bank": 2,
       "addr": 33180,
       "name": "Apply a preset velocity",
       "description": "Takes an index in $12 and copies one of three preset velocity vectors out of the four parallel arrays at $81DA into the object velocity arrays at $029B, $02BA, $02D9 and $02F8. Four loads and four stores, one per byte of a pair of 16-bit velocities."
+    },
+    {
+      "bank": 2,
+      "addr": 33764,
+      "name": "Point at the current screen's record",
+      "description": "Puts bank 2's 27-byte record for screen $3B into $10/$11, from the split pointer table at $956E/$9598. Every reader of the record goes through here."
+    },
+    {
+      "bank": 2,
+      "addr": 33777,
+      "name": "Read the current screen's record",
+      "description": "Unpacks the 27-byte record into zero page. Byte 11 is used twice - AND #$07 indexes $9567 for the graphics set that goes into $05FF, and AND #$F8 is the gravity that goes into $6F and is printed on the planet information screen, which is why every gravity in the game is a multiple of 8 and why one of them is negative. Bytes 0-3 are the scroll position, 4-7 place the pod, and byte 8 is the map width that $84DB halves into the maximum scroll X - the same byte the screen prints as the planet's diameter."
     },
     {
       "bank": 2,
@@ -591,15 +669,69 @@
     },
     {
       "bank": 6,
+      "addr": 34429,
+      "name": "Draw the planet information screen",
+      "description": "Bank 6's entry $27, and the screen in one routine. Three decompressed blocks first - $DB99 to PPU $1800, $DF3C to $0010 and the starfield $DAD5 to $2000 - then message 51 through bank 1's text engine for the five fixed labels, then the gravity from $6F at $21EB and the diameter from $37 at $21FA through the number printer at $872A, then the planet's number and name centred on row 5. It exits having set the PPU address to $224E, which is where the caller's next call prints the password."
+    },
+    {
+      "bank": 6,
+      "addr": 34532,
+      "name": "Print the planet's number and name",
+      "description": "Walks the records at $D2FD with LDX $3B, skipping one record per screen and using bit 7 of a byte as the terminator, then centres what it finds: the PPU address is $20AF minus half the record's length. The record is the printed text - '1 PRELUDON' number and all - so the number on screen is stored rather than computed. It ends by setting the PPU address to $224E for whatever prints next."
+    },
+    {
+      "bank": 6,
       "addr": 34534,
       "name": "Draw the planet name",
       "description": "Takes the screen selector in $3B as a planet number, walks the packed name records at $D2FD skipping that many terminators, measures the chosen record, then sets the PPU address to $AF minus half its length so the name is centred and writes it out with bit 7 masked off."
     },
     {
       "bank": 6,
+      "addr": 34602,
+      "name": "Print a signed decimal number",
+      "description": "Up to three digits with the sign in front: a negative value is negated and prefixed with tile $5C, a value of 100 or more prints a literal '1' and then its tens, and leading zeros are suppressed through a flag in $04. It is what puts Shishkebab's -24 on screen."
+    },
+    {
+      "bank": 6,
       "addr": 34671,
-      "name": "Select by graphics set",
-      "description": "Bank 6's entry 11. Masks $05FF with 3 and branches on the result, so this bank varies its behaviour by graphics set rather than by screen - the same index bank 3 uses to choose a metatile set."
+      "name": "Draw the globe",
+      "description": "Bank 6's entry $21. Reads $05FF & 3 and picks one of three globes: set 0 draws the nametable globe based at tile $81 with nine grey sprites laid over it, set 1 draws sixteen sprites from tile $0A and then mirrors the bottom two rows, and set 2 draws the nametable globe based at $90. Whichever it picks, it falls into $87D1 to build the attribute table. Previously named 'Select by graphics set', which described the first four instructions rather than the routine."
+    },
+    {
+      "bank": 6,
+      "addr": 34697,
+      "name": "Lay the cloud sprites over globe variant 0",
+      "description": "Sets up the mask at $866F+$0A, base tile 1 and sprite palette 2, and calls $8873 at OAM offset $50. Nine sprites, drawn on top of the background globe at the same position, which is where Preludon's white patches come from."
+    },
+    {
+      "bank": 6,
+      "addr": 34717,
+      "name": "Lay the sprite globe, and mirror it",
+      "description": "Sets up the full 16-cell mask at $866F+2, base tile $0A and sprite palette 1, calls $8873, and then rewrites the bottom two rows: sprites 12-15 take tiles $0E-$11 and sprites 16-19 take $0A-$0D, both with attribute $81 - palette 1 and the vertical flip bit. So the globe is eight tiles reflected, not sixteen tiles drawn."
+    },
+    {
+      "bank": 6,
+      "addr": 34769,
+      "name": "Build and upload the attribute table",
+      "description": "Clears the 64-byte buffer at $0102, calls $87FC to mark the globe's four quadrants as palette 2, and copies the lot to PPU $23C0. So the whole attribute table of the planet information screen is two colours: palette 0 everywhere and palette 2 over the globe."
+    },
+    {
+      "bank": 6,
+      "addr": 34812,
+      "name": "Mark the globe's attribute quadrants",
+      "description": "Four calls to $8819 at the corners of a 32x32 pixel box, ($70, $40) plus 16 in each direction. $8819 turns a pixel position into an attribute index and a quadrant and ORs the palette number in. The column comes out of four ROL A instructions rather than a shift, and the carry chain matters: $70 rotated that way gives 3, the column the globe is in, where (v >> 4) & 7 would give 7."
+    },
+    {
+      "bank": 6,
+      "addr": 34931,
+      "name": "Lay a 4x4 masked shape as sprites",
+      "description": "Sixteen cells at 8-pixel steps from ($70, $40), with a 16-bit mask from $866F + $07 deciding which of them exist. The tile number in $06 only advances on a cell that is set, so a mask with fourteen bits consumes fourteen tiles - which is how a square block of tiles becomes a circle. X is the byte offset into the OAM buffer at $0700 and $0C is the sprite attribute."
+    },
+    {
+      "bank": 6,
+      "addr": 35054,
+      "name": "Lay a 4x4 masked shape as nametable tiles",
+      "description": "The background counterpart of $8873, and it reads the same masks: $88E6 gives the mask offset and $88EA the first tile, both indexed by Y. Four rows of four from PPU $210E, writing a tile for a set bit and a zero for a clear one, with the tile number advancing only on set bits. The two tables have four entries each - base tiles $81, $90, $9E and $AD - which together account for tiles $81 to $B7 of the block uploaded at $1800 with nothing over. Only the first two are reached from the planet information screen."
     },
     {
       "bank": 6,

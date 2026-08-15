@@ -8,6 +8,7 @@ The site is deliberately split by the question a reader arrives with:
     code.html       what is executable, and how that was established
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
+    planets.html    the thirteen planets, and the screen that introduces each one
     sound.html      the sound engine, its songs and its effects
     password.html   the 12-letter password format
     ram.html        the RAM map, with attribution
@@ -20,6 +21,7 @@ from __future__ import annotations
 import html
 import json
 
+from .approach import Approach
 from .disasm import Bank
 from .gfx import decompress, pixels_png_uri, png_data_uri, rgb_png_uri
 from .model import KINDS, RomMap
@@ -40,6 +42,7 @@ NAV = [
     ("text.html", "Text"),
     ("graphics.html", "Graphics"),
     ("sound.html", "Sound"),
+    ("planets.html", "Planets"),
     ("shop.html", "Trading post"),
     ("password.html", "Password"),
     ("ram.html", "RAM map"),
@@ -185,6 +188,20 @@ table.cmds td.n{white-space:nowrap}
 .itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
 .itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
                border-radius:6px;width:72px;height:72px}
+/* The planet information screens. A frame is 256x240 and must stay at a whole-number scale
+   or the starfield turns to mush, so the grid sizes to the image rather than the other way. */
+.frames{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.frames figure{margin:0;text-align:center}
+.frames img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:8px;width:256px;height:240px}
+.frames figcaption{color:var(--dim);font-size:11px;line-height:1.4;margin-top:.4rem}
+.frames figcaption b{color:var(--fg);font-weight:600}
+.bigframe{margin:0 0 1.5rem}
+.bigframe img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+              border-radius:8px;width:100%;max-width:512px}
+.bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
+/* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
+table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -266,6 +283,8 @@ def build_index(rm: RomMap) -> str:
              "The RLE codec, and every tile block decompressed and drawn."),
             ("sound.html", "Sound",
              "34 songs, 35 effects, and the engine that plays them."),
+            ("planets.html", "Planets",
+             "Thirteen worlds, and the screen that introduces each one, rebuilt."),
             ("password.html", "Password",
              "Twelve letters, four bits each, and two check digits."),
             ("ram.html", "RAM map",
@@ -2078,6 +2097,210 @@ checksum disagreement above. Nor is it established that the password's level num
 supply the high four from position 2.</p>""")
 
 
+# ------------------------------------------------------------------------- planets
+
+def _nes_rgb_rows(rows: list[list[int]]) -> list[list[tuple[int, int, int]]]:
+    """Turn a grid of NES colour numbers into one of RGB triples."""
+    return [[tuple(int(NES_RGB[c & 0x3F][k:k + 2], 16) for k in (0, 2, 4)) for c in row]
+            for row in rows]
+
+
+# The save state the frames below are drawn with. It has to be *some* state - the password,
+# the money and the counters all come out of RAM - so it is stated rather than implied, and
+# it is the one a new game starts in.
+DEMO_LIVES, DEMO_PODS, DEMO_MONEY = 4, 4, "001000"
+
+
+def build_planets(rm: RomMap) -> str:
+    a = Approach(rm)
+    stats = [a.stats(i) for i in range(13)]
+
+    def frame(i: int, scale: int = 1) -> str:
+        return rgb_png_uri(_nes_rgb_rows(a.render(i, DEMO_LIVES, DEMO_PODS, DEMO_MONEY)), scale)
+
+    def globe(i: int) -> str:
+        return rgb_png_uri(_nes_rgb_rows(a.globe(i)), 2)
+
+    rows = []
+    for st in stats:
+        number, _, name = st["name"].partition(" ")
+        swatches = "".join(f"<i style='background:#{NES_RGB[c & 0x3F]}' title='${c:02X}'></i>"
+                           for c in st["colours"])
+        rows.append(
+            f"<tr><td class='n'>{h(number)}</td>"
+            f"<td><img class='globe' alt='{h(name)}' src='{globe(st['planet'] - 1)}'></td>"
+            f"<td><b>{h(name)}</b></td><td>{h(st['system'])}</td>"
+            f"<td class='n'>{st['gravity']}</td><td class='n'>{st['diameter']}</td>"
+            f"<td class='n'>${st['record_addr']:04X}</td>"
+            f"<td class='n'>${st['gravity_byte']:02X}</td>"
+            f"<td class='n'>{st['globe']}</td>"
+            f"<td><span class='pal' style='margin:0'>{swatches}</span></td></tr>")
+
+    frames = "".join(
+        f"<figure><img alt='approaching planet {st['planet']}' src='{frame(st['planet'] - 1)}'>"
+        f"<figcaption><b>{h(st['name'])}</b><br>{h(st['system'])} &middot; "
+        f"gravity {st['gravity']} &middot; diameter {st['diameter']}</figcaption></figure>"
+        for st in stats)
+
+    # Sprite 0's four OAM bytes, the region claimed in 59-bank0-approach.json.
+    s0 = rm.rom[rm.meta["banks"][0]["offset"] + 0xF2AC - 0x8000:][:4]
+
+    return page("Planets - Solar Jetman ROM map", "planets.html", f"""
+<h1>Planets</h1>
+<p class='lede'>Thirteen worlds, and the screen the game shows before you land on each. Every frame on
+this page is composed at build time out of the ROM &mdash; the starfield, the font, the globe, the
+palette and the numbers are decompressed and placed by the same steps the game takes &mdash; so what
+is below is what the PPU would put on screen, not a drawing of it.</p>
+
+<figure class='bigframe'><img alt='the planet information screen for Preludon' src='{frame(0, 2)}'>
+<figcaption>Planet 1, Preludon, at 2&times;. The money, the two counters and therefore the password all
+come out of RAM, so one save state is stated rather than implied: four lives, four pods, $1,000,
+nothing bought. Everything else on the screen comes from the planet alone.</figcaption></figure>
+
+<h2>The thirteen</h2>
+<p>Gravity and diameter were for a long time the two columns this project could not find, and the
+reason is that they are not a table. Each lives inside its planet's <b>27-byte screen record</b> in
+bank 2, so a search for thirteen consecutive bytes &mdash; or for thirteen bytes at any stride from 1
+to 32, both of which were tried &mdash; was never going to hit them.</p>
+<table><tr><th>#</th><th></th><th>Name</th><th>System</th><th>Gravity</th><th>Diameter</th>
+<th>Record</th><th>Byte 11</th><th>Globe</th><th>Colours</th></tr>{"".join(rows)}</table>
+<p class='cap'>Names, systems, gravities, diameters, globes and colours are all read out of the ROM by
+this build. The globes are drawn at 2&times;.</p>
+
+<div class='note'><b>Gravity is five bits, which is why every value is a multiple of 8</b>
+<p>Bank 2 <code>$83F6</code> loads byte 11 of the record and uses it twice: <code>AND #$07</code>
+gives the graphics-set index, <code>AND #$F8</code> gives the gravity. The gravity goes into
+<code>$6F</code> and is printed by a <em>signed</em> decimal routine, bank 6 <code>$872A</code>. Two
+fields in one byte. Shishkebab's byte is <code>$E8</code>, so its gravity is &minus;24 and its
+graphics set is 0 &mdash; the reversed gravity the guides describe, stored as an ordinary
+two's-complement byte and not as a flag.</p>
+<p><b>Diameter is byte 8</b>, and it is not a decorative number: bank 2 <code>$84DB</code> takes the
+same byte, shifts it right one, and keeps that as <code>$38</code>, the maximum scroll X. So the
+&ldquo;diameter&rdquo; the screen prints is the width of the planet's map, and Preludon's 7 against
+Lemonte's 47 is the difference between a small cave and a sprawling one.</p></div>
+
+<div class='note'><b>A correction: screen <i>n</i> really is planet <i>n</i>+1</b>
+<p>This project published a table saying the screen-to-planet mapping was a permutation &mdash; screen
+1 as planet 4, screen 3 as planet 5, and so on &mdash; on the strength of an outside source's labels
+for bank 2's item lists, backed by crystal counts that partitioned neatly. <b>That was wrong.</b> The
+approach screen settles it three ways, and all three are in the ROM:</p>
+<ul>
+<li>bank 6 <code>$86E6</code> does <code>LDX $3B</code> and walks the planet-name records at
+<code>$D2FD</code> that many times. Those records read <code>1 PRELUDON</code>,
+<code>2 MEXOMORF</code>, &hellip; in order, and the number the screen prints is part of the record
+rather than something computed.</li>
+<li>bank 0 <code>$8771</code> divides <code>$3B</code> by three into <code>$EA</code>, which picks the
+star system name. The grouping 1&ndash;3, 4&ndash;6, 7&ndash;9, 10&ndash;12, 13 only comes out right
+if the screen number is the planet number.</li>
+<li>the gravity and diameter columns in the table above are read from screen 0 to screen 12 in order,
+and they reproduce the published planet 1 to planet 13 figures <b>exactly</b> &mdash; twenty-six
+numbers, including the one negative one.</li>
+</ul>
+<p>Two columns of thirteen numbers agreeing in order is not something a permutation survives. What to
+be suspicious of next is the crystal-count argument that propped the permutation up: the unassigned
+screens' counts partitioned exactly into the unassigned planets' counts, and that neatness was a
+property of the multiset, not evidence about the order.</p></div>
+
+<h2>How the screen is built</h2>
+<p>Bank 0's setup routine at <code>$8786</code> is the whole story, read straight down. Six far calls
+and several local ones put the screen together, and each is a different bank's business:</p>
+<table>
+<tr><th>Site</th><th>Call</th><th>What it does</th></tr>
+<tr><td class='n'>$87D6</td><td class='n'>bank 2 entry $0C</td><td>expands the 1bpp font into the
+pattern table &mdash; twelve digits at <code>$1300</code>, thirty-one letters at
+<code>$1410</code></td></tr>
+<tr><td class='n'>$87E0</td><td class='n'>bank 2 entry $1B</td><td>reads the 27-byte screen record:
+gravity into <code>$6F</code>, diameter into <code>$37</code>, graphics set into
+<code>$05FF</code></td></tr>
+<tr class='hit'><td class='n'>$87EA</td><td class='n'>bank 6 entry $27</td><td>draws the screen: tiles
+to <code>$1800</code>, sprite tiles to <code>$0010</code>, the starfield to <code>$2000</code>, then
+the labels, the two numbers and the centred planet name</td></tr>
+<tr><td class='n'>$87F1</td><td class='n'>bank 1 entry $4B</td><td>encodes the password into
+<code>$06EE</code></td></tr>
+<tr><td class='n'>$87F4</td><td class='n'>JSR $D472</td><td>prints its twelve letters, at the address
+the call before it left in the PPU &mdash; which is why nothing here names
+<code>$224E</code></td></tr>
+<tr class='hit'><td class='n'>$87FB</td><td class='n'>bank 6 entry $21</td><td>draws the globe, then
+builds and uploads the whole 64-byte attribute table</td></tr>
+<tr><td class='n'>$87FE</td><td class='n'>JSR $F790</td><td>palette set 0, from
+<code>$F526</code></td></tr>
+<tr><td class='n'>$8803</td><td class='n'>&mdash;</td><td>overwrites three of its colours with this
+planet's triple from <code>$F463</code></td></tr>
+<tr><td class='n'>$8837</td><td class='n'>bank 1 entry $42</td><td>the status bar's own tiles, to
+<code>$1E40</code></td></tr>
+<tr><td class='n'>$883E</td><td class='n'>JSR $980F</td><td>SYSTEM, the number, the system name, the
+two counters and the money &mdash; into the <em>other</em> nametable page</td></tr>
+<tr><td class='n'>$8841</td><td class='n'>JSR $F28A</td><td>builds sprite 0's tile and places it, for
+the split</td></tr>
+<tr><td class='n'>$884B</td><td class='n'>JSR $D82B</td><td>installs vblank handler
+<code>$B78A</code>, whose resume point is <code>$884E</code> &mdash; the frame loop that waits for
+START</td></tr>
+</table>
+
+<div class='note'><b>Two nametable pages, and a split</b>
+<p>This is AxROM: bit 4 of the bank latch chooses which single 1&nbsp;KB nametable page every address
+in <code>$2000</code>-<code>$23FF</code> lands in. <code>$D3A4</code> selects page 0 and
+<code>$D3AC</code> page 1, and <code>$980F</code> is wrapped in exactly that pair &mdash; so the
+approach screen is drawn into page 0 and the status bar into page 1, <b>at the same addresses</b>.</p>
+<p>Bank 1 <code>$9169</code> spins on the sprite 0 hit and turns rendering off; it writes one queued
+tile into page 0, then selects page 1, sets the PPU address to <code>$2060</code> and the X scroll to
+252, and re-enables the background with sprites off. Everything
+below the split is therefore page 1 from row 3 downward, shifted four pixels right. That is why the
+planet name, which sits at row 5 of page 0, does not appear a second time inside the status bar
+&mdash; and it is what the reconstructions on this page do at row 24.</p>
+<p>Sprite 0 itself is four bytes at bank 0 <code>$F2AC</code>:
+<code>{" ".join(f"{b:02X}" for b in s0)}</code> &mdash; Y {s0[0]}, tile <code>${s0[1]:02X}</code>,
+attribute <code>${s0[2]:02X}</code>, X {s0[3]}. A sprite is drawn one line below its OAM Y, so the
+split fires on scanline {s0[0] + 1}. <code>$F28A</code> builds the tile it hits with first: one opaque
+pixel written to <code>$0FF0</code>, then fifteen zero bytes.</p></div>
+
+<div class='note'><b>Nothing writes the backdrop to <code>$3F00</code></b>
+<p>Both palette uploaders skip it &mdash; <code>$B94D</code> starts at <code>$3F01</code> and
+<code>$B903</code> at <code>$3F11</code>. What paints the black behind the stars is
+<code>$B9A6</code>, which sends palette-buffer byte <code>$86</code> to <code>$3F10</code>, and the
+PPU mirrors <code>$3F10</code> onto <code>$3F00</code>. In palette set 0 that byte is
+<code>$0F</code>. The write is conditional on bit 7 of <code>$9B</code> being clear, so a screen can
+skip it and keep whatever backdrop the previous one left.</p></div>
+
+<h2>The globe</h2>
+<p>There is no per-planet picture. The globe is a <b>4&times;4 block</b> at <code>$210E</code>, and
+only three of them exist in the whole game: two drawn as background tiles and one drawn as sixteen
+hardware sprites. Which one a planet gets is <code>$05FF &amp; 3</code>, its graphics set. What makes
+thirteen planets look like thirteen planets is the <b>three-colour palette</b> at bank 0
+<code>$F463</code> &mdash; 39 bytes, one triple each, written over background palette 2 (or, for the
+sprite globe, sprite palette 1).</p>
+<p>Each variant is stored as a <b>16-bit mask</b> at bank 6 <code>$866F</code> saying which of the
+sixteen cells are drawn, and a first tile number. The tile counter only advances on a cell that is
+set, so a mask with fourteen bits means fourteen tiles &mdash; which is how the corners get rounded
+off a square. The four nametable masks and their base tiles, <code>$81</code>, <code>$90</code>,
+<code>$9E</code> and <code>$AD</code>, account for tiles <code>$81</code> to <code>$B7</code> of the
+62 the block uploads with nothing left over, which is the check that the table has four entries rather
+than three or five. <b>Only the first two are reached from here</b>; what uses the other two is not
+established.</p>
+<p>Two details are worth having. Variant 0 has <b>nine grey sprites laid over it</b> &mdash; a
+separate mask at <code>$866F+$0A</code>, tiles from <code>$01</code> &mdash; and that is where
+Preludon's clouds come from. And the sprite globe is <b>mirrored</b>: <code>$8873</code> lays sixteen
+sprites with consecutive tiles, then <code>$87AE</code> rewrites the bottom two rows as the top two
+with the vertical-flip bit set, so eight tiles do the work of sixteen.</p>
+
+<h2>Every planet's screen</h2>
+<p class='cap'>All thirteen, composed the same way, at 1&times;. Only the globe, its palette, the name,
+the two numbers, the system panel and the password change between them &mdash; the starfield is one
+block of 196 compressed bytes that every planet shares.</p>
+<div class='frames'>{frames}</div>
+
+<h2>What is not settled</h2>
+<ul>
+<li>The two unused globe variants, base tiles <code>$9E</code> and <code>$AD</code>. They are in the
+same table and the same uploaded block as the two that are used, so something reads them; nothing
+found here does.</li>
+<li>Bytes <code>$0C</code>-<code>$18</code> of the 27-byte screen record. Two more of its fields are
+spoken for now &mdash; bytes 8 and 11 &mdash; but the middle of it is still undecoded.</li>
+<li>Which of the two counters in the corner is which. <code>$3E</code> is lives, and is what the
+password carries; <code>$3D</code> drives the two-tile-tall icon above it and has no name yet.</li>
+</ul>""")
+
+
 # ---------------------------------------------------------------------------- json
 
 def render_json(rm: RomMap) -> str:
@@ -2109,6 +2332,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("text.html", build_text(rm, root))
     emit("graphics.html", build_graphics(rm, root))
     emit("sound.html", build_sound(rm, root))
+    emit("planets.html", build_planets(rm))
     emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))

@@ -447,7 +447,8 @@
       "len": 196,
       "codec": "rle_bank6",
       "description": "196 bytes decoding to 751, uploaded to PPU $2000 from $86BE. Resolved by interpreting the constants the call site loads.",
-      "dest": 8192
+      "dest": 8192,
+      "name": "Planet information screen starfield"
     },
     {
       "id": "bank6.gfx_DF3C",
@@ -456,7 +457,8 @@
       "len": 286,
       "codec": "rle_bank6",
       "description": "286 bytes decoding to 305, uploaded to PPU $0010 from $86A6. That is 19 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
-      "dest": 16
+      "dest": 16,
+      "name": "Globe sprite tiles"
     },
     {
       "id": "bank6.gfx_E2F2",
@@ -639,7 +641,8 @@
       "len": 931,
       "codec": "rle_bank6",
       "description": "931 bytes of RLE decoding to 993, uploaded to PPU $1800 by the loader at $867D. The call site is LDX #$99 / STX $04 / LDA #$DB / LDX #$A3 / LDY #$03 / JSR $8544, with the PPU address set two instructions earlier by LDX #$18 / LDY #$00 / JSR $8519. It uses STX $04 where bank 6's other fifteen calls use STA $04, which is the only reason it was missed - a scan for the usual shape resolves the other fifteen and silently skips this one. Both edges are pinned without guessing: $DB99 is exactly where the previous claimed region ends, and $DB99 + 931 is $DF3C, exactly where the next claimed block begins. The output is 993 bytes, 62 tiles plus one spare byte, the same overrun several other blocks in this ROM leave for the next upload to cover.",
-      "dest": 6144
+      "dest": 6144,
+      "name": "Planet information screen tiles"
     },
     {
       "id": "bank6.gfx_AE56",

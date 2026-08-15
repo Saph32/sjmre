@@ -103,19 +103,74 @@ byte serving as the terminator. A routine at `$86E6` skips to the record it want
 centres it on screen. **There is a fourteenth record: `14 DRYN KUP LEEZ`**, which appears in no manual
 or guide and which a password generator lists as a debug level. See §9.
 
-*Status of the numbers: **Lead**.* Gravity and diameter are the numbers the game itself prints on its
-approach screen —
-the ROM has the labels for it at bank 1 `$A4B3`: `APPROACHING PLANET` / `GRAVITY` / `DIAMETER` /
-`PASSWORD` / `PRESS START TO LAND`. So these two columns should exist somewhere as data.
+*Status of the numbers: **Confirmed**.* Gravity and diameter are both in the ROM, and both are
+**fields of bank 2's 27-byte screen record** rather than columns of a table of their own.
 
-Every gravity value is a multiple of 8, and Shishkebab's is negative — reversed gravity, which the
-gameplay guides confirm as a feature. That suggests a signed byte, possibly pre-scaled.
+- **Gravity is byte 11 with the low three bits masked off.** Bank 2 `$83F6` loads that byte and uses
+  it twice: `AND #$07` is the graphics-set index that goes into `$05FF`, and `AND #$F8` is the gravity
+  that goes into `$6F`. Two fields in one byte, which is exactly why *every* gravity in the table above
+  is a multiple of 8. It is printed by a signed decimal routine, bank 6 `$872A`, so Shishkebab's
+  `$E8` prints as −24 — reversed gravity is an ordinary two's-complement byte, not a flag.
+- **Diameter is byte 8.** The same byte bank 2 `$84DB` shifts right one and keeps as `$38`, the
+  maximum scroll X (§9). So the "diameter" the game prints is the width of the planet's map.
 
-> **Checked, absent.** The gravity and diameter columns are not in the ROM as a straightforward table. I
-> searched for both as 13 consecutive bytes, as 13 bytes at every stride from 1 to 32, as ASCII decimal
-> digits, and as an unordered multiset of 13 consecutive bytes — no hits for either. So the displayed
-> numbers are either derived, stored per-planet next to that planet's other data, or scaled by something
-> other than 1 or 8. Finding the code behind the approach screen is the way in.
+Reading all thirteen records in screen order reproduces both columns above **exactly**, all 26 numbers.
+
+> **A correction to a "Checked, absent" that stood here for a long time.** This section used to record
+> that the two columns were not in the ROM: searched as 13 consecutive bytes, as 13 bytes at every
+> stride from 1 to 32, as ASCII digits, and as an unordered multiset — no hits. Every one of those
+> searches was run correctly and the conclusion drawn from them was wrong. **A field of a record is not
+> a column at any stride**, because the records are reached through a pointer table and are not stored
+> in index order; and gravity was not a byte at all but the top five bits of one. The way in was the
+> one the note itself named — the code behind the approach screen — and it took reading the screen's
+> setup routine rather than any further searching.
+
+### The planet information screen
+
+*Status: **Confirmed**, rebuilt from the ROM.* The screen shown before each landing — `APPROACHING
+PLANET`, the number and name, a globe, gravity, diameter, the password and `PRESS START TO LAND`, with
+the star system and the player's counters along the bottom. Bank 0's setup routine at `$8786` builds
+it, and it is worth reading straight down because almost every part comes from a different bank:
+
+| Site | Call | What it does |
+| --- | --- | --- |
+| `$87D6` | bank 2 entry `$0C` | the 1bpp font, expanded to PPU `$1300` (digits) and `$1410` (letters) |
+| `$87E0` | bank 2 entry `$1B` | reads the screen record — gravity to `$6F`, diameter to `$37` |
+| `$87EA` | bank 6 entry `$27` | the screen: tiles, starfield, the five labels, both numbers, the name |
+| `$87F1` | bank 1 entry `$4B` | encodes the password into `$06EE` |
+| `$87F4` | `JSR $D472` | prints its twelve letters, at the address the previous call left behind |
+| `$87FB` | bank 6 entry `$21` | the globe, then the whole 64-byte attribute table |
+| `$87FE` | `JSR $F790` | palette set 0, from `$F526` |
+| `$8803` | — | overwrites three of its colours with this planet's triple from `$F463` |
+| `$883E` | `JSR $980F` | the bottom panel — into the *other* nametable page |
+| `$8841` | `JSR $F28A` | sprite 0, for the split |
+| `$884B` | `JSR $D82B` | installs vblank handler `$B78A`, resuming at `$884E` |
+
+Three things about it are worth carrying away.
+
+**The five labels are one message.** `APPROACHING PLANET`, `GRAVITY`, `DIAMETER`, `PASSWORD` and
+`PRESS START TO LAND` are message 51 at bank 1 `$A4B0`, a single string whose `$FE` control codes carry
+the column and row of each part. So the layout of the screen is in the text stream, not in code.
+
+**Two nametable pages, at the same addresses.** This is AxROM one-screen mirroring: bit 4 of the bank
+latch picks which single 1 KB page every address in `$2000`–`$23FF` lands in. `$D3A4` selects page 0,
+`$D3AC` page 1, and `$980F` is wrapped in exactly that pair — the screen goes into page 0 and the
+bottom panel into page 1. Bank 1 `$9169` waits for the sprite 0 hit, turns rendering off long enough
+to write one queued tile into page 0, then selects page 1, sets the PPU address to `$2060` and the X
+scroll to 252, so everything below scanline 192 comes from the other page starting at row 3. That is why the planet name at row 5 of page 0 does not appear a second time inside
+the panel.
+
+**The globe is three pictures and thirteen palettes.** Bank 6 `$876F` picks by `$05FF & 3`: two of them
+are 4×4 blocks of background tiles at `$210E` and one is sixteen hardware sprites. Each is stored as a
+16-bit mask at `$866F` saying which of the sixteen cells exist, plus a first tile number, and the tile
+counter only advances on a set bit — which is how a square block of tiles comes out round. What makes
+thirteen planets look different is the **three-colour palette at bank 0 `$F463`**, 39 bytes, one triple
+per planet, written over background palette 2 (or sprite palette 1 for the sprite globe). Variant 0
+additionally gets nine grey sprites laid on top — Preludon's clouds — and the sprite globe is eight
+tiles reflected, `$87AE` rewriting its bottom two rows with the vertical-flip bit set.
+
+The whole screen is reconstructed from the ROM on the site's [planets page](docs/planets.html), by
+`tools/sjm/approach.py`.
 
 ### Star systems
 
@@ -508,6 +563,12 @@ the result goes straight into `$05FF`, the graphics set. The six distinct values
 tile sets. The mapping is a field in the screen's own record — not anything derived from the planet number,
 which is why looking for a planet-to-tile-set table found nothing.
 
+**And the other five bits of that byte are the planet's gravity.** The same load at bank 2 `$83F6` is
+used twice, `AND #$07` for the index above and `AND #$F8` for the value that goes into `$6F` and is
+printed on the planet information screen (§1). So `$0B` is two fields, which is why every gravity in
+the game is a multiple of 8. Byte 8 has a second job too: `$84DB` halves it into the maximum scroll X
+(§9), and unhalved it is what the screen prints as the planet's diameter.
+
 Bytes 4–7 are two 16-bit values stored high byte first, and on **13 of the 42 screens** they repeat the
 position of the first item in that screen's list — an item whose ID is `$15`, `$16` or `$18`. Those are the
 mothership. Thirteen screens with a mothership, thirteen planets.
@@ -809,6 +870,18 @@ A sprite is drawn one line below its OAM Y, so the in-game split fires on scanli
 bar occupies everything below it. The other values belong to other screens, which is consistent with
 six separate poll sites rather than one.
 
+**A sixth site, and the only one that is a stored record.** Bank 0 `$F28A` copies four bytes from
+`$F2AC` — `BF FF 20 08` — into `$0700`, so the planet information screen splits at scanline 192. The
+same routine builds the tile the hit needs: `$80` followed by fifteen zeros written to PPU `$0FF0`,
+giving tile `$FF` a single opaque pixel and nothing else. That is what an invisible sprite 0 looks
+like, and it is why a search for an immediate Y value missed this one.
+
+Bank 1 `$9169` is the poll site the approach screen uses, reached through bank 0 `$E1C1`, and it shows
+what the other half of a split is for: it switches the AxROM one-screen nametable page to 1, sets the
+PPU address to `$2060` and the X scroll to 252, then re-enables the background with **sprites off**. So the
+status bar is not merely a fixed strip — it is a different nametable page, read from row 3, four pixels
+to the right, with no sprites over it.
+
 There is also a routine at bank 0 `$83BB` that reads `$0700`, flips **bit 4** and writes it back — and
 writes the same value to `$0704`, sprite 1's Y. It moves the split by 16 lines and keeps a second
 sprite in step with it.
@@ -1011,48 +1084,49 @@ in the order given above.
 
 ### Which screen is which planet
 
-The mapping is a **permutation**, and the assumption that screen *n* is planet *n+1* was wrong past the
-first entry. Bank 2's item lists settle six of the thirteen directly: each screen record points at its own
-item list (§3), and SJ-rando labels six of those lists by planet.
+*Status: **Confirmed**. Screen n is planet n+1, for all thirteen.* The mapping is the identity, and the
+approach screen settles it three separate ways — all three inside the ROM, none of them relying on an
+outside label:
 
-| Screen | Planet | How |
-| --- | --- | --- |
-| 0 | 1 | SJ-rando label, and 1 blue / 0 orange matches §1 |
-| 1 | **4** | SJ-rando label, 1/1 matches |
-| 3 | **5** | SJ-rando label, 1/1 matches |
-| 4 | **6** | SJ-rando label; counts 4 blue where §1 says 3 |
-| 5 | **2** | SJ-rando label, and 0 blue / 2 orange matches — the most distinctive row |
-| 7 | **3** | SJ-rando label, 1/1 matches |
-| 9 | 10 *(likely)* | the only remaining screen with 4 blue / 1 orange |
-| 2, 10, 11 | 7, 11, 12 in some order | all three have 5 blue / 1 orange |
-| 6, 8, 12 | 8, 9, 13 in some order | all three have 3 blue / 1 orange |
+- Bank 6 `$86E6` does `LDX $3B` and skips that many records in the planet-name table at `$D2FD`. The
+  records are stored `1 PRELUDON`, `2 MEXOMORF`, … in order, and the number the screen prints is *part
+  of the record* rather than something computed, so screen `$3B` prints planet `$3B + 1` by
+  construction.
+- Bank 0 `$8771` divides `$3B` by three into `$EA`, which selects the star system name. The grouping
+  1–3 / 4–6 / 7–9 / 10–12 / 13 only comes out right if the screen number is the planet number.
+- The gravity and diameter fields of screens 0 to 12, read in order, reproduce §1's published planet 1
+  to planet 13 figures exactly — 26 numbers, including the one negative one.
 
-**Checked and rejected: the storage order is not the play order.** Bank 2's records and bank 4's records
-are both stored in a non-obvious sequence, and the two agree on it exactly — sorting either set of
-pointers by address gives screens 0, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12. Two independent tables
-agreeing on a permutation that specific is worth testing as the visiting order, and it fails: it would
-make screen 3 planet 2 and screen 1 planet 6, where the labelled rows above have screen 3 as planet 5
-and screen 1 as planet 4. It disagrees with five of the six confirmed rows. Whatever fixed that
-sequence, it was not the order the planets are visited in.
+> **A correction, and this one had two independent-looking supports.** This section previously
+> published the mapping as a **permutation** — screen 1 as planet 4, screen 3 as planet 5, screen 5 as
+> planet 2, and so on — resting on SJ-rando's labels for six of bank 2's item lists, and on the fact
+> that the seven unassigned screens' crystal counts partitioned *exactly* into the seven unassigned
+> planets' published counts. Both were wrong, and the way they were wrong is worth keeping.
+>
+> The labels were an outside source describing a randomiser's view of the game, and this project's own
+> rule says outside sources describe the game while the ROM is what is being documented. The crystal
+> partition was worse, because it *felt* like corroboration: a multiset of seven counts drawn from a
+> set with only three distinct values will partition against another such multiset very often, so
+> "nothing forced that to come out even" was simply false — the arithmetic forced it. The section even
+> recorded a row that did not fit (screen 4 counting 4 blue where §1 says 3) and treated it as noise
+> rather than as the disagreement it was.
+>
+> Two columns of thirteen numbers agreeing in order is not something a permutation survives, and the
+> per-planet money column below no longer has a tie to break.
 
-*Status: **Confirmed** for the six labelled screens, **Lead** for the rest.* What makes the whole table
-worth more than its six confirmed rows is that the seven unassigned screens' crystal counts partition
-**exactly** into the multiset of the seven unassigned planets' published counts — three screens with 5
-blue, three with 3, one with 4, against planets 7/11/12 at 5, planets 8/9/13 at 3, and planet 10 at 4.
-Nothing forced that to come out even.
+**Also rejected, and still worth knowing: the storage order is not the visiting order.** Bank 2's
+records and bank 4's records are both stored in a non-obvious sequence, and the two agree on it exactly
+— sorting either set of pointers by address gives screens 0, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12.
+That is a real fact about the ROM and it means something, but it is not the order the planets are
+visited in; whatever fixed it, it was not the journey.
 
-The caveat on screen 9 is real: screen 4 is pinned to planet 6 by its label yet counts 4 blue where §1
-says 3, so the counts are not exact everywhere, and "the only screen with 4" is therefore weaker than it
-looks. Breaking the two three-way ties needs something other than crystal counts — the per-planet money
-column would do it, given a per-item value table.
-
-**A per-item money table has since been found, and it does not do it.** Bank 0 `$D52D` holds 36 three-byte
-packed-BCD amounts indexed by item ID, handed to the money routine at `$DA6F` — see §3. Summing them over
-each screen's item list gives 664 for screen 0 and then 14,848, 11,268, 15,594 and upward, against a money
-column that runs $2,500 for planet 1 and $3,608–$10,429 for the rest. No ordering reconciles those. The
-reason is visible in the table itself: **both crystals are zero in it**, and crystals are the bulk of a
-planet's money, so whatever they are worth to the player is accounted for elsewhere. Finding *that* is the
-thing the tie-break still needs.
+**A per-item money table exists and still does not reproduce the money column.** Bank 0 `$D52D` holds
+36 three-byte packed-BCD amounts indexed by item ID, handed to the money routine at `$DA6F` — see §3.
+Summing them over each screen's item list gives 664 for screen 0 and then 14,848, 11,268, 15,594 and
+upward, against a money column that runs $2,500 for planet 1 and $3,608–$10,429 for the rest. No
+ordering reconciles those, and now that the ordering is settled that is a fact about the table rather
+than about the mapping: **both crystals are zero in it**, and crystals are the bulk of a planet's
+money, so what a crystal is worth to the player is accounted for somewhere else. That is still open.
 
 The 30 distinct blocks tile `$870B`–`$BA01` exactly. Three 680-byte blocks follow at `$BA02`, `$BCAA` and `$BF52`, packed
 to exactly `$C1FA`; their bytes fall into groups of four, which reads like 2×2 metatile definitions, though
@@ -1143,10 +1217,13 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
    for them and none was ever going to. **Cargo names are the block still unsplit** — and the three
    solved cases give three different shapes to try on it: a length table after the stream, a split
    pointer table, or a fixed width hiding in the reader's arithmetic.
-2. **How are planets numbered internally?** Partly answered, and the warning was justified: the screen
-   order *is* a permutation of the play order — planet 4 is screen 1, planet 2 is screen 5. Six of the
-   thirteen are now pinned and two three-way ties remain; see §9. Bank 5's separate graphics index runs
-   0–6 with a hole and has not been related to either numbering.
+2. **How are planets numbered internally?** *Answered, and the previous answer here was wrong.* Screen
+   *n* is planet *n+1*, for all thirteen. This entry used to say the screen order was a permutation of
+   the play order — planet 4 as screen 1, planet 2 as screen 5 — on an outside source's labels plus a
+   crystal-count argument that turned out to be arithmetic rather than evidence. The approach screen
+   settles it three ways from inside the ROM; see §9. Bank 5's separate graphics index runs 0–6 with a
+   hole and is a *graphics set*, chosen by the low three bits of the same record byte that carries
+   gravity — so it is not a planet numbering at all.
 3. **Where is planet data for the remaining planets?** Bank 7 is named by bank 5's loader as the fallback.
    Reading its tables would also settle whether tile re-use follows the system grouping.
 4. **Is there a system-level screen?** Partly answered. The system names *are* drawn — bank 0 `$981B` reads
@@ -1154,10 +1231,12 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
    than through any text engine. Bank 7 entry 2 at `$82AA` builds a screen out of **meter segments and
    shaded planet globes**, which looks like the star map, but the two have not been connected: no traced
    path runs from that screen to bank 0's drawing code. *Status: **Lead**.*
-5. **What maps a screen to a planet?** The graphics-set half of this is answered — see §3: byte `$0B` of a
-   screen record picks the tile set directly, so no planet-to-tile-set table was ever needed. What remains
-   is the other direction: which of the 42 screens belong to which planet. The item lists are labelled by
-   planet in SJ-rando's notes but nothing in the ROM has yet been found that groups screens into planets.
+5. **What maps a screen to a planet?** *Answered.* Screens 0–12 are planets 1–13 in order, and the ROM
+   says so in three places; see §9. The graphics-set half was already answered — byte `$0B` of a screen
+   record picks the tile set with its low three bits, and its top five are the planet's gravity, so one
+   byte does both jobs and no planet-to-tile-set table was ever needed. What is still open is which of
+   the remaining 29 screens — caves, warp zones, cyberzones — belongs to which planet, though §9's
+   13 + 13 + 1 + 2 + 13 grouping makes that a matter of order within each block rather than a search.
 
 ### Answered since first writing
 
@@ -1169,6 +1248,14 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
 - *How is the music encoded — notes, durations, instruments?* All three. A note-and-duration sequencer
   over a 61-entry A440 period table, with a 23-command set for patches, envelopes, transpose, tempo and
   repeat structure. See §5.
+- *Where are gravity and diameter?* Fields 11 and 8 of the screen record, gravity being the top five
+  bits of a byte it shares with the graphics-set index. See §1 — and note that this section carried a
+  "Checked, absent" for them for a long time, on searches that were all run correctly.
+- *Which screen is which planet?* Screen *n* is planet *n+1*. See §9, where the permutation this
+  project published instead is recorded as the correction it is.
+- *Is there a system-level screen?* The planet information screen is it, or at least is where the
+  system names are drawn: bank 0 `$8771` derives the system from `$3B / 3` and `$980F` prints it. See
+  §1. Bank 7 entry 2 at `$82AA` is still unconnected to anything.
 
 ## Sources
 

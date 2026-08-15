@@ -267,6 +267,35 @@ Knowing these saves hours:
   gaps, no overlap and **no byte reaching two different roles** - that last check is the one that would
   catch an operand count that is wrong only sometimes. `tools/sjm/track.py` holds the format and
   `extract-sound.py` re-runs the check on every build.
+- **A number the game prints may be a *field of a record*, and no stride search can find one.** Gravity
+  and diameter were carried in GAME.md as "Checked, absent" for a long time, on searches for thirteen
+  consecutive bytes, thirteen bytes at every stride from 1 to 32, ASCII digits, and an unordered
+  multiset. Every search was run correctly. They are bytes 8 and 11 of bank 2's 27-byte screen record,
+  reached through a pointer table, so the thirteen values are neither contiguous nor evenly spaced and
+  **no stride exists to find**. Worse for the search, gravity is not a byte: it is the top five bits of
+  one, `AND #$F8`, sharing the byte with the graphics-set index in the low three. **When a displayed
+  number cannot be found as data, stop searching for the data and read the code that prints it** — the
+  print site names the zero-page byte, and one `LDA $xx` backwards names the record field.
+- **Two fields in one byte is worth suspecting whenever the values are all multiples of a power of
+  two.** Every gravity in this game is a multiple of 8 and that was recorded for years as "suggests a
+  signed byte, possibly pre-scaled". It was not scaled at all: the low three bits are a different
+  field. A column of values that never uses its low bits is a column that has been masked.
+- **`AND` twice on one load is the tell**, and `tools/find-readers.py` will not surface it because both
+  reads are of the same address. Bank 2 `$83F6` does `LDA ($10),Y / AND #$07 / TAX / LDA ($10),Y /
+  AND #$F8` — the *second* load of the same byte is what says there are two fields.
+- **One screen can use two nametable pages at the same addresses.** This is AxROM one-screen mirroring:
+  bit 4 of the bank latch picks the page, so `$2081` means two different bytes depending on the latch.
+  Bank 0 `$D3A4` selects page 0 and `$D3AC` page 1, and any routine wrapped in that pair is drawing
+  somewhere else than the code around it. The planet information screen puts its own content in page 0
+  and the bottom status panel in page 1 — at overlapping addresses — and bank 1 `$9169` swaps the page
+  mid-frame on the sprite 0 hit, then sets the PPU address to `$2060` and the X scroll to 252, so the
+  panel is read from row 3 and four pixels over. **Two writes to the same nametable address are not
+  necessarily a conflict; check the latch first.**
+- **A sprite 0 for a raster split can be a stored OAM record rather than an immediate.** GAME.md §6
+  listed five sites that write a Y value to `$0700` as an immediate. Bank 0 `$F28A` is a sixth and
+  writes all four bytes from a table at `$F2AC`, which is why a survey of immediates missed it. The
+  same routine builds the tile the hit needs — `$80` and fifteen zeros to PPU `$0FF0` — so **the hit
+  tile is one opaque pixel and looks like nothing at all in a tile viewer.**
 - **An unnamed routine is often named by the RAM it writes, and by whatever fills the bytes it compares
   against.** Bank 6 `$8938` sat as "what it does is not established yet" while `annotations/ram.json`
   already carried `$4C` as `scrollX` and `$4E` as `scrollY` from Data Crystal — the routine writes both,
@@ -289,9 +318,9 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.96% documented, 978 regions. **Banks 2, 3, 4, 5 and 7 are complete.** What is left is 100 bytes in
-three banks: bank 1 **8 bytes** at 99.976%, bank 6 **ten** at 99.969% and bank 0 **82** at 99.750%.
-**None of the three may be written up as finished**, and no gap left anywhere is larger than 16 bytes.
+99.966% documented, 1,005 regions. **Seven of the eight banks are complete** — 1, 2, 3, 4, 5, 6 is not,
+7 is. What is left is **88 bytes in two banks**: bank 0 **78** at 99.762% and bank 6 **ten** at
+99.969%. **Neither may be written up as finished**, and no gap left anywhere is larger than 16 bytes.
 
 **Bank 7 reaching 100% is an accounting statement, and the entries say so.** Fourteen of its last
 eighteen regions are tables whose readers name them; the other four are code, and *three of the four
@@ -444,10 +473,11 @@ Good next targets:
   Twice now a count that failed to divide evenly has been the tell rather than the problem — the other
   being the 1bpp font at seven bytes a glyph. **Before explaining away a count, ask what operation
   produces exactly that number.**
-- **Bank 1's remaining 8 bytes**, and which key reaches `$E4C5`. The four tiles there draw the word
-  FUEL and sit in the one hole in a run the screen loader's records otherwise cover end to end. The
-  records chain by key and the chain skips `$54` to `$57`; the search loop at `$C8FD` has no not-found
-  path, so the game never asks for a key the tables do not hold. Find what asks for `$E4C5`.
+- **Which key reaches bank 1 `$E4C5`.** The bank is at 100% and those four tiles are claimed, but the
+  question stands: they draw the word FUEL and sit in the one hole in a run the screen loader's records
+  otherwise cover end to end. The records chain by key and the chain skips `$54` to `$57`; the search
+  loop at `$C8FD` has no not-found path, so the game never asks for a key the tables do not hold. Find
+  what asks for `$E4C5`.
 
 - **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
   in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
@@ -460,18 +490,22 @@ Good next targets:
 - **The status bar**, specifically the code that turns fuel and score into meter tiles and digits.
   GAME.md §6 has everything found so far, including bank 7 `$904E` — a four-stage palette that fills
   a bar by colour rather than by tiles, which is half an answer to how the meters are drawn.
-- **The last two ties in the screen-to-planet mapping** (GAME.md §9). Two approaches are now recorded as
-  tried and rejected, so do not re-run them. The per-item money table at bank 0 `$D52D` was found and does
-  not reproduce the money column — both crystals are zero in it, and crystals are most of a planet's money,
-  so what a crystal is worth is the thing still missing. And the storage order has been tested as the
-  visiting order and rejected: bank 2 and bank 4 both store their per-screen records in
-  the sequence 0, 3, 6, 4, 5, 1, 8, 2, 7, 9, 10, 11, 12, and that disagrees with five of the six
-  confirmed pairs. Two tables agreeing on a permutation is not evidence that the permutation means what
-  you want it to. Six of thirteen are pinned and
-  screen 9 is probably planet 10; screens 2/10/11 are planets 7/11/12 in some order and screens 6/8/12
-  are planets 8/9/13. Crystal counts cannot separate them — every candidate has the same pair. A
-  per-item cash value table would, by summing each screen's list against §1's money column, and that
-  table is worth finding anyway. Bytes `$0C`-`$18` of the 27-byte screen record are also still undecoded.
+- **~~The last two ties in the screen-to-planet mapping~~ — closed, and the whole permutation was
+  wrong.** Screen *n* is planet *n+1*, all thirteen, and the planet information screen says so three
+  ways: bank 6 `$86E6` indexes the name records at `$D2FD` with `LDX $3B` and the records carry their
+  own printed numbers in order, bank 0 `$8771` derives the star system as `$3B / 3`, and the gravity
+  and diameter fields of screens 0-12 reproduce GAME.md §1's published planet 1-13 columns exactly.
+  See the correction in the Mistakes list below. **What is still open is the money column**: bank 0
+  `$D52D` has both crystals at zero and crystals are most of a planet's money, so what a crystal is
+  worth to the player is somewhere else. Bytes `$0C`-`$18` of the 27-byte screen record are also still
+  undecoded — bytes 8 and 11 now are not.
+- **The two unused globe variants**, bank 6 `$88E6`/`$88EA` entries 2 and 3, base tiles `$9E` and
+  `$AD`. The planet information screen reaches only entries 0 and 1, but all four masks and base tiles
+  account for tiles `$81`-`$B7` of the block uploaded at `$1800` with nothing over, so the table really
+  does have four entries. `$88EE` has exactly one caller and it passes `Y` = 0 or `$05FF & 3` minus 1,
+  and `$05FF` never takes a value whose low two bits are 3 — so on this screen entries 2 and 3 are
+  unreachable and something else must read them, or they are spare. Do not write that up as
+  unreachable without saying which searches were run.
 - **Bank 2's last 35 bytes**, in gaps of 8 and under. The bank is otherwise closed and the five big
   gaps that stood here for months went together, which is the part worth carrying forward. They had
   been written up as "reached by none of the three mechanisms that explain everything else in the
@@ -598,5 +632,19 @@ Good next targets:
   was not making the guess but leaving it in the tool with no note that it *was* one, so nothing
   prompted a check when the font turned up. **A code table derived from context should say so at each
   entry, not once in a comment at the top.**
+
+- Published the screen-to-planet mapping as a **permutation** — screen 1 as planet 4, screen 5 as
+  planet 2 — and it is the identity, all thirteen. Two things propped it up. The first was an outside
+  source's labels on six of bank 2's item lists, used to fix six rows; this project's own first rule is
+  that outside sources describe the *game* while the ROM is what is documented, and those labels were
+  never checked against anything in the ROM. The second is the instructive one: the seven unassigned
+  screens' crystal counts partitioned *exactly* into the seven unassigned planets' counts, and the
+  write-up said "nothing forced that to come out even". **Something did.** Both multisets are drawn
+  from a set with three distinct values; a partition was close to guaranteed, so the check had almost
+  no power to discriminate and reads as corroboration anyway. The section even recorded a row that did
+  not fit — screen 4 counting 4 blue where §1 says 3 — and called it noise. **Before citing a
+  coincidence as evidence, ask how often it happens by chance**; and when a check throws up one
+  disagreement, that is the check's answer, not its error bar. What settled it was two columns of
+  thirteen numbers, gravity and diameter, agreeing in order.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

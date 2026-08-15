@@ -1,0 +1,16 @@
+{
+  "comment": "The one unclaimed block the planet information screen turned up. Everything else that screen needs was already accounted for; this was not, because it is not read by an indexed load with its base in a gap - $F2A2 reads it as $F2AC,Y with Y counting down from 3, and four bytes is too short a run for anything to have volunteered it. Found by disassembling $F28A after noticing that the setup at $8786 calls it immediately before installing the vblank handler.",
+  "regions": [
+    {
+      "id": "bank0.oam_F2AC",
+      "offset": 29372,
+      "size": 4,
+      "kind": "data",
+      "name": "Sprite 0's OAM record, for the mid-frame split",
+      "bank": 0,
+      "cpu_addr": 62124,
+      "sha1": "18db9b08625432e0c583d1490b8436747d58faa0",
+      "description": "BF FF 20 08 - one hardware sprite in OAM order: Y $BF, tile $FF, attribute $20, X $08. Copied into $0700-$0703 by the loop at $F2A2, which runs LDY #$03 down to BPL, so the extent is the loop bound and both edges are pinned. The routine that does it, $F28A, builds the tile first: it sets PPU $0FF0 and writes $80 followed by fifteen zeros, giving tile $FF a single opaque pixel in its top left corner and nothing else. That is the whole point of the record - a sprite that is invisible except for one pixel, parked where an opaque background pixel will be, so the PPU raises the sprite 0 hit flag on a known scanline. A sprite draws one line below its OAM Y, so this one splits the frame at scanline 192, and bank 1 $9169 is what spins on the flag and switches the nametable page underneath the status bar. GAME.md section 6 lists five other writes of a sprite 0 Y; this is a sixth, and unlike those it is a stored record rather than an immediate."
+    }
+  ]
+}

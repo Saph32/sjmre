@@ -16,6 +16,7 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Text | `docs/text.html` | the strings and their encoding |
 | Graphics | `docs/graphics.html` | the codec, and every tile block drawn |
 | Sound | `docs/sound.html` | the engine, 34 songs and 35 effects |
+| Planets | `docs/planets.html` | the thirteen worlds, and the screen that introduces each one |
 | Trading post | `docs/shop.html` | the shop screen: stock, prices, pictures, buying and equipping |
 | Password | `docs/password.html` | the 12-letter save format |
 | RAM map | `docs/ram.html` | what the game keeps in work RAM |
