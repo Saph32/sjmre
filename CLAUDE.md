@@ -399,12 +399,22 @@ Good next targets:
 
 - **Bank 6's last ten bytes**, `$892E`-`$8937`: `38 58 59 A0 77 18 8D 7A 30 30`. Still open, but no
   longer worth re-running from scratch — `annotations/regions/40-bank6-tail.json` claims nothing and
-  exists only to list the **seven mechanisms already tested**, all negative: control flow (the bank has
+  exists only to list the **ten mechanisms already tested**, all negative. The first seven are pattern
+  searches: control flow (the bank has
   no internal indirect jump at all, only the shared `JMP ($0072)` far-call tail), any absolute operand
   anywhere in the 256 KB, indexed reads based inside the gap, indexed reads based in the 256 bytes
   before it, split pointer entries at 22 strides, pointers built from immediates (the only `#$89`
   immediates in the ROM are a length low byte and the `$8973` graphics block), and all 16 RLE call
-  sites. Both ends are now pinned by structure: `$892D` is an `RTS`, and `$8938` is **entry 10 in the
+  sites. **The eighth is the one worth copying, because it is a taxonomy rather than a search.** A 6502
+  reaches a ROM byte in exactly three ways — an absolute operand, an absolute-indexed load whose base
+  lies within 255 bytes before the target, or an indirect load through a zero-page pointer — and
+  nothing else, since zero-page and stack modes cannot address ROM. All three are *enumerable*, so the
+  question is finite. Bank 6 has exactly fifteen indirect loads using two pointers: `$10`/`$11` is
+  built once as `$A34A + n*16` and cannot even carry, and only five regions ever dereference
+  `$04`/`$05`, giving high bytes of `$E7`, `$E7`, `$EB`-`$F7`, `$AE`/`$AF`+ and the RLE's caller. The
+  other fourteen writes to `$05` are in regions that never dereference it — there it is a 16-bit
+  scratch pair, a PPU address, or a sine value. **Seven pattern searches felt weaker than one
+  taxonomy; prefer the taxonomy.** Both ends are now pinned by structure: `$892D` is an `RTS`, and `$8938` is **entry 10 in the
   bank's public entry table**, so these bytes cannot be the head of the routine that follows. The code
   reading is dead rather than untested — the only legal decode writes `$307A`, a read-only PPUSTATUS
   mirror, and reads `$77A0`, open bus on AxROM. Extend the list, do not repeat it.
