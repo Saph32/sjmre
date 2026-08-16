@@ -30,7 +30,13 @@ python tools/extract-level.py   # 10-level.json
 python tools/extract-sound.py   # 12-sound.json
 python tools/build.py           # validates everything, writes docs/
 python tools/build-journey.py   # docs/journey.html, built separately
+python tools/build-disasm.py    # disasm/*.s, ca65 source that reassembles to the ROM
 ```
+
+`build-disasm.py` reassembles its own output with `tools/sjm/ca65.py` and refuses to write unless the
+image is the ROM byte for byte. That check is not decoration — **it found two wrong instruction-start
+addresses on its first two runs**, one of them a hand-entered routine address in `routines.json`. See
+`disasm/README.md`.
 
 `tools/export-midi.py` is not part of the build and writes nothing the site reads. It plays each song
 through the sequencer model in `tools/sjm/track.py` and writes MIDI into `midi/`, which is gitignored

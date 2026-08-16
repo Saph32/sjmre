@@ -20,9 +20,24 @@ The goal is to account for **every single byte** of the ROM image: what it is (c
 | Trading post | `docs/shop.html` | the shop screen: stock, prices, pictures, buying and equipping |
 | Password | `docs/password.html` | the 12-letter save format |
 | RAM map | `docs/ram.html` | what the game keeps in work RAM |
+| Disassembly | `disasm/*.s` | ca65 source that reassembles to the ROM, byte for byte |
 
 All of them are **generated** from the hand-authored annotations in `annotations/`. Never edit the files
-in `docs/` by hand.
+in `docs/` or `disasm/` by hand.
+
+## The disassembly
+
+`python tools/build-disasm.py` writes `disasm/` — eight ca65 sources, one per 32 KB bank, plus the iNES
+header and an ld65 config. Assembling and linking them reproduces the ROM image byte for byte, SHA-1 and
+all, and the generator refuses to write unless it does: it assembles its own output with
+`tools/sjm/ca65.py`, a second implementation of ca65's addressing-mode and operand-size rules, and
+compares the result to the cartridge. With cc65 on PATH, `make -C disasm` runs the same check through the
+real assembler.
+
+Every region's comment block is the annotation's own prose, so the disassembly carries the same evidence
+the site does — including where the evidence is that something has *not* been established. See
+[disasm/README.md](disasm/README.md), which also records the two instruction-start addresses the
+reassembly threw out and why each was wrong.
 
 ## The ROM
 
