@@ -102,9 +102,9 @@
   },
   "coverage": {
     "total": 262160,
-    "documented": 262072,
-    "undocumented": 88,
-    "fraction": 0.999664
+    "documented": 262134,
+    "undocumented": 26,
+    "fraction": 0.999901
   },
   "symbols": [
     {
@@ -1086,6 +1086,19 @@
       "fields": []
     },
     {
+      "id": "bank0.code_8440",
+      "offset": 1104,
+      "size": 5,
+      "kind": "code",
+      "name": "Two instructions between two routines",
+      "bank": 0,
+      "cpu_addr": 33856,
+      "sha1": "6a553d19303b1a33b001c2ba42c3651dcfadccc3",
+      "description": "BCS $8452 / JMP $8577. Five bytes, no illegal opcode. $843F is the end of the JMP that closes the region before and $8445 begins the next, so both edges are pinned. The pattern of the three fragments here - $8440, $8445 and $8449 - is a run of small exits testing something and jumping to $8577 or $8452; the middle one is traced and these two are not. No JSR, JMP or branch in bank 0 names $8440.",
+      "end": 1109,
+      "fields": []
+    },
+    {
       "id": "bank0.code_8445",
       "offset": 1109,
       "size": 7,
@@ -1096,6 +1109,19 @@
       "sha1": "8ac7c6ce5db5a455c1f25774a81df6bce3971be6",
       "description": "7 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 1116,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_844C",
+      "offset": 1116,
+      "size": 6,
+      "kind": "data",
+      "name": "Tails of two four-entry arrays",
+      "bank": 0,
+      "cpu_addr": 33868,
+      "sha1": "85eb76de18ef97d37e6a0c126f41bcd674784a5c",
+      "description": "06 04 0A 01 08 06. Two arrays read at $8478 and $847D as LDA $844B,Y / STA $3B and LDA $844E,Y / STA $D1 - bases three apart, and Y comes off the stack at $846E with a CMP #$03 just after, so it runs 0 to 3 and each array has four entries. That makes them overlap at $844E, the same shape as the mode dispatch at $95F1, and it puts the first array's base at $844B, which is inside the traced region before this gap. So the six bytes here are entries 1 to 3 of the first array and 1 to 3 of the second, and the two bytes that complete them are claimed elsewhere. $3B is currentMapId, so the first array selects a screen.",
+      "end": 1122,
       "fields": []
     },
     {
@@ -1848,6 +1874,19 @@
       "sha1": "25f0873b863ac9498e10ce16559d6b7444e2d554",
       "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9EE6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 7927,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9EE7",
+      "offset": 7927,
+      "size": 4,
+      "kind": "code",
+      "name": "Clear $58",
+      "bank": 0,
+      "cpu_addr": 40679,
+      "sha1": "456d816066e0f7eec01beb554f0a640836cacb6f",
+      "description": "LDA #$00 / STA $58. Four bytes, two instructions, no illegal opcode, and no terminator - it runs into $9EEB, which is a traced region, so this is the head of a routine whose body is already claimed and the boundary is where the trace began rather than where the routine does. Nothing in bank 0 names $9EE7.",
+      "end": 7931,
       "fields": []
     },
     {
@@ -3355,6 +3394,19 @@
       "fields": []
     },
     {
+      "id": "bank0.code_B7D3",
+      "offset": 14307,
+      "size": 3,
+      "kind": "code",
+      "name": "One call, then fall through",
+      "bank": 0,
+      "cpu_addr": 47059,
+      "sha1": "a342a133d0795a04100387e0ecd2750920b55df1",
+      "description": "JSR $B79C - three bytes, one instruction, and it falls into the traced region at $B7D6. Another head-of-a-claimed-routine, the third in bank 0 after $BD0B and $BB76 and the fifth in the ROM counting bank 7 $B81E and bank 1 $901F.",
+      "end": 14310,
+      "fields": []
+    },
+    {
       "id": "bank0.code_B7D6",
       "offset": 14310,
       "size": 281,
@@ -3644,6 +3696,19 @@
       "sha1": "431ab86373f5fa2f48ce29dc573edbccc12fe18c",
       "description": "69 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 15316,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_BBC4",
+      "offset": 15316,
+      "size": 9,
+      "kind": "code",
+      "name": "Clamp an X position at twelve",
+      "bank": 0,
+      "cpu_addr": 48068,
+      "sha1": "f300c3df902eabafaf185f0bb32da02c78316280",
+      "description": "CPY #$0C / BCS $BBD5 / LDA #$0C / STA $0200,X. Nine bytes, four instructions, no illegal opcode. $0200 is objectXLo, so this floors an object's X at 12 - the mirror of the ceiling at $F3 that bank 0 $BC28 applies, which is also an unreferenced fragment. Nothing names $BBC4.",
+      "end": 15325,
       "fields": []
     },
     {
@@ -3972,6 +4037,19 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_BE39",
+      "offset": 15945,
+      "size": 3,
+      "kind": "data",
+      "name": "Auto-repeat period per pod",
+      "bank": 0,
+      "cpu_addr": 48697,
+      "sha1": "6ef41d9fb1a2cdfdea8163fda2080aed003245b3",
+      "description": "06 04 02, read at $BE78 as LDA $BE39,Y with Y from LDA $DC / AND #$03 at $BE73 - THE POD TYPE. annotations/ram.json has $DC bits 0-1 as 0 the starting pod, 1 the Nippon Sports Jetpod, 2 the Italian Racing Jetpod, and this is the fourth site in the ROM to index by it, after bank 4 $9535, bank 1 $991A and the password encoder. GAME.md section on the speed table asks for exactly this shape - a three-entry table indexed by $DC AND $03 - and says only two sites use that pattern; this is a third, and it was sitting in a three-byte gap. WHAT IT DOES. The value goes to $EF, and $EF is a countdown: $BE63 does LDA $19 / AND #$80 / BNE, and if bit 7 is clear it does DEC $EF / BNE, and when the counter reaches zero it does LDA #$80 / ORA $19 / STA $19 - it sets the bit itself. $19 is the newly-pressed half of the controller state, built at $9668-$9671 as (new EOR old) AND new, and bit 7 of an NES controller byte is A. So this synthesises a fresh A press every N frames while the player holds the button, and N is 6 for the starting pod, 4 for the Nippon Sports and 2 for the Italian Racing. The better the pod, the faster the repeat. WHAT IS NOT CLAIMED: that this is the speed table GAME.md is looking for. It is a per-pod rate and it is indexed the way that entry predicts, but it is an auto-repeat period rather than a velocity or an acceleration, and whether the pods differ in speed as well is a separate question this does not answer. THE FOURTH ENTRY: the mask is AND #$03, so slot 3 exists and would read $BE3C, the first byte of the traced region after this gap. Pod type 3 cannot occur - bank 4 $9535 indexes four parallel arrays of three with the same two bits, so an index of 3 would read past them - which is why three bytes is the whole table.",
+      "end": 15948,
+      "fields": []
+    },
+    {
       "id": "bank0.code_BE3C",
       "offset": 15948,
       "size": 164,
@@ -3995,6 +4073,19 @@
       "sha1": "9e060f5cb9dab0415fe0fbf6ae71d4fadf2af647",
       "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7. The region runs to $C45D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 17518,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_C45E",
+      "offset": 17518,
+      "size": 4,
+      "kind": "data",
+      "name": "Four sprite IDs",
+      "bank": 0,
+      "cpu_addr": 50270,
+      "sha1": "d96175a060b20bace9ddb58544ba59fe0d843608",
+      "description": "25 26 27 26, read at $C454 into $0374 - objectSpriteId. The index is masked with AND #$0C and shifted right twice at $C44F, which fixes four entries. Three tiles over four slots with the middle one repeated last, the play-out-and-back shape this ROM uses everywhere.",
+      "end": 17522,
       "fields": []
     },
     {
@@ -4297,6 +4388,19 @@
       "fields": []
     },
     {
+      "id": "bank0.code_D44A",
+      "offset": 21594,
+      "size": 7,
+      "kind": "code",
+      "name": "Two PPUDATA writes and return",
+      "bank": 0,
+      "cpu_addr": 54346,
+      "sha1": "1bdd6d21845b1b98e858d0b3b30af35b19d6fa10",
+      "description": "STX $2007 / STX $2007 / RTS. Seven bytes, three instructions, no illegal opcode, ending on the RTS - so the extent is the code's own. It writes X twice to PPUDATA, which is a two-tile run. Nothing in bank 0 names $D44A.",
+      "end": 21601,
+      "fields": []
+    },
+    {
       "id": "bank0.code_D451",
       "offset": 21601,
       "size": 33,
@@ -4580,6 +4684,19 @@
       "sha1": "79a597dd6f1d83db0e10c795abcac9fa1911eac4",
       "description": "282 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 24132,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_DE34",
+      "offset": 24132,
+      "size": 4,
+      "kind": "code",
+      "name": "Set A to one and skip",
+      "bank": 0,
+      "cpu_addr": 56884,
+      "sha1": "5f15c1e17ad7a9a9c27aa0053652b536fb19ff25",
+      "description": "LDA #$01 / BNE $DE3A. Four bytes, and the BNE is unconditional in effect because LDA #$01 leaves Z clear - the same two-byte-branch-instead-of-JMP trick as bank 1 $901F. It is the one-arm entry to whatever $DE3A does with A, and $DE38 is claimed, so the other arm loads something else. Nothing names $DE34.",
+      "end": 24136,
       "fields": []
     },
     {
@@ -5472,6 +5589,19 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_F273",
+      "offset": 29315,
+      "size": 6,
+      "kind": "data",
+      "name": "Six bytes copied to $06E8",
+      "bank": 0,
+      "cpu_addr": 62067,
+      "sha1": "52d716fbb510f11bb25f3d9c35518ef6a1268017",
+      "description": "D4 08 C0 11 84 00. Copied wholesale by $F23D: LDY #$05 / LDA $F273,Y / STA $06E8,Y / DEY / BPL, so six bytes exactly and the count is the code's. Read as three little-endian pairs they are $08D4, $11C0 and $0084.",
+      "end": 29321,
+      "fields": []
+    },
+    {
       "id": "bank0.code_F279",
       "offset": 29321,
       "size": 17,
@@ -5524,6 +5654,32 @@
       "fields": []
     },
     {
+      "id": "bank0.tbl_F36C",
+      "offset": 29564,
+      "size": 4,
+      "kind": "data",
+      "name": "One OAM sprite",
+      "bank": 0,
+      "cpu_addr": 62316,
+      "sha1": "c3a30f93156f91b107a36687ff619d293434f361",
+      "description": "2C 01 20 F6, copied to $0700 by $F324: LDX #$03 / LDA $F36C,X / STA $0700,X / DEX / BPL. Four bytes to the head of the real OAM buffer, so this is one sprite - Y $2C, tile $01, attribute $20, X $F6. The next four bytes are the same thing for a second variant.",
+      "end": 29568,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F370",
+      "offset": 29568,
+      "size": 4,
+      "kind": "data",
+      "name": "The same sprite, moved",
+      "bank": 0,
+      "cpu_addr": 62320,
+      "sha1": "8c863162b9e6caa06a904e72403612bd7745a9ae",
+      "description": "2B 01 20 96, copied to $0700 by $F335 in a loop identical to the one before it. Same tile and attribute, Y one pixel up and X at $96 instead of $F6 - so the two records are one sprite in two places, and the routine picks between them. Four bytes ending at $F374, where the next claimed region begins.",
+      "end": 29572,
+      "fields": []
+    },
+    {
       "id": "bank0.code_F374",
       "offset": 29572,
       "size": 47,
@@ -5534,6 +5690,19 @@
       "sha1": "8a70632929985a7ae0aaab2ece96bc25e774cbab",
       "description": "47 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
       "end": 29619,
+      "fields": []
+    },
+    {
+      "id": "bank0.tbl_F3A3",
+      "offset": 29619,
+      "size": 3,
+      "kind": "data",
+      "name": "Three tile offsets",
+      "bank": 0,
+      "cpu_addr": 62371,
+      "sha1": "724afb54598451852ab67420566ca2a4c271c769",
+      "description": "64 7C 94 - evenly spaced, 24 apart. Read at $F3BE with ADC, added to a value that $F3B5 makes 0 or 8 from bit 0 of $12, and stored to $0703,X - the tile byte of an OAM entry. So the table picks one of three sprites and the bit picks one of two frames of it. Three bytes filling the gap.",
+      "end": 29622,
       "fields": []
     },
     {
@@ -24011,95 +24180,11 @@
   ],
   "gaps": [
     {
-      "offset": 1104,
-      "size": 5,
-      "end": 1109,
-      "bank": 0,
-      "cpu_addr": 33856
-    },
-    {
-      "offset": 1116,
-      "size": 6,
-      "end": 1122,
-      "bank": 0,
-      "cpu_addr": 33868
-    },
-    {
-      "offset": 7927,
-      "size": 4,
-      "end": 7931,
-      "bank": 0,
-      "cpu_addr": 40679
-    },
-    {
       "offset": 11250,
       "size": 16,
       "end": 11266,
       "bank": 0,
       "cpu_addr": 44002
-    },
-    {
-      "offset": 14307,
-      "size": 3,
-      "end": 14310,
-      "bank": 0,
-      "cpu_addr": 47059
-    },
-    {
-      "offset": 15316,
-      "size": 9,
-      "end": 15325,
-      "bank": 0,
-      "cpu_addr": 48068
-    },
-    {
-      "offset": 15945,
-      "size": 3,
-      "end": 15948,
-      "bank": 0,
-      "cpu_addr": 48697
-    },
-    {
-      "offset": 17518,
-      "size": 4,
-      "end": 17522,
-      "bank": 0,
-      "cpu_addr": 50270
-    },
-    {
-      "offset": 21594,
-      "size": 7,
-      "end": 21601,
-      "bank": 0,
-      "cpu_addr": 54346
-    },
-    {
-      "offset": 24132,
-      "size": 4,
-      "end": 24136,
-      "bank": 0,
-      "cpu_addr": 56884
-    },
-    {
-      "offset": 29315,
-      "size": 6,
-      "end": 29321,
-      "bank": 0,
-      "cpu_addr": 62067
-    },
-    {
-      "offset": 29564,
-      "size": 8,
-      "end": 29572,
-      "bank": 0,
-      "cpu_addr": 62316
-    },
-    {
-      "offset": 29619,
-      "size": 3,
-      "end": 29622,
-      "bank": 0,
-      "cpu_addr": 62371
     },
     {
       "offset": 198974,
