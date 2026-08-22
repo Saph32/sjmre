@@ -558,7 +558,7 @@ Bytes 25–26 of a screen record point at that screen's item list; a list runs t
 and the whole arrangement tiles `$9567-$A0D9` — 97 + 1134 + 1700 bytes — with nothing left over. Forty-two
 screens is the number bank 0's per-screen dispatch already gave, reached there by a different route.
 
-**This answers §11's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
+**This answers §12's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
 the result goes straight into `$05FF`, the graphics set. The six distinct values in that table are the six
 tile sets. The mapping is a field in the screen's own record — not anything derived from the planet number,
 which is why looking for a planet-to-tile-set table found nothing.
@@ -1207,7 +1207,271 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
 **Still open:** what the mode does on the way out. `$949D` onwards calls eight routines before
 `JMP $9570` and none of them is named yet.
 
-## 11. Open questions this document does not answer
+## 11. Speedrun mechanics: the RNG, the boss, and the ACE chain
+
+Everything in this section comes from the TASvideos game resources page (see Sources), which documents
+Solar Jetman for tool-assisted speedrunning. It is by some distance the most *checkable* outside source
+this project has had: it cites RAM addresses and ROM instruction addresses rather than describing the
+game, so nearly every claim in it can be put straight against the bytes. Most of what follows was
+checked and confirmed. Where the source and the ROM disagree, the ROM is written down and the
+disagreement is stated.
+
+Two general notes before the entries. The page gives ROM instruction addresses **without a bank** for
+the glitch section; four of them turn out to be in bank 1 and one in bank 7, established here by
+disassembling the address in all eight banks and keeping the one that lands on an instruction start
+doing what the page says it does. And the page numbers PRG banks in FCEUX's 16 KB units — `$0E:AA17`
+is FCEUX bank 14, which is this project's bank 7.
+
+### The RNG
+
+*Status: **Confirmed**, and it settles three zero-page bytes this project had not documented.*
+
+Bank 1 `$920A` is the whole generator, called once a frame:
+
+```asm
+$920A: LDA $5A / AND #$48 / ADC #$38 / ASL A / ASL A   ; carry := bit6 XOR bit3 of $5A
+$9212: ROL $5C / ROL $5B                               ; 16-bit left shift, that bit in at the bottom
+$9216: INC $5A
+$9218: LDA $5A / ADC $18 / ADC $19 / ADC $1A / ADC $1B
+       ADC $5D / ADC $5E / ADC $5F / ADC $60 / ADC #$0D / STA $5A
+```
+
+The page says the bit shifted into `$5C` is "an XOR of bits 0x40 and 0x08 from `005A`". The ROM
+computes exactly that, without an `EOR`: `AND #$48` keeps only those two bits, `ADC #$38` maps the four
+possible results to `$38`, `$40`, `$78`, `$80`, and two `ASL`s put bit 6 of that into the carry — which
+is 0, 1, 1, 0 for the four cases. That is XOR. The incoming carry to the `ADC` does not change the
+answer, so the transform is **deterministic**; the page's note that the shifted-in bit has "on rare
+occasion" been observed inverted is not explained by this instruction sequence, and nothing else in the
+ROM writes `$5B` or `$5C`.
+
+The eight addends of `$5A` are the page's list, in order and complete: `$18`-`$1B` the controller
+bytes, `$5D`/`$5E` the frame timer, and `$5F`/`$60`. So the page's central claim — that `$5A` is driven
+by controller input, player 2 included, and that the whole RNG is therefore manipulable — is what the
+code says.
+
+| Address | Size | What | How fixed |
+| --- | --- | --- | --- |
+| `$5A` | 1 | Volatile RNG, re-summed every frame from input and timers | bank 1 `$920A` |
+| `$5B`/`$5C` | 2 | Shift-register RNG, big-endian, one bit in per frame | bank 1 `$9212` |
+| `$5E` | 1 | Frame timer high byte — bank 1 `$9207` does `INC $5E` when `$5D` wraps | bank 1 `$9203` |
+
+`annotations/ram.json` had `$5D` as a one-byte frame counter; it is the low half of a sixteen-bit one.
+
+Two places in this ROM were already documented as reading these bytes without knowing what they were,
+and both read better now. Bank 0 `$9F12` is a sixteen-entry nibble-to-digit table fed by `$5A`, `$5B`
+and `$5C` in a row — a **random** three-digit number, which is what a scrambled, non-injective table is
+for. And bank 0 `$D49F` was annotated as testing "bits 1 and 2 of the flag byte `$5C`" before placing an
+object; those are random bits choosing where the object goes.
+
+### The controller mirrors at `$18`-`$1B`
+
+*Status: **Confirmed**, and it closes an open question.* §"How the ROM reads it" recorded that bank 0
+`$95FF` accumulates the pads into `$04` and `$05`, that Data Crystal lists `$0008`-`$000B` as input
+buffers, and that "that copy has not been traced". It has now. The tail of the same routine is the
+standard held-versus-newly-pressed idiom:
+
+```asm
+$9668: LDA $04 / TAX / EOR $18 / STX $18 / AND $04 / STA $19
+$9673: LDA $05 / TAX / EOR $1A / STX $1A / AND $05 / STA $1B
+```
+
+`$18` is player 1's current state and `$19` the buttons newly pressed this frame; `$1A`/`$1B` are the
+same for player 2. That is precisely the page's table. The destination is `$18`-`$1B`, not Data
+Crystal's `$0008`-`$000B`.
+
+### The five boss eyes
+
+*Status: **Confirmed**, and the ROM fixes one address in the source.*
+
+Bank 7 `$C07F` is the eye handler. `INC $0403,X`, then `AND #$1F` and a `BNE` at `$C08C` — the page
+names that exact instruction as the branch into the opening sequence, and `$1F` is why the timer
+"reaches `0x20`". On the frame it passes, the handler reloads the timer from the RNG:
+
+```asm
+$C08E: TXA / AND #$01 / TAY / LDA $005A,Y / AND #$1F / STA $0403,X
+```
+
+so the new start value is a masked RNG byte, `$5A` for even slots and `$5B` for odd ones, and the page
+is right that the player controls every eye opening after the first. `$0422,X` is then the sequence
+step, masked `AND #$07` — the page's eight segments — and it indexes eight sprite IDs at `$C0B4`.
+
+**The eyes are object slots `$17`-`$1B`, and three independent things say so.** The page lists five-byte
+windows into four object arrays: `$038B`-`$038F` (aperture state) is `objectSpriteId` `$0374` + `$17`,
+`$0439`-`$043D` is `$0422` + `$17`, and `$0458`-`$045C` (eye health) is `$0441` + `$17`. The parity rule
+the page reports — eyes 0, 2 and 4 use `$5B`, eyes 1 and 3 use `$5A` — comes out only if eye 0 is in an
+**odd** slot, which `$17` is. And bank 0 `$AC04` counts, for `Y` = 0 to 4, how many of `$032E,Y` are
+`$06` or greater; `$032E` is `objectType` `$0317` + `$17`, the same five slots.
+
+The one row that does not fit is the eye timers, which the page gives as `$0419`-`$041D`. The handler
+reads and writes `$0403,X`, so with those slots that array is **`$041A`-`$041E`**. Four of the five rows
+agree at `$17`; this one is off by one, and the code is what it is.
+
+### `$AC20` really is the credits, and what leads to it
+
+*Status: **Confirmed**.* The page's ACE payload ends `JMP $AC20` in bank 0. Bank 0 `$AC14` is the
+routine above it, and it is the boss-defeated check:
+
+```asm
+$AC14: JSR $AC04 / TXA / BNE $AC4F      ; any of the five eyes still type >= 6?
+$AC1A: LDA $5D / AND #$1E / BNE $AC4F   ; and only on one frame in 32
+$AC20: JSR $D7CD / JSR $D872 / JSR $F279 / JSR $9A3D
+       LDA #$0A / JSR $F790 / LDA #$0B / JSR $F790   ; two palette sets
+       JSR $F306 / LDA #$17 / JSR $9A34
+       LDA #$20 / JSR $D480                          ; start song $20
+       LDA #$07 / STA $DB / JSR $D7D7 / LDA #$FF / JMP $9EFE
+```
+
+So `$AC20` is the normal ending path with its guard skipped, which is exactly why jumping straight to it
+works. This also names bank 0's 638-byte run at `$AC04`, whose annotation said "what it does is not
+established yet".
+
+The page's other requirement — "address `$0075` needs to be set to `#00`, otherwise the game will get
+stuck in a loop" — is consistent with what this project already had: `$75` is the shadow of the
+write-only AxROM bank latch, and the payload's `STA $75` / `STA $FFCB` sets shadow and hardware to bank
+0 together. Setting the latch without the shadow would leave every later bank switch computing from a
+wrong value.
+
+### The enemy-state compression, and the ACE chain
+
+*Status: **Confirmed** for the mechanism; **Lead** for the exploit working end to end, which is a claim
+about running the game and not about the bytes.*
+
+Bank 2 `$A21E` is the compressor, and it matches the page step for step:
+
+```asm
+$A216: LDY #$0C                     ; the part-room path starts twelve bytes in
+$A21E: LDA #$00 / STA $05 / LDA #$08 / STA $12
+$A226: LDA $0460,X / INX / CMP #$01 / ROL $05    ; zero -> 0 bit, anything else -> 1 bit
+       CPX $BC / BEQ ... / DEC $12 / BNE $A226
+       LDA $05 / STA $0626,Y / INY
+```
+
+Eight persistent enemy IDs per byte — the page's "compressed by a factor of 8" — with `CMP #$01`
+turning a killed enemy's `$00` into a clear bit. The destination is `$0626,Y`; with `Y` starting at
+`$0C` and one `INY` before the first store, the first compressed byte lands at **`$0633`**, the address
+the page gives. The fourth byte is therefore `$0636` and covers `$0478`-`$047F` — again exactly the
+range the page says must be manipulated. Data Crystal gives `$0626` a size of 12, which ends at `$0632`;
+the compressed run continues from there, so that array is longer than 12 bytes.
+
+The collision the exploit turns into a controlled byte is at bank 0 `$9DFA`, the warp handler. It saves
+`$3B` into `$3C` (current map id into previous), and the page's "compared to `#0C`" is the ROM's
+`CMP #$0D / BCC` — below `$0D` is a normal planet area. On that branch `$9E26` does
+`LDA $0513 / STA $0636`, and `$9E45` restores `$0636` back into `$0513`. So `$0636` is a **save slot for
+the persistent object id** that the compressor also writes.
+
+The rest of the chain is registered as a lead rather than confirmed, because confirming it means running
+it: `$0513` to `$0322` to the object type, then the type into the dispatch table below.
+
+### The object-handler dispatch, from the other direction
+
+*Status: **Confirmed**, and it is an independent check on a correction this project made.*
+
+The page says an object's update handler address is looked up as low byte at `$0E:AA17` and high byte at
+`$0E:AA4C`. FCEUX bank 14 is this project's bank 7, and those are the two array **bases** recorded in
+`annotations/dispatch.json` for `bank7.dispatch_AA9D` — derived here, from a completely different
+argument, as the addresses that put the first real entry (`Y = $86`) at `$AA9D` and `$AAD2`. This project
+had earlier published that table as starting at a lower index and had to correct it; the correction is
+now corroborated by a source that never saw this repository. The page also names the object preset table
+it feeds from as `$04:86CD`, which is bank 2 `$86CD` — the "Object presets" region, one of the four
+tables this project dumped to find which type bytes actually occur.
+
+The page's observation that an out-of-range object id reads past the end of the table and jumps somewhere
+unintended is the same 53-entry bound seen from the other side.
+
+### Fuel at `$C6`, not health
+
+*Status: **Correction to `annotations/ram.json`**, on the ROM's evidence, prompted by the page.*
+
+Data Crystal names `$C6`/`$C7` `health` and `$C8`/`$C9` `maxHealth`, and this project transcribed that.
+The TASvideos table calls them "fuel remaining" and "weapon power remaining"; its ACE section calls them
+health and max health, so the page contradicts itself and cannot settle it. The ROM can:
+
+- Bank 0 `$C9D8` decrements the sixteen-bit value by one **every frame**, gated on a flag. A health bar
+  is not spent per frame; fuel is, and the page's own movement section says basic thrust costs fuel per
+  frame.
+- Bank 0 `$DA18` adds `A` into `$C6`/`$C7` and clamps the result at `$E000` — a refuel with a ceiling.
+  The page states independently that "the high byte cannot exceed `#E0`", which is the same clamp.
+
+`$E000` is 57,344, which is a fuel-tank sort of number and not a hit-point sort of number. This is
+recorded as fuel with the disagreement stated, not silently renamed. `$DA18`'s annotation said "NO ENTRY
+HAS BEEN FOUND for it" and that still stands — what it *does* is now established, not who calls it.
+
+### Enemy health is `$0441`
+
+*Status: **Confirmed**, and it names a byte this project had recorded as unexplained.*
+
+`annotations/ram.json` carried `$0441` as `objectLimited`: "a per-object byte that bank 7 `$BD1F` raises
+to a per-type ceiling each frame. What it measures is not established." It is **health**. The page names
+bank 1 `$8902` as the instruction that updates an enemy's health when hit, and that address in bank 1 is
+the store at the end of a subtract-with-clamp:
+
+```asm
+$88F3: LDA $0441,Y / STA $09 / LDA $0441,X / SEC / SBC $09 / BCS $8902 / LDA #$00
+$8902: STA $0441,X / RTS
+```
+
+`Y` is the attacker's slot and `X` the victim's, so an object's `$0441` is both the damage it deals and
+the damage it can take. The per-type ceilings at bank 7 `$AB07`/`$AB29` are starting hit points, and
+`$0458`-`$045C` being "eye health" in the page's boss table is the same array at slots `$17`-`$1B`.
+
+Note that the ROM **clamps at zero** here rather than wrapping. The page's MDR clip depends on the health
+underflowing to 255, which it attributes to an interrupt landing between this store and the despawn; the
+clamp is what makes that a claim about the interrupt rather than about the arithmetic, and it has not
+been reproduced here.
+
+Two smaller things fall out of the same disassembly. Bank 1 `$8936` — the page's "clearing the enemy from
+the active entity array" — is `STA $0317,X` inside a loop running `X` from `$17` to `$1E` that zeroes any
+type below `$06`, so **slots `$17`-`$1E` are eight slots cleared together**. That is eight, which is the
+page's count of player bullet slots, but the page also places the bullets' Y sub-pixel bytes at
+`$0241`-`$0248`, which on the `$023E` array is slots 3 to 10. Those two cannot both be the bullet slots
+and this project has not established which is; it is left open rather than guessed. And bank 1 `$89E6` is
+`STA $0513,Y`, a store into the persistent object array, which is the page's "instruction responsible for
+initializing the warp in the persistent entity array".
+
+### Where the page and the object arrays agree
+
+*Status: **Confirmed** by agreement, with the caveat that agreement between two outside sources is still
+outside.* The page's address table reproduces the object arrays this project holds from Data Crystal —
+`$0197`/`$0200`/`$021F` as a 24-bit X position, `$023E`/`$025D`/`$027C` as Y, `$029B`/`$02BA` and
+`$02D9`/`$02F8` as the velocities, `$0336` and `$0355` as their sign bytes — and reads them as the
+**player's**, which means the player is object slot 0. Bank 0 `$C9EC` loads `$0200` and `$025D`
+absolutely, with no index, immediately after the fuel decrement, which is consistent. The page also gives
+the persistent object array a maximum of 26 entries, the size `annotations/ram.json` already records for
+`$0513`.
+
+One naming difference is worth carrying. The page calls `$0374` "player facing" and pairs it with 32
+directions, while Data Crystal calls it the sprite ID. For the player those are the same byte — the
+facing *is* which sprite is drawn — so it is not a conflict, but code testing `$0374` against a direction
+and code testing it against `#$FF` (bank 1 `$8922`, `$8B11`) are doing different things with it.
+
+### Movement, and the glitches
+
+*Status: **Lead** throughout.* None of the following has been looked for in the ROM. It is recorded
+because it is specific enough to search for later.
+
+- Thrust and gravity each cap speed at **3.0 pixels/frame**; a tethered object can pull the pod to
+  **4.0**, and thrusting or gravity on the same axis snaps it back to 3.0. Zero gravity still counts as
+  downward and still enforces the cap; the Anti-Gravity item removes it. §1's gravity column is bytes 8
+  and 11 of bank 2's screen record, so the cap is the place to look next.
+- The pod faces **32 directions**. Straight left (24) and straight right (8) still count as a small
+  upward thrust; straight up (0) and straight down (16) contribute nothing horizontal.
+- Default thrusters accelerate an unburdened pod at **16**, reduced by the mass of anything carried.
+- Fuel cost per frame: **2** thrusting, **16** on boosters, halved to 1 and 8 by Efficient Engines. §2's
+  item list is where these belong if they are found. Bank 0 `$C9D8` decrements by one, so it is not the
+  thrust cost site.
+- Four wall-clip families are named — bump, clean, wedge and MDR — the first three turning on the shield
+  state during a collision frame.
+- **CPU overloading.** The page's frame budget of 29,780.67 cycles is the standard NTSC figure and not a
+  claim about this ROM; what *is* a claim about this ROM is that its collision handling routinely comes
+  close enough to that budget for the frame to be cut short mid-routine, leaving RAM half-updated. Every
+  glitch in the page's list is a pair of instructions with an interrupt landing between them:
+  `$89E6`/`$897B` for warp duplication, `$8902`/`$8936` for the MDR clip. Both pairs are in bank 1 and
+  all four addresses are identified above, so this is the most testable lead here.
+- Warp duplication indexes the persistent entity array, so repeating it walks the destination planet
+  upward; past index 13 the warps lead to warpship part rooms. At most four warp-like entities can be
+  active at once, and surplus ones drift back toward their home position.
+
+## 12. Open questions this document does not answer
 
 1. **Where are the string length tables?** Mostly answered, and one of the three needed no table at all.
    The equipment names are split by a sixteen-entry length table at bank 1 `$96A7` — see §2. The 38
@@ -1256,6 +1520,16 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
 - *Is there a system-level screen?* The planet information screen is it, or at least is where the
   system names are drawn: bank 0 `$8771` derives the system from `$3B / 3` and `$980F` prints it. See
   §1. Bank 7 entry 2 at `$82AA` is still unconnected to anything.
+- *Where do the controller bytes go after `$04`/`$05`?* To `$18`-`$1B`, as an immediate/newly-pressed
+  pair per pad, at the tail of the same routine — bank 0 `$9668`. Not to Data Crystal's `$0008`-`$000B`.
+  See §11.
+- *What does `$0441` measure?* Object health. It is both the damage an object deals and the damage it
+  takes; bank 1 `$88F3` subtracts one object's from another's. See §11.
+- *What does bank 0's run at `$AC04` do?* It counts how many of the five boss eyes are still alive, and
+  the routine below it falls into the credits setup at `$AC20` when none are. See §11.
+- *What are `$5A`, `$5B` and `$5C`?* The two random number generators, driven by controller input. Bank
+  1 `$920A`. See §11 — and note that two annotations already described code reading them, one as a
+  "flag byte".
 
 ## Sources
 
@@ -1276,6 +1550,14 @@ its sprite column cycling `$CB`–`$D2` and then running on to `$D9`.
   acceleration, palettes and weapon usage. Relayed to this project by the author. Every offset spot-checked
   against this ROM matched, which is what made it worth following into bank 2 — see §3. Its item ID list is
   the source for the names in that table; the two crystals it leaves undistinguished were separated here.
+- [TASvideos — Solar Jetman game resources](https://tasvideos.org/GameResources/NES/SolarJetman) — the
+  TAS reference page: RAM addresses, movement caps, the RNG, wall clips, CPU overloading, the boss eyes
+  and a complete arbitrary-code-execution route. Fetched and read here. **This is the most checkable
+  outside source this project has had**, because it cites ROM instruction addresses rather than
+  describing the game; §11 records what was put against the bytes. Its bank numbers are FCEUX's 16 KB
+  ones and its glitch section gives instruction addresses with no bank at all, both of which §11 resolves.
+  Almost everything checked came back confirmed, including two things that corrected this project's own
+  annotations; one address in its boss table is off by one and that is stated there.
 - [TASvideos submission 4188S](https://tasvideos.org/4188S) — spinning the orange crystal for 25, 50, 100,
   200, 400, 1000, 2000, 5000 and a 1-up, and that no other object does it. Relayed to this project by the
   author rather than fetched here. See §4: the ROM independently confirms the nine steps, the order and

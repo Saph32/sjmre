@@ -48,11 +48,27 @@ JOY2_FRAME       = $4017
 ; $88 without losing the game's own setting.
 ppuCtrlShadow    = $0000
 
-; inputBuffers (datacrystal) Input buffers. Bank 0 $95FF reads the pads into $04 and $05
-; first, in the standard NES bit order - A, B, Select, Start, Up, Down, Left, Right from bit 7
-; down - so these four bytes are presumably where those are copied for the held-versus-newly-
-; pressed comparison. That copy has not been traced.
+; inputBuffers (datacrystal) Input buffers, per Data Crystal. This is now doubtful. Bank 0
+; $95FF reads the pads into $04 and $05 in the standard NES bit order - A, B, Select, Start,
+; Up, Down, Left, Right from bit 7 down - and this project recorded these four bytes as the
+; presumed destination of the held-versus-newly-pressed copy, saying the copy had not been
+; traced. It has now, and it does not come here: the tail of that same routine at $9668 does
+; LDA $04 / TAX / EOR $18 / STX $18 / AND $04 / STA $19, and the same for $05 into $1A and
+; $1B. The pair per pad is at $18-$1B. Bank 1 $88DB does use $08 as a one-byte scratch.
+; Transcribed as published rather than deleted, with the disagreement stated. Prompted by
+; TASvideos' Solar Jetman game resources page
+; (https://tasvideos.org/GameResources/NES/SolarJetman).
 inputBuffers     = $0008
+
+; padState (both) Controller state, one pair per pad: $18 is player 1 buttons held this frame
+; and $19 the ones newly pressed, $1A and $1B the same for player 2. Written by the tail of
+; the read routine at bank 0 $9668 with the standard idiom LDA $04 / TAX / EOR $18 / STX $18 /
+; AND $04 / STA $19. Bit order is A, B, Select, Start, Up, Down, Left, Right from bit 7 down,
+; so AND #$A0 tests Select+A. All four are addends of the RNG at $5A, which is why player 2 -
+; who does nothing else in this game - can steer it. TASvideos' Solar Jetman game resources
+; page (https://tasvideos.org/GameResources/NES/SolarJetman) lists all four with these
+; meanings and the ROM agrees; it also supersedes the guess recorded at $0008.
+padState         = $0018
 
 ; screenLayoutPtr (this project) Points at the current screen's layout block in bank 3, set by
 ; that bank's loader at $855A from the 42-entry table at $859A.
@@ -116,9 +132,44 @@ scrollX          = $004C
 ; scrollY (datacrystal) Y scroll.
 scrollY          = $004E
 
-; frameCounter (this project) Incremented once per NMI by the sound-tick handler at $FF91.
-; Code elsewhere polls it to wait for a frame.
+; rngVolatile (both) Volatile RNG byte, rebuilt from scratch every frame by bank 1 $9216: INC
+; $5A, then ADC of $18, $19, $1A, $1B, $5D, $5E, $5F, $60 and #$0D. Because four of those
+; eight addends are the controller bytes, this byte and everything downstream of it are under
+; the player's control. Read directly as randomness in several places - bank 7 $BFDA seeds an
+; object's X velocity low byte from it, bank 7 $C092 reloads a boss eye timer from it masked
+; with $1F, and bank 0 $A0CA turns its low nibble into a digit character. TASvideos' Solar
+; Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) identifies
+; it and its eight addends exactly.
+rngVolatile      = $005A
+
+; rngShift (both) Shift-register RNG, sixteen bits stored big-endian - $5B is the high half.
+; Bank 1 $9212 does ROL $5C / ROL $5B once a frame, shifting in the carry left by LDA $5A /
+; AND #$48 / ADC #$38 / ASL A / ASL A. That sequence computes bit 6 XOR bit 3 of $5A without
+; an EOR: the four masked values map to $38, $40, $78 and $80, and bit 6 of those is 0, 1, 1,
+; 0. The incoming carry does not change the result, so the feedback bit is deterministic.
+; TASvideos' Solar Jetman game resources page
+; (https://tasvideos.org/GameResources/NES/SolarJetman) gives it as an XOR of bits $40 and
+; $08, which is the same thing, and reports having seen the bit inverted on rare occasions -
+; nothing in this instruction sequence produces that, and nothing else in the ROM writes
+; either byte. Bank 0 $D49F was annotated here as testing bits 1 and 2 of the flag byte $5C
+; before placing an object; those are random bits.
+rngShift         = $005B
+
+; frameCounter (both) Frame timer, sixteen bits. The low byte is incremented once per NMI by
+; the sound-tick handler at $FF91 and code elsewhere polls it to wait for a frame; bank 1
+; $9203 does INC $5D / BNE / INC $5E, which is what makes the high byte at $5E part of the
+; same counter. This project had it as one byte. TASvideos' Solar Jetman game resources page
+; (https://tasvideos.org/GameResources/NES/SolarJetman) gives it as two and the ROM agrees.
+; Both halves are addends of the RNG at $5A.
 frameCounter     = $005D
+
+; rngAddends (this project) Two more bytes summed into $5A every frame by bank 1 $9218. Bank 1
+; $91C6 does INC $5F. What they count is not established. TASvideos' Solar Jetman game
+; resources page (https://tasvideos.org/GameResources/NES/SolarJetman) lists $5F as always
+; zero, with a question mark, and $60 as looking like the frame timer modulo 8; bank 0 writes
+; $60 from five separate sites, so that second reading is not obviously right, and neither is
+; contradicted here.
+rngAddends       = $005F
 
 ; shopScreenMode (this project) Which trading-post screen is running: bit 7 set for the BUY
 ; screen, clear for the EQUIP screen. Set at bank 0 $8DA5 - $8CE0 arrives with 0, $8DA3 with
@@ -197,11 +248,25 @@ shopBuyPending   = $00AD
 ; while it rewrites the status byte on the stack.
 irqSaveA         = $00B9
 
-; health (datacrystal) Health.
-health           = $00C6
+; fuel (both) Fuel remaining, sixteen bits. CORRECTION: this project transcribed Data
+; Crystal's name for it, health, and carried it that way for a long time. TASvideos' Solar
+; Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) calls
+; $C6/$C7 fuel in its address table and health in its arbitrary-code-execution section, so the
+; page contradicts itself and does not settle it - the ROM does. Bank 0 $C9D8 decrements the
+; pair by one every frame behind a flag test, which is a thing you spend rather than a thing
+; you lose on being hit, and bank 0 $DA18 adds A into it and clamps the result at $E000, which
+; is a refuel with a tank ceiling. $E000 is 57,344. The page notes independently that the high
+; byte cannot exceed $E0, which is that same clamp arrived at from the other side. See GAME.md
+; section 11.
+fuel             = $00C6
 
-; maxHealth (datacrystal) Max health.
-maxHealth        = $00C8
+; maxFuel (both) Maximum fuel, sixteen bits - the ceiling the meter is drawn against. Renamed
+; from Data Crystal's maxHealth along with $C6; the argument is there. TASvideos' Solar Jetman
+; game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) calls this pair
+; weapon power remaining in its address table, which does not match a maximum and is not what
+; this project reads it as; the low byte $C8 is described there as always zero, which that
+; page relies on to assemble a JMP through it.
+maxFuel          = $00C8
 
 ; moneySign (this project) Sign of the six-digit money total at $CB-$D0, which is held as sign
 ; and magnitude rather than as an unsigned number. $DA6F does BIT $CA and branches on bit 7 to
@@ -376,10 +441,16 @@ objectCustom     = $0393
 ; from the SJ-rando project and are checked here against the item lists themselves.
 objectItemId     = $03B2
 
-; objectLimited (this project) A per-object byte that bank 7 $BD1F raises to a per-type
-; ceiling each frame. What it measures is not established; the ceiling tables are at $AB07 and
-; $AB29.
-objectLimited    = $0441
+; objectHealth (both) Object health. This project had this as objectLimited, with the note
+; that bank 7 $BD1F raises it to a per-type ceiling each frame and that what it measures was
+; not established. It is hit points, and the ceilings at $AB07 and $AB29 are starting values
+; per type. Bank 1 $88F3 is the damage step: LDA $0441,Y / STA $09 / LDA $0441,X / SEC / SBC
+; $09, clamped to zero and stored by $8902 - so one object's entry is subtracted from
+; another's, and the byte is both the damage an object deals and the damage it can take.
+; TASvideos' Solar Jetman game resources page
+; (https://tasvideos.org/GameResources/NES/SolarJetman) names $8902 as the enemy health update
+; and lists $0458-$045C as the five boss eyes health, which is this array at slots $17-$1B.
+objectHealth     = $0441
 
 ; persistEnemyIds (datacrystal) Persistent enemy IDs.
 persistEnemyIds  = $0460
@@ -477,8 +548,16 @@ hasSuperMap      = $060D
 ; range uncertain.
 savedObjectStatus = $060E
 
-; savedEnemyStatus (datacrystal) Saved enemy statuses. Data Crystal marks the end of this
-; range uncertain.
+; savedEnemyStatus (both) Saved enemy statuses. Data Crystal marks the end of this range
+; uncertain, and it is longer than 12 bytes. Bank 2 $A21E compresses the persistent enemy ID
+; array at $0460 eight IDs to a byte - LDA $0460,X / CMP #$01 / ROL $05, so a killed enemy
+; zero becomes a clear bit - and stores the result into $0626,Y. On the warpship-part-room
+; path Y starts at $0C with one INY before the first store, putting the first compressed byte
+; at $0633 and running on from there; $BC bounds the loop, and 87 enemy slots is at most
+; eleven more bytes. TASvideos' Solar Jetman game resources page
+; (https://tasvideos.org/GameResources/NES/SolarJetman) gives the compressed run as starting
+; at $0633 and singles out $0636, the byte covering enemy slots $0478-$047F. The size is left
+; at Data Crystal's 12 rather than guessed at.
 savedEnemyStatus = $0626
 
 ; savedMapId2 (datacrystal) Saved map ID.

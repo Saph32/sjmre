@@ -286,12 +286,12 @@ b2_ApplyAPresetVelocity_819C:
     STA objectYVelLo,Y                  ; 81AD  99 D9 02
     LDA $81E3,X                         ; 81B0  BD E3 81
     STA objectYVelHi,Y                  ; 81B3  99 F8 02
-    ROR $5A                             ; 81B6  66 5A
-    LDA $5A                             ; 81B8  A5 5A
+    ROR rngVolatile                     ; 81B6  66 5A
+    LDA rngVolatile                     ; 81B8  A5 5A
     AND #$01                            ; 81BA  29 01
     STA objectXVelNeg,Y                 ; 81BC  99 36 03
-    ROR $5A                             ; 81BF  66 5A
-    LDA $5A                             ; 81C1  A5 5A
+    ROR rngVolatile                     ; 81BF  66 5A
+    LDA rngVolatile                     ; 81C1  A5 5A
     AND #$01                            ; 81C3  29 01
     STA objectYVelNeg,Y                 ; 81C5  99 55 03
     LDA $04                             ; 81C8  A5 04
@@ -752,7 +752,7 @@ b2_L84B7:
     LDX #$80                            ; 84CA  A2 80
 b2_L84CC:
     STX $9B                             ; 84CC  86 9B
-    JSR b2_Bank2CodeAtA206_A206         ; 84CE  20 06 A2
+    JSR b2_CompressThePersistentEnemyStates_A206; 84CE  20 06 A2
     JSR b2_ReadTheCurrentScreenSRecord_83F1; 84D1  20 F1 83
     LDY #$08                            ; 84D4  A0 08
     LDA ($10),Y                         ; 84D6  B1 10
@@ -2458,7 +2458,7 @@ b2_L8FE4:
 ; ----------------------------------------------------------------------------------------------
 b2_Bank2CodeAt8FEE_8FEE:
     LDA $C7                             ; 8FEE  A5 C7
-    ORA health                          ; 8FF0  05 C6
+    ORA fuel                            ; 8FF0  05 C6
     BEQ b2_L9032                        ; 8FF2  F0 3E
     BIT $9B                             ; 8FF4  24 9B
     BMI b2_L9032                        ; 8FF6  30 3A
@@ -2482,17 +2482,17 @@ b2_L900F:
     LSR $05                             ; 9019  46 05
     ROR $04                             ; 901B  66 04
 b2_L901D:
-    LDA health                          ; 901D  A5 C6
+    LDA fuel                            ; 901D  A5 C6
     SEC                                 ; 901F  38
     SBC $04                             ; 9020  E5 04
-    STA health                          ; 9022  85 C6
+    STA fuel                            ; 9022  85 C6
     LDA $C7                             ; 9024  A5 C7
     SBC $05                             ; 9026  E5 05
     STA $C7                             ; 9028  85 C7
     BCS b2_L9032                        ; 902A  B0 06
     LDA #$00                            ; 902C  A9 00
     STA $C7                             ; 902E  85 C7
-    STA health                          ; 9030  85 C6
+    STA fuel                            ; 9030  85 C6
 b2_L9032:
     RTS                                 ; 9032  60
 b2_L9033:
@@ -3746,13 +3746,22 @@ b2_SingleBitMasks_A1FE:
 ; ----------------------------------------------------------------------------------------------
 ; $A206-$A284  127 bytes  code  [bank2.code_A206]
 ; file 0x012216
-; Bank 2 code at $A206
+; Compress the persistent enemy states
 ;
-; 127 bytes of instructions, reached by following control flow from bank 2's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Packs the persistent enemy ID array at $0460 eight entries to a byte and stores the result
+; into $0626,Y. LDA $0460,X / INX / CMP #$01 / ROL $05 turns a killed enemy - whose entry has
+; been zeroed - into a clear bit and anything else into a set one; $12 counts eight per byte and
+; $BC bounds the walk, with the tail shifted left to align the last partial byte. Y starts at 0
+; for an ordinary planet area and at $0C when $3C says the previous area was a warpship part
+; room, and one INY precedes the first store, so on that path the compressed run begins at
+; $0633. That is the address TASvideos' game resources page for this game gives, and its $0636
+; is the fourth byte, covering enemy slots $0478-$047F - the bits its arbitrary-code-execution
+; route manipulates by choosing which enemies to kill. The region was annotated as executable
+; with what it does not established. The region runs to $A284: it is the contiguous traced run
+; beginning at this routine, so bytes later in it may belong to routines that follow and are not
+; yet named.
 ; ----------------------------------------------------------------------------------------------
-b2_Bank2CodeAtA206_A206:
+b2_CompressThePersistentEnemyStates_A206:
     LDA $BC                             ; A206  A5 BC
     BEQ b2_LA24C                        ; A208  F0 42
     LDA savedMapId                      ; A20A  A5 3C

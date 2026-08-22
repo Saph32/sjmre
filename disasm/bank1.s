@@ -66,7 +66,7 @@ b1_L8042:
 b1_L8045:
     JMP b1_L99FA                        ; 8045  4C FA 99
 b1_L8048:
-    JMP b1_L920A                        ; 8048  4C 0A 92
+    JMP b1_AdvanceTheRandomNumberGenerators_920A; 8048  4C 0A 92
 b1_L804B:
     JMP b1_BuildThePassword_97CF        ; 804B  4C CF 97
 b1_L804E:
@@ -395,7 +395,7 @@ b1_L83B0:
     TYA                                 ; 83B0  98
     AND #$01                            ; 83B1  29 01
     BNE b1_L83C4                        ; 83B3  D0 0F
-    DEC objectLimited,X                 ; 83B5  DE 41 04
+    DEC objectHealth,X                  ; 83B5  DE 41 04
     BNE b1_L83C4                        ; 83B8  D0 0A
     TYA                                 ; 83BA  98
     PHA                                 ; 83BB  48
@@ -434,7 +434,7 @@ b1_L83E8:
     BCS b1_L83F5                        ; 83EF  B0 04
 b1_L83F1:
     LDA #$00                            ; 83F1  A9 00
-    STA health                          ; 83F3  85 C6
+    STA fuel                            ; 83F3  85 C6
 b1_L83F5:
     STA $C7                             ; 83F5  85 C7
     LDA #$02                            ; 83F7  A9 02
@@ -888,11 +888,11 @@ b1_BehaviourFlagsNegativeObjectTypes_881D:
     .byte $00,$00,$00,$00,$84,$84,$84,$85,$86,$20,$20                                   ; 884D  .........  
 
 ; ----------------------------------------------------------------------------------------------
-; $8858-$89B7  352 bytes  code  [bank1.code_8858]
+; $8858-$88F2  155 bytes  code  [bank1.code_8858]
 ; file 0x008868
 ; Bank 1 code at $8858
 ;
-; 352 bytes of instructions, reached by following control flow from bank 1's documented entry
+; 155 bytes of instructions, reached by following control flow from bank 1's documented entry
 ; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
@@ -960,7 +960,7 @@ b1_L88CA:
     TYA                                 ; 88CE  98
     PHA                                 ; 88CF  48
     LDY $14                             ; 88D0  A4 14
-    JSR b1_L88F3                        ; 88D2  20 F3 88
+    JSR b1_ApplyDamageFromOneObjectToAnother_88F3; 88D2  20 F3 88
     TAY                                 ; 88D5  A8
     PLA                                 ; 88D6  68
     CPY #$00                            ; 88D7  C0 00
@@ -979,19 +979,38 @@ b1_L88E2:
     JMP ($0010)                         ; 88EF  6C 10 00
 b1_L88F2:
     RTS                                 ; 88F2  60
-b1_L88F3:
-    LDA objectLimited,Y                 ; 88F3  B9 41 04
+
+; ----------------------------------------------------------------------------------------------
+; $88F3-$89B7  197 bytes  code  [bank1.code_88F3]
+; file 0x008903
+; Apply damage from one object to another
+;
+; LDA $0441,Y / STA $09 / LDA $0441,X / SEC / SBC $09, and on borrow LDA #$00, stored back to
+; $0441,X at $8902. Y is the attacker slot and X the victim, so a single per-object byte serves
+; as both the damage an object deals and the hit points it has left, and the result is clamped
+; at zero rather than wrapped. Called from $88D2, $8A17 and $8A78. This is what settles $0441,
+; which this project had recorded as an unexplained per-object byte that bank 7 $BD1F raises to
+; a per-type ceiling each frame: the ceilings at $AB07 and $AB29 are starting hit points.
+; TASvideos' game resources page for this game names $8902 as the enemy health update and
+; $0458-$045C as the boss eyes health, which is this array at slots $17-$1B. Its MDR clip needs
+; the value to underflow to 255 through a mid-frame interrupt; the clamp here is why that is a
+; claim about the interrupt rather than about the arithmetic, and it has not been reproduced in
+; this project. The region runs to $89B7: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b1_ApplyDamageFromOneObjectToAnother_88F3:
+    LDA objectHealth,Y                  ; 88F3  B9 41 04
     STA $09                             ; 88F6  85 09
-    LDA objectLimited,X                 ; 88F8  BD 41 04
+    LDA objectHealth,X                  ; 88F8  BD 41 04
     SEC                                 ; 88FB  38
     SBC $09                             ; 88FC  E5 09
     BCS b1_L8902                        ; 88FE  B0 02
     LDA #$00                            ; 8900  A9 00
 b1_L8902:
-    STA objectLimited,X                 ; 8902  9D 41 04
+    STA objectHealth,X                  ; 8902  9D 41 04
     RTS                                 ; 8905  60
 b1_L8906:
-    LDA objectLimited,X                 ; 8906  BD 41 04
+    LDA objectHealth,X                  ; 8906  BD 41 04
     BEQ b1_L8922                        ; 8909  F0 17
     LDA #$06                            ; 890B  A9 06
     STA objectYVelHi,X                  ; 890D  9D F8 02
@@ -1193,7 +1212,7 @@ b1_L8A0B:
     EOR objectYVelNeg,X                 ; 8A10  5D 55 03
     AND #$01                            ; 8A13  29 01
     BNE b1_L8A20                        ; 8A15  D0 09
-    JSR b1_L88F3                        ; 8A17  20 F3 88
+    JSR b1_ApplyDamageFromOneObjectToAnother_88F3; 8A17  20 F3 88
     BEQ b1_L8A1D                        ; 8A1A  F0 01
     RTS                                 ; 8A1C  60
 b1_L8A1D:
@@ -1241,7 +1260,7 @@ b1_L8A6C:
     EOR objectXVelNeg,X                 ; 8A71  5D 36 03
     AND #$01                            ; 8A74  29 01
     BNE b1_L8A20                        ; 8A76  D0 A8
-    JSR b1_L88F3                        ; 8A78  20 F3 88
+    JSR b1_ApplyDamageFromOneObjectToAnother_88F3; 8A78  20 F3 88
     BEQ b1_L8A1D                        ; 8A7B  F0 A0
     RTS                                 ; 8A7D  60
 b1_L8A7E:
@@ -1252,7 +1271,7 @@ b1_L8A7E:
     STY $EC                             ; 8A87  84 EC
     DEY                                 ; 8A89  88
     STY $ED                             ; 8A8A  84 ED
-    DEC objectLimited,X                 ; 8A8C  DE 41 04
+    DEC objectHealth,X                  ; 8A8C  DE 41 04
 b1_L8A8F:
     BEQ b1_L8A1D                        ; 8A8F  F0 8C
     RTS                                 ; 8A91  60
@@ -1265,7 +1284,7 @@ b1_L8A92:
     LDA #$AF                            ; 8A9C  A9 AF
     STA objectSpriteId,X                ; 8A9E  9D 74 03
     LDA #$01                            ; 8AA1  A9 01
-    STA objectLimited,X                 ; 8AA3  9D 41 04
+    STA objectHealth,X                  ; 8AA3  9D 41 04
     LDY #$07                            ; 8AA6  A0 07
 b1_L8AA8:
     LDA $032E,Y                         ; 8AA8  B9 2E 03
@@ -2297,7 +2316,7 @@ b1_SpriteTilesAndASplitPointerPair_909F:
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
 b1_Bank1CodeAt90B1_90B1:
-    JSR b1_L920A                        ; 90B1  20 0A 92
+    JSR b1_AdvanceTheRandomNumberGenerators_920A; 90B1  20 0A 92
     LDY #$10                            ; 90B4  A0 10
 b1_L90B6:
     LDA oamBuffer,Y                     ; 90B6  B9 00 07
@@ -2308,15 +2327,15 @@ b1_L90B6:
 b1_L90C1:
     JMP b1_L915D                        ; 90C1  4C 5D 91
 b1_L90C4:
-    LDA $5A                             ; 90C4  A5 5A
+    LDA rngVolatile                     ; 90C4  A5 5A
     CLC                                 ; 90C6  18
     ADC #$47                            ; 90C7  69 47
-    STA $5A                             ; 90C9  85 5A
+    STA rngVolatile                     ; 90C9  85 5A
     CMP #$06                            ; 90CB  C9 06
     BCS b1_L90C1                        ; 90CD  B0 F2
     LDA $5C                             ; 90CF  A5 5C
     STA $0703,Y                         ; 90D1  99 03 07
-    LDA $5B                             ; 90D4  A5 5B
+    LDA rngShift                        ; 90D4  A5 5B
     AND #$07                            ; 90D6  29 07
     TAX                                 ; 90D8  AA
     LDA shopLastIndex                   ; 90D9  A5 A9
@@ -2344,7 +2363,7 @@ b1_L90E4:
     CLC                                 ; 9100  18
     ADC #$0B                            ; 9101  69 0B
     TAX                                 ; 9103  AA
-    LDA $5B                             ; 9104  A5 5B
+    LDA rngShift                        ; 9104  A5 5B
     AND #$3F                            ; 9106  29 3F
     CLC                                 ; 9108  18
     ADC $05                             ; 9109  65 05
@@ -2405,7 +2424,7 @@ b1_L9168:
     RTS                                 ; 9168  60
 
 ; ----------------------------------------------------------------------------------------------
-; $9169-$92AA  322 bytes  code  [bank1.code_9169]
+; $9169-$9209  161 bytes  code  [bank1.code_9169]
 ; file 0x009179
 ; Wait for the sprite 0 hit and switch to the status bar
 ;
@@ -2414,13 +2433,13 @@ b1_L9168:
 ; then selects page 1, sets the PPU address to $2060 and the X scroll to 252, and turns the
 ; background back on with sprites off. So everything below the split comes from the other
 ; nametable page starting at row 3, shifted four pixels right, with no sprites over it. Reached
-; from bank 0 $E1C1. The region runs to $92AA: it is the contiguous traced run beginning at this
+; from bank 0 $E1C1. The region runs to $9209: it is the contiguous traced run beginning at this
 ; routine, so bytes later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
 b1_WaitForTheSprite0HitAndSwitchToTheSt_9169:
     BIT PPUSTATUS                       ; 9169  2C 02 20
     BVC b1_WaitForTheSprite0HitAndSwitchToTheSt_9169; 916C  50 FB
-    JSR b1_L920A                        ; 916E  20 0A 92
+    JSR b1_AdvanceTheRandomNumberGenerators_920A; 916E  20 0A 92
     LDX #$02                            ; 9171  A2 02
 b1_L9173:
     DEX                                 ; 9173  CA
@@ -2461,7 +2480,7 @@ b1_L9197:
     BNE b1_L91C8                        ; 91C0  D0 06
     INC $5E                             ; 91C2  E6 5E
     BNE b1_L91C8                        ; 91C4  D0 02
-    INC $5F                             ; 91C6  E6 5F
+    INC rngAddends                      ; 91C6  E6 5F
 b1_L91C8:
     TSX                                 ; 91C8  BA
     LDA $0103,X                         ; 91C9  BD 03 01
@@ -2471,7 +2490,7 @@ b1_L91C8:
 b1_L91D2:
     BIT PPUSTATUS                       ; 91D2  2C 02 20
     BVC b1_L91D2                        ; 91D5  50 FB
-    JSR b1_L920A                        ; 91D7  20 0A 92
+    JSR b1_AdvanceTheRandomNumberGenerators_920A; 91D7  20 0A 92
     LDX metatileSetPtr                  ; 91DA  A6 30
 b1_L91DC:
     DEX                                 ; 91DC  CA
@@ -2495,26 +2514,44 @@ b1_L91DC:
     INC $5E                             ; 9207  E6 5E
 b1_L9209:
     RTS                                 ; 9209  60
-b1_L920A:
-    LDA $5A                             ; 920A  A5 5A
+
+; ----------------------------------------------------------------------------------------------
+; $920A-$92AA  161 bytes  code  [bank1.code_920A]
+; file 0x00921A
+; Advance the random number generators
+;
+; Called once a frame from three sites and from bank 1 entry 8. LDA $5A / AND #$48 / ADC #$38 /
+; ASL A / ASL A leaves bit 6 XOR bit 3 of $5A in the carry - the four masked values map to $38,
+; $40, $78 and $80, whose bit 6 is 0, 1, 1, 0, and the incoming carry cannot change that - and
+; ROL $5C / ROL $5B shifts it into the bottom of a sixteen-bit big-endian shift register. Then
+; INC $5A and a chain of ADCs rebuilds $5A from $18, $19, $1A, $1B, $5D, $5E, $5F, $60 and #$0D.
+; Four of those addends are the two controllers held and newly-pressed bytes, so both generators
+; are steerable by input, player 2 included. TASvideos' game resources page for this game
+; describes the generator in these terms and lists the same eight addends; it also reports the
+; feedback bit being inverted on rare occasions, which this instruction sequence does not
+; produce. The region runs to $92AA: it is the contiguous traced run beginning at this routine,
+; so bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b1_AdvanceTheRandomNumberGenerators_920A:
+    LDA rngVolatile                     ; 920A  A5 5A
     AND #$48                            ; 920C  29 48
     ADC #$38                            ; 920E  69 38
     ASL A                               ; 9210  0A
     ASL A                               ; 9211  0A
     ROL $5C                             ; 9212  26 5C
-    ROL $5B                             ; 9214  26 5B
-    INC $5A                             ; 9216  E6 5A
-    LDA $5A                             ; 9218  A5 5A
-    ADC $18                             ; 921A  65 18
+    ROL rngShift                        ; 9214  26 5B
+    INC rngVolatile                     ; 9216  E6 5A
+    LDA rngVolatile                     ; 9218  A5 5A
+    ADC padState                        ; 921A  65 18
     ADC $19                             ; 921C  65 19
     ADC $1A                             ; 921E  65 1A
     ADC $1B                             ; 9220  65 1B
     ADC frameCounter                    ; 9222  65 5D
     ADC $5E                             ; 9224  65 5E
-    ADC $5F                             ; 9226  65 5F
+    ADC rngAddends                      ; 9226  65 5F
     ADC $60                             ; 9228  65 60
     ADC #$0D                            ; 922A  69 0D
-    STA $5A                             ; 922C  85 5A
+    STA rngVolatile                     ; 922C  85 5A
     RTS                                 ; 922E  60
 b1_L922F:
     LDA #$03                            ; 922F  A9 03

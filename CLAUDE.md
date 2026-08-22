@@ -312,6 +312,31 @@ Knowing these saves hours:
   tool. **Before running a search, check what the RAM map already says about the addresses in front of
   you.**
 
+- **An outside source that cites addresses is worth an afternoon; one that describes the game is worth a
+  lead.** The TASvideos game resources page for this ROM was added late and is different in kind from the
+  others in `GAME.md`'s Sources: it names RAM bytes and ROM instruction addresses, so almost every
+  sentence in it could be put straight against the disassembly. Eleven claims were checked and ten
+  confirmed, two of them correcting entries in `annotations/ram.json` that had been transcribed from Data
+  Crystal and carried for a long time — `$C6` is fuel, not health, and `$0441` is object health rather
+  than the unexplained "objectLimited". A third closed an open question outright: the controller
+  held/newly-pressed copy this project had recorded as untraced lands at `$18`-`$1B`, at the tail of the
+  very routine already annotated. **The lesson is about which sources to spend time on, not about this
+  one being right.** Two guards were still needed. Its PRG bank numbers are FCEUX's 16 KB ones, so
+  `$0E:AA17` is our bank 7; and its glitch section gives instruction addresses with **no bank at all**,
+  which is only a problem until you disassemble the address in all eight and keep the one that lands on
+  an instruction start doing what the page says — four resolved to bank 1 and one to bank 7, unambiguously.
+- **A source can corroborate a correction, and that is worth more than corroborating a finding.** This
+  project once published bank 7's negative-type dispatch as starting at the wrong index, then corrected
+  it to `Y = $86` on two structural facts. TASvideos independently names the two array bases as
+  `$0E:AA17` and `$0E:AA4C`, which are exactly the bases that correction derived. Nothing was shared
+  between the two derivations.
+- **When two sources disagree about a byte, the disagreement is the finding.** Data Crystal calls
+  `$C6`/`$C7` health; TASvideos calls it fuel in its address table and health in its ACE section, so it
+  contradicts *itself* and settles nothing. What settled it was two instructions: bank 0 `$C9D8`
+  decrements the pair once a frame, and bank 0 `$DA18` adds into it and clamps at `$E000`. A meter you
+  spend per frame with a 57,344 ceiling is a fuel tank. **Neither name was taken on authority, and the
+  losing one is still written down in the annotation.**
+
 ## Verifying, in order of strength
 
 1. **It tiles.** Blocks that fill a range end to end with no gaps were bounded correctly.
@@ -324,9 +349,14 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.966% documented, 1,005 regions. **Seven of the eight banks are complete** — 1, 2, 3, 4, 5, 6 is not,
-7 is. What is left is **88 bytes in two banks**: bank 0 **78** at 99.762% and bank 6 **ten** at
-99.969%. **Neither may be written up as finished**, and no gap left anywhere is larger than 16 bytes.
+99.990% documented, 1,023 regions. **Six of the eight banks are complete** — 1, 2, 3, 4, 5 and 7. What
+is left is **26 bytes in two banks**: bank 0 **16** at 99.951% and bank 6 **ten** at 99.969%. **Neither
+may be written up as finished**, and the two gaps left are the only ones in the ROM — bank 0
+`$ABE2`-`$ABF1` and bank 6 `$892E`-`$8937`.
+
+*These figures were stale in this file for a while, reading 99.966% and 88 bytes when `docs/rom.json`
+already said otherwise. A number in prose is not checked by anything; `python tools/build.py --check`
+prints the real one in one line.*
 
 **Bank 7 reaching 100% is an accounting statement, and the entries say so.** Fourteen of its last
 eighteen regions are tables whose readers name them; the other four are code, and *three of the four
@@ -393,7 +423,7 @@ went 85.2% -> 95.4% when one dispatch table's starting index was corrected; bank
 off five parallel arrays at `$80F3`. Not one was a hard bank. Each was a single unresolved mechanism
 whose bytes had been scattered across the gap list looking like a dozen separate problems.
 
-**Bank 1 is 8 bytes short of complete.** It went 76.9% -> 93.3% when the screen tile loader at `$C88C`
+**Bank 1 is complete.** It went 76.9% -> 93.3% when the screen tile loader at `$C88C`
 was read: three tables at `$C980` naming 29 tile blocks, found from a debugger breakpoint. It then went
 93.3% -> 99.976% by claiming its last four tile blocks on evidence that is about extent rather than
 purpose — see `annotations/regions/45-bank1-tiles.json`. **Two of those four still have no reader**, the
@@ -652,5 +682,16 @@ Good next targets:
   coincidence as evidence, ask how often it happens by chance**; and when a check throws up one
   disagreement, that is the check's answer, not its error bar. What settled it was two columns of
   thirteen numbers, gravity and diameter, agreeing in order.
+
+- Left `annotations/ram.json` carrying Data Crystal's `health` and `maxHealth` for `$C6`/`$C8` and an
+  `objectLimited` for `$0441` whose own description said what it measures "is not established" — while
+  bank 0 `$C9D8`, bank 0 `$DA18` and bank 1 `$88F3` were all already in the disassembly and all three
+  answer it. Nothing was missing; nobody had read the three routines *against the RAM map*. It took an
+  outside page naming one of those addresses to prompt it. **The RAM map and the disassembly are two
+  halves of the same document and neither is checked against the other by the build.**
+- Carried a stale coverage figure in `CLAUDE.md` — 99.966%, 1,005 regions, 88 bytes left — for long
+  enough that it was cited as the state of play while `docs/rom.json` in the same commit said 99.990%,
+  1,018 regions and 26 bytes. Prose numbers are not regenerated and nothing compares them to the ones
+  that are.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

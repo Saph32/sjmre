@@ -121,7 +121,15 @@
       "name": "inputBuffers",
       "group": "zp",
       "source": "datacrystal",
-      "description": "Input buffers. Bank 0 $95FF reads the pads into $04 and $05 first, in the standard NES bit order - A, B, Select, Start, Up, Down, Left, Right from bit 7 down - so these four bytes are presumably where those are copied for the held-versus-newly-pressed comparison. That copy has not been traced."
+      "description": "Input buffers, per Data Crystal. This is now doubtful. Bank 0 $95FF reads the pads into $04 and $05 in the standard NES bit order - A, B, Select, Start, Up, Down, Left, Right from bit 7 down - and this project recorded these four bytes as the presumed destination of the held-versus-newly-pressed copy, saying the copy had not been traced. It has now, and it does not come here: the tail of that same routine at $9668 does LDA $04 / TAX / EOR $18 / STX $18 / AND $04 / STA $19, and the same for $05 into $1A and $1B. The pair per pad is at $18-$1B. Bank 1 $88DB does use $08 as a one-byte scratch. Transcribed as published rather than deleted, with the disagreement stated. Prompted by TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman)."
+    },
+    {
+      "addr": 24,
+      "size": 4,
+      "name": "padState",
+      "group": "zp",
+      "source": "both",
+      "description": "Controller state, one pair per pad: $18 is player 1 buttons held this frame and $19 the ones newly pressed, $1A and $1B the same for player 2. Written by the tail of the read routine at bank 0 $9668 with the standard idiom LDA $04 / TAX / EOR $18 / STX $18 / AND $04 / STA $19. Bit order is A, B, Select, Start, Up, Down, Left, Right from bit 7 down, so AND #$A0 tests Select+A. All four are addends of the RNG at $5A, which is why player 2 - who does nothing else in this game - can steer it. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) lists all four with these meanings and the ROM agrees; it also supersedes the guess recorded at $0008."
     },
     {
       "addr": 44,
@@ -228,12 +236,36 @@
       "description": "Y scroll."
     },
     {
-      "addr": 93,
+      "addr": 90,
       "size": 1,
+      "name": "rngVolatile",
+      "group": "zp",
+      "source": "both",
+      "description": "Volatile RNG byte, rebuilt from scratch every frame by bank 1 $9216: INC $5A, then ADC of $18, $19, $1A, $1B, $5D, $5E, $5F, $60 and #$0D. Because four of those eight addends are the controller bytes, this byte and everything downstream of it are under the player's control. Read directly as randomness in several places - bank 7 $BFDA seeds an object's X velocity low byte from it, bank 7 $C092 reloads a boss eye timer from it masked with $1F, and bank 0 $A0CA turns its low nibble into a digit character. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) identifies it and its eight addends exactly."
+    },
+    {
+      "addr": 91,
+      "size": 2,
+      "name": "rngShift",
+      "group": "zp",
+      "source": "both",
+      "description": "Shift-register RNG, sixteen bits stored big-endian - $5B is the high half. Bank 1 $9212 does ROL $5C / ROL $5B once a frame, shifting in the carry left by LDA $5A / AND #$48 / ADC #$38 / ASL A / ASL A. That sequence computes bit 6 XOR bit 3 of $5A without an EOR: the four masked values map to $38, $40, $78 and $80, and bit 6 of those is 0, 1, 1, 0. The incoming carry does not change the result, so the feedback bit is deterministic. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) gives it as an XOR of bits $40 and $08, which is the same thing, and reports having seen the bit inverted on rare occasions - nothing in this instruction sequence produces that, and nothing else in the ROM writes either byte. Bank 0 $D49F was annotated here as testing bits 1 and 2 of the flag byte $5C before placing an object; those are random bits."
+    },
+    {
+      "addr": 93,
+      "size": 2,
       "name": "frameCounter",
       "group": "zp",
+      "source": "both",
+      "description": "Frame timer, sixteen bits. The low byte is incremented once per NMI by the sound-tick handler at $FF91 and code elsewhere polls it to wait for a frame; bank 1 $9203 does INC $5D / BNE / INC $5E, which is what makes the high byte at $5E part of the same counter. This project had it as one byte. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) gives it as two and the ROM agrees. Both halves are addends of the RNG at $5A."
+    },
+    {
+      "addr": 95,
+      "size": 2,
+      "name": "rngAddends",
+      "group": "zp",
       "source": "this project",
-      "description": "Incremented once per NMI by the sound-tick handler at $FF91. Code elsewhere polls it to wait for a frame."
+      "description": "Two more bytes summed into $5A every frame by bank 1 $9218. Bank 1 $91C6 does INC $5F. What they count is not established. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) lists $5F as always zero, with a question mark, and $60 as looking like the frame timer modulo 8; bank 0 writes $60 from five separate sites, so that second reading is not obviously right, and neither is contradicted here."
     },
     {
       "addr": 99,
@@ -350,18 +382,18 @@
     {
       "addr": 198,
       "size": 2,
-      "name": "health",
+      "name": "fuel",
       "group": "zp",
-      "source": "datacrystal",
-      "description": "Health."
+      "source": "both",
+      "description": "Fuel remaining, sixteen bits. CORRECTION: this project transcribed Data Crystal's name for it, health, and carried it that way for a long time. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) calls $C6/$C7 fuel in its address table and health in its arbitrary-code-execution section, so the page contradicts itself and does not settle it - the ROM does. Bank 0 $C9D8 decrements the pair by one every frame behind a flag test, which is a thing you spend rather than a thing you lose on being hit, and bank 0 $DA18 adds A into it and clamps the result at $E000, which is a refuel with a tank ceiling. $E000 is 57,344. The page notes independently that the high byte cannot exceed $E0, which is that same clamp arrived at from the other side. See GAME.md section 11."
     },
     {
       "addr": 200,
       "size": 2,
-      "name": "maxHealth",
+      "name": "maxFuel",
       "group": "zp",
-      "source": "datacrystal",
-      "description": "Max health."
+      "source": "both",
+      "description": "Maximum fuel, sixteen bits - the ceiling the meter is drawn against. Renamed from Data Crystal's maxHealth along with $C6; the argument is there. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) calls this pair weapon power remaining in its address table, which does not match a maximum and is not what this project reads it as; the low byte $C8 is described there as always zero, which that page relies on to assemble a JMP through it."
     },
     {
       "addr": 202,
@@ -622,10 +654,10 @@
     {
       "addr": 1089,
       "size": 31,
-      "name": "objectLimited",
+      "name": "objectHealth",
       "group": "other",
-      "source": "this project",
-      "description": "A per-object byte that bank 7 $BD1F raises to a per-type ceiling each frame. What it measures is not established; the ceiling tables are at $AB07 and $AB29."
+      "source": "both",
+      "description": "Object health. This project had this as objectLimited, with the note that bank 7 $BD1F raises it to a per-type ceiling each frame and that what it measures was not established. It is hit points, and the ceilings at $AB07 and $AB29 are starting values per type. Bank 1 $88F3 is the damage step: LDA $0441,Y / STA $09 / LDA $0441,X / SEC / SBC $09, clamped to zero and stored by $8902 - so one object's entry is subtracted from another's, and the byte is both the damage an object deals and the damage it can take. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) names $8902 as the enemy health update and lists $0458-$045C as the five boss eyes health, which is this array at slots $17-$1B."
     },
     {
       "addr": 1120,
@@ -768,8 +800,8 @@
       "size": 12,
       "name": "savedEnemyStatus",
       "group": "other",
-      "source": "datacrystal",
-      "description": "Saved enemy statuses. Data Crystal marks the end of this range uncertain."
+      "source": "both",
+      "description": "Saved enemy statuses. Data Crystal marks the end of this range uncertain, and it is longer than 12 bytes. Bank 2 $A21E compresses the persistent enemy ID array at $0460 eight IDs to a byte - LDA $0460,X / CMP #$01 / ROL $05, so a killed enemy zero becomes a clear bit - and stores the result into $0626,Y. On the warpship-part-room path Y starts at $0C with one INY before the first store, putting the first compressed byte at $0633 and running on from there; $BC bounds the loop, and 87 enemy slots is at most eleven more bytes. TASvideos' Solar Jetman game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) gives the compressed run as starting at $0633 and singles out $0636, the byte covering enemy slots $0478-$047F. The size is left at Data Crystal's 12 rather than guessed at."
     },
     {
       "addr": 1586,
@@ -1866,13 +1898,26 @@
     {
       "id": "bank0.code_9DD5",
       "offset": 7653,
-      "size": 274,
+      "size": 34,
       "kind": "code",
       "name": "Two-key lookup",
       "bank": 0,
       "cpu_addr": 40405,
-      "sha1": "25f0873b863ac9498e10ce16559d6b7444e2d554",
-      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9EE6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "sha1": "88410f72d095a654593f7da85e574005c0e7a094",
+      "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found. The region runs to $9DF6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 7687,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_9DF7",
+      "offset": 7687,
+      "size": 240,
+      "kind": "code",
+      "name": "Warp: save the map id, then load the new area",
+      "bank": 0,
+      "cpu_addr": 40439,
+      "sha1": "6e9dc93323c18c4e1bfb018ac480dd505de2da0f",
+      "description": "The warp handler. Saves $3B into $3C - current map id into previous - and branches on CMP #$0D, below which the id is an ordinary planet area and at or above which it is a warpship part room. On the ordinary branch $9E26 stashes the persistent object id from $0513 into $0636 and $9E45 puts it back afterwards, with the far call to bank 2 entry $15 in between. TASvideos' game resources page for this game builds its arbitrary code execution on exactly this: $0636 is also where bank 2's enemy-state compressor writes its fourth byte, so a warp arriving with both the current and the previous map id at or above $0D leaves a player-controlled value in a slot the game then reads back as an object id. The comparison the page reports as against $0C is this CMP #$0D with a BCC. The region runs to $9EE6: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 7927,
       "fields": []
     },
@@ -3123,13 +3168,26 @@
     {
       "id": "bank0.code_AC04",
       "offset": 11284,
-      "size": 638,
+      "size": 16,
       "kind": "code",
-      "name": "Bank 0 code at $AC04",
+      "name": "Count the boss eyes still alive",
       "bank": 0,
       "cpu_addr": 44036,
-      "sha1": "8a9cd987e275d43ba067f1a9121839f8e073cc51",
-      "description": "638 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "f7b9fe16665304d4b07afd2a385639ddbf77c20d",
+      "description": "Loops Y from 4 down to 0 over $032E,Y, counting in X how many entries are $06 or greater. $032E is the object type array $0317 plus $17, so the five bytes are object slots $17-$1B - the five eyes of the final boss. X comes back zero when every eye is gone. This routine was annotated as reached from bank 0's entry points with what it does not established; TASvideos' game resources page for this game gave the thread, by naming $AC20 just below as the address a payload jumps to in order to start the credits. The slot range agrees with the four boss arrays that page lists, all of which are object arrays indexed at $17. The region runs to $AC13: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 11300,
+      "fields": []
+    },
+    {
+      "id": "bank0.code_AC14",
+      "offset": 11300,
+      "size": 622,
+      "kind": "code",
+      "name": "Boss defeated: run the credits setup",
+      "bank": 0,
+      "cpu_addr": 44052,
+      "sha1": "a789b5f50cbc54823b47e3f9f5808ac8a62de660",
+      "description": "Calls the eye count above and returns unless X is zero, then masks the frame timer with $1E so the rest runs on one frame in 32. From $AC20 it is the ending sequence: four setup calls, palette sets $0A and $0B, $F306, a call to $9A34 with $17, song $20 started through $D480, $07 into $DB, $D7D7, and finally LDA #$FF / JMP $9EFE. TASvideos' game resources page for this game documents an arbitrary-code-execution payload whose last instruction is JMP $AC20 in bank 0, described as the code that initiates the credits; this is that address with its boss-defeated guard skipped, which is why jumping straight to it works. The page also notes that $75 must be zero first - that is the AxROM bank latch shadow, and its payload writes shadow and latch together. The region runs to $AE81: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 11922,
       "fields": []
     },
@@ -7736,13 +7794,26 @@
     {
       "id": "bank1.code_8858",
       "offset": 34920,
-      "size": 352,
+      "size": 155,
       "kind": "code",
       "name": "Bank 1 code at $8858",
       "bank": 1,
       "cpu_addr": 34904,
-      "sha1": "ea62cbd023a9f85e17da7b14eb8da1d47539cdd2",
-      "description": "352 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "5efff3debacf53498f948696697e55a783b51a0f",
+      "description": "155 bytes of instructions, reached by following control flow from bank 1's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 35075,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_88F3",
+      "offset": 35075,
+      "size": 197,
+      "kind": "code",
+      "name": "Apply damage from one object to another",
+      "bank": 1,
+      "cpu_addr": 35059,
+      "sha1": "240b216b9b50a13e81b58db113b6ec02a746b5e9",
+      "description": "LDA $0441,Y / STA $09 / LDA $0441,X / SEC / SBC $09, and on borrow LDA #$00, stored back to $0441,X at $8902. Y is the attacker slot and X the victim, so a single per-object byte serves as both the damage an object deals and the hit points it has left, and the result is clamped at zero rather than wrapped. Called from $88D2, $8A17 and $8A78. This is what settles $0441, which this project had recorded as an unexplained per-object byte that bank 7 $BD1F raises to a per-type ceiling each frame: the ceilings at $AB07 and $AB29 are starting hit points. TASvideos' game resources page for this game names $8902 as the enemy health update and $0458-$045C as the boss eyes health, which is this array at slots $17-$1B. Its MDR clip needs the value to underflow to 255 through a mid-frame interrupt; the clamp here is why that is a claim about the interrupt rather than about the arithmetic, and it has not been reproduced in this project. The region runs to $89B7: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 35272,
       "fields": []
     },
@@ -8072,13 +8143,26 @@
     {
       "id": "bank1.code_9169",
       "offset": 37241,
-      "size": 322,
+      "size": 161,
       "kind": "code",
       "name": "Wait for the sprite 0 hit and switch to the status bar",
       "bank": 1,
       "cpu_addr": 37225,
-      "sha1": "b20ddd835339f2d230133e77eb5ee0e50dc00b6d",
-      "description": "Spins on bit 6 of PPUSTATUS, turns rendering off, then selects nametable page 0 and writes one tile through $34/$35/$36 into it - a queued update, invisible because rendering is off. It then selects page 1, sets the PPU address to $2060 and the X scroll to 252, and turns the background back on with sprites off. So everything below the split comes from the other nametable page starting at row 3, shifted four pixels right, with no sprites over it. Reached from bank 0 $E1C1. The region runs to $92AA: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "sha1": "36b4c88a290c7315d62d7412f50162fca88fc855",
+      "description": "Spins on bit 6 of PPUSTATUS, turns rendering off, then selects nametable page 0 and writes one tile through $34/$35/$36 into it - a queued update, invisible because rendering is off. It then selects page 1, sets the PPU address to $2060 and the X scroll to 252, and turns the background back on with sprites off. So everything below the split comes from the other nametable page starting at row 3, shifted four pixels right, with no sprites over it. Reached from bank 0 $E1C1. The region runs to $9209: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
+      "end": 37402,
+      "fields": []
+    },
+    {
+      "id": "bank1.code_920A",
+      "offset": 37402,
+      "size": 161,
+      "kind": "code",
+      "name": "Advance the random number generators",
+      "bank": 1,
+      "cpu_addr": 37386,
+      "sha1": "4b47b10e534cb0c2ddf58d8c8872bcfe028c95f4",
+      "description": "Called once a frame from three sites and from bank 1 entry 8. LDA $5A / AND #$48 / ADC #$38 / ASL A / ASL A leaves bit 6 XOR bit 3 of $5A in the carry - the four masked values map to $38, $40, $78 and $80, whose bit 6 is 0, 1, 1, 0, and the incoming carry cannot change that - and ROL $5C / ROL $5B shifts it into the bottom of a sixteen-bit big-endian shift register. Then INC $5A and a chain of ADCs rebuilds $5A from $18, $19, $1A, $1B, $5D, $5E, $5F, $60 and #$0D. Four of those addends are the two controllers held and newly-pressed bytes, so both generators are steerable by input, player 2 included. TASvideos' game resources page for this game describes the generator in these terms and lists the same eight addends; it also reports the feedback bit being inverted on rare occasions, which this instruction sequence does not produce. The region runs to $92AA: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 37563,
       "fields": []
     },
@@ -11053,11 +11137,11 @@
       "offset": 74262,
       "size": 127,
       "kind": "code",
-      "name": "Bank 2 code at $A206",
+      "name": "Compress the persistent enemy states",
       "bank": 2,
       "cpu_addr": 41478,
       "sha1": "5ca85406b29ad90b18e1143364d3e3655a58db2e",
-      "description": "127 bytes of instructions, reached by following control flow from bank 2's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "description": "Packs the persistent enemy ID array at $0460 eight entries to a byte and stores the result into $0626,Y. LDA $0460,X / INX / CMP #$01 / ROL $05 turns a killed enemy - whose entry has been zeroed - into a clear bit and anything else into a set one; $12 counts eight per byte and $BC bounds the walk, with the tail shifted left to align the last partial byte. Y starts at 0 for an ordinary planet area and at $0C when $3C says the previous area was a warpship part room, and one INY precedes the first store, so on that path the compressed run begins at $0633. That is the address TASvideos' game resources page for this game gives, and its $0636 is the fourth byte, covering enemy slots $0478-$047F - the bits its arbitrary-code-execution route manipulates by choosing which enemies to kill. The region was annotated as executable with what it does not established. The region runs to $A284: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 74389,
       "fields": []
     },
@@ -23209,13 +23293,26 @@
     {
       "id": "bank7.code_BFC0",
       "offset": 245712,
-      "size": 244,
+      "size": 163,
       "kind": "code",
       "name": "Bank 7 code at $BFC0",
       "bank": 7,
       "cpu_addr": 49088,
-      "sha1": "07ff42aa3f9ffe77c9e59b344c577d659e319ef0",
-      "description": "244 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "sha1": "0eed08b7b5cd599255c3de09f7d17333a082f49d",
+      "description": "163 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet.",
+      "end": 245875,
+      "fields": []
+    },
+    {
+      "id": "bank7.code_C063",
+      "offset": 245875,
+      "size": 81,
+      "kind": "code",
+      "name": "Boss eye: timer, opening sequence and frame",
+      "bank": 7,
+      "cpu_addr": 49251,
+      "sha1": "ade50ce447d551ca4c870b58845aad26b9abf7d0",
+      "description": "Entry 183 of the bank's dispatch, and the per-frame handler for one eye of the final boss. Clamps $0441,X at $0A, sets the X velocity sign, and gates the rest on TXA / ADC $5D / AND #$06 so each eye updates on its own frames. When $0422,X is zero it ticks the timer with INC $0403,X and tests AND #$1F, which is why the sequence starts as the timer passes a multiple of $20; it then reloads that timer from the RNG with TXA / AND #$01 / TAY / LDA $005A,Y / AND #$1F, taking $5A for even slots and $5B for odd. Otherwise it advances $0422,X, masks it AND #$07 - eight steps - and looks the sprite up in the eight IDs at $C0B4. TASvideos' game resources page for this game names the BNE at $C08C as the branch into the opening sequence and reports that eyes 0, 2 and 4 draw their timer from $5B and eyes 1 and 3 from $5A; that parity comes out only if eye 0 sits in an odd object slot, which with the page's own four boss arrays fixes the eyes at slots $17-$1B. On those slots the timer array is $041A-$041E, one byte along from the $0419-$041D the page gives. The region runs to $C0B3: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named.",
       "end": 245956,
       "fields": []
     },

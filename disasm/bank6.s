@@ -301,7 +301,7 @@ b6_L82D4:
 b6_L82DF:
     LDA #$02                            ; 82DF  A9 02
 b6_L82E1:
-    ORA $18                             ; 82E1  05 18
+    ORA padState                        ; 82E1  05 18
     LDX carriedObject                   ; 82E3  A6 66
     BNE b6_L82F5                        ; 82E5  D0 0E
     LDX currentMapId                    ; 82E7  A6 3B
@@ -314,7 +314,7 @@ b6_L82E1:
 b6_L82F5:
     ORA #$60                            ; 82F5  09 60
 b6_L82F7:
-    STA $18                             ; 82F7  85 18
+    STA padState                        ; 82F7  85 18
     JMP b6_L832E                        ; 82F9  4C 2E 83
 b6_L82FC:
     PLP                                 ; 82FC  28
@@ -327,7 +327,7 @@ b6_L82FC:
 b6_L830A:
     LDA #$60                            ; 830A  A9 60
 b6_L830C:
-    STA $18                             ; 830C  85 18
+    STA padState                        ; 830C  85 18
     JMP b6_L832E                        ; 830E  4C 2E 83
 b6_L8311:
     PHP                                 ; 8311  08
@@ -347,7 +347,7 @@ b6_L8311:
 b6_L832A:
     LDA #$60                            ; 832A  A9 60
 b6_L832C:
-    STA $18                             ; 832C  85 18
+    STA padState                        ; 832C  85 18
 b6_L832E:
     LDA frameCounter                    ; 832E  A5 5D
     AND #$1F                            ; 8330  29 1F
@@ -374,8 +374,8 @@ b6_L8352:
     LDA #$A0                            ; 8352  A9 A0
 b6_L8354:
     STA $19                             ; 8354  85 19
-    ORA $18                             ; 8356  05 18
-    STA $18                             ; 8358  85 18
+    ORA padState                        ; 8356  05 18
+    STA padState                        ; 8358  85 18
 b6_L835A:
     RTS                                 ; 835A  60
 
@@ -2220,7 +2220,7 @@ b6_FrameRateMasks_AB5E:
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
 b6_Bank6CodeAtAB62_AB62:
-    LDA $5A                             ; AB62  A5 5A
+    LDA rngVolatile                     ; AB62  A5 5A
     AND $6A                             ; AB64  25 6A
     BNE b6_LAB7D                        ; AB66  D0 15
     LDA $5E                             ; AB68  A5 5E
@@ -2249,7 +2249,7 @@ b6_LAB80:
     LDA #$20                            ; AB95  A9 20
     STA objectXVelLo,X                  ; AB97  9D 9B 02
     STA objectYVelLo,X                  ; AB9A  9D D9 02
-    LDA $5B                             ; AB9D  A5 5B
+    LDA rngShift                        ; AB9D  A5 5B
     AND #$1F                            ; AB9F  29 1F
     SEC                                 ; ABA1  38
     SBC #$0F                            ; ABA2  E9 0F
@@ -2265,7 +2265,7 @@ b6_LABAD:
     CLC                                 ; ABB1  18
     ADC #$60                            ; ABB2  69 60
     STA objectXLo,X                     ; ABB4  9D 00 02
-    LDA $5B                             ; ABB7  A5 5B
+    LDA rngShift                        ; ABB7  A5 5B
     LSR A                               ; ABB9  4A
     LSR A                               ; ABBA  4A
     AND #$1F                            ; ABBB  29 1F
@@ -2283,12 +2283,12 @@ b6_LABC9:
     CLC                                 ; ABCD  18
     ADC #$60                            ; ABCE  69 60
     STA objectYLo,X                     ; ABD0  9D 5D 02
-    LDA $5B                             ; ABD3  A5 5B
+    LDA rngShift                        ; ABD3  A5 5B
     AND #$07                            ; ABD5  29 07
     CLC                                 ; ABD7  18
     ADC $68                             ; ABD8  65 68
     STA $0422,X                         ; ABDA  9D 22 04
-    LDA $5B                             ; ABDD  A5 5B
+    LDA rngShift                        ; ABDD  A5 5B
     LSR A                               ; ABDF  4A
     LSR A                               ; ABE0  4A
     LSR A                               ; ABE1  4A

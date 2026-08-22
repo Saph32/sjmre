@@ -99,6 +99,10 @@ confirmed against the ROM.
 The RAM map in `annotations/ram.json` is built on the
 [Data Crystal page for this game](https://datacrystal.tcrf.net/wiki/Solar_Jetman:_Hunt_for_the_Golden_Warpship/RAM_map).
 The password format came from [Shawn M. Crawford's generator](https://github.com/scrawfor/solarjetmanpasswordgenerator).
+The [TASvideos game resources page](https://tasvideos.org/GameResources/NES/SolarJetman) supplied the
+random number generators, the controller mirrors, the five boss eyes and a complete arbitrary-code-execution
+route; because it cites RAM and ROM addresses rather than describing the game, nearly all of it could be
+checked directly, and [GAME.md](GAME.md) §11 records what was checked and the two places the ROM disagrees.
 Every entry records which source it came from, and where this project's own earlier reading was wrong,
 the correction is stated rather than quietly applied.
 

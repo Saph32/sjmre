@@ -560,9 +560,9 @@ b7_L83B5:
 b7_L83BD:
     LDA $0596,X                         ; 83BD  BD 96 05
     BNE b7_L83D0                        ; 83C0  D0 0E
-    LDA $5A                             ; 83C2  A5 5A
+    LDA rngVolatile                     ; 83C2  A5 5A
     ADC #$37                            ; 83C4  69 37
-    STA $5A                             ; 83C6  85 5A
+    STA rngVolatile                     ; 83C6  85 5A
     AND #$7F                            ; 83C8  29 7F
     CMP #$17                            ; 83CA  C9 17
     BCS b7_L8409                        ; 83CC  B0 3B
@@ -1004,48 +1004,48 @@ b7_L866A:
     RTS                                 ; 866A  60
 b7_L866B:
     LDA $C7                             ; 866B  A5 C7
-    ORA health                          ; 866D  05 C6
+    ORA fuel                            ; 866D  05 C6
     BEQ b7_L86BA                        ; 866F  F0 49
     LDA equippedDevice                  ; 8671  A5 D3
     CMP #$0A                            ; 8673  C9 0A
     BNE b7_L8691                        ; 8675  D0 1A
     BIT permanentUpgrades               ; 8677  24 DC
     BVC b7_L8689                        ; 8679  50 0E
-    LDA $18                             ; 867B  A5 18
+    LDA padState                        ; 867B  A5 18
     AND #$20                            ; 867D  29 20
     BEQ b7_L8689                        ; 867F  F0 08
-    LDA health                          ; 8681  A5 C6
+    LDA fuel                            ; 8681  A5 C6
     SEC                                 ; 8683  38
     SBC #$08                            ; 8684  E9 08
     JMP b7_L86A8                        ; 8686  4C A8 86
 b7_L8689:
-    LDA health                          ; 8689  A5 C6
+    LDA fuel                            ; 8689  A5 C6
     SEC                                 ; 868B  38
     SBC #$01                            ; 868C  E9 01
     JMP b7_L86A8                        ; 868E  4C A8 86
 b7_L8691:
     BIT permanentUpgrades               ; 8691  24 DC
     BVC b7_L86A3                        ; 8693  50 0E
-    LDA $18                             ; 8695  A5 18
+    LDA padState                        ; 8695  A5 18
     AND #$20                            ; 8697  29 20
     BEQ b7_L86A3                        ; 8699  F0 08
-    LDA health                          ; 869B  A5 C6
+    LDA fuel                            ; 869B  A5 C6
     SEC                                 ; 869D  38
     SBC #$10                            ; 869E  E9 10
     JMP b7_L86A8                        ; 86A0  4C A8 86
 b7_L86A3:
-    LDA health                          ; 86A3  A5 C6
+    LDA fuel                            ; 86A3  A5 C6
     SEC                                 ; 86A5  38
     SBC #$02                            ; 86A6  E9 02
 b7_L86A8:
-    STA health                          ; 86A8  85 C6
+    STA fuel                            ; 86A8  85 C6
     BCS b7_L86BB                        ; 86AA  B0 0F
     DEC $C7                             ; 86AC  C6 C7
     LDA $C7                             ; 86AE  A5 C7
     CMP #$F0                            ; 86B0  C9 F0
     BCC b7_L86BB                        ; 86B2  90 07
     LDA #$00                            ; 86B4  A9 00
-    STA health                          ; 86B6  85 C6
+    STA fuel                            ; 86B6  85 C6
     STA $C7                             ; 86B8  85 C7
 b7_L86BA:
     RTS                                 ; 86BA  60
@@ -1068,7 +1068,7 @@ b7_L86BB:
     LDY equippedDevice                  ; 86D8  A4 D3
     BIT permanentUpgrades               ; 86DA  24 DC
     BVC b7_L86E4                        ; 86DC  50 06
-    LDA $18                             ; 86DE  A5 18
+    LDA padState                        ; 86DE  A5 18
     AND #$20                            ; 86E0  29 20
     BNE b7_L86F3                        ; 86E2  D0 0F
 b7_L86E4:
@@ -1997,7 +1997,7 @@ b7_L8F04:
     LDA #$00                            ; 8F0A  A9 00
     BEQ b7_L8F16                        ; 8F0C  F0 08
 b7_L8F0E:
-    LDA $5A                             ; 8F0E  A5 5A
+    LDA rngVolatile                     ; 8F0E  A5 5A
     CMP #$0E                            ; 8F10  C9 0E
     BNE b7_L8F1C                        ; 8F12  D0 08
     LDA #$01                            ; 8F14  A9 01
@@ -3379,7 +3379,7 @@ b7_LABF1:
     LDA #$C2                            ; ABF8  A9 C2
     LDY #$10                            ; ABFA  A0 10
     JSR b7_LBADA                        ; ABFC  20 DA BA
-    LDA $5A                             ; ABFF  A5 5A
+    LDA rngVolatile                     ; ABFF  A5 5A
     AND #$3E                            ; AC01  29 3E
     CMP #$16                            ; AC03  C9 16
     BNE b7_LAC3F                        ; AC05  D0 38
@@ -3581,7 +3581,7 @@ b7_LAD22:
     LDA #$05                            ; AD50  A9 05
     STA $0422,Y                         ; AD52  99 22 04
     LDA #$80                            ; AD55  A9 80
-    STA objectLimited,Y                 ; AD57  99 41 04
+    STA objectHealth,Y                  ; AD57  99 41 04
     LDA objectType,X                    ; AD5A  BD 17 03
     STA objectType,Y                    ; AD5D  99 17 03
     LDA #$00                            ; AD60  A9 00
@@ -3606,7 +3606,7 @@ b7_LAD7E:
     BEQ b7_LAD98                        ; AD83  F0 13
     JSR b7_LC436                        ; AD85  20 36 C4
     LDA #$01                            ; AD88  A9 01
-    STA objectLimited,Y                 ; AD8A  99 41 04
+    STA objectHealth,Y                  ; AD8A  99 41 04
     JSR b7_LD2D3                        ; AD8D  20 D3 D2
     LDA #$62                            ; AD90  A9 62
     STA objectSpriteId,Y                ; AD92  99 74 03
@@ -4213,7 +4213,7 @@ b7_LB15B:
     BNE b7_LB1C7                        ; B16F  D0 56
     JSR b7_LB82C                        ; B171  20 2C B8
     BNE b7_LB1BD                        ; B174  D0 47
-    LDA $5B                             ; B176  A5 5B
+    LDA rngShift                        ; B176  A5 5B
     AND #$01                            ; B178  29 01
     CLC                                 ; B17A  18
     ADC $0E                             ; B17B  65 0E
@@ -4273,14 +4273,14 @@ b7_LB1DE:
     LDA objectSpriteId,X                ; B1E4  BD 74 03
     CMP $0C                             ; B1E7  C5 0C
     BNE b7_LB1FB                        ; B1E9  D0 10
-    LDA $5A                             ; B1EB  A5 5A
+    LDA rngVolatile                     ; B1EB  A5 5A
     AND #$07                            ; B1ED  29 07
     BNE b7_LB1FB                        ; B1EF  D0 0A
     INC objectSpriteId,X                ; B1F1  FE 74 03
     LDA #$49                            ; B1F4  A9 49
     CLC                                 ; B1F6  18
-    ADC $5A                             ; B1F7  65 5A
-    STA $5A                             ; B1F9  85 5A
+    ADC rngVolatile                     ; B1F7  65 5A
+    STA rngVolatile                     ; B1F9  85 5A
 b7_LB1FB:
     RTS                                 ; B1FB  60
 b7_LB1FC:
@@ -4334,7 +4334,7 @@ b7_LB24F:
     LDA frameCounter                    ; B256  A5 5D
     AND #$3F                            ; B258  29 3F
     BNE b7_LB2CF                        ; B25A  D0 73
-    LDA $5B                             ; B25C  A5 5B
+    LDA rngShift                        ; B25C  A5 5B
     AND #$07                            ; B25E  29 07
     CMP #$03                            ; B260  C9 03
     BNE b7_LB2CF                        ; B262  D0 6B
@@ -4397,7 +4397,7 @@ b7_LB2CF:
     JSR b7_LB82C                        ; B2D9  20 2C B8
     BNE b7_LB2F0                        ; B2DC  D0 12
     STY $14                             ; B2DE  84 14
-    LDA $5A                             ; B2E0  A5 5A
+    LDA rngVolatile                     ; B2E0  A5 5A
     AND #$03                            ; B2E2  29 03
     BNE b7_LB2E8                        ; B2E4  D0 02
     LDA #$03                            ; B2E6  A9 03
@@ -4414,7 +4414,7 @@ b7_LB2F0:
     LDA #$03                            ; B2F8  A9 03
     STA $0E                             ; B2FA  85 0E
     JSR b7_LB151                        ; B2FC  20 51 B1
-    LDA $5B                             ; B2FF  A5 5B
+    LDA rngShift                        ; B2FF  A5 5B
     AND #$3F                            ; B301  29 3F
     CMP #$17                            ; B303  C9 17
     BNE b7_LB313                        ; B305  D0 0C
@@ -4429,7 +4429,7 @@ b7_LB314:
     LDA $032F                           ; B314  AD 2F 03
     ORA $0330                           ; B317  0D 30 03
     BNE b7_LB32C                        ; B31A  D0 10
-    LDA $5B                             ; B31C  A5 5B
+    LDA rngShift                        ; B31C  A5 5B
     LSR A                               ; B31E  4A
     PHP                                 ; B31F  08
     AND #$3F                            ; B320  29 3F
@@ -4619,7 +4619,7 @@ b7_TenValuesAPalindrome_B46B:
 b7_Bank7CodeAtB475_B475:
     DEC objectYFrac,X                   ; B475  DE 3E 02
     BNE b7_LB4ED                        ; B478  D0 73
-    LDA $5A                             ; B47A  A5 5A
+    LDA rngVolatile                     ; B47A  A5 5A
     STA objectYFrac,X                   ; B47C  9D 3E 02
     LDY objectSpriteId,X                ; B47F  BC 74 03
     LDA $B3DF,Y                         ; B482  B9 DF B3
@@ -4914,9 +4914,9 @@ b7_LB695:
 b7_LB6A1:
     RTS                                 ; B6A1  60
 b7_LB6A2:
-    LDA $5A                             ; B6A2  A5 5A
+    LDA rngVolatile                     ; B6A2  A5 5A
     ADC #$61                            ; B6A4  69 61
-    STA $5A                             ; B6A6  85 5A
+    STA rngVolatile                     ; B6A6  85 5A
     AND #$3F                            ; B6A8  29 3F
     CMP #$1F                            ; B6AA  C9 1F
     BNE b7_LB6B3                        ; B6AC  D0 05
@@ -5066,13 +5066,13 @@ b7_LB7AD:
     AND #$7F                            ; B7B5  29 7F
     TAY                                 ; B7B7  A8
     LDA b7_PerTypeLimitNegativeTypes_AB29,Y; B7B8  B9 29 AB
-    STA objectLimited,X                 ; B7BB  9D 41 04
+    STA objectHealth,X                  ; B7BB  9D 41 04
     PLA                                 ; B7BE  68
     TAY                                 ; B7BF  A8
     RTS                                 ; B7C0  60
 b7_LB7C1:
     LDA b7_PerTypeLimitPositiveTypes_AB07,Y; B7C1  B9 07 AB
-    STA objectLimited,X                 ; B7C4  9D 41 04
+    STA objectHealth,X                  ; B7C4  9D 41 04
     PLA                                 ; B7C7  68
     TAY                                 ; B7C8  A8
     RTS                                 ; B7C9  60
@@ -5880,19 +5880,19 @@ b7_ApplyPerTypeLimit_BD1F:
     BPL b7_LBD43                        ; BD2D  10 14
     AND #$7F                            ; BD2F  29 7F
     TAY                                 ; BD31  A8
-    LDA objectLimited,X                 ; BD32  BD 41 04
+    LDA objectHealth,X                  ; BD32  BD 41 04
     CMP b7_PerTypeLimitNegativeTypes_AB29,Y; BD35  D9 29 AB
     BCC b7_ObjectTypeDispatchLoop_BD55  ; BD38  90 1B
     LDA b7_PerTypeLimitNegativeTypes_AB29,Y; BD3A  B9 29 AB
-    STA objectLimited,X                 ; BD3D  9D 41 04
+    STA objectHealth,X                  ; BD3D  9D 41 04
     JMP b7_ObjectTypeDispatchLoop_BD55  ; BD40  4C 55 BD
 b7_LBD43:
     TAY                                 ; BD43  A8
-    LDA objectLimited,X                 ; BD44  BD 41 04
+    LDA objectHealth,X                  ; BD44  BD 41 04
     CMP b7_PerTypeLimitPositiveTypes_AB07,Y; BD47  D9 07 AB
     BCC b7_ObjectTypeDispatchLoop_BD55  ; BD4A  90 09
     LDA b7_PerTypeLimitPositiveTypes_AB07,Y; BD4C  B9 07 AB
-    STA objectLimited,X                 ; BD4F  9D 41 04
+    STA objectHealth,X                  ; BD4F  9D 41 04
     JMP b7_ObjectTypeDispatchLoop_BD55  ; BD52  4C 55 BD
 
 ; ----------------------------------------------------------------------------------------------
@@ -6034,7 +6034,7 @@ b7_LBDFF:
 b7_LBE19:
     LDA #$04                            ; BE19  A9 04
     SEC                                 ; BE1B  38
-    SBC objectLimited,X                 ; BE1C  FD 41 04
+    SBC objectHealth,X                  ; BE1C  FD 41 04
     BCS b7_LBE23                        ; BE1F  B0 02
     LDA #$01                            ; BE21  A9 01
 b7_LBE23:
@@ -6278,11 +6278,11 @@ b7_FourSpriteOffsets_BFBC:
     .byte $04,$08,$04,$00                                                               ; BFBC  ....
 
 ; ----------------------------------------------------------------------------------------------
-; $BFC0-$C0B3  244 bytes  code  [bank7.code_BFC0]
+; $BFC0-$C062  163 bytes  code  [bank7.code_BFC0]
 ; file 0x03BFD0
 ; Bank 7 code at $BFC0
 ;
-; 244 bytes of instructions, reached by following control flow from bank 7's documented entry
+; 163 bytes of instructions, reached by following control flow from bank 7's documented entry
 ; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
@@ -6298,7 +6298,7 @@ b7_Bank7CodeAtBFC0_BFC0:
     BCC b7_LBFBB                        ; BFD3  90 E6
     LDA #$04                            ; BFD5  A9 04
     STA objectXVelHi,X                  ; BFD7  9D BA 02
-    LDA $5A                             ; BFDA  A5 5A
+    LDA rngVolatile                     ; BFDA  A5 5A
     STA objectXVelLo,X                  ; BFDC  9D 9B 02
     LDA #$00                            ; BFDF  A9 00
     STA objectXVelNeg,X                 ; BFE1  9D 36 03
@@ -6367,13 +6367,34 @@ b7_LC052:
     STA objectXVelHi,X                  ; C05C  9D BA 02
     STA objectYVelHi,X                  ; C05F  9D F8 02
     RTS                                 ; C062  60
-b7_LC063:
+
+; ----------------------------------------------------------------------------------------------
+; $C063-$C0B3  81 bytes  code  [bank7.code_C063]
+; file 0x03C073
+; Boss eye: timer, opening sequence and frame
+;
+; Entry 183 of the bank's dispatch, and the per-frame handler for one eye of the final boss.
+; Clamps $0441,X at $0A, sets the X velocity sign, and gates the rest on TXA / ADC $5D / AND
+; #$06 so each eye updates on its own frames. When $0422,X is zero it ticks the timer with INC
+; $0403,X and tests AND #$1F, which is why the sequence starts as the timer passes a multiple of
+; $20; it then reloads that timer from the RNG with TXA / AND #$01 / TAY / LDA $005A,Y / AND
+; #$1F, taking $5A for even slots and $5B for odd. Otherwise it advances $0422,X, masks it AND
+; #$07 - eight steps - and looks the sprite up in the eight IDs at $C0B4. TASvideos' game
+; resources page for this game names the BNE at $C08C as the branch into the opening sequence
+; and reports that eyes 0, 2 and 4 draw their timer from $5B and eyes 1 and 3 from $5A; that
+; parity comes out only if eye 0 sits in an odd object slot, which with the page's own four boss
+; arrays fixes the eyes at slots $17-$1B. On those slots the timer array is $041A-$041E, one
+; byte along from the $0419-$041D the page gives. The region runs to $C0B3: it is the contiguous
+; traced run beginning at this routine, so bytes later in it may belong to routines that follow
+; and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b7_BossEyeTimerOpeningSequenceAndFrame_C063:
     JSR b7_LC48A                        ; C063  20 8A C4
-    LDA objectLimited,X                 ; C066  BD 41 04
+    LDA objectHealth,X                  ; C066  BD 41 04
     CMP #$0B                            ; C069  C9 0B
     BCC b7_LC072                        ; C06B  90 05
     LDA #$0A                            ; C06D  A9 0A
-    STA objectLimited,X                 ; C06F  9D 41 04
+    STA objectHealth,X                  ; C06F  9D 41 04
 b7_LC072:
     LDA #$01                            ; C072  A9 01
     STA objectXVelNeg,X                 ; C074  9D 36 03
@@ -6391,7 +6412,7 @@ b7_LC072:
     TXA                                 ; C08E  8A
     AND #$01                            ; C08F  29 01
     TAY                                 ; C091  A8
-    LDA a:$005A,Y                       ; C092  B9 5A 00
+    LDA a:rngVolatile,Y                 ; C092  B9 5A 00
     AND #$1F                            ; C095  29 1F
     STA $0403,X                         ; C097  9D 03 04
     LDA #$01                            ; C09A  A9 01
@@ -6549,7 +6570,7 @@ b7_LC160:
     LDA $07                             ; C165  A5 07
     SBC $05                             ; C167  E5 05
     BCS b7_LC180                        ; C169  B0 15
-    LDA $5A                             ; C16B  A5 5A
+    LDA rngVolatile                     ; C16B  A5 5A
     AND #$0F                            ; C16D  29 0F
     ADC #$40                            ; C16F  69 40
     STA objectYFrac,X                   ; C171  9D 3E 02
@@ -6559,7 +6580,7 @@ b7_LC160:
     LDY #$01                            ; C17C  A0 01
     BNE b7_LC193                        ; C17E  D0 13
 b7_LC180:
-    LDA $5A                             ; C180  A5 5A
+    LDA rngVolatile                     ; C180  A5 5A
     AND #$0F                            ; C182  29 0F
     ADC #$40                            ; C184  69 40
     STA objectXFrac,X                   ; C186  9D 97 01
@@ -6746,9 +6767,9 @@ b7_LC2A2:
     CMP #$06                            ; C2A5  C9 06
     BCS b7_LC2DE                        ; C2A7  B0 35
 b7_LC2A9:
-    LDA $5A                             ; C2A9  A5 5A
+    LDA rngVolatile                     ; C2A9  A5 5A
     ADC #$57                            ; C2AB  69 57
-    STA $5A                             ; C2AD  85 5A
+    STA rngVolatile                     ; C2AD  85 5A
     AND #$07                            ; C2AF  29 07
     CLC                                 ; C2B1  18
     ADC #$17                            ; C2B2  69 17
@@ -7018,17 +7039,17 @@ b7_LC436:
     LDA #$00                            ; C466  A9 00
     STA objectItemId,Y                  ; C468  99 B2 03
     LDA #$10                            ; C46B  A9 10
-    STA objectLimited,Y                 ; C46D  99 41 04
+    STA objectHealth,Y                  ; C46D  99 41 04
     RTS                                 ; C470  60
 b7_LC471:
-    LDA $5B                             ; C471  A5 5B
+    LDA rngShift                        ; C471  A5 5B
     AND #$07                            ; C473  29 07
     CLC                                 ; C475  18
     ADC #$17                            ; C476  69 17
     TAY                                 ; C478  A8
     LDA objectType,Y                    ; C479  B9 17 03
     BNE b7_LC489                        ; C47C  D0 0B
-    LDA $5A                             ; C47E  A5 5A
+    LDA rngVolatile                     ; C47E  A5 5A
     AND #$07                            ; C480  29 07
     CLC                                 ; C482  18
     ADC #$17                            ; C483  69 17
@@ -7277,7 +7298,7 @@ b7_LC5D2:
     CMP #$02                            ; C5E1  C9 02
     BNE b7_LC5F2                        ; C5E3  D0 0D
     INC $0422,X                         ; C5E5  FE 22 04
-    LDA $5A                             ; C5E8  A5 5A
+    LDA rngVolatile                     ; C5E8  A5 5A
     AND #$0F                            ; C5EA  29 0F
     CLC                                 ; C5EC  18
     ADC #$04                            ; C5ED  69 04
@@ -7312,7 +7333,7 @@ b7_LC612:
     BNE b7_LC633                        ; C623  D0 0E
     LDA #$00                            ; C625  A9 00
     STA $0422,X                         ; C627  9D 22 04
-    LDA $5B                             ; C62A  A5 5B
+    LDA rngShift                        ; C62A  A5 5B
     AND #$2F                            ; C62C  29 2F
     ADC #$08                            ; C62E  69 08
     STA $0403,X                         ; C630  9D 03 04
@@ -7488,7 +7509,7 @@ b7_LC716:
     DEY                                 ; C724  88
     BPL b7_LC716                        ; C725  10 EF
 b7_LC727:
-    LDA $5B                             ; C727  A5 5B
+    LDA rngShift                        ; C727  A5 5B
     AND #$3F                            ; C729  29 3F
     SEC                                 ; C72B  38
     SBC #$20                            ; C72C  E9 20
@@ -8410,7 +8431,7 @@ b7_LCCE8:
     LDA $0403,X                         ; CCF2  BD 03 04
     AND #$07                            ; CCF5  29 07
     BNE b7_LCD29                        ; CCF7  D0 30
-    LDA $5A                             ; CCF9  A5 5A
+    LDA rngVolatile                     ; CCF9  A5 5A
     AND #$03                            ; CCFB  29 03
     BNE b7_LCD19                        ; CCFD  D0 1A
     LDA objectYLo,X                     ; CCFF  BD 5D 02
@@ -8453,7 +8474,7 @@ b7_LCD2A:
     LDA objectYHi,Y                     ; CD4D  B9 7C 02
     ADC #$00                            ; CD50  69 00
     STA objectYHi,X                     ; CD52  9D 7C 02
-    LDA $5A                             ; CD55  A5 5A
+    LDA rngVolatile                     ; CD55  A5 5A
     AND #$03                            ; CD57  29 03
     TAY                                 ; CD59  A8
     LDA b7_FourSpriteIDs_CD65,Y         ; CD5A  B9 65 CD
@@ -8960,7 +8981,7 @@ b7_LD137:
     STA objectType,Y                    ; D13C  99 17 03
     TXA                                 ; D13F  8A
     STA objectItemId,Y                  ; D140  99 B2 03
-    LDA $5A                             ; D143  A5 5A
+    LDA rngVolatile                     ; D143  A5 5A
     AND #$03                            ; D145  29 03
     CLC                                 ; D147  18
     ADC #$89                            ; D148  69 89
@@ -9034,11 +9055,11 @@ b7_LD1D0:
     LDA #$00                            ; D1D5  A9 00
     STA objectXVelHi,Y                  ; D1D7  99 BA 02
     STA objectYVelLo,Y                  ; D1DA  99 D9 02
-    LDA $5A                             ; D1DD  A5 5A
+    LDA rngVolatile                     ; D1DD  A5 5A
     AND #$02                            ; D1DF  29 02
     LSR A                               ; D1E1  4A
     STA objectXVelNeg,Y                 ; D1E2  99 36 03
-    LDA $5B                             ; D1E5  A5 5B
+    LDA rngShift                        ; D1E5  A5 5B
     STA objectXVelLo,Y                  ; D1E7  99 9B 02
     LDA #$05                            ; D1EA  A9 05
     STA objectYVelHi,Y                  ; D1EC  99 F8 02
@@ -9122,7 +9143,7 @@ b7_LD28F:
     STA $0422,X                         ; D28F  9D 22 04
     RTS                                 ; D292  60
 b7_LD293:
-    LDA $5B                             ; D293  A5 5B
+    LDA rngShift                        ; D293  A5 5B
     AND #$3F                            ; D295  29 3F
     CMP #$16                            ; D297  C9 16
     BNE b7_LD2DD                        ; D299  D0 42

@@ -235,7 +235,7 @@ b0_L81A0:
     LDA frameCounter                    ; 81A2  A5 5D
     AND #$0F                            ; 81A4  29 0F
     BNE b0_L81BD                        ; 81A6  D0 15
-    LDA $5A                             ; 81A8  A5 5A
+    LDA rngVolatile                     ; 81A8  A5 5A
     CMP #$20                            ; 81AA  C9 20
     BCS b0_L81B0                        ; 81AC  B0 02
     ADC #$20                            ; 81AE  69 20
@@ -1008,7 +1008,7 @@ b0_L86CF:
     LDA $19                             ; 86DA  A5 19
     AND #$D0                            ; 86DC  29 D0
     BNE b0_L874E                        ; 86DE  D0 6E
-    LDA $18                             ; 86E0  A5 18
+    LDA padState                        ; 86E0  A5 18
     AND #$0C                            ; 86E2  29 0C
     BEQ b0_L8726                        ; 86E4  F0 40
     TAX                                 ; 86E6  AA
@@ -1083,7 +1083,7 @@ b0_L874E:
     TXA                                 ; 8755  8A
     BEQ b0_EnterThePlanetInformationScreen_8761; 8756  F0 09
     JSR b0_Bank0CodeAtD33C_D33C         ; 8758  20 3C D3
-    LDA $18                             ; 875B  A5 18
+    LDA padState                        ; 875B  A5 18
     AND #$10                            ; 875D  29 10
     BEQ b0_L874B                        ; 875F  F0 EA
 
@@ -2448,7 +2448,7 @@ b0_L9029:
     STA $42                             ; 9038  85 42
     LDA objectYLo                       ; 903A  AD 5D 02
     STA $42                             ; 903D  85 42
-    STA $18                             ; 903F  85 18
+    STA padState                        ; 903F  85 18
     STA $19                             ; 9041  85 19
     LDX #$01                            ; 9043  A2 01
 b0_L9045:
@@ -3370,8 +3370,8 @@ b0_ReadTheControllers_95FF:
     ROL $05                             ; 9666  26 05
     LDA $04                             ; 9668  A5 04
     TAX                                 ; 966A  AA
-    EOR $18                             ; 966B  45 18
-    STX $18                             ; 966D  86 18
+    EOR padState                        ; 966B  45 18
+    STX padState                        ; 966D  86 18
     AND $04                             ; 966F  25 04
     STA $19                             ; 9671  85 19
     LDA $05                             ; 9673  A5 05
@@ -4535,14 +4535,14 @@ b0_Bank0CodeAt9DD0_9DD0:
     LDY #$00                            ; 9DD3  A0 00
 
 ; ----------------------------------------------------------------------------------------------
-; $9DD5-$9EE6  274 bytes  code  [bank0.code_9DD5]
+; $9DD5-$9DF6  34 bytes  code  [bank0.code_9DD5]
 ; file 0x001DE5
 ; Two-key lookup
 ;
 ; Walks the table at $9DBA matching two keys at once - $DB against the first array and the
 ; screen selector $3B against the second - and returns the third array's entry. Stops on a
 ; negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this
-; one and bank 6's $81EE are the only searches found. The region runs to $9EE6: it is the
+; one and bank 6's $81EE are the only searches found. The region runs to $9DF6: it is the
 ; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
 ; that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
@@ -4565,7 +4565,25 @@ b0_L9DF0:
     STA currentMapId                    ; 9DF0  85 3B
     LDA #$FF                            ; 9DF2  A9 FF
     JMP b0_L9E34                        ; 9DF4  4C 34 9E
-b0_L9DF7:
+
+; ----------------------------------------------------------------------------------------------
+; $9DF7-$9EE6  240 bytes  code  [bank0.code_9DF7]
+; file 0x001E07
+; Warp: save the map id, then load the new area
+;
+; The warp handler. Saves $3B into $3C - current map id into previous - and branches on CMP
+; #$0D, below which the id is an ordinary planet area and at or above which it is a warpship
+; part room. On the ordinary branch $9E26 stashes the persistent object id from $0513 into $0636
+; and $9E45 puts it back afterwards, with the far call to bank 2 entry $15 in between.
+; TASvideos' game resources page for this game builds its arbitrary code execution on exactly
+; this: $0636 is also where bank 2's enemy-state compressor writes its fourth byte, so a warp
+; arriving with both the current and the previous map id at or above $0D leaves a player-
+; controlled value in a slot the game then reads back as an object id. The comparison the page
+; reports as against $0C is this CMP #$0D with a BCC. The region runs to $9EE6: it is the
+; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
+; that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_WarpSaveTheMapIdThenLoadTheNewArea_9DF7:
     JSR b0_L9A3D                        ; 9DF7  20 3D 9A
     LDA currentMapId                    ; 9DFA  A5 3B
     CMP #$1A                            ; 9DFC  C9 1A
@@ -4929,12 +4947,12 @@ b0_LA0AE:
     ROR A                               ; A0C5  6A
     ADC #$58                            ; A0C6  69 58
     STA $56                             ; A0C8  85 56
-    LDA $5A                             ; A0CA  A5 5A
+    LDA rngVolatile                     ; A0CA  A5 5A
     AND #$0F                            ; A0CC  29 0F
     TAY                                 ; A0CE  A8
     LDA b0_NibbleToDigitCharacter_9F12,Y; A0CF  B9 12 9F
     STA screenRowBuffer                 ; A0D2  8D 02 01
-    LDA $5B                             ; A0D5  A5 5B
+    LDA rngShift                        ; A0D5  A5 5B
     AND #$0F                            ; A0D7  29 0F
     TAY                                 ; A0D9  A8
     LDA b0_NibbleToDigitCharacter_9F12,Y; A0DA  B9 12 9F
@@ -5473,7 +5491,7 @@ b0_LA466:
     STA $F6                             ; A490  85 F6
     RTS                                 ; A492  60
 b0_LA493:
-    LDA $18                             ; A493  A5 18
+    LDA padState                        ; A493  A5 18
     AND #$04                            ; A495  29 04
     BNE b0_LA45F                        ; A497  D0 C6
     LDA $CA73,Y                         ; A499  B9 73 CA
@@ -5750,7 +5768,7 @@ b0_LA657:
     EOR #$07                            ; A659  49 07
     AND #$03                            ; A65B  29 03
     BNE b0_LA68A                        ; A65D  D0 2B
-    LDA $5A                             ; A65F  A5 5A
+    LDA rngVolatile                     ; A65F  A5 5A
     BMI b0_LA68A                        ; A661  30 27
 b0_LA663:
     LDA currentMapId                    ; A663  A5 3B
@@ -6680,7 +6698,7 @@ b0_LAA99:
     BNE b0_Bank0CodeAtAA92_AA92         ; AA9E  D0 F2
     BIT $9A                             ; AAA0  24 9A
     BVC b0_LAAA7                        ; AAA2  50 03
-    JMP b0_LAC14                        ; AAA4  4C 14 AC
+    JMP b0_BossDefeatedRunTheCreditsSetup_AC14; AAA4  4C 14 AC
 b0_LAAA7:
     LDA frameCounter                    ; AAA7  A5 5D
     LSR A                               ; AAA9  4A
@@ -6766,7 +6784,7 @@ b0_LAB1B:
     STA $47                             ; AB1B  85 47
 b0_LAB1D:
     LDX #$00                            ; AB1D  A2 00
-    LDA $18                             ; AB1F  A5 18
+    LDA padState                        ; AB1F  A5 18
     AND #$0C                            ; AB21  29 0C
     BNE b0_LAB54                        ; AB23  D0 2F
     LDY #$01                            ; AB25  A0 01
@@ -6794,7 +6812,7 @@ b0_LAB49:
     TYA                                 ; AB50  98
     STA objectYVelNeg,X                 ; AB51  9D 55 03
 b0_LAB54:
-    LDA $18                             ; AB54  A5 18
+    LDA padState                        ; AB54  A5 18
     AND #$03                            ; AB56  29 03
     BNE b0_LAB96                        ; AB58  D0 3C
     LDY #$00                            ; AB5A  A0 00
@@ -6915,15 +6933,21 @@ b0_ThreeArrayPaletteSet_ABF2:
     .byte $09,$04                                                                       ; AC02  ..
 
 ; ----------------------------------------------------------------------------------------------
-; $AC04-$AE81  638 bytes  code  [bank0.code_AC04]
+; $AC04-$AC13  16 bytes  code  [bank0.code_AC04]
 ; file 0x002C14
-; Bank 0 code at $AC04
+; Count the boss eyes still alive
 ;
-; 638 bytes of instructions, reached by following control flow from bank 0's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Loops Y from 4 down to 0 over $032E,Y, counting in X how many entries are $06 or greater.
+; $032E is the object type array $0317 plus $17, so the five bytes are object slots $17-$1B -
+; the five eyes of the final boss. X comes back zero when every eye is gone. This routine was
+; annotated as reached from bank 0's entry points with what it does not established; TASvideos'
+; game resources page for this game gave the thread, by naming $AC20 just below as the address a
+; payload jumps to in order to start the credits. The slot range agrees with the four boss
+; arrays that page lists, all of which are object arrays indexed at $17. The region runs to
+; $AC13: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b0_Bank0CodeAtAC04_AC04:
+b0_CountTheBossEyesStillAlive_AC04:
     LDX #$00                            ; AC04  A2 00
     LDY #$04                            ; AC06  A0 04
 b0_LAC08:
@@ -6935,8 +6959,25 @@ b0_LAC10:
     DEY                                 ; AC10  88
     BPL b0_LAC08                        ; AC11  10 F5
     RTS                                 ; AC13  60
-b0_LAC14:
-    JSR b0_Bank0CodeAtAC04_AC04         ; AC14  20 04 AC
+
+; ----------------------------------------------------------------------------------------------
+; $AC14-$AE81  622 bytes  code  [bank0.code_AC14]
+; file 0x002C24
+; Boss defeated: run the credits setup
+;
+; Calls the eye count above and returns unless X is zero, then masks the frame timer with $1E so
+; the rest runs on one frame in 32. From $AC20 it is the ending sequence: four setup calls,
+; palette sets $0A and $0B, $F306, a call to $9A34 with $17, song $20 started through $D480, $07
+; into $DB, $D7D7, and finally LDA #$FF / JMP $9EFE. TASvideos' game resources page for this
+; game documents an arbitrary-code-execution payload whose last instruction is JMP $AC20 in bank
+; 0, described as the code that initiates the credits; this is that address with its boss-
+; defeated guard skipped, which is why jumping straight to it works. The page also notes that
+; $75 must be zero first - that is the AxROM bank latch shadow, and its payload writes shadow
+; and latch together. The region runs to $AE81: it is the contiguous traced run beginning at
+; this routine, so bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_BossDefeatedRunTheCreditsSetup_AC14:
+    JSR b0_CountTheBossEyesStillAlive_AC04; AC14  20 04 AC
     TXA                                 ; AC17  8A
     BNE b0_LAC4F                        ; AC18  D0 35
     LDA frameCounter                    ; AC1A  A5 5D
@@ -7001,7 +7042,7 @@ b0_LAC98:
     LSR A                               ; AC9B  4A
     STA $05                             ; AC9C  85 05
     INC $05                             ; AC9E  E6 05
-    LDA $5A                             ; ACA0  A5 5A
+    LDA rngVolatile                     ; ACA0  A5 5A
     AND $04                             ; ACA2  25 04
     SEC                                 ; ACA4  38
     SBC $05                             ; ACA5  E5 05
@@ -7112,7 +7153,7 @@ b0_LAD61:
     LDA frameCounter                    ; AD6A  A5 5D
     AND #$0E                            ; AD6C  29 0E
     BNE b0_LAD44                        ; AD6E  D0 D4
-    LDA $5A                             ; AD70  A5 5A
+    LDA rngVolatile                     ; AD70  A5 5A
     AND #$0F                            ; AD72  29 0F
     CMP #$0C                            ; AD74  C9 0C
     BCS b0_LAD44                        ; AD76  B0 CC
@@ -7261,7 +7302,7 @@ b0_LAE42:
     STA objectXVelHi,Y                  ; AE76  99 BA 02
     LDA #$01                            ; AE79  A9 01
     STA objectXVelNeg,Y                 ; AE7B  99 36 03
-    STA objectLimited,Y                 ; AE7E  99 41 04
+    STA objectHealth,Y                  ; AE7E  99 41 04
     RTS                                 ; AE81  60
 
 ; ----------------------------------------------------------------------------------------------
@@ -9729,15 +9770,15 @@ b0_Bank0CodeAtBE3C_BE3C:
 b0_LBE45:
     JMP b0_LBEEF                        ; BE45  4C EF BE
 b0_LBE48:
-    LDA $18                             ; BE48  A5 18
+    LDA padState                        ; BE48  A5 18
     AND #$A0                            ; BE4A  29 A0
     CMP #$80                            ; BE4C  C9 80
     BNE b0_LBE7D                        ; BE4E  D0 2D
     BIT $9B                             ; BE50  24 9B
     BPL b0_LBE63                        ; BE52  10 0F
-    LDA $18                             ; BE54  A5 18
+    LDA padState                        ; BE54  A5 18
     AND #$7F                            ; BE56  29 7F
-    STA $18                             ; BE58  85 18
+    STA padState                        ; BE58  85 18
     LDA $19                             ; BE5A  A5 19
     AND #$7F                            ; BE5C  29 7F
     STA $19                             ; BE5E  85 19
@@ -9789,14 +9830,14 @@ b0_LBE7D:
 b0_LBEBF:
     BIT $D2                             ; BEBF  24 D2
     BPL b0_PlayerBehaviourDispatch_BEE0 ; BEC1  10 1D
-    LDA maxHealth                       ; BEC3  A5 C8
+    LDA maxFuel                         ; BEC3  A5 C8
     SEC                                 ; BEC5  38
     SBC #$10                            ; BEC6  E9 10
-    STA maxHealth                       ; BEC8  85 C8
+    STA maxFuel                         ; BEC8  85 C8
     BCS b0_PlayerBehaviourDispatch_BEE0 ; BECA  B0 14
     LDA $C9                             ; BECC  A5 C9
     BNE b0_LBEDE                        ; BECE  D0 0E
-    STA maxHealth                       ; BED0  85 C8
+    STA maxFuel                         ; BED0  85 C8
     JSR b0_LD7EE                        ; BED2  20 EE D7
     LDA #$FC                            ; BED5  A9 FC
     AND $98                             ; BED7  25 98
@@ -9849,7 +9890,7 @@ b0_LBF0E:
 b0_LBF14:
     LDA #$00                            ; BF14  A9 00
     STA $98                             ; BF16  85 98
-    LDA $18                             ; BF18  A5 18
+    LDA padState                        ; BF18  A5 18
     TAY                                 ; BF1A  A8
     AND #$03                            ; BF1B  29 03
     BNE b0_LBF2C                        ; BF1D  D0 0D
@@ -10416,7 +10457,7 @@ b0_LC390:
     JMP b0_LC793                        ; C390  4C 93 C7
 b0_LC393:
     LDA $C7                             ; C393  A5 C7
-    ORA health                          ; C395  05 C6
+    ORA fuel                            ; C395  05 C6
     BEQ b0_LC379                        ; C397  F0 E0
     LDA objectXVelNeg,X                 ; C399  BD 36 03
     AND #$06                            ; C39C  29 06
@@ -10453,7 +10494,7 @@ b0_LC3DF:
     JMP b0_LCBBC                        ; C3DF  4C BC CB
 b0_LC3E2:
     JSR b0_ObjectMotionStep_BAE7        ; C3E2  20 E7 BA
-    LDA $18                             ; C3E5  A5 18
+    LDA padState                        ; C3E5  A5 18
     AND #$40                            ; C3E7  29 40
     BEQ b0_LC3FE                        ; C3E9  F0 13
     LDA #$02                            ; C3EB  A9 02
@@ -10465,7 +10506,7 @@ b0_LC3E2:
     STA objectYVelLo,X                  ; C3FA  9D D9 02
     RTS                                 ; C3FD  60
 b0_LC3FE:
-    LDA $18                             ; C3FE  A5 18
+    LDA padState                        ; C3FE  A5 18
     AND #$02                            ; C400  29 02
     BEQ b0_LC431                        ; C402  F0 2D
     LDA objectXVelNeg,X                 ; C404  BD 36 03
@@ -10490,7 +10531,7 @@ b0_LC425:
     STA objectXVelLo,X                  ; C42C  9D 9B 02
     BEQ b0_LC443                        ; C42F  F0 12
 b0_LC431:
-    LDA $18                             ; C431  A5 18
+    LDA padState                        ; C431  A5 18
     AND #$01                            ; C433  29 01
     BEQ b0_LC43E                        ; C435  F0 07
     LDA objectXVelNeg,X                 ; C437  BD 36 03
@@ -10538,7 +10579,7 @@ b0_FourSpriteIDs_C45E:
 ; ----------------------------------------------------------------------------------------------
 b0_Bank0CodeAtC462_C462:
     LDA $C7                             ; C462  A5 C7
-    ORA health                          ; C464  05 C6
+    ORA fuel                            ; C464  05 C6
     BNE b0_LC46B                        ; C466  D0 03
     JMP b0_LC379                        ; C468  4C 79 C3
 b0_LC46B:
@@ -10576,7 +10617,7 @@ b0_LC473:
     LDA #$00                            ; C4B1  A9 00
     STA objectYVelNeg,X                 ; C4B3  9D 55 03
 b0_LC4B6:
-    LDA $18                             ; C4B6  A5 18
+    LDA padState                        ; C4B6  A5 18
     AND #$02                            ; C4B8  29 02
     BEQ b0_LC4E2                        ; C4BA  F0 26
     LDA objectXVelNeg                   ; C4BC  AD 36 03
@@ -10598,7 +10639,7 @@ b0_LC4D0:
 b0_LC4DF:
     JMP b0_LC4F8                        ; C4DF  4C F8 C4
 b0_LC4E2:
-    LDA $18                             ; C4E2  A5 18
+    LDA padState                        ; C4E2  A5 18
     AND #$01                            ; C4E4  29 01
     BEQ b0_LC4F8                        ; C4E6  F0 10
     LDA objectXVelNeg                   ; C4E8  AD 36 03
@@ -10609,7 +10650,7 @@ b0_LC4E2:
     BEQ b0_LC4C8                        ; C4F4  F0 D2
     BNE b0_LC4D0                        ; C4F6  D0 D8
 b0_LC4F8:
-    LDA $18                             ; C4F8  A5 18
+    LDA padState                        ; C4F8  A5 18
     AND #$04                            ; C4FA  29 04
     BEQ b0_LC524                        ; C4FC  F0 26
     LDA objectCustom,X                  ; C4FE  BD 93 03
@@ -10630,7 +10671,7 @@ b0_LC51C:
     JSR b0_LBA6E                        ; C51E  20 6E BA
     JMP b0_LC563                        ; C521  4C 63 C5
 b0_LC524:
-    LDA $18                             ; C524  A5 18
+    LDA padState                        ; C524  A5 18
     AND #$40                            ; C526  29 40
     BEQ b0_LC550                        ; C528  F0 26
     LDA objectCustom,X                  ; C52A  BD 93 03
@@ -10675,12 +10716,12 @@ b0_LC576:
     RTS                                 ; C579  60
 b0_LC57A:
     LDA $C7                             ; C57A  A5 C7
-    ORA health                          ; C57C  05 C6
+    ORA fuel                            ; C57C  05 C6
     BNE b0_LC583                        ; C57E  D0 03
     JMP b0_LC379                        ; C580  4C 79 C3
 b0_LC583:
     LDX #$00                            ; C583  A2 00
-    LDA $18                             ; C585  A5 18
+    LDA padState                        ; C585  A5 18
     TAY                                 ; C587  A8
     AND #$02                            ; C588  29 02
     BEQ b0_LC592                        ; C58A  F0 06
@@ -10717,7 +10758,7 @@ b0_LC5BC:
     TYA                                 ; C5C3  98
     STA objectXVelNeg,X                 ; C5C4  9D 36 03
 b0_LC5C7:
-    LDY $18                             ; C5C7  A4 18
+    LDY padState                        ; C5C7  A4 18
     TYA                                 ; C5C9  98
     AND #$08                            ; C5CA  29 08
     BEQ b0_LC5D4                        ; C5CC  F0 06
@@ -10754,7 +10795,7 @@ b0_LC5FE:
     TYA                                 ; C605  98
     STA objectYVelNeg,X                 ; C606  9D 55 03
 b0_LC609:
-    LDA $18                             ; C609  A5 18
+    LDA padState                        ; C609  A5 18
     LDY #$2D                            ; C60B  A0 2D
     AND #$0F                            ; C60D  29 0F
     BEQ b0_LC618                        ; C60F  F0 07
@@ -10908,7 +10949,7 @@ b0_LC721:
     BEQ b0_LC734                        ; C72C  F0 06
     LDA #$00                            ; C72E  A9 00
     STA $C7                             ; C730  85 C7
-    STA health                          ; C732  85 C6
+    STA fuel                            ; C732  85 C6
 b0_LC734:
     RTS                                 ; C734  60
 b0_LC735:
@@ -10938,7 +10979,7 @@ b0_LC746:
     RTS                                 ; C762  60
 b0_LC763:
     LDA $C7                             ; C763  A5 C7
-    ORA health                          ; C765  05 C6
+    ORA fuel                            ; C765  05 C6
     BEQ b0_LC76C                        ; C767  F0 03
 b0_LC769:
     JMP b0_LC810                        ; C769  4C 10 C8
@@ -11060,7 +11101,7 @@ b0_LC848:
     LDA equippedDevice                  ; C848  A5 D3
     CMP #$09                            ; C84A  C9 09
     BNE b0_LC876                        ; C84C  D0 28
-    LDA $18                             ; C84E  A5 18
+    LDA padState                        ; C84E  A5 18
     AND #$40                            ; C850  29 40
     BNE b0_LC870                        ; C852  D0 1C
     LDA #$20                            ; C854  A9 20
@@ -11163,13 +11204,13 @@ b0_LC907:
     AND #$03                            ; C909  29 03
     BNE b0_LC90D                        ; C90B  D0 00
 b0_LC90D:
-    LDA $18                             ; C90D  A5 18
+    LDA padState                        ; C90D  A5 18
     AND #$02                            ; C90F  29 02
     BEQ b0_LC919                        ; C911  F0 06
     DEC objectSpriteId,X                ; C913  DE 74 03
     JMP b0_LC922                        ; C916  4C 22 C9
 b0_LC919:
-    LDA $18                             ; C919  A5 18
+    LDA padState                        ; C919  A5 18
     AND #$01                            ; C91B  29 01
     BEQ b0_LC92A                        ; C91D  F0 0B
     INC objectSpriteId,X                ; C91F  FE 74 03
@@ -11178,7 +11219,7 @@ b0_LC922:
     AND #$1F                            ; C925  29 1F
     STA objectSpriteId,X                ; C927  9D 74 03
 b0_LC92A:
-    LDA $18                             ; C92A  A5 18
+    LDA padState                        ; C92A  A5 18
     AND #$40                            ; C92C  29 40
     BNE b0_LC933                        ; C92E  D0 03
     JMP b0_LC93C                        ; C930  4C 3C C9
@@ -11268,11 +11309,11 @@ b0_LC9CF:
     JSR b0_LCBBC                        ; C9D1  20 BC CB
     BIT $65                             ; C9D4  24 65
     BPL b0_LCA49                        ; C9D6  10 71
-    LDA health                          ; C9D8  A5 C6
+    LDA fuel                            ; C9D8  A5 C6
     ORA $C7                             ; C9DA  05 C7
     BEQ b0_LC9EC                        ; C9DC  F0 0E
-    LDA health                          ; C9DE  A5 C6
-    DEC health                          ; C9E0  C6 C6
+    LDA fuel                            ; C9DE  A5 C6
+    DEC fuel                            ; C9E0  C6 C6
     CMP #$00                            ; C9E2  C9 00
     BNE b0_LC9EC                        ; C9E4  D0 06
     ORA $C7                             ; C9E6  05 C7
@@ -11526,7 +11567,7 @@ b0_LCBB8:
     RTS                                 ; CBBB  60
 b0_LCBBC:
     LDX #$01                            ; CBBC  A2 01
-    LDA $18                             ; CBBE  A5 18
+    LDA padState                        ; CBBE  A5 18
     AND #$40                            ; CBC0  29 40
     BNE b0_LCBEE                        ; CBC2  D0 2A
 b0_LCBC4:
@@ -11554,7 +11595,7 @@ b0_LCBE7:
 b0_LCBEE:
     BIT permanentUpgrades               ; CBEE  24 DC
     BVC b0_LCBF8                        ; CBF0  50 06
-    LDA $18                             ; CBF2  A5 18
+    LDA padState                        ; CBF2  A5 18
     AND #$20                            ; CBF4  29 20
     BNE b0_LCBFE                        ; CBF6  D0 06
 b0_LCBF8:
@@ -11570,7 +11611,7 @@ b0_LCC06:
     JSR b0_Bank0CodeAtCAF3_CAF3         ; CC06  20 F3 CA
     BIT permanentUpgrades               ; CC09  24 DC
     BVC b0_LCC13                        ; CC0B  50 06
-    LDA $18                             ; CC0D  A5 18
+    LDA padState                        ; CC0D  A5 18
     AND #$20                            ; CC0F  29 20
     BNE b0_LCC1E                        ; CC11  D0 0B
 b0_LCC13:
@@ -11766,7 +11807,7 @@ b0_LCD51:
     LDA equippedBullets                 ; CD5B  AD 0E 05
     CLC                                 ; CD5E  18
     ADC #$01                            ; CD5F  69 01
-    STA objectLimited,X                 ; CD61  9D 41 04
+    STA objectHealth,X                  ; CD61  9D 41 04
     LDA #$20                            ; CD64  A9 20
     STA objectCustom,X                  ; CD66  9D 93 03
     LDA #$00                            ; CD69  A9 00
@@ -11913,7 +11954,7 @@ b0_LCE86:
     BNE b0_LCE94                        ; CE8E  D0 04
 b0_LCE90:
     LDA #$00                            ; CE90  A9 00
-    STA maxHealth                       ; CE92  85 C8
+    STA maxFuel                         ; CE92  85 C8
 b0_LCE94:
     STA $C9                             ; CE94  85 C9
     RTS                                 ; CE96  60
@@ -12003,14 +12044,14 @@ b0_LCEFD:
     STA objectYHi,X                     ; CEFD  9D 7C 02
     RTS                                 ; CF00  60
 b0_LCF01:
-    LDA $18                             ; CF01  A5 18
+    LDA padState                        ; CF01  A5 18
     CLC                                 ; CF03  18
     AND #$20                            ; CF04  29 20
     BEQ b0_LCF13                        ; CF06  F0 0B
     LDY equippedWeapon                  ; CF08  A4 D1
     BEQ b0_LCF13                        ; CF0A  F0 07
     LDA $C9                             ; CF0C  A5 C9
-    ORA maxHealth                       ; CF0E  05 C8
+    ORA maxFuel                         ; CF0E  05 C8
     BEQ b0_LCF13                        ; CF10  F0 01
     SEC                                 ; CF12  38
 b0_LCF13:
@@ -12856,7 +12897,7 @@ b0_LD4BE:
     BNE b0_LD4AD                        ; D4D1  D0 DA
 b0_LD4D3:
     STA objectXHi,X                     ; D4D3  9D 1F 02
-    LDA $5B                             ; D4D6  A5 5B
+    LDA rngShift                        ; D4D6  A5 5B
     AND #$7F                            ; D4D8  29 7F
     SEC                                 ; D4DA  38
     SBC #$40                            ; D4DB  E9 40
@@ -13680,8 +13721,8 @@ b0_LDA14:
 ; ----------------------------------------------------------------------------------------------
 b0_AddToA16BitValueAndClampAtE000_DA18:
     CLC                                 ; DA18  18
-    ADC health                          ; DA19  65 C6
-    STA health                          ; DA1B  85 C6
+    ADC fuel                            ; DA19  65 C6
+    STA fuel                            ; DA1B  85 C6
     LDA $C7                             ; DA1D  A5 C7
     ADC #$00                            ; DA1F  69 00
     STA $C7                             ; DA21  85 C7
@@ -13690,7 +13731,7 @@ b0_AddToA16BitValueAndClampAtE000_DA18:
     LDA #$E0                            ; DA27  A9 E0
     STA $C7                             ; DA29  85 C7
     LDA #$00                            ; DA2B  A9 00
-    STA health                          ; DA2D  85 C6
+    STA fuel                            ; DA2D  85 C6
 b0_LDA2F:
     RTS                                 ; DA2F  60
 
@@ -16198,8 +16239,8 @@ b0_Bank0CodeAtF1E9_F1E9:
     STA $C7                             ; F1F3  85 C7
     STA $C9                             ; F1F5  85 C9
     JSR b0_L9A5C                        ; F1F7  20 5C 9A
-    STA health                          ; F1FA  85 C6
-    STA maxHealth                       ; F1FC  85 C8
+    STA fuel                            ; F1FA  85 C6
+    STA maxFuel                         ; F1FC  85 C8
     STA healthDisplayed                 ; F1FE  8D CE 05
     STA $0595                           ; F201  8D 95 05
     LDA #$40                            ; F204  A9 40

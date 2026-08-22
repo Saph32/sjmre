@@ -129,6 +129,12 @@
     },
     {
       "bank": 0,
+      "addr": 40439,
+      "name": "Warp: save the map id, then load the new area",
+      "description": "The warp handler. Saves $3B into $3C - current map id into previous - and branches on CMP #$0D, below which the id is an ordinary planet area and at or above which it is a warpship part room. On the ordinary branch $9E26 stashes the persistent object id from $0513 into $0636 and $9E45 puts it back afterwards, with the far call to bank 2 entry $15 in between. TASvideos' game resources page for this game builds its arbitrary code execution on exactly this: $0636 is also where bank 2's enemy-state compressor writes its fourth byte, so a warp arriving with both the current and the previous map id at or above $0D leaves a player-controlled value in a slot the game then reads back as an object id. The comparison the page reports as against $0C is this CMP #$0D with a BCC."
+    },
+    {
+      "bank": 0,
       "addr": 43031,
       "name": "Screen dispatch",
       "description": "The 42-way jump table entry point, indexed by the screen selector $3B. The largest dispatch in the ROM and the counterpart to bank 3's 42-entry layout table."
@@ -138,6 +144,18 @@
       "addr": 43694,
       "name": "Expand a colour into a ramp",
       "description": "Takes one byte from the table at $AA82 and builds a three-colour palette from it: the byte itself into $81, the byte ORed with $20 into $80, and ORed with $30 into $7F. The NES palette is four rows of sixteen hues, so those bits select the same hue two and three rows brighter. One stored byte, three shades."
+    },
+    {
+      "bank": 0,
+      "addr": 44036,
+      "name": "Count the boss eyes still alive",
+      "description": "Loops Y from 4 down to 0 over $032E,Y, counting in X how many entries are $06 or greater. $032E is the object type array $0317 plus $17, so the five bytes are object slots $17-$1B - the five eyes of the final boss. X comes back zero when every eye is gone. This routine was annotated as reached from bank 0's entry points with what it does not established; TASvideos' game resources page for this game gave the thread, by naming $AC20 just below as the address a payload jumps to in order to start the credits. The slot range agrees with the four boss arrays that page lists, all of which are object arrays indexed at $17."
+    },
+    {
+      "bank": 0,
+      "addr": 44052,
+      "name": "Boss defeated: run the credits setup",
+      "description": "Calls the eye count above and returns unless X is zero, then masks the frame timer with $1E so the rest runs on one frame in 32. From $AC20 it is the ending sequence: four setup calls, palette sets $0A and $0B, $F306, a call to $9A34 with $17, song $20 started through $D480, $07 into $DB, $D7D7, and finally LDA #$FF / JMP $9EFE. TASvideos' game resources page for this game documents an arbitrary-code-execution payload whose last instruction is JMP $AC20 in bank 0, described as the code that initiates the credits; this is that address with its boss-defeated guard skipped, which is why jumping straight to it works. The page also notes that $75 must be zero first - that is the AxROM bank latch shadow, and its payload writes shadow and latch together."
     },
     {
       "bank": 0,
@@ -315,6 +333,12 @@
     },
     {
       "bank": 1,
+      "addr": 35059,
+      "name": "Apply damage from one object to another",
+      "description": "LDA $0441,Y / STA $09 / LDA $0441,X / SEC / SBC $09, and on borrow LDA #$00, stored back to $0441,X at $8902. Y is the attacker slot and X the victim, so a single per-object byte serves as both the damage an object deals and the hit points it has left, and the result is clamped at zero rather than wrapped. Called from $88D2, $8A17 and $8A78. This is what settles $0441, which this project had recorded as an unexplained per-object byte that bank 7 $BD1F raises to a per-type ceiling each frame: the ceilings at $AB07 and $AB29 are starting hit points. TASvideos' game resources page for this game names $8902 as the enemy health update and $0458-$045C as the boss eyes health, which is this array at slots $17-$1B. Its MDR clip needs the value to underflow to 255 through a mid-frame interrupt; the clamp here is why that is a claim about the interrupt rather than about the arithmetic, and it has not been reproduced in this project."
+    },
+    {
+      "bank": 1,
       "addr": 35716,
       "name": "Fetch a two-tile record",
       "description": "Bank 1 entry 21. Takes an index in $04, multiplies it by 16 into a 16-bit offset with four ASL/ROL pairs, and adds one of four bases chosen by bit 7 of $05: clear takes $F185, the Jetman tiles; set takes $CBC5, $CFC5 or $D785 according to the pod type in $DC AND $03. It copies 32 bytes - two tiles - through ($10) into the buffer at $0102 and leaves $55/$56 pointing 16 bytes further on, ready for a following call, so a caller can walk consecutive tiles to build a figure larger than one pair. The stride of 16 against a copy of 32 means consecutive indices share a tile. Which base a caller reaches has now been traced rather than assumed: there is exactly one caller in the ROM, bank 0's $C31C, and it always sets $05 to $80 at $C301, so it always takes a pod-type base and never $F185. The instruction that would clear bit 7, LDA #$00 at $C305, cannot be reached - nothing branches to it and the BNE at $C303 is taken unconditionally because A holds $80. So no traced path fetches the Jetman tiles at all; whatever draws Jetman has not been found."
@@ -336,6 +360,12 @@
       "addr": 37225,
       "name": "Wait for the sprite 0 hit and switch to the status bar",
       "description": "Spins on bit 6 of PPUSTATUS, turns rendering off, then selects nametable page 0 and writes one tile through $34/$35/$36 into it - a queued update, invisible because rendering is off. It then selects page 1, sets the PPU address to $2060 and the X scroll to 252, and turns the background back on with sprites off. So everything below the split comes from the other nametable page starting at row 3, shifted four pixels right, with no sprites over it. Reached from bank 0 $E1C1."
+    },
+    {
+      "bank": 1,
+      "addr": 37386,
+      "name": "Advance the random number generators",
+      "description": "Called once a frame from three sites and from bank 1 entry 8. LDA $5A / AND #$48 / ADC #$38 / ASL A / ASL A leaves bit 6 XOR bit 3 of $5A in the carry - the four masked values map to $38, $40, $78 and $80, whose bit 6 is 0, 1, 1, 0, and the incoming carry cannot change that - and ROL $5C / ROL $5B shifts it into the bottom of a sixteen-bit big-endian shift register. Then INC $5A and a chain of ADCs rebuilds $5A from $18, $19, $1A, $1B, $5D, $5E, $5F, $60 and #$0D. Four of those addends are the two controllers held and newly-pressed bytes, so both generators are steerable by input, player 2 included. TASvideos' game resources page for this game describes the generator in these terms and lists the same eight addends; it also reports the feedback bit being inverted on rare occasions, which this instruction sequence does not produce."
     },
     {
       "bank": 1,
@@ -540,6 +570,12 @@
       "addr": 38230,
       "name": "Set PPU address",
       "description": "Writes X then Y to PPUADDR, wrapped in the PPUCTRL dance that guarantees the address latch is in a known state. Called before every upload in bank 2."
+    },
+    {
+      "bank": 2,
+      "addr": 41478,
+      "name": "Compress the persistent enemy states",
+      "description": "Packs the persistent enemy ID array at $0460 eight entries to a byte and stores the result into $0626,Y. LDA $0460,X / INX / CMP #$01 / ROL $05 turns a killed enemy - whose entry has been zeroed - into a clear bit and anything else into a set one; $12 counts eight per byte and $BC bounds the walk, with the tail shifted left to align the last partial byte. Y starts at 0 for an ordinary planet area and at $0C when $3C says the previous area was a warpship part room, and one INY precedes the first store, so on that path the compressed run begins at $0633. That is the address TASvideos' game resources page for this game gives, and its $0636 is the fourth byte, covering enemy slots $0478-$047F - the bits its arbitrary-code-execution route manipulates by choosing which enemies to kill. The region was annotated as executable with what it does not established."
     },
     {
       "bank": 2,
@@ -816,6 +852,12 @@
       "addr": 48469,
       "name": "Object type dispatch loop",
       "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots."
+    },
+    {
+      "bank": 7,
+      "addr": 49251,
+      "name": "Boss eye: timer, opening sequence and frame",
+      "description": "Entry 183 of the bank's dispatch, and the per-frame handler for one eye of the final boss. Clamps $0441,X at $0A, sets the X velocity sign, and gates the rest on TXA / ADC $5D / AND #$06 so each eye updates on its own frames. When $0422,X is zero it ticks the timer with INC $0403,X and tests AND #$1F, which is why the sequence starts as the timer passes a multiple of $20; it then reloads that timer from the RNG with TXA / AND #$01 / TAY / LDA $005A,Y / AND #$1F, taking $5A for even slots and $5B for odd. Otherwise it advances $0422,X, masks it AND #$07 - eight steps - and looks the sprite up in the eight IDs at $C0B4. TASvideos' game resources page for this game names the BNE at $C08C as the branch into the opening sequence and reports that eyes 0, 2 and 4 draw their timer from $5B and eyes 1 and 3 from $5A; that parity comes out only if eye 0 sits in an odd object slot, which with the page's own four boss arrays fixes the eyes at slots $17-$1B. On those slots the timer array is $041A-$041E, one byte along from the $0419-$041D the page gives."
     },
     {
       "bank": 7,
