@@ -1063,8 +1063,8 @@ in bank 1.
 
 ## 9. Screens and layouts
 
-*Status: **Confirmed** (structure), format undecoded.* Bank 3 holds the screen data, and its loader at
-`$8556` reveals the shape of the whole thing. For whatever screen `$3B` selects it assembles:
+*Status: **Confirmed** — the layout format is decoded and verified by drawing.* Bank 3 holds the screen
+data, and its loader at `$8556` reveals the shape of the whole thing. For whatever screen `$3B` selects it assembles:
 
 | Pointer | Source | Indexed by |
 | --- | --- | --- |
@@ -1093,6 +1093,90 @@ uploads and files it per key into `$05CF`/`$05DF` and `$05EF`/`$05F7`, so those 
 which object got which tile range on the current screen. Whatever draws the objects has to read that map,
 and finding the reader is a better lead than any further guessing at sheets.
 *Status: **Confirmed** (the blocks, their loader and their destination), **open** (the §7 question).*
+
+### The layout format, decoded
+
+*Status: **Confirmed**, by code at every step and by rendering the result.* A planet's terrain is four
+levels of indirection, each one a plain multiply:
+
+| Level | Where | Shape | Covers |
+| --- | --- | --- | --- |
+| Screen layout | `$2C/$2D` from `$859A` | (mapWidth+1) × (mapHeight+1) bytes, row-major | 128 × 128 px per byte |
+| Chunk | `$C1FA` + cell × 64 | 8 × 8 metatile bytes | 16 × 16 px per byte |
+| Metatile | `$30/$31` from `$8594`, + m × 4 | 4 CHR tile numbers | 8 × 8 px each |
+| CHR | bank 2, RLE, `$94E4` table | 256 tiles | — |
+
+Every step is read straight off bank 3 `$8266`–`$82DD`, which fetches one tile for the screen row buffer:
+
+- **Cell.** Column is `worldX >> 7` and row is `worldY >> 7`, so a cell is 128 × 128 pixels. The row's
+  base comes from `$04D8,Y`/`$03D1,Y`, tables bank 2 `$8577` builds with a stride of `mapWidth+1` for
+  `mapHeight+1` rows. The layout is read as `LDA ($0A),Y` with `Y` the column — **one byte per cell**.
+- **Chunk.** `$8294` builds `$10/$11` as `$2E/$2F + cell × 64`, taking the shift apart as `LSR`/`ROR` so
+  the low byte is `(cell & 3) << 6`. The 15,744 bytes at `$C1FA` are **246 chunks of 64**.
+- **Metatile.** `$82A4` indexes the chunk with `((worldY >> 1) & $38) | ((worldX >> 4) & 7)` — an 8 × 8
+  grid of 16 × 16-pixel metatiles.
+- **Tiles.** `$82C5` builds the metatile address as set base + index × 4, and `$82CF` picks one of the
+  four with `((worldY >> 2) & 2) | (worldX & 8 ? 1 : 0)`: top-left, top-right, bottom-left, bottom-right.
+
+**What pins the dimensions is bank 2's screen record, not arithmetic on the block.** Bytes 8 and 9 plus
+one are the column and row counts, and **27 of the 30 layout blocks are exactly that many bytes**. That is
+what makes the format Confirmed rather than plausible: no block was divided by anything.
+
+**And it draws.** Rendering planet 2's 32 × 26 layout through the chunks, the metatiles and the
+decompressed CHR reproduces the published map of Preludon's neighbour cave for cave — the plateau, the
+mothership on it, the pillars, the islands, the two pools at the bottom. Planet 6's 48 × 29 comes out the
+same way with a different tile set. That is verification method 4, and it settled this in one look.
+
+**Three blocks do not come out exact**, and they are recorded as unexplained rather than reasoned away:
+
+| Block | Screen | Grid | Needs | Has | |
+| --- | --- | --- | --- | --- | --- |
+| `$89A3` | 5 | 48 × 29 | 1392 | 1679 | 287 bytes over at `$8F13` |
+| `$9372` | 8 | 38 × 26 | 988 | 1026 | 38 over — one further row, every byte `$92` |
+| `$A0E0` | 7 | 30 × 28 | 840 | 810 | 30 **short**: its last row reads into `$A40A` |
+
+The second looks like padding and the third like a deliberate overlap, and neither is claimed: this
+project published a deliberate-overlap reading of two graphics blocks once before and it was false.
+
+### What makes a wall solid
+
+*Status: **Confirmed** (the pipeline), **partly decoded** (the shape records).* Collision does not test
+tiles. It works on **metatiles**, through a second table indexed the same way:
+
+1. Bank 3 entry 2, `$85EE`, takes the player's position, backs off 16 pixels in each axis, and gathers the
+   **3 × 3 metatiles around the pod** into `$9F`–`$A7`, recording in `$13` whether either axis underflowed
+   the map edge.
+2. Bank 2 `$F465` shifts that window for a map edge and blanks the row or column that fell off.
+3. `$F4E9` walks the nine. Zero is skipped, and so is anything `$AA` or over — **`$AA` is 170, the
+   metatile count**. The rest go through `LDA ($9D),Y`, the **collision class table**: three records of
+   170 bytes at `$F6EC`, `$F796` and `$F840`, chosen by the graphics set masked with 3 through the little
+   split pair at `$95C2`/`$95C5`.
+4. The class, 0–52, indexes the 53 pointers at `$F8EA`/`$F91F` into 41 `$FF`-terminated **shape records**
+   at `$F954`, and `$F500` expands them into seven span lists in RAM at `$0596`.
+5. Bank 2 `$899C` is the test. List 0 is a count followed by three-byte entries **[x, width, y]**, and a
+   point hits when `x ≤ px < x + width` and `y` falls in the range `$15`–`$16` that `$88AF` builds from
+   the object's Y velocity. So list 0 is the terrain's **horizontal surfaces**. The other six lists have
+   four-byte entries and their geometry has not been read out.
+
+**Drawing it is what confirms the chain.** Colour every metatile whose class record is not the empty one,
+over the rendered map, and the result is the **surface layer of every wall and nothing else** — rock
+interiors are class 0, because the pod can never be inside them.
+
+> **A likely ROM bug, stated as what the code does.** `$F47D` handles the X-underflow case with a clean
+> shift: `$A1←$A0, $A0←$9F`, `$A4←$A3, $A3←$A2`, `$A7←$A6, $A6←$A5`, then column 0 is zeroed. `$F4A1`
+> handles Y-underflow with the same pattern one row down — `$A5←$A2, $A2←$9F`, `$A6←$A3, $A3←$A0`,
+> `$A7←$A4` — and then `$F4B9` does `LDA $A1 / STA $A3`, where the symmetry wants `STA $A4`. The bytes are
+> `A5 A1 85 A3`. The effect is that `$A3` is written twice and **`$A4`, the metatile the pod is standing
+> in, keeps a stale value** whenever the pod is within 16 pixels of the top of a map. The X case is the
+> control that makes this readable as a transposition rather than as intent; it has not been observed in
+> play, so it is a *Lead*.
+
+**One implementation detail worth knowing**, because it makes a routine look unreachable: bank 0 `$DCF5`
+reads a byte from bank 3 and switches back, and **nothing in the ROM `JSR`s it**. `$DD1A` copies its 37
+bytes to `$0596` and calls `JSR $0596`. That routine then walks the whole layout — `(mapWidth+1)` ×
+`(mapHeight+1)` bytes via the multiply at `$D878` — tracking the smallest and largest cell value of 3 or
+more, which is the planet map item's survey of the terrain. `$0596` is the same buffer the collision span
+lists use; the two never run at the same time.
 
 ### How big a screen is, and where the view starts
 
@@ -1581,6 +1665,8 @@ because it is specific enough to search for later.
    byte does both jobs and no planet-to-tile-set table was ever needed. What is still open is which of
    the remaining 29 screens — caves, warp zones, cyberzones — belongs to which planet, though §9's
    13 + 13 + 1 + 2 + 13 grouping makes that a matter of order within each block rather than a search.
+   *Since answered for the caves and cyberzones:* bank 0 `$9DF7` maps planet *n* to cave *n*+13 and
+   cyberzone *n*+29 by arithmetic. See §3.
 
 ### Answered since first writing
 
@@ -1588,6 +1674,10 @@ because it is specific enough to search for later.
 - *What earns each of the eight awards?* Spinning an orange crystal, one award per revolution, with a
   1-up on the ninth. See §4.
 - *How does a screen pick its tile set?* A field in the screen's own record. See §3.
+- *What is the screen layout format — where are the walls?* Decoded and drawn. A grid of
+  (mapWidth+1) × (mapHeight+1) bytes at bank 3 `$859A`'s target, one per 128 × 128-pixel cell, each
+  selecting a 64-byte chunk of 8 × 8 metatiles at `$C1FA`, each metatile four CHR tiles. Collision is a
+  separate 170-byte class per metatile at bank 2 `$F6EC`, expanded into span lists in RAM. See §9.
 - *Where are the items placed?* Bank 2 `$9A36`, 328 live five-byte records in 29 lists — X and Y as 16-bit
   little-endian words in world pixels, then the item ID. The list's length is byte 24 of the screen record
   and its address bytes 25–26. See §3.

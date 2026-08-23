@@ -96,6 +96,17 @@ def main() -> int:
 
     classes = spec.get("screen_classes", [])
 
+    # Each block's grid comes from bank 2's screen record, not from its length: byte 8 plus one
+    # is the column count and byte 9 plus one the row count, one byte per 128x128-pixel cell.
+    # Bank 3 $8277 reads a cell as ($0A),Y with Y = worldX >> 7 and the row base from $04D8,Y,
+    # whose stride bank 2 $8585 builds as (mapWidth+1). 27 of the 30 blocks are exactly that
+    # size, which is what fixes the format; the three that are not are named in their entries.
+    b2 = rom[boff[2] : boff[2] + 32768]
+
+    def grid(screen: int) -> tuple[int, int]:
+        rec = (b2[0x956E - 0x8000 + screen] | (b2[0x9598 - 0x8000 + screen] << 8)) - 0x8000
+        return b2[rec + 8] + 1, b2[rec + 9] + 1
+
     def classify(index: int):
         for c in classes:
             if c["first"] <= index < c["first"] + c["count"]:
@@ -107,6 +118,26 @@ def main() -> int:
     for start, end in zip(bounds, bounds[1:]):
         idx = users[start]
         name, note = classify(idx[0])
+        cols, rows_ = grid(idx[0])
+        delta = (end - start) - cols * rows_
+        if delta == 0:
+            fit = (f"It is a grid of {cols} columns by {rows_} rows, one byte per 128 x 128-pixel "
+                   f"cell, read row-major with a stride of {cols} - and {cols} x {rows_} is exactly "
+                   f"the block's length, so the dimensions are fixed by bank 2's screen record "
+                   f"rather than by dividing.")
+        elif delta > 0:
+            fit = (f"It is a grid of {cols} columns by {rows_} rows, one byte per 128 x 128-pixel "
+                   f"cell, read row-major with a stride of {cols}. That accounts for "
+                   f"{cols * rows_} of its bytes and leaves {delta} over at "
+                   f"${start + cols * rows_:04X}, which nothing has been shown to read. "
+                   f"NOT EXPLAINED - 27 of the 30 blocks come out exact.")
+        else:
+            fit = (f"It is a grid of {cols} columns by {rows_} rows, one byte per 128 x 128-pixel "
+                   f"cell, read row-major with a stride of {cols}. That needs {cols * rows_} bytes "
+                   f"and only {end - start} are here, so its last {-delta // cols} row(s) read into "
+                   f"the block at ${end:04X}. NOT EXPLAINED - 27 of the 30 blocks come out exact, "
+                   f"and this project has published a deliberate-overlap reading once before and "
+                   f"been wrong, so it is not claimed here.")
         who = ("screens " + ", ".join(str(i) for i in idx)) if len(idx) > 1 else f"screen {idx[0]}"
         shared = (f" All {len(idx)} of table entries {idx[0]}-{idx[-1]} point here, so they share one "
                   "layout between them." if len(idx) > 1 else "")
@@ -119,7 +150,10 @@ def main() -> int:
                             f"pointer table at $859A. {note} Its extent is fixed by the next block "
                             f"starting at ${end:04X}: the 30 distinct blocks tile $870B-$BA01 exactly, "
                             f"with no gaps and no overlaps, which is what makes bounding them this way "
-                            f"safe. The internal format is not decoded yet.{shared}"),
+                            f"safe. {fit} A cell byte selects a 64-byte chunk at $C1FA + cell * 64, "
+                            f"which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four "
+                            f"CHR tiles at the metatile set base + metatile * 4. Drawn out, this "
+                            f"reproduces the published maps.{shared}"),
         })
 
     # Other pointer tables that also carve out a run of blocks bounded by the next target.

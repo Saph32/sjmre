@@ -11575,11 +11575,11 @@
       "offset": 95996,
       "size": 510,
       "kind": "data",
-      "name": "Three 170-byte records of record indices",
+      "name": "Collision class per metatile, three sets of 170",
       "bank": 2,
       "cpu_addr": 63212,
       "sha1": "682e39da7e2ec0c16b6f6d5eff16678b7b2f7d15",
-      "description": "510 bytes between the claimed table at $F6BC and the claimed pointer table at $F8EA, both edges pinned. STRUCTURE: 510 is 3 x 170 and the division is confirmed by the data rather than by the arithmetic - the same 37-byte run appears at offsets 0, 170 and 340, and the same 22-byte run ends each of the three, so the three records agree on their first 37 bytes and their last 22 and differ only in the middle. Record 1 also carries a second copy of the 37-byte run at its own offset 37, which is why a search for the run alone gives four hits and not three. VALUES: every byte is 0 to 52, which is exactly the index range of the 53 pointers at $F8EA, and the identification does not rest on that range agreeing. Fourteen of those 53 pointers are degenerate - twelve point at $F954, the single $FF that annotations already record as the empty record, and three at $F955, one byte into it. Their indices are 0, 3, 6, 9, 12, 14, 16, 20, 23, 26, 29, 33, 35 and 37. The 37-byte run that opens all three records stores the index at every position except thirteen, and those thirteen positions are 0, 3, 6, 9, 12, 14, 16, 20, 23, 26, 29, 33 and 35 - all thirteen of the degenerate indices that fall inside it, with no fourteenth and no false positive among the other 24. So the run is the identity map with the empty entries knocked out, and a byte here is an index into $F8EA with zero meaning nothing. That is a correspondence between two tables 512 bytes apart that neither was used to derive. WHAT IS NOT ESTABLISHED: what the three records are, what indexes them, and what reads them. find-readers.py offers nothing - no absolute-indexed read in the ROM is based inside this block once byte-scan false positives inside graphics are dropped. No immediate anywhere in bank 2 holds $F6 as a high byte, so nothing builds a pointer to it from constants. The byte pair EC F6 occurs four times in the 256 KB and all four are inside claimed graphics. The one thing worth trying next that has not been: the reader at $F59A takes its index from LDA ($9D),Y, a pointer built in RAM, and finding what fills $9D/$9E would say whether this block is what it points at. The 53 entries are also the count bank 7's negative-type dispatch uses for object types $86-$BA, an agreement annotations/regions already notes for $F8EA and declines to claim; nothing here strengthens it either way.",
+      "description": "510 bytes between the claimed table at $F6BC and the claimed pointer table at $F8EA, both edges pinned. STRUCTURE: 510 is 3 x 170 and the division is confirmed by the data rather than by the arithmetic - the same 37-byte run appears at offsets 0, 170 and 340, and the same 22-byte run ends each of the three, so the three records agree on their first 37 bytes and their last 22 and differ only in the middle. Record 1 also carries a second copy of the 37-byte run at its own offset 37, which is why a search for the run alone gives four hits and not three. VALUES: every byte is 0 to 52, which is exactly the index range of the 53 pointers at $F8EA, and the identification does not rest on that range agreeing. Fourteen of those 53 pointers are degenerate - twelve point at $F954, the single $FF that annotations already record as the empty record, and three at $F955, one byte into it. Their indices are 0, 3, 6, 9, 12, 14, 16, 20, 23, 26, 29, 33, 35 and 37. The 37-byte run that opens all three records stores the index at every position except thirteen, and those thirteen positions are 0, 3, 6, 9, 12, 14, 16, 20, 23, 26, 29, 33 and 35 - all thirteen of the degenerate indices that fall inside it, with no fourteenth and no false positive among the other 24. So the run is the identity map with the empty entries knocked out, and a byte here is an index into $F8EA with zero meaning nothing. That is a correspondence between two tables 512 bytes apart that neither was used to derive. WHAT IS NOT ESTABLISHED: what the three records are, what indexes them, and what reads them. find-readers.py offers nothing - no absolute-indexed read in the ROM is based inside this block once byte-scan false positives inside graphics are dropped. No immediate anywhere in bank 2 holds $F6 as a high byte, so nothing builds a pointer to it from constants. The byte pair EC F6 occurs four times in the 256 KB and all four are inside claimed graphics. The one thing worth trying next that has not been: the reader at $F59A takes its index from LDA ($9D),Y, a pointer built in RAM, and finding what fills $9D/$9E would say whether this block is what it points at. The 53 entries are also the count bank 7's negative-type dispatch uses for object types $86-$BA, an agreement annotations/regions already notes for $F8EA and declines to claim; nothing here strengthens it either way.\n\nANSWERED, and the answer was already in the map. This entry ended by naming the one thing worth trying next - find what fills $9D/$9E - while annotations/regions/24-bank2-screens.json had it written down the whole time: $8503 and $8508 read the two three-entry arrays at $95C2 and $95C5, whose entries are $F796, $F6EC and $F840, selected by the graphics set masked with 3. Those are this block's three records, 170 bytes apart. Nobody read the two entries against each other.\n\nSo this is the collision class of every metatile, one table per metatile set. Bank 3 entry 2 at $85EE gathers the 3 x 3 metatiles around the player into $9F-$A7; bank 2 $F4E9 walks those nine, rejects 0 and anything $AA or over - $AA being 170, the metatile count - and reads LDA ($9D),Y to get the class here. The class then indexes the 53 pointers at $F8EA, whose $FF-terminated records at $F954 are expanded into the collision span lists in RAM at $0596. The 170 also confirms the metatile sets' own division: 680 bytes of four-byte metatiles is 170, and this is a second structure of 170 indexed by the same byte.\n\nDrawn out, it checks: colouring every metatile whose class record is not the empty one, over a rendering of planet 2's layout, marks the surface layer of every wall and nothing else - the interiors of rock are class 0, because the pod can never be inside them.",
       "end": 96506,
       "fields": []
     },
@@ -11588,11 +11588,11 @@
       "offset": 96506,
       "size": 106,
       "kind": "data",
-      "name": "Fifty-three pointers into the records below",
+      "name": "Fifty-three collision shapes",
       "bank": 2,
       "cpu_addr": 63722,
       "sha1": "5da384b9e8f248d9810eac725d6cc2893f493053",
-      "description": "A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly where the records they point at begin - both edges pinned without a guess. Forty-one of the 53 targets are distinct; the repeats are entries sharing a record. Fifty-three is a number this ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data rather than an object's type byte, so the agreement is noted and not claimed.",
+      "description": "A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly where the records they point at begin - both edges pinned without a guess. Forty-one of the 53 targets are distinct; the repeats are entries sharing a record. Fifty-three is a number this ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data rather than an object's type byte, so the agreement is noted and not claimed. RESOLVED: the index is the collision class of a metatile, read at $F4F1 as LDA ($9D),Y from the 170-byte tables at $F6EC/$F796/$F840, so these 53 entries are collision shapes and not object types. The agreement with bank 7's 53 negative types is therefore a coincidence of counts, and this entry was right to decline it.",
       "end": 96612,
       "fields": []
     },
@@ -11601,11 +11601,11 @@
       "offset": 96612,
       "size": 374,
       "kind": "data",
-      "name": "Forty-one variable-length records",
+      "name": "Forty-one collision shape records",
       "bank": 2,
       "cpu_addr": 63828,
       "sha1": "a15effe08db259cdd433e6504bb348bd4e016445",
-      "description": "The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9, which is where this bank's next claimed region begins, and every record so bounded ends on an $FF. That last point is the check worth having, because $FF is what the reader stops on - $F5A9 and $F5B4 walk forward while the byte is positive - so the terminator and the pointer arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty entry. Several contain an interior $FF as well as the closing one, so a record is one or more $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here guesses at it.",
+      "description": "The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9, which is where this bank's next claimed region begins, and every record so bounded ends on an $FF. That last point is the check worth having, because $FF is what the reader stops on - $F5A9 and $F5B4 walk forward while the byte is positive - so the terminator and the pointer arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty entry. Several contain an interior $FF as well as the closing one, so a record is one or more $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here guesses at it. WHAT THEY ARE: collision shapes. $F500 walks a record byte by byte until the $FF, and each byte is a category whose counter at $A9+n it bumps; $F51E onwards turns those counts into offsets and builds seven lists in RAM at $0596, the first with three-byte entries and the rest with four. The first list's reader is bank 2 $899C: byte 0 is the entry count, then [x, width, y] per entry, and a point hits when x <= px < x + width and the y falls in the range $15-$16 that $88AF builds from the object's Y velocity. So list 0 is the horizontal surfaces of the terrain. The remaining six lists' geometry has not been read out, and the per-record byte values have not been decoded - what is established is the pipeline and the first list's shape.",
       "end": 96986,
       "fields": []
     },
@@ -12363,7 +12363,7 @@
       "bank": 3,
       "cpu_addr": 34571,
       "sha1": "81bd25c5f74416532e640a572097ec8ae8471208",
-      "description": "64 bytes of layout data for screen 0, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $874B: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "64 bytes of layout data for screen 0, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $874B: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 8 columns by 8 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 8 - and 8 x 8 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 100187,
       "fields": []
     },
@@ -12376,7 +12376,7 @@
       "bank": 3,
       "cpu_addr": 34635,
       "sha1": "0fbc84e77bb511b03ff22755997bd5b6f019366c",
-      "description": "600 bytes of layout data for screen 3, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $89A3: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "600 bytes of layout data for screen 3, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $89A3: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 40 columns by 15 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 40 - and 40 x 15 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 100787,
       "fields": []
     },
@@ -12389,7 +12389,7 @@
       "bank": 3,
       "cpu_addr": 35235,
       "sha1": "634a6356e58bf9f3eeda102af8b9fc91e1e321ee",
-      "description": "1679 bytes of layout data for screen 5, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9032: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "1679 bytes of layout data for screen 5, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9032: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 48 columns by 29 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 48. That accounts for 1392 of its bytes and leaves 287 over at $8F13, which nothing has been shown to read. NOT EXPLAINED - 27 of the 30 blocks come out exact. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 102466,
       "fields": []
     },
@@ -12402,7 +12402,7 @@
       "bank": 3,
       "cpu_addr": 36914,
       "sha1": "c9229bed6d763a7b5d179515f3cc32c1953522f9",
-      "description": "832 bytes of layout data for screen 1, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9372: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "832 bytes of layout data for screen 1, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9372: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 32 columns by 26 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 32 - and 32 x 26 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 103298,
       "fields": []
     },
@@ -12415,7 +12415,7 @@
       "bank": 3,
       "cpu_addr": 37746,
       "sha1": "5d4b7fd961afa292baad6f2c42287e2261b02c10",
-      "description": "1026 bytes of layout data for screen 8, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9774: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "1026 bytes of layout data for screen 8, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9774: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 38 columns by 26 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 38. That accounts for 988 of its bytes and leaves 38 over at $974E, which nothing has been shown to read. NOT EXPLAINED - 27 of the 30 blocks come out exact. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 104324,
       "fields": []
     },
@@ -12428,7 +12428,7 @@
       "bank": 3,
       "cpu_addr": 38772,
       "sha1": "ef123913ac42deb768b9e068ee61a483c8a735d8",
-      "description": "1152 bytes of layout data for screen 6, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9BF4: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "1152 bytes of layout data for screen 6, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9BF4: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 36 columns by 32 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 36 - and 36 x 32 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 105476,
       "fields": []
     },
@@ -12441,7 +12441,7 @@
       "bank": 3,
       "cpu_addr": 39924,
       "sha1": "3298962979ea96b545e4c469f158d33c3b87f94c",
-      "description": "780 bytes of layout data for screen 4, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9F00: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "780 bytes of layout data for screen 4, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $9F00: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 30 columns by 26 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 30 - and 30 x 26 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 106256,
       "fields": []
     },
@@ -12454,7 +12454,7 @@
       "bank": 3,
       "cpu_addr": 40704,
       "sha1": "1ace821d34102918d50a644886eaee6c6dc1f15f",
-      "description": "480 bytes of layout data for screen 2, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $A0E0: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "480 bytes of layout data for screen 2, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $A0E0: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 24 columns by 20 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 24 - and 24 x 20 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 106736,
       "fields": []
     },
@@ -12467,7 +12467,7 @@
       "bank": 3,
       "cpu_addr": 41184,
       "sha1": "45fcd4cab1716353f2473b32985906d3cb4f1e57",
-      "description": "810 bytes of layout data for screen 7, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $A40A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "810 bytes of layout data for screen 7, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $A40A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 30 columns by 28 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 30. That needs 840 bytes and only 810 are here, so its last 1 row(s) read into the block at $A40A. NOT EXPLAINED - 27 of the 30 blocks come out exact, and this project has published a deliberate-overlap reading once before and been wrong, so it is not claimed here. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 107546,
       "fields": []
     },
@@ -12480,7 +12480,7 @@
       "bank": 3,
       "cpu_addr": 41994,
       "sha1": "a895f6581fb7a6b6daaf8823960a93a438d87f70",
-      "description": "748 bytes of layout data for screen 9, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $A6F6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "748 bytes of layout data for screen 9, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $A6F6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 34 columns by 22 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 34 - and 34 x 22 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 108294,
       "fields": []
     },
@@ -12493,7 +12493,7 @@
       "bank": 3,
       "cpu_addr": 42742,
       "sha1": "57494483e3cc6e03bd0344166f9ae1643fccc25c",
-      "description": "880 bytes of layout data for screen 10, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $AA66: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "880 bytes of layout data for screen 10, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $AA66: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 40 columns by 22 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 40 - and 40 x 22 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 109174,
       "fields": []
     },
@@ -12506,7 +12506,7 @@
       "bank": 3,
       "cpu_addr": 43622,
       "sha1": "d93afbffa456779568ff45554d7070e37e1b3800",
-      "description": "2254 bytes of layout data for screen 11, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $B334: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "2254 bytes of layout data for screen 11, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $B334: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 46 columns by 49 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 46 - and 46 x 49 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 111428,
       "fields": []
     },
@@ -12519,7 +12519,7 @@
       "bank": 3,
       "cpu_addr": 45876,
       "sha1": "09cdd8535e1cb01f463b1f5e424597861efa44ba",
-      "description": "640 bytes of layout data for screen 12, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $B5B4: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "640 bytes of layout data for screen 12, reached through the pointer table at $859A. One of the 13 planets. These are the large layouts, 64 to 2254 bytes. Numbering assumes screen 0 is planet 1 (Preludon); the planet-to-screen mapping has not been read out of the code yet. Its extent is fixed by the next block starting at $B5B4: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 32 columns by 20 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 32 - and 32 x 20 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112068,
       "fields": []
     },
@@ -12532,7 +12532,7 @@
       "bank": 3,
       "cpu_addr": 46516,
       "sha1": "e184fd9662f42842593cec5754ab74f5a7f8cca2",
-      "description": "6 bytes of layout data for screen 13, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5BA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "6 bytes of layout data for screen 13, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5BA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 2 columns by 3 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 2 - and 2 x 3 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112074,
       "fields": []
     },
@@ -12545,7 +12545,7 @@
       "bank": 3,
       "cpu_addr": 46522,
       "sha1": "518be1a7a8a4d2ac3dfedac995e29daffd7eb358",
-      "description": "24 bytes of layout data for screen 16, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5D2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "24 bytes of layout data for screen 16, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5D2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 4 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 4 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112098,
       "fields": []
     },
@@ -12558,7 +12558,7 @@
       "bank": 3,
       "cpu_addr": 46546,
       "sha1": "9a7a9f34650d6b2b93e61d93cba5a93f5084f43b",
-      "description": "16 bytes of layout data for screen 19, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5E2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "16 bytes of layout data for screen 19, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5E2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 8 columns by 2 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 8 - and 8 x 2 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112114,
       "fields": []
     },
@@ -12571,7 +12571,7 @@
       "bank": 3,
       "cpu_addr": 46562,
       "sha1": "d90420152227520a3534de1bc98716d99b4abbba",
-      "description": "24 bytes of layout data for screen 17, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5FA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "24 bytes of layout data for screen 17, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B5FA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 4 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 4 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112138,
       "fields": []
     },
@@ -12584,7 +12584,7 @@
       "bank": 3,
       "cpu_addr": 46586,
       "sha1": "a56e5d2f7065aed05b921ea9afb4dbefc11ded3e",
-      "description": "16 bytes of layout data for screen 18, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B60A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "16 bytes of layout data for screen 18, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B60A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 4 columns by 4 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 4 - and 4 x 4 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112154,
       "fields": []
     },
@@ -12597,7 +12597,7 @@
       "bank": 3,
       "cpu_addr": 46602,
       "sha1": "cec3f738d491c2c28d8ac84b4f63ebb7e0da2fb8",
-      "description": "16 bytes of layout data for screen 14, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B61A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "16 bytes of layout data for screen 14, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B61A: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 2 columns by 8 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 2 - and 2 x 8 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112170,
       "fields": []
     },
@@ -12610,7 +12610,7 @@
       "bank": 3,
       "cpu_addr": 46618,
       "sha1": "fbe68f2a281b77c7cf6f7886978551a8ea7a9ecf",
-      "description": "36 bytes of layout data for screen 21, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B63E: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "36 bytes of layout data for screen 21, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B63E: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 6 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 6 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112206,
       "fields": []
     },
@@ -12623,7 +12623,7 @@
       "bank": 3,
       "cpu_addr": 46654,
       "sha1": "31396b640459b536d9c3f0cb0d22137f45056989",
-      "description": "36 bytes of layout data for screen 15, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B662: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "36 bytes of layout data for screen 15, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B662: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 6 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 6 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112242,
       "fields": []
     },
@@ -12636,7 +12636,7 @@
       "bank": 3,
       "cpu_addr": 46690,
       "sha1": "15c6e86be70a42e53b705db616a043305c07658a",
-      "description": "36 bytes of layout data for screen 20, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B686: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "36 bytes of layout data for screen 20, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B686: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 6 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 6 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112278,
       "fields": []
     },
@@ -12649,7 +12649,7 @@
       "bank": 3,
       "cpu_addr": 46726,
       "sha1": "facb1fad422a8e17d1464ef5ad0ecf766f65d470",
-      "description": "48 bytes of layout data for screen 22, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B6B6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "48 bytes of layout data for screen 22, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B6B6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 8 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 8 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112326,
       "fields": []
     },
@@ -12662,7 +12662,7 @@
       "bank": 3,
       "cpu_addr": 46774,
       "sha1": "28c058f6be1edd12b2bb619ce8e04d9e1a2e2554",
-      "description": "20 bytes of layout data for screen 23, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B6CA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "20 bytes of layout data for screen 23, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B6CA: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 10 columns by 2 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 10 - and 10 x 2 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112346,
       "fields": []
     },
@@ -12675,7 +12675,7 @@
       "bank": 3,
       "cpu_addr": 46794,
       "sha1": "3aab371060a7569e91e2d0d7bf08dda4717db581",
-      "description": "40 bytes of layout data for screen 24, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B6F2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "40 bytes of layout data for screen 24, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B6F2: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 10 columns by 4 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 10 - and 10 x 4 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112386,
       "fields": []
     },
@@ -12688,7 +12688,7 @@
       "bank": 3,
       "cpu_addr": 46834,
       "sha1": "b3880fcf228cbb4c643de49e05104f35ce7b1c35",
-      "description": "36 bytes of layout data for screen 25, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B716: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "36 bytes of layout data for screen 25, reached through the pointer table at $859A. One of the 13 wormhole mini-worlds, each holding a piece of the Golden Warpship. All 13 are tiny - 6 to 48 bytes - which is what a single small chamber should cost. Its extent is fixed by the next block starting at $B716: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 6 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 6 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 112422,
       "fields": []
     },
@@ -12701,7 +12701,7 @@
       "bank": 3,
       "cpu_addr": 46870,
       "sha1": "3b0b64bf98242732cbb2c6e970cf70f8eb332ab1",
-      "description": "672 bytes of layout data for screen 26, reached through the pointer table at $859A. One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates. Its extent is fixed by the next block starting at $B9B6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "672 bytes of layout data for screen 26, reached through the pointer table at $859A. One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates. Its extent is fixed by the next block starting at $B9B6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 56 columns by 12 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 56 - and 56 x 12 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 113094,
       "fields": []
     },
@@ -12714,7 +12714,7 @@
       "bank": 3,
       "cpu_addr": 47542,
       "sha1": "556214addb18450ab21da2f526fd13ba02600e59",
-      "description": "16 bytes of layout data for screen 27, reached through the pointer table at $859A. One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates. Its extent is fixed by the next block starting at $B9C6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "16 bytes of layout data for screen 27, reached through the pointer table at $859A. One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates. Its extent is fixed by the next block starting at $B9C6: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 8 columns by 2 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 8 - and 8 x 2 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 113110,
       "fields": []
     },
@@ -12727,7 +12727,7 @@
       "bank": 3,
       "cpu_addr": 47558,
       "sha1": "0fd1084fc2e484daeb64945e76236cdb3be13e37",
-      "description": "24 bytes of layout data for screen 28, reached through the pointer table at $859A. One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates. Its extent is fixed by the next block starting at $B9DE: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet.",
+      "description": "24 bytes of layout data for screen 28, reached through the pointer table at $859A. One of three screens that are neither a planet nor a wormhole. The first is 672 bytes, the other two 16 and 24, so they are not all the same sort of thing. Bonus and warp zones and the final stage are the candidates. Its extent is fixed by the next block starting at $B9DE: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 4 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 4 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps.",
       "end": 113134,
       "fields": []
     },
@@ -12740,7 +12740,7 @@
       "bank": 3,
       "cpu_addr": 47582,
       "sha1": "c7943b7674032a29a0aac08c41e4c71f257f819b",
-      "description": "36 bytes of layout data for screens 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the pointer table at $859A. All 13 remaining table entries point at this one 36-byte layout. There is one cyberzone per planet and they all share a single layout, so the game stores it once and points every planet's entry at it. Its extent is fixed by the next block starting at $BA02: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. The internal format is not decoded yet. All 13 of table entries 29-41 point here, so they share one layout between them.",
+      "description": "36 bytes of layout data for screens 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the pointer table at $859A. All 13 remaining table entries point at this one 36-byte layout. There is one cyberzone per planet and they all share a single layout, so the game stores it once and points every planet's entry at it. Its extent is fixed by the next block starting at $BA02: the 30 distinct blocks tile $870B-$BA01 exactly, with no gaps and no overlaps, which is what makes bounding them this way safe. It is a grid of 6 columns by 6 rows, one byte per 128 x 128-pixel cell, read row-major with a stride of 6 - and 6 x 6 is exactly the block's length, so the dimensions are fixed by bank 2's screen record rather than by dividing. A cell byte selects a 64-byte chunk at $C1FA + cell * 64, which is 8 x 8 metatiles of 16 x 16 pixels; a metatile byte selects four CHR tiles at the metatile set base + metatile * 4. Drawn out, this reproduces the published maps. All 13 of table entries 29-41 point here, so they share one layout between them.",
       "end": 113170,
       "fields": []
     },
@@ -12753,7 +12753,7 @@
       "bank": 3,
       "cpu_addr": 47618,
       "sha1": "c95850be799e2cc5e511951a2e4c70b6543b9830",
-      "description": "Set 0 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. The bytes are small values, mostly $00-$0F, falling into groups of four - consistent with 170 two-by-two metatile definitions per set, though that grouping is inferred from the data and has not been confirmed against the code that reads it.",
+      "description": "Set 0 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. Each is 170 metatiles of four bytes, and 170 is no longer inferred from the data: bank 2 $F4ED guards the collision lookup with CPY #$AA / BCS, the highest index appearing in any chunk is 169, and the collision class tables at bank 2 $F6EC are three records of 170 - a second structure of the same count, indexed the same way. The four bytes are the CHR tiles of a 16 x 16-pixel square, fetched at bank 3 $82DD with Y = ((worldY >> 2) & 2) | (worldX & 8 ? 1 : 0), so the order is top-left, top-right, bottom-left, bottom-right. The set is chosen by $05FF & 3 through the pointer table at $8594, which pairs with the CHR set the same index picks in bank 2's $94E4 table - seven graphics indices, three distinct CHR blocks, three metatile sets, and the pairing agrees in all seven.",
       "end": 113850,
       "fields": []
     },
@@ -12766,7 +12766,7 @@
       "bank": 3,
       "cpu_addr": 48298,
       "sha1": "824d8840130dd6178d4ca265700575dbe6fb32d9",
-      "description": "Set 1 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. The bytes are small values, mostly $00-$0F, falling into groups of four - consistent with 170 two-by-two metatile definitions per set, though that grouping is inferred from the data and has not been confirmed against the code that reads it.",
+      "description": "Set 1 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. Each is 170 metatiles of four bytes, and 170 is no longer inferred from the data: bank 2 $F4ED guards the collision lookup with CPY #$AA / BCS, the highest index appearing in any chunk is 169, and the collision class tables at bank 2 $F6EC are three records of 170 - a second structure of the same count, indexed the same way. The four bytes are the CHR tiles of a 16 x 16-pixel square, fetched at bank 3 $82DD with Y = ((worldY >> 2) & 2) | (worldX & 8 ? 1 : 0), so the order is top-left, top-right, bottom-left, bottom-right. The set is chosen by $05FF & 3 through the pointer table at $8594, which pairs with the CHR set the same index picks in bank 2's $94E4 table - seven graphics indices, three distinct CHR blocks, three metatile sets, and the pairing agrees in all seven.",
       "end": 114530,
       "fields": []
     },
@@ -12779,7 +12779,7 @@
       "bank": 3,
       "cpu_addr": 48978,
       "sha1": "0bfb0a9ae03684080dbf686e26202bb122da674e",
-      "description": "Set 2 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. The bytes are small values, mostly $00-$0F, falling into groups of four - consistent with 170 two-by-two metatile definitions per set, though that grouping is inferred from the data and has not been confirmed against the code that reads it.",
+      "description": "Set 2 of 3. Three 680-byte blocks at $BA02, $BCAA and $BF52, packed end to end and running exactly up to $C1FA, which is the fixed pointer the loader puts in $2E/$2F. Each is 170 metatiles of four bytes, and 170 is no longer inferred from the data: bank 2 $F4ED guards the collision lookup with CPY #$AA / BCS, the highest index appearing in any chunk is 169, and the collision class tables at bank 2 $F6EC are three records of 170 - a second structure of the same count, indexed the same way. The four bytes are the CHR tiles of a 16 x 16-pixel square, fetched at bank 3 $82DD with Y = ((worldY >> 2) & 2) | (worldX & 8 ? 1 : 0), so the order is top-left, top-right, bottom-left, bottom-right. The set is chosen by $05FF & 3 through the pointer table at $8594, which pairs with the CHR set the same index picks in bank 2's $94E4 table - seven graphics indices, three distinct CHR blocks, three metatile sets, and the pairing agrees in all seven.",
       "end": 115210,
       "fields": []
     },
@@ -12792,7 +12792,7 @@
       "bank": 3,
       "cpu_addr": 49658,
       "sha1": "02fde5ebfc3412bae9e443058469ae6797fb0b6c",
-      "description": "The rest of bank 3, reached through $2E/$2F - the one pointer the loader at $8556 sets to a fixed address rather than looking up. Bank 0 reads it through LDA ($2E),Y from eight separate sites, so it is consulted constantly rather than uploaded once. The bytes are tile-index-shaped throughout: 165 distinct values, none above $A9, a third of them zero, and the mix stays even across all eight kilobytes, so this is one uniform structure rather than several. Its start is proven by the code that loads the pointer and its end by the bank's own IRQ handler at $FF7A. The internal format is not decoded - what is established is that these bytes are map data belonging to this pointer.",
+      "description": "The chunk pool, reached through $2E/$2F - the one pointer the loader at $8556 sets to a fixed address rather than looking up. 15,744 bytes is 246 chunks of 64. A screen layout's cell byte selects one of them: bank 3 $8294 builds $10/$11 as $2E/$2F + cell * 64, taking the shift apart as LSR / ROR into a low byte of (cell & 3) << 6 and a high byte of cell >> 2. Each chunk is an 8 x 8 grid of metatiles covering 128 x 128 pixels, indexed at $82A4 by Y = ((worldY >> 1) & $38) | ((worldX >> 4) & 7). That the bytes are 'tile-index-shaped, none above $A9' now reads as the answer rather than as a curiosity: $AA is 170, the number of metatiles in a set, and bank 2 $F4ED rejects an index of $AA or more before using one. Verified by drawing - rendering a screen's layout through the chunks, the metatiles and the CHR reproduces the published planet maps.",
       "end": 130954,
       "fields": []
     },

@@ -28,22 +28,22 @@
       "offset": 96506,
       "size": 106,
       "kind": "data",
-      "name": "Fifty-three pointers into the records below",
+      "name": "Fifty-three collision shapes",
       "bank": 2,
       "cpu_addr": 63722,
       "sha1": "5da384b9e8f248d9810eac725d6cc2893f493053",
-      "description": "A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly where the records they point at begin - both edges pinned without a guess. Forty-one of the 53 targets are distinct; the repeats are entries sharing a record. Fifty-three is a number this ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data rather than an object's type byte, so the agreement is noted and not claimed."
+      "description": "A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly where the records they point at begin - both edges pinned without a guess. Forty-one of the 53 targets are distinct; the repeats are entries sharing a record. Fifty-three is a number this ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data rather than an object's type byte, so the agreement is noted and not claimed. RESOLVED: the index is the collision class of a metatile, read at $F4F1 as LDA ($9D),Y from the 170-byte tables at $F6EC/$F796/$F840, so these 53 entries are collision shapes and not object types. The agreement with bank 7's 53 negative types is therefore a coincidence of counts, and this entry was right to decline it."
     },
     {
       "id": "bank2.tbl_F954",
       "offset": 96612,
       "size": 374,
       "kind": "data",
-      "name": "Forty-one variable-length records",
+      "name": "Forty-one collision shape records",
       "bank": 2,
       "cpu_addr": 63828,
       "sha1": "a15effe08db259cdd433e6504bb348bd4e016445",
-      "description": "The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9, which is where this bank's next claimed region begins, and every record so bounded ends on an $FF. That last point is the check worth having, because $FF is what the reader stops on - $F5A9 and $F5B4 walk forward while the byte is positive - so the terminator and the pointer arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty entry. Several contain an interior $FF as well as the closing one, so a record is one or more $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here guesses at it."
+      "description": "The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9, which is where this bank's next claimed region begins, and every record so bounded ends on an $FF. That last point is the check worth having, because $FF is what the reader stops on - $F5A9 and $F5B4 walk forward while the byte is positive - so the terminator and the pointer arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty entry. Several contain an interior $FF as well as the closing one, so a record is one or more $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here guesses at it. WHAT THEY ARE: collision shapes. $F500 walks a record byte by byte until the $FF, and each byte is a category whose counter at $A9+n it bumps; $F51E onwards turns those counts into offsets and builds seven lists in RAM at $0596, the first with three-byte entries and the rest with four. The first list's reader is bank 2 $899C: byte 0 is the entry count, then [x, width, y] per entry, and a point hits when x <= px < x + width and the y falls in the range $15-$16 that $88AF builds from the object's Y velocity. So list 0 is the horizontal surfaces of the terrain. The remaining six lists' geometry has not been read out, and the per-record byte values have not been decoded - what is established is the pipeline and the first list's shape."
     }
   ]
 }

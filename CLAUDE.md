@@ -11,8 +11,9 @@ itself, not just in conversation. `GAME.md` marks every entry *Confirmed*, *Lead
 every RAM entry with the source it came from.
 
 Accounting for a byte and understanding it are different claims. Bank 3 reached 100% without a single
-layout byte being decoded, and every one of those descriptions says the format is not decoded. That is
-fine. Pretending otherwise is not.
+layout byte being decoded, and for a long time every one of those descriptions said so. That was the
+right way to hold it — and the format is decoded now, so they say that instead. Both states are fine.
+Pretending is not.
 
 **Corrections are stated, not quietly edited.** Several published findings here turned out wrong. Each
 one is now recorded *as* a correction, in the annotation and in the journey page, with what the mistake
@@ -339,7 +340,9 @@ Knowing these saves hours:
 
 ## Verifying, in order of strength
 
-1. **It tiles.** Blocks that fill a range end to end with no gaps were bounded correctly.
+1. **It tiles.** Blocks that fill a range end to end with no gaps were bounded correctly. This is
+   evidence about *extent* and none at all about *use* or *count* — filler tiles just as well as data, so
+   a declared count, or a dimension that comes from somewhere else, beats it whenever one exists.
 2. **It lands on a boundary.** Tile data decoding to an exact multiple of 16 bytes; a table ending
    exactly where code begins.
 3. **Two sources agree that were not derived from each other.** The 31-slot object table came from an
@@ -554,8 +557,13 @@ Good next targets:
   (108 tiles then two 18-tile variants, partitioning the gap exactly), and `$DBB6`+308 (44 glyphs).
   `$F6EC`+510 is accounted for but not decoded. **When a ruled-out list is that tidy, the next move is
   to enumerate the bank's uploaders, not to extend the list.**
-- **The screen layout format** in bank 3, still undecoded — the last big unknown in a bank that is
-  otherwise at 100%.
+- **~~The screen layout format~~ in bank 3 — decoded, and verified by drawing.** A layout is
+  (mapWidth+1) x (mapHeight+1) bytes from bank 2's screen record, one per 128 x 128-pixel cell, each
+  selecting a 64-byte chunk of 8 x 8 metatiles at `$C1FA`, each metatile four CHR tiles. Collision is a
+  parallel 170-byte class per metatile at bank 2 `$F6EC`. See GAME.md section 9. **What is still open**:
+  the geometry of the 41 shape records at bank 2 `$F954` beyond the first list (horizontal spans, three
+  bytes each, read at `$899C`); the 287 leftover bytes at bank 3 `$8F13`; and why screen 7's layout is one
+  row short of what its own record demands.
 - **What reaches screen 26, and what sends the player to planet 2's middle section.** Bank 0 `$9DF7` maps
   the 42 screens completely — planet *n*, cave *n*+13, bonus room *n*+29, plus two hub rooms whose exits are
   the two-key table at `$9DBA` — and screen 26 fits nowhere in it: a 7,168 x 1,536 stage reusing screen 25's
@@ -700,6 +708,15 @@ Good next targets:
   answer it. Nothing was missing; nobody had read the three routines *against the RAM map*. It took an
   outside page naming one of those addresses to prompt it. **The RAM map and the disassembly are two
   halves of the same document and neither is checked against the other by the build.**
+- Left the bank 3 layout format down as "the last big unknown" while every step of it was a plain
+  multiply in code the project had already disassembled, and while the two halves of the answer sat in two
+  annotation files that had never been read against each other. `44-bank2-f6ec.json` ended with the one
+  thing worth trying next - *find what fills `$9D`/`$9E`* - and `24-bank2-screens.json` had said for
+  months that `$95C2`/`$95C5` load `$9D`/`$9E` with `$F796`, `$F6EC` and `$F840`. **Both entries were
+  correct and neither cited the other.** The same failure as `$AA1B`'s dead pointers and the `$95FE`
+  one-byte gap: the finding was not missing, the cross-reference was. When an entry names its own next
+  step, grep the other annotations for the address it names before writing a tool.
+
 - Derived the item lists' record counts by tiling when byte `$18` of the screen record *is* the count, two
   bytes before the pointer the same annotation had already decoded and written out. The tiling was real and
   the number it gave was wrong: twelve of the "340" records at `$A09E` are byte-identical copies of record 0
