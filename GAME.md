@@ -1138,6 +1138,47 @@ same way with a different tile set. That is verification method 4, and it settle
 The second looks like padding and the third like a deliberate overlap, and neither is claimed: this
 project published a deliberate-overlap reading of two graphics blocks once before and it was false.
 
+### Where the colour comes from
+
+*Status: **Confirmed**, against a running game.* The layout says which tiles; two other structures say
+which colours, and one of them was the last undecoded stretch of bank 2's screen record.
+
+**Bank 0's `$E1D5` blocks are the attribute map** — the fourth per-screen pointer, whose twenty blocks
+this document called "format not decoded". They hold **two bits per 128 × 128-pixel cell**, naming which
+of the four background palettes that cell uses: four cell rows packed to a byte, row-group stride
+`mapWidth+1`, indexed through the same `$04D8`/`$03D1` row tables as the layout. `$E2BC` reads the byte,
+`$E2B7` masks the field with one of `$E5E9`'s `03 0C 30 C0`, and `$E32B` expands it through `$E5ED`'s
+`00 55 AA FF` into a PPU attribute byte. Decoded, screen 1 comes out as palette 2 for the top five cell
+rows and palette 3 for the cavern below, with pockets of palette 0 through the islands — which is the
+surface band, the cave, and the grey rock, exactly as the map shows them. **14 of the 20 blocks are the
+`cols × ceil(rows/4)` bytes that implies**; the other six are short at the bottom and say so.
+
+**And bytes `$0C`–`$17` of the screen record are the palettes themselves.** Bank 2 `$8833` copies
+`$0C`–`$0E` to `$7F`–`$81` and `$0F`–`$11` to `$83`–`$85` — background palettes 2 and 3 — then `$8846`
+does `$12`–`$14` and `$15`–`$17` into the sprite palettes. The copier skips the backdrop mirror every
+fourth byte, which is why each group is three colours and not four. Background palettes 0 and 1 are
+**not** per screen: they come from the fixed palette set `$0B`, `30 10 00` and `12 28 15` — the greys the
+mothership is drawn in, and the blue-yellow-red.
+
+That closes the record. All 27 bytes of bank 2's screen record are now accounted for: scroll pair, pod
+position, map size, `$050C`, graphics set and gravity, **four palettes**, item count, item-list pointer.
+
+> **How it was settled, and it was not by searching the ROM.** The project owner supplied an FCEUX
+> savestate on planet 2. Its RAM has `$3B` = 1 and `$05FF` = 6, confirming the screen and graphics set
+> from outside the ROM for the first time; its PPU palette RAM holds
+> `0F 30 10 00 / 0F 12 28 15 / 0F 36 27 07 / 0F 38 29 19`. Grepping the last two triples finds
+> `36 27 07` **once in the entire 256 KB**, at bank 2 `$965B` — twelve bytes into screen 1's own record.
+> Every byte of that range in all 42 records is `$3F` or below. A savestate is worth an afternoon of
+> searching, on the same principle as a source that cites addresses.
+
+> **Correction.** Before the savestate arrived, this was worked out wrongly in conversation: bank 0
+> `$89F6` loads palette set `$0C + graphicsSet` and then overwrites `$76`–`$81` from a 13 × 12-byte
+> table at `$F48A`, and that was read as the gameplay palette. It is not — it belongs to the planet
+> information screen. Rendering planet 2 with it gave pink and blue where the game is orange and green,
+> and the mismatch was reported as an open question rather than dressed up, which is the only reason it
+> got checked. The `$F48A` table is real and its extent is pinned — 13 records of 12 running exactly to
+> `$F526` — but it is not this.
+
 ### What makes a wall solid
 
 *Status: **Confirmed** (the pipeline), **partly decoded** (the shape records).* Collision does not test

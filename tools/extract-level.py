@@ -157,6 +157,19 @@ def main() -> int:
         })
 
     # Other pointer tables that also carve out a run of blocks bounded by the next target.
+    def cover_note(bank_: int, start_: int, end_: int, idx_: list[int]) -> str:
+        # Two bits per cell, four cell rows to a byte: a screen needs cols * ceil(rows / 4) bytes.
+        cols, rows_ = grid(idx_[0])
+        need = cols * -(-rows_ // 4)
+        have = end_ - start_
+        if have == need:
+            return ("%d columns by %d cell rows needs %d bytes, which is exactly its length."
+                    % (cols, rows_, need))
+        return ("%d columns by %d cell rows would need %d bytes and %d are here, so the bottom "
+                "%d cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three "
+                "layout blocks that do not come out exact."
+                % (cols, rows_, need, have, rows_ - (have // cols) * 4))
+
     for t, bank, targets in extra:
         limit = t["emit_blocks"]["limit"]
         uniq = sorted(set(targets))
@@ -177,8 +190,18 @@ def main() -> int:
                                 + ", ".join(str(i) for i in idx)
                                 + f", reached through the table at ${t['addr']:04X}. Bounded by the "
                                 f"next block at ${end:04X}; the {len(uniq)} distinct blocks tile "
-                                f"${uniq[0]:04X}-${limit - 1:04X} with no gaps. Format not "
-                                f"decoded.{shared}"),
+                                f"${uniq[0]:04X}-${limit - 1:04X} with no gaps. This is the "
+                                f"ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of "
+                                f"the four background palettes that cell uses, four cell rows packed "
+                                f"per byte and a row-group stride of mapWidth+1 - so it is indexed "
+                                f"exactly like bank 3's layout, and by the same $04D8/$03D1 row "
+                                f"tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one "
+                                f"of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's "
+                                f"00 55 AA FF into a PPU attribute byte. Decoded that way it agrees "
+                                f"with the map: on screen 1 the top five cell rows come out palette "
+                                f"2 and the cavern below palette 3, which is the orange surface band "
+                                f"and the green cave, and a savestate's live palette RAM confirms "
+                                f"both colours. {cover_note(bank, start, end, idx)}{shared}"),
             })
 
     md = spec.get("map_data")

@@ -557,6 +557,15 @@ Good next targets:
   (108 tiles then two 18-tile variants, partitioning the gap exactly), and `$DBB6`+308 (44 glyphs).
   `$F6EC`+510 is accounted for but not decoded. **When a ruled-out list is that tidy, the next move is
   to enumerate the bank's uploaders, not to extend the list.**
+- **A savestate is worth an afternoon, on the same terms as a source that cites addresses.** Planet 2's
+  colours were the loose end after the layout fell: two candidate palette sources in the ROM both gave
+  pink and blue where the game is orange and green. What settled it was an FCEUX savestate — its RAM
+  pinned `$3B` and `$05FF` from outside the ROM for the first time, and grepping its live PPU palette
+  RAM for `36 27 07` found **one hit in the whole 256 KB**, twelve bytes into that screen's own record.
+  Bytes `$0C`-`$17` are four palettes and the 27-byte record is now fully decoded. **Nothing in the ROM
+  pointed at those bytes**; no reader search would have found them, because the copier at bank 2 `$8833`
+  reaches them through `($10),Y` like every other field. `tools/whereis.py` takes a savestate's numbers
+  the same way it takes a debugger's.
 - **~~The screen layout format~~ in bank 3 — decoded, and verified by drawing.** A layout is
   (mapWidth+1) x (mapHeight+1) bytes from bank 2's screen record, one per 128 x 128-pixel cell, each
   selecting a 64-byte chunk of 8 x 8 metatiles at `$C1FA`, each metatile four CHR tiles. Collision is a
@@ -708,6 +717,13 @@ Good next targets:
   answer it. Nothing was missing; nobody had read the three routines *against the RAM map*. It took an
   outside page naming one of those addresses to prompt it. **The RAM map and the disassembly are two
   halves of the same document and neither is checked against the other by the build.**
+- Rendered a decoded map with four colours picked by hand and a 4:1 point-sampled downscale — one pixel
+  in sixteen — then presented it as a check on the format. The layout was right and the picture looked
+  wrong, and it was the *renderer* that was wrong twice over: the subsampling destroyed every tile's
+  texture, and no attribute data was used at all, so the whole map wore one palette. **A drawing is
+  verification method 4 and it only verifies what it actually draws.** Say which parts of the pipeline
+  the picture exercised. The one thing done right was reporting the mismatch as unexplained instead of
+  explaining it away, which is what prompted the owner to send a savestate.
 - Left the bank 3 layout format down as "the last big unknown" while every step of it was a plain
   multiply in code the project had already disassembled, and while the two halves of the answer sat in two
   annotation files that had never been read against each other. `44-bank2-f6ec.json` ended with the one

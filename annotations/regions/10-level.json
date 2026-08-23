@@ -358,7 +358,7 @@
       "bank": 0,
       "cpu_addr": 58869,
       "sha1": "50633a54a6d4b4178a046d01bc17f7cc90ecab5e",
-      "description": "160 bytes for screen 3, reached through the table at $E1D5. Bounded by the next block at $E695; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "160 bytes for screen 3, reached through the table at $E1D5. Bounded by the next block at $E695; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 40 columns by 15 cell rows needs 160 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_E695",
@@ -369,7 +369,7 @@
       "bank": 0,
       "cpu_addr": 59029,
       "sha1": "0092dc5c9051135caa21db443e617831977bf8e7",
-      "description": "288 bytes for screen 6, reached through the table at $E1D5. Bounded by the next block at $E7B5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "288 bytes for screen 6, reached through the table at $E1D5. Bounded by the next block at $E7B5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 36 columns by 32 cell rows needs 288 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_E7B5",
@@ -380,7 +380,7 @@
       "bank": 0,
       "cpu_addr": 59317,
       "sha1": "4dffc342de5fea9eac5886e716ee08ecffd19d36",
-      "description": "210 bytes for screen 4, reached through the table at $E1D5. Bounded by the next block at $E887; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "210 bytes for screen 4, reached through the table at $E1D5. Bounded by the next block at $E887; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 30 columns by 26 cell rows needs 210 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_E887",
@@ -391,7 +391,7 @@
       "bank": 0,
       "cpu_addr": 59527,
       "sha1": "c5b1370a091adf3af36d24d73060555a8d3b304c",
-      "description": "384 bytes for screen 5, reached through the table at $E1D5. Bounded by the next block at $EA07; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "384 bytes for screen 5, reached through the table at $E1D5. Bounded by the next block at $EA07; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 48 columns by 29 cell rows needs 384 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_EA07",
@@ -402,7 +402,7 @@
       "bank": 0,
       "cpu_addr": 59911,
       "sha1": "39d72521ec1d14216865cb016aa14e6b3e15cb43",
-      "description": "192 bytes for screen 1, reached through the table at $E1D5. Bounded by the next block at $EAC7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "192 bytes for screen 1, reached through the table at $E1D5. Bounded by the next block at $EAC7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 32 columns by 26 cell rows would need 224 bytes and 192 are here, so the bottom 2 cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out exact."
     },
     {
       "id": "bank0.screendata_EAC7",
@@ -413,7 +413,7 @@
       "bank": 0,
       "cpu_addr": 60103,
       "sha1": "bfc7fa7b1c042ad533e14a53d456500be7984174",
-      "description": "170 bytes for screen 9, reached through the table at $E1D5. Bounded by the next block at $EB71; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "170 bytes for screen 9, reached through the table at $E1D5. Bounded by the next block at $EB71; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 34 columns by 22 cell rows would need 204 bytes and 170 are here, so the bottom 2 cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out exact."
     },
     {
       "id": "bank0.screendata_EB71",
@@ -424,7 +424,7 @@
       "bank": 0,
       "cpu_addr": 60273,
       "sha1": "d5cd5594a87af4a795511102a68eda29b3e30bdf",
-      "description": "266 bytes for screen 8, reached through the table at $E1D5. Bounded by the next block at $EC7B; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "266 bytes for screen 8, reached through the table at $E1D5. Bounded by the next block at $EC7B; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 38 columns by 26 cell rows needs 266 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_EC7B",
@@ -435,7 +435,7 @@
       "bank": 0,
       "cpu_addr": 60539,
       "sha1": "b625e3d769c4c8ebcfbe4cde714f93c1e157c265",
-      "description": "120 bytes for screen 2, reached through the table at $E1D5. Bounded by the next block at $ECF3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "120 bytes for screen 2, reached through the table at $E1D5. Bounded by the next block at $ECF3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 24 columns by 20 cell rows needs 120 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_ECF3",
@@ -446,7 +446,7 @@
       "bank": 0,
       "cpu_addr": 60659,
       "sha1": "d9423fabfbabea2035deb33dad5efff549b8eab2",
-      "description": "188 bytes for screen 7, reached through the table at $E1D5. Bounded by the next block at $EDAF; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "188 bytes for screen 7, reached through the table at $E1D5. Bounded by the next block at $EDAF; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 30 columns by 28 cell rows would need 210 bytes and 188 are here, so the bottom 4 cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out exact."
     },
     {
       "id": "bank0.screendata_EDAF",
@@ -457,7 +457,7 @@
       "bank": 0,
       "cpu_addr": 60847,
       "sha1": "c984b87ff6b13f582dc784197262ec10bbed8116",
-      "description": "240 bytes for screen 10, reached through the table at $E1D5. Bounded by the next block at $EE9F; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "240 bytes for screen 10, reached through the table at $E1D5. Bounded by the next block at $EE9F; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 40 columns by 22 cell rows needs 240 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_EE9F",
@@ -468,7 +468,7 @@
       "bank": 0,
       "cpu_addr": 61087,
       "sha1": "51d39492d6d24ce6bd3918f5b14184c94aa61cd5",
-      "description": "322 bytes for screen 11, reached through the table at $E1D5. Bounded by the next block at $EFE1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "322 bytes for screen 11, reached through the table at $E1D5. Bounded by the next block at $EFE1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 46 columns by 49 cell rows would need 598 bytes and 322 are here, so the bottom 21 cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out exact."
     },
     {
       "id": "bank0.screendata_EFE1",
@@ -479,7 +479,7 @@
       "bank": 0,
       "cpu_addr": 61409,
       "sha1": "e38c7232367ba2ef1cf7e5890ade840e673ba887",
-      "description": "276 bytes for screen 26, reached through the table at $E1D5. Bounded by the next block at $F0F5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "276 bytes for screen 26, reached through the table at $E1D5. Bounded by the next block at $F0F5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 56 columns by 12 cell rows would need 168 bytes and 276 are here, so the bottom -4 cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out exact."
     },
     {
       "id": "bank0.screendata_F0F5",
@@ -490,7 +490,7 @@
       "bank": 0,
       "cpu_addr": 61685,
       "sha1": "284e23c0c862b58baaa2ea347b11f4c0a1ce2794",
-      "description": "160 bytes for screen 12, reached through the table at $E1D5. Bounded by the next block at $F195; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "160 bytes for screen 12, reached through the table at $E1D5. Bounded by the next block at $F195; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 32 columns by 20 cell rows needs 160 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F195",
@@ -501,7 +501,7 @@
       "bank": 0,
       "cpu_addr": 61845,
       "sha1": "e725f8229c5a4137c216e1f53445e5e27eb1730f",
-      "description": "16 bytes for screen 0, reached through the table at $E1D5. Bounded by the next block at $F1A5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "16 bytes for screen 0, reached through the table at $E1D5. Bounded by the next block at $F1A5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 8 columns by 8 cell rows needs 16 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F1A5",
@@ -512,7 +512,7 @@
       "bank": 0,
       "cpu_addr": 61861,
       "sha1": "ab7d31a84ca1305d7f1a4d807dd4262a61290859",
-      "description": "12 bytes for screen 15, reached through the table at $E1D5. Bounded by the next block at $F1B1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "12 bytes for screen 15, reached through the table at $E1D5. Bounded by the next block at $F1B1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 6 columns by 6 cell rows needs 12 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F1B1",
@@ -523,7 +523,7 @@
       "bank": 0,
       "cpu_addr": 61873,
       "sha1": "01e9fee3fda8e4b5c613a2dcb56fe1ca27920bca",
-      "description": "12 bytes for screen 20, reached through the table at $E1D5. Bounded by the next block at $F1BD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "12 bytes for screen 20, reached through the table at $E1D5. Bounded by the next block at $F1BD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 6 columns by 6 cell rows needs 12 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F1BD",
@@ -534,7 +534,7 @@
       "bank": 0,
       "cpu_addr": 61885,
       "sha1": "ed198213e08d8656e7a6bd087a0b26ff235781f2",
-      "description": "10 bytes for screen 23, reached through the table at $E1D5. Bounded by the next block at $F1C7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "10 bytes for screen 23, reached through the table at $E1D5. Bounded by the next block at $F1C7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 10 columns by 2 cell rows needs 10 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F1C7",
@@ -545,7 +545,7 @@
       "bank": 0,
       "cpu_addr": 61895,
       "sha1": "f8bc12efd12066caba9d1b368ebd46bcf306f0fd",
-      "description": "12 bytes for screen 22, reached through the table at $E1D5. Bounded by the next block at $F1D3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "12 bytes for screen 22, reached through the table at $E1D5. Bounded by the next block at $F1D3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 6 columns by 8 cell rows needs 12 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F1D3",
@@ -556,7 +556,7 @@
       "bank": 0,
       "cpu_addr": 61907,
       "sha1": "1c00004b08a0309dad5039ba16f2168d4d585f33",
-      "description": "10 bytes for screen 24, reached through the table at $E1D5. Bounded by the next block at $F1DD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded."
+      "description": "10 bytes for screen 24, reached through the table at $E1D5. Bounded by the next block at $F1DD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 10 columns by 4 cell rows needs 10 bytes, which is exactly its length."
     },
     {
       "id": "bank0.screendata_F1DD",
@@ -567,7 +567,7 @@
       "bank": 0,
       "cpu_addr": 61917,
       "sha1": "a4a22152faab8db4a63de422ae0d5852fd35b04a",
-      "description": "12 bytes for screens 13, 14, 16, 17, 18, 19, 21, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the table at $E1D5. Bounded by the next block at $F1E9; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded. Shared by 23 of the 42 entries."
+      "description": "12 bytes for screens 13, 14, 16, 17, 18, 19, 21, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, reached through the table at $E1D5. Bounded by the next block at $F1E9; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface band and the green cave, and a savestate's live palette RAM confirms both colours. 2 columns by 3 cell rows would need 2 bytes and 12 are here, so the bottom -21 cell row(s) are not covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out exact. Shared by 23 of the 42 entries."
     },
     {
       "id": "bank3.metatile_set_table",
