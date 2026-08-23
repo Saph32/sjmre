@@ -543,20 +543,35 @@ which fits the score being stored as decimal digits. What earns each step is now
 
 ### Where the items are: bank 2's screen table
 
-*Status: **Confirmed**.* Bank 2 `$9A36` holds **340 item placements** in five-byte records: X as a 16-bit
-little-endian word, Y the same, then a one-byte **item ID**. They are grouped into 29 lists, one per area,
-and each list is found through the screen table:
+*Status: **Confirmed**.* Bank 2 `$9A36` holds **328 live item placements** in five-byte records: X as a
+16-bit little-endian word, Y the same, then a one-byte **item ID**. They are grouped into 29 lists, one per
+area, and each list is found through the screen table:
 
 | What | Where | Shape |
 | --- | --- | --- |
 | Screen record pointers | `$956E` | Split table, 42 low bytes then 42 high bytes |
 | Screen records | `$95C8` | 42 records of 27 bytes |
-| Item lists | `$9A36` | 340 records of 5 bytes, in 29 lists |
+| Item lists | `$9A36` | 340 records of 5 bytes in 29 lists, of which **328 are live** |
 | Graphics set lookup | `$9567` | 7 bytes, six distinct values |
 
-Bytes 25–26 of a screen record point at that screen's item list; a list runs to the next list's start,
-and the whole arrangement tiles `$9567-$A0D9` — 97 + 1134 + 1700 bytes — with nothing left over. Forty-two
-screens is the number bank 0's per-screen dispatch already gave, reached there by a different route.
+Byte 24 of a screen record is the **number of records in its list** and bytes 25–26 point at the first of
+them. The loader is bank 2 `$8526`: it copies each record into the persistent arrays — X lo `$052D`, X hi
+`$0561`, Y lo `$0547`, Y hi `$057B`, ID `$0513` — with `$8562` bounding the loop on the count in `$BA`.
+`$8689` then copies those into the live object position pair `$0200`/`$021F` and `$025D`/`$027C`, so the
+stored coordinates are in the same units as an object's world position: **pixels**. A second, independent
+statement of the layout is `$86F7`, which recomputes a record's offset as index × 5 with `ASL / ASL / ADC`
+and reads X lo, X hi, Y lo, Y hi, ID in that order. Forty-two screens is the number bank 0's per-screen
+dispatch already gave, reached there by a different route.
+
+> **Correction — 340 records, and how the count field was missed.** This section said the lists tile
+> `$9567-$A0D9` end to end with nothing left over, and took the tiling as fixing the record count at 340.
+> They do tile, and 340 is still wrong. Byte 24 of the screen record is an explicit length, and it agrees
+> with the tiled span for **28 of the 29 lists**. The twenty-ninth is the tell: `$A06C` is shared by
+> screens 29–41 and all thirteen give the count as **10**, while the span to `$A0DA` is 110 bytes. The
+> twelve extra records at `$A09E-$A0D9` are **byte-identical copies of record 0** — X=320, Y=192, ID=`$10`
+> — and nothing ever reads them. **Filler tiles just as well as data**, so the tiling check could not have
+> caught this; the count field could, and it was sitting two bytes before the pointer this section had
+> already decoded and written down.
 
 **This answers §12's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
 the result goes straight into `$05FF`, the graphics set. The six distinct values in that table are the six
@@ -589,6 +604,71 @@ The IDs marked **Confirmed** are the ones this project has since checked indepen
 | `$0B` | Fuel tank (26×) | | `$18` | Mothership — *Confirmed* |
 | `$0C` | Radioactive points item (22×) | | `$1A` | Warp, planet 2 middle section |
 | `$0F` | **Orange crystal** (13×) — *Confirmed* | | `$1B` | Minigame warp |
+
+**The ID is an index into an object preset table**, `$86B1` (sprite) and `$86CD` (type), 28 entries read
+together at `$8662`. That pairing is cheap corroboration for several rows above. IDs `$15`–`$19` all take
+type `$07` and nothing else does, which is the mothership type and covers exactly the three IDs identified
+as motherships by another route. `$11` and `$1A` take **the same sprite `$67` and the same type `$0E`**, so
+planet 2's middle-section warp is not a distinct object — it is the small wormhole, drawn and behaving
+identically to the towed-item warp. `$12`, `$14` share sprite `$52`, the large wormhole; `$13` is `$53`.
+
+**The `$12` label is wrong and the count says so.** SJ-rando calls it "warp to the golden ship". It occurs
+26 times: **once on each of screens 0–12 and once in each of the fourteen cave screens** (25 and 26 share a
+list, so 13 records). It is the two-way link between a planet and its own warpship-piece cave — see the
+screen topology below — not a warp to the endgame.
+
+**`$14` is named now, Confirmed.** Its five occurrences are all on screens 27 and 28 — three and two — and
+they are the only items on those screens. Bank 0's two-key lookup at `$9DD5` walks the table at `$9DBA`
+matching the object index in `$DB` against the current screen in `$3B`: indices 0, 1, 2 on screen 27 lead to
+screens 4, 5 and 6, and indices 0, 1 on screen 28 lead to screens 8 and 9. So screens 27 and 28 are **hub
+rooms** and `$14` is an exit wormhole, one table row per placement with none left over.
+
+### Which screen is which, and how the warps join them
+
+*Status: **Confirmed**, from arithmetic in one routine.* Bank 0's warp handler at `$9DF7` does the whole
+mapping in three branches on the current screen id `$3B`:
+
+| From | Test | New `$3B` | Meaning |
+| --- | --- | --- | --- |
+| 0–12 | `CMP #$0D / BCC` | `+13` (`$9E26`) | planet *n* → **its warpship-piece cave**, screen *n*+13 |
+| 13–28 | `CMP #$1D / BCC` | `−13` or `+16` | cave → back to its planet, or on to bonus room *n*+16 |
+| 29+ | `CMP #$1D / BCS` | `−29` | bonus room → planet *n*−29 |
+
+So the 42 screens are **13 planets (0–12), 14 caves (13–26), two hub rooms (27–28) and 13 bonus rooms
+(29–41)**, and planet *n*, cave *n*+13 and bonus room *n*+29 are the same planet's three areas. The item
+lists agree without being consulted: every cave screen holds exactly **one `$13` warpship piece, one `$12`
+and one `$11`** and nothing else, no planet screen holds a `$13` at all, and every bonus room holds **ten
+`$10` blue crystals** and nothing else. §4's account of the cyberzone — that you get one *after
+collecting a warpship piece* — is the cave → bonus room step of that table, arrived at there from play
+rather than from the ROM. Screen 26 is the odd one out: a 7,168 × 1,536 stage that reuses screen 25's list,
+and the `+16` branch would send it to screen 42, which does not exist. What reaches screen 26, and what
+sends the player to planet 2's middle section, are both open — the `$1A` placement on screen 1 is the only
+one of its ID in the ROM and no handler for it has been traced.
+
+*This settles a question that had been asked the other way round.* A planet's warpship piece is not on the
+planet's own map; it is a separate screen with its own record, its own dimensions and its own three-item
+list, reached through the large wormhole that is `$12`.
+
+### Three placements lie outside their own map
+
+*Status: **Confirmed** as data; **Lead** as to consequence.* Byte 8 of a screen record, halved into
+`$38` at `$84DB`, is the maximum scroll X high byte, so the reachable world is `($38`+1`)` × 256 pixels
+wide, and byte 9 does the same for Y. Checking all 451 placements against their own screen's box, **three
+fall outside, and two of them are on planet 2** (screen 1, whose box is 4096 × 3328):
+
+| Screen | Record | At | Position | ID |
+| --- | --- | --- | --- | --- |
+| 1 | 19 | `$9E8C` | X = 5005, Y = 655 | `$0B` fuel tank |
+| 1 | 20 | `$9E91` | X = 5230, Y = 1607 | `$11` **small wormhole** |
+| 9 | 15 | `$9D92` | X = 2770, Y = 3540 (box 4352 × 2816) | `$09` points item |
+
+Nothing clamps an object's position to the map — only the camera is clamped — so those bytes are reachable
+by flying past the right edge, and the second of them is a wormhole. That matches a report from the project
+owner of a glitched small wormhole on planet 2 that breaks the game when entered, reached with the fastest
+of the three pods. The mechanism is a **Lead**: bank 3's layout fetch at `$828F` is `LDA ($0A),Y` with the
+row base from `$04D8,Y` and **no bound on the column index**, and the row stride is `$38`+1 = 16 cells, so
+a column of 19 or 20 reads the next row's terrain rather than failing. Whether that is what breaks on entry
+has not been traced, and the pod difference has not been checked against the ROM at all.
 
 > **Correction.** A "third confirmation, pictorial" briefly claimed here that bank 1 `$F185` held
 > towed-item pictures with crystal shapes at IDs `$0F` and `$10`. The strip is actually the **Jetman
@@ -1508,7 +1588,9 @@ because it is specific enough to search for later.
 - *What earns each of the eight awards?* Spinning an orange crystal, one award per revolution, with a
   1-up on the ninth. See §4.
 - *How does a screen pick its tile set?* A field in the screen's own record. See §3.
-- *Where are the items placed?* Bank 2 `$9A36`, 340 five-byte records in 29 lists. See §3.
+- *Where are the items placed?* Bank 2 `$9A36`, 328 live five-byte records in 29 lists — X and Y as 16-bit
+  little-endian words in world pixels, then the item ID. The list's length is byte 24 of the screen record
+  and its address bytes 25–26. See §3.
 - *How is the music encoded — notes, durations, instruments?* All three. A note-and-duration sequencer
   over a 61-entry A440 period table, with a 23-command set for patches, envelopes, transpose, tempo and
   repeat structure. See §5.

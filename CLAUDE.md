@@ -556,6 +556,17 @@ Good next targets:
   to enumerate the bank's uploaders, not to extend the list.**
 - **The screen layout format** in bank 3, still undecoded — the last big unknown in a bank that is
   otherwise at 100%.
+- **What reaches screen 26, and what sends the player to planet 2's middle section.** Bank 0 `$9DF7` maps
+  the 42 screens completely — planet *n*, cave *n*+13, bonus room *n*+29, plus two hub rooms whose exits are
+  the two-key table at `$9DBA` — and screen 26 fits nowhere in it: a 7,168 x 1,536 stage reusing screen 25's
+  item list, with the cave branch's `+16` pointing it at a screen 42 that does not exist. The `$1A`
+  placement on screen 1 is the only one of its ID in the ROM and no handler for it has been traced. See
+  GAME.md section 3.
+- **Planet 2's two placements outside its own map**, `$9E8C` and `$9E91`, at X = 5005 and 5230 on a
+  4,096-wide map — a fuel tank and a small wormhole. Nothing clamps an object's position, only the camera,
+  so they are reachable, and the project owner reports the wormhole breaks the game when entered. Bank 3's
+  layout fetch at `$828F` has no bound on the column index and a 16-cell row stride, so out there it reads
+  the next row's terrain; whether that is the break has not been traced.
 - **Naming routines.** `annotations/routines.json` splits a traced run wherever a routine begins, so
   names attach to real regions. Only routines whose purpose the instructions actually support belong
   there.
@@ -689,6 +700,14 @@ Good next targets:
   answer it. Nothing was missing; nobody had read the three routines *against the RAM map*. It took an
   outside page naming one of those addresses to prompt it. **The RAM map and the disassembly are two
   halves of the same document and neither is checked against the other by the build.**
+- Derived the item lists' record counts by tiling when byte `$18` of the screen record *is* the count, two
+  bytes before the pointer the same annotation had already decoded and written out. The tiling was real and
+  the number it gave was wrong: twelve of the "340" records at `$A09E` are byte-identical copies of record 0
+  that nothing reads. **Filler tiles exactly as well as data.** Verifying-in-order-of-strength puts "it
+  tiles" first, and that is right about *extent* and says nothing about *use*; a declared count is the
+  stronger evidence whenever one exists. Before deriving a length from neighbours, read the whole record
+  the pointer came from — the field was in the same twenty-seven bytes the entry was quoting.
+
 - Carried a stale coverage figure in `CLAUDE.md` — 99.966%, 1,005 regions, 88 bytes left — for long
   enough that it was cited as the state of play while `docs/rom.json` in the same commit said 99.990%,
   1,018 regions and 26 bytes. Prose numbers are not regenerated and nothing compares them to the ones
