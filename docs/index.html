@@ -138,6 +138,23 @@ table.cmds td.n{white-space:nowrap}
 .bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
 /* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
 table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -174,7 +191,7 @@ vectors and a shared 128-byte tail at <code>$FF88</code>, and each opens with a 
 the structure you will see on the bank pages.</p></div>
 
 <h2>Read more</h2>
-<div class='cards'><a class='card' href='journey.html'><b>The journey</b><span class='m'>How the ROM was worked out, in the order it happened.</span></a><a class='card' href='code.html'><b>Code</b><span class='m'>56.1 KiB proved executable, and how.</span></a><a class='card' href='text.html'><b>Text</b><span class='m'>The strings, and the encoding that had to be established first.</span></a><a class='card' href='graphics.html'><b>Graphics</b><span class='m'>The RLE codec, and every tile block decompressed and drawn.</span></a><a class='card' href='sound.html'><b>Sound</b><span class='m'>34 songs, 35 effects, and the engine that plays them.</span></a><a class='card' href='planets.html'><b>Planets</b><span class='m'>Thirteen worlds, and the screen that introduces each one, rebuilt.</span></a><a class='card' href='password.html'><b>Password</b><span class='m'>Twelve letters, four bits each, and two check digits.</span></a><a class='card' href='ram.html'><b>RAM map</b><span class='m'>What the game keeps in its 2 KB of work RAM.</span></a><a class='card' href='rom.json'><b>rom.json</b><span class='m'>The whole map, machine-readable.</span></a></div>
+<div class='cards'><a class='card' href='journey.html'><b>The journey</b><span class='m'>How the ROM was worked out, in the order it happened.</span></a><a class='card' href='code.html'><b>Code</b><span class='m'>56.1 KiB proved executable, and how.</span></a><a class='card' href='text.html'><b>Text</b><span class='m'>The strings, and the encoding that had to be established first.</span></a><a class='card' href='graphics.html'><b>Graphics</b><span class='m'>The RLE codec, and every tile block decompressed and drawn.</span></a><a class='card' href='sound.html'><b>Sound</b><span class='m'>34 songs, 35 effects, and the engine that plays them.</span></a><a class='card' href='planets.html'><b>Planets</b><span class='m'>Thirteen worlds, the screen that introduces each one, and a full map of every surface.</span></a><a class='card' href='password.html'><b>Password</b><span class='m'>Twelve letters, four bits each, and two check digits.</span></a><a class='card' href='ram.html'><b>RAM map</b><span class='m'>What the game keeps in its 2 KB of work RAM.</span></a><a class='card' href='rom.json'><b>rom.json</b><span class='m'>The whole map, machine-readable.</span></a></div>
 
 <h2>By bank</h2>
 <div class='cards'><a class='card' href='bank0.html'><b>Bank 0 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,752 of 32,768 bytes</span></a><a class='card' href='bank1.html'><b>Bank 1 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,768 of 32,768 bytes</span></a><a class='card' href='bank2.html'><b>Bank 2 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,768 of 32,768 bytes</span></a><a class='card' href='bank3.html'><b>Bank 3 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,768 of 32,768 bytes</span></a><a class='card' href='bank4.html'><b>Bank 4 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,768 of 32,768 bytes</span></a><a class='card' href='bank5.html'><b>Bank 5 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,768 of 32,768 bytes</span></a><a class='card' href='bank6.html'><b>Bank 6 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,758 of 32,768 bytes</span></a><a class='card' href='bank7.html'><b>Bank 7 <span class='pc'>100%</span></b><div class='bar'><i style='width:100.0%;background:var(--good)'></i></div><span class='m'>32,768 of 32,768 bytes</span></a></div><footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

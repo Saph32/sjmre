@@ -9,6 +9,7 @@ The site is deliberately split by the question a reader arrives with:
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
     planets.html    the thirteen planets, and the screen that introduces each one
+    mapN.html       one planet's whole surface, composed from the ROM
     sound.html      the sound engine, its songs and its effects
     password.html   the 12-letter password format
     ram.html        the RAM map, with attribution
@@ -23,7 +24,9 @@ import json
 
 from .approach import Approach
 from .disasm import Bank
-from .gfx import decompress, pixels_png_uri, png_data_uri, rgb_png_uri
+from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
+                  rgb_png_uri)
+from .maps import PlanetMap
 from .model import KINDS, RomMap
 from .track import COMMANDS, REST, TERMINATORS, note_name, usage, walk, walk_effect
 from . import text as textmod
@@ -202,6 +205,23 @@ table.cmds td.n{white-space:nowrap}
 .bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
 /* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
 table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -284,7 +304,7 @@ def build_index(rm: RomMap) -> str:
             ("sound.html", "Sound",
              "34 songs, 35 effects, and the engine that plays them."),
             ("planets.html", "Planets",
-             "Thirteen worlds, and the screen that introduces each one, rebuilt."),
+             "Thirteen worlds, the screen that introduces each one, and a full map of every surface."),
             ("password.html", "Password",
              "Twelve letters, four bits each, and two check digits."),
             ("ram.html", "RAM map",
@@ -2134,7 +2154,8 @@ def build_planets(rm: RomMap) -> str:
             f"<td class='n'>${st['record_addr']:04X}</td>"
             f"<td class='n'>${st['gravity_byte']:02X}</td>"
             f"<td class='n'>{st['globe']}</td>"
-            f"<td><span class='pal' style='margin:0'>{swatches}</span></td></tr>")
+            f"<td><span class='pal' style='margin:0'>{swatches}</span></td>"
+            f"<td><a href='map{st['planet']}.html'>Map &rarr;</a></td></tr>")
 
     frames = "".join(
         f"<figure><img alt='approaching planet {st['planet']}' src='{frame(st['planet'] - 1)}'>"
@@ -2163,7 +2184,13 @@ reason is that they are not a table. Each lives inside its planet's <b>27-byte s
 bank 2, so a search for thirteen consecutive bytes &mdash; or for thirteen bytes at any stride from 1
 to 32, both of which were tried &mdash; was never going to hit them.</p>
 <table><tr><th>#</th><th></th><th>Name</th><th>System</th><th>Gravity</th><th>Diameter</th>
-<th>Record</th><th>Byte 11</th><th>Globe</th><th>Colours</th></tr>{"".join(rows)}</table>
+<th>Record</th><th>Byte 11</th><th>Globe</th><th>Colours</th><th>Surface</th></tr>
+{"".join(rows)}</table>
+
+<p>Each <b>Map</b> link opens that planet's whole surface, composed from the ROM the same way
+the frames above are: the layout in bank 3, a 64-byte chunk per 128-pixel cell, four tiles per
+metatile, and the attribute map in bank 0 choosing between the four palettes a cell at a time.
+The item placements from bank 2's lists are marked on it.</p>
 <p class='cap'>Names, systems, gravities, diameters, globes and colours are all read out of the ROM by
 this build. The globes are drawn at 2&times;.</p>
 
@@ -2319,6 +2346,170 @@ def render_json(rm: RomMap) -> str:
     return json.dumps(doc, indent=2) + "\n"
 
 
+# Item ids grouped by what a reader wants to pick out at a glance. Everything not listed
+# draws in the "other pickup" colour rather than being hidden, so no placement is silently
+# dropped from a map.
+MAP_MARKERS = {
+    0x0F: ("#f59e0b", "orange crystal"), 0x10: ("#3b82f6", "blue crystal"),
+    0x13: ("#facc15", "warpship piece"),
+    0x11: ("#a855f7", "wormhole"), 0x12: ("#a855f7", "wormhole"),
+    0x1A: ("#a855f7", "wormhole"), 0x1B: ("#a855f7", "wormhole"),
+    0x15: ("#e5e7eb", "mothership"), 0x16: ("#e5e7eb", "mothership"),
+    0x18: ("#e5e7eb", "mothership"),
+    0x0A: ("#22c55e", "fuel"), 0x0B: ("#22c55e", "fuel"),
+    0x01: ("#ef4444", "extra life"),
+}
+MAP_OTHER = ("#94a3b8", "other pickup")
+
+
+def _layout_delta(rm: RomMap, nfo: dict) -> str:
+    """The three layout blocks that are not exactly (w+1)(h+1) bytes say so on their own page."""
+    for r in rm.regions:
+        if r.get("bank") == 3 and r.get("cpu_addr") == nfo["layout"] and r.get("kind") == "level":
+            d = r["size"] - nfo["layout_bytes"]
+            if d > 0:
+                return "the block holds %d, so %d bytes are over and unexplained" % (r["size"], d)
+            if d < 0:
+                return ("the block holds only %d, so its last row is read out of the block that "
+                        "follows" % r["size"])
+    return ""
+
+
+def _attr_note(rm: RomMap, nfo: dict) -> str:
+    """Six of the twenty attribute blocks are short at the bottom. Say so on the page rather
+    than let a reader assume the colours below that point are the ROM's."""
+    for r in rm.regions:
+        if r.get("bank") == 0 and r.get("cpu_addr") == nfo["attr"]:
+            short = nfo["attr_bytes"] - r["size"]
+            if short > 0:
+                missed = nfo["rows"] - (r["size"] // nfo["cols"]) * 4
+                return (" <b class='warn'>the block holds %d, so the bottom %d cell rows have no "
+                        "attribute data and are drawn with what follows it</b>"
+                        % (r["size"], missed))
+    return ""
+
+
+def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
+    """One planet's whole surface, composed from the ROM at build time."""
+    screen = planet - 1
+    nfo = pm.info(screen)
+    st = a.stats(screen)          # stats() is indexed by screen, not by planet number
+    name = st["name"].partition(" ")[2]
+    width, height, rows = pm.pixels(screen)
+    palette = [tuple(int(NES_RGB[c & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+               for c in nfo["palette"]]
+    src = indexed_png_uri(rows, palette)
+
+    marks, seen = [], {}
+    for it in pm.items(screen):
+        colour, label = MAP_MARKERS.get(it["id"], MAP_OTHER)
+        seen[label] = colour
+        marks.append(
+            "<i class='mk' style='left:%.4f%%;top:%.4f%%;background:%s' "
+            "title='#%d $%02X %s at (%d, %d) - $%04X'></i>"
+            % (100 * it["x"] / width, 100 * it["y"] / height, colour,
+               it["index"], it["id"], h(it["name"]), it["x"], it["y"], it["addr"]))
+    marks.append("<i class='mk pod' style='left:%.4f%%;top:%.4f%%' title='pod start (%d, %d)'></i>"
+                 % (100 * nfo["pod_x"] / width, 100 * nfo["pod_y"] / height,
+                    nfo["pod_x"], nfo["pod_y"]))
+    key = "".join("<span><i style='background:%s'></i>%s</span>" % (c, h(l))
+                  for l, c in sorted(seen.items()))
+    key += ("<span><i class='mk pod' style='position:static;margin:0;width:11px;height:11px'>"
+            "</i>pod start</span>")
+
+    swatches = ""
+    for i in range(4):
+        swatches += "".join(
+            "<i style='background:#%s' title='$%02X'></i>" % (NES_RGB[c & 0x3F], c)
+            for c in nfo["palette"][i * 4:i * 4 + 4]) + "<b></b>"
+
+    delta = _layout_delta(rm, nfo)
+    layout_note = (" <b class='warn'>%s</b>" % h(delta)) if delta else ""
+    src_rows = [
+        ("Screen record", "bank 2 $%04X" % nfo["record_addr"], "27 bytes"),
+        ("Layout", "bank 3 $%04X" % nfo["layout"],
+         "%d x %d cells, %d bytes%s" % (nfo["cols"], nfo["rows"], nfo["layout_bytes"], layout_note)),
+        ("Chunks", "bank 3 $C1FA", "64 bytes each, 8 x 8 metatiles of 16 x 16 pixels"),
+        ("Metatile set", "bank 3 $%04X" % nfo["metatile_addr"],
+         "index %d in the table at $8594, which is not in address order"
+         % nfo["metatile_set"]),
+        ("Tiles", "bank 2 $%04X" % nfo["chr_src"], "RLE, to PPU $1000"),
+        ("More tiles", "bank 2 $F159", "to PPU $1CC0"),
+        ("Attributes", "bank 0 $%04X" % nfo["attr"],
+         "2 bits per cell, %d bytes needed%s" % (nfo["attr_bytes"], _attr_note(rm, nfo))),
+        ("Items", "bank 2 $%04X" % nfo["item_list"],
+         "%d records of 5 bytes" % nfo["items"]),
+    ]
+    if nfo["chr_extra"]:
+        src_rows.insert(6, ("Screen-specific tiles", "bank 2", nfo["chr_extra"]))
+    table = "".join("<tr><td>%s</td><td class='n'>%s</td><td>%s</td></tr>" % (h(w), v, d)
+                    for w, v, d in src_rows)
+
+    others = "".join(
+        "<a class='card' href='map%d.html'><b>Planet %d</b><span class='m'>%s</span></a>"
+        % (p, p, h(a.stats(p - 1)["name"].partition(" ")[2]))
+        for p in range(1, 14) if p != planet)
+
+    body = """
+<h1>Planet %d &mdash; %s</h1>
+<p class='lede'>%s &middot; gravity %d &middot; diameter %d &middot; %s &times; %s pixels, which
+is %d by %d cells of 128. Every pixel below is composed at build time out of the ROM by the same
+four lookups the PPU makes &mdash; layout, chunk, metatile, tile &mdash; with the palette this
+screen's own record carries. Nothing is drawn by hand and no picture is stored.</p>
+
+<div class='mapzoom'>
+  <span style='color:var(--dim);font-size:.85rem'>Zoom</span>
+  <button data-z='1'>1:1</button>
+  <button data-z='0.5'>1:2</button>
+  <button data-z='0.25'>1:4</button>
+  <button data-z='fit' aria-pressed='true'>Fit width</button>
+  <span style='color:var(--dim);font-size:.85rem'>&mdash; drag the panel's bottom edge to
+  resize it</span>
+</div>
+<div class='mapbox'><div class='inner'><img class='mapimg' alt='the surface of planet %d'
+ width='%d' height='%d' src='%s'>%s</div></div>
+<div class='key'>%s</div>
+
+<h2>Where this picture comes from</h2>
+<table><thead><tr><th>Part</th><th>Address</th><th>Shape</th></tr></thead>
+<tbody>%s</tbody></table>
+
+<h2>Palette</h2>
+<p>Background palettes 0 and 1 are the fixed palette set <code>$0B</code> and are the same on
+every planet. Palettes 2 and 3 are bytes <code>$0C</code>&ndash;<code>$11</code> of this screen's
+own record, and the attribute map picks between all four one cell at a time.</p>
+<span class='pal'>%s</span>
+
+<h2>The other twelve</h2>
+<div class='cards'>%s</div>
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
+<script>
+(function () {
+  var img = document.querySelector('.mapimg'), box = img.closest('.mapbox'), w = %d;
+  var btns = document.querySelectorAll('.mapzoom button');
+  function zoom(z) {
+    img.style.width = z === 'fit' ? (box.clientWidth - 2) + 'px' : (w * parseFloat(z)) + 'px';
+    img.style.height = 'auto';
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      zoom(b.dataset.z);
+    });
+  });
+  zoom('fit');
+  addEventListener('resize', function () {
+    var on = document.querySelector('.mapzoom button[aria-pressed=true]');
+    if (on && on.dataset.z === 'fit') { zoom('fit'); }
+  });
+})();
+</script>""" % (planet, h(name), h(st["system"]), st["gravity"], st["diameter"],
+                "{:,}".format(width), "{:,}".format(height), nfo["cols"], nfo["rows"],
+                planet, width, height, src, "".join(marks), key, table, swatches, others, width)
+    return page("Planet %d map - Solar Jetman ROM map" % planet, "planets.html", body)
+
+
 def build_site(rm: RomMap, root, out_dir) -> list:
     out_dir.mkdir(exist_ok=True)
     written = []
@@ -2333,6 +2524,10 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("graphics.html", build_graphics(rm, root))
     emit("sound.html", build_sound(rm, root))
     emit("planets.html", build_planets(rm))
+    pm = PlanetMap(rm)
+    approach = Approach(rm)
+    for planet in range(1, 14):
+        emit("map%d.html" % planet, build_map(rm, pm, approach, planet))
     emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))

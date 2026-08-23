@@ -29,7 +29,7 @@ python tools/trace-code.py      # 06-dispatch-tables.json, 07-traced-code.json
 python tools/extract-gfx.py     # 08-graphics.json
 python tools/extract-level.py   # 10-level.json
 python tools/extract-sound.py   # 12-sound.json
-python tools/build.py           # validates everything, writes docs/
+python tools/build.py           # validates everything, writes docs/ (~20s: it draws the 13 planet maps)
 python tools/build-journey.py   # docs/journey.html, built separately
 python tools/build-disasm.py    # disasm/*.s, ca65 source that reassembles to the ROM
 ```
@@ -42,6 +42,12 @@ addresses on its first two runs**, one of them a hand-entered routine address in
 `tools/export-midi.py` is not part of the build and writes nothing the site reads. It plays each song
 through the sequencer model in `tools/sjm/track.py` and writes MIDI into `midi/`, which is gitignored
 alongside the ROM it derives from.
+
+`tools/sjm/maps.py` composes a planet's whole surface from the ROM and `build.py` writes one
+`docs/mapN.html` per planet. The maps are 1,024 x 1,024 to 5,888 x 6,272 pixels and go into the page
+as 4-bit indexed PNG data URIs - 30 to 522 KB each, where the same pixels as RGB would be tens of
+megabytes. That encoder is `gfx.indexed_png`; a map is never more than sixteen colours, because it is
+four background palettes of four.
 
 `python tools/build.py --check` validates without writing. A full regeneration should produce **no git
 diff**; if it does, something is non-deterministic and that is a bug.

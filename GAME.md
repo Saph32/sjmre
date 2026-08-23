@@ -1123,7 +1123,9 @@ Every step is read straight off bank 3 `$8266`–`$82DD`, which fetches one tile
 one are the column and row counts, and **27 of the 30 layout blocks are exactly that many bytes**. That is
 what makes the format Confirmed rather than plausible: no block was divided by anything.
 
-**And it draws.** Rendering planet 2's 32 × 26 layout through the chunks, the metatiles and the
+**And it draws.** All thirteen surfaces are on the site, one page per planet — `docs/map1.html`
+through `map13.html`, linked from the planets page — composed at build time with the item placements
+from §3 marked on them. Rendering planet 2's 32 × 26 layout through the chunks, the metatiles and the
 decompressed CHR reproduces the published map of Preludon's neighbour cave for cave — the plateau, the
 mothership on it, the pillars, the islands, the two pools at the bottom. Planet 6's 48 × 29 comes out the
 same way with a different tile set. That is verification method 4, and it settled this in one look.

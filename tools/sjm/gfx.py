@@ -142,6 +142,39 @@ def rgb_rows_to_png(rows: list[list[tuple[int, int, int]]], scale: int = 2) -> b
             + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
 
 
+def indexed_png(rows: list[bytearray], palette: list[tuple[int, int, int]]) -> bytes:
+    """Encode a grid of palette indices as a 4-bit indexed PNG.
+
+    A planet map is 16 colours at most - four background palettes of four - so storing one
+    nibble per pixel rather than three bytes is what makes a 5,888 x 6,272 surface fit in
+    half a megabyte instead of thirty. Indices must be 0-15 and the palette at most 16 long.
+    """
+    height, width = len(rows), len(rows[0])
+    if len(palette) > 16:
+        raise ValueError("an indexed PNG here holds at most 16 colours")
+
+    raw = bytearray()
+    for row in rows:
+        raw.append(0)  # PNG filter type 0
+        raw.extend(bytes((row[i] << 4) | (row[i + 1] if i + 1 < width else 0)
+                         for i in range(0, width, 2)))
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        return (struct.pack(">I", len(payload)) + kind + payload
+                + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
+
+    plte = b"".join(bytes(c) for c in palette)
+    header = struct.pack(">IIBBBBB", width, height, 4, 3, 0, 0, 0)
+    magic = bytes([0x89]) + b"PNG" + bytes([0x0D, 0x0A, 0x1A, 0x0A])
+    return (magic + chunk(b"IHDR", header) + chunk(b"PLTE", plte)
+            + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+
+
+def indexed_png_uri(rows, palette) -> str:
+    """An indexed pixel grid as a data: URI, so pages stay self-contained."""
+    return "data:image/png;base64," + base64.b64encode(indexed_png(rows, palette)).decode()
+
+
 def rgb_png_uri(rows, scale: int = 2) -> str:
     """An RGB pixel grid as a data: URI."""
     return "data:image/png;base64," + base64.b64encode(rgb_rows_to_png(rows, scale)).decode()
