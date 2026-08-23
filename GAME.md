@@ -1104,6 +1104,7 @@ levels of indirection, each one a plain multiply:
 | Screen layout | `$2C/$2D` from `$859A` | (mapWidth+1) × (mapHeight+1) bytes, row-major | 128 × 128 px per byte |
 | Chunk | `$C1FA` + cell × 64 | 8 × 8 metatile bytes | 16 × 16 px per byte |
 | Metatile | `$30/$31` from `$8594`, + m × 4 | 4 CHR tile numbers | 8 × 8 px each |
+| | | *(that table is **not** in address order — index 0 `$BA02`, 1 `$BF52`, 2 `$BCAA`)* | |
 | CHR | bank 2, RLE, `$94E4` table | 256 tiles | — |
 
 Every step is read straight off bank 3 `$8266`–`$82DD`, which fetches one tile for the screen row buffer:
@@ -1178,6 +1179,18 @@ position, map size, `$050C`, graphics set and gravity, **four palettes**, item c
 > and the mismatch was reported as an open question rather than dressed up, which is the only reason it
 > got checked. The `$F48A` table is real and its extent is pinned — 13 records of 12 running exactly to
 > `$F526` — but it is not this.
+
+> **Correction — the metatile sets were numbered by address.** `extract-level.py` named the three blocks
+> in the order they sit in the bank, so the annotation said "Metatile set 1" of the block at `$BCAA` when
+> the pointer table at `$8594` gives `$BCAA` as index **2**. The three sets are parallel variants: the same
+> shapes with different surface texture. Pick the wrong one and the map comes out with the **right
+> silhouette and the wrong ground**, which is why every check based on outline passed and the project owner
+> spotted it by looking at the dirt. Settled numerically: of the 141 non-empty 2 × 2 blocks on the
+> savestate's screen, `$BCAA` contains 114, `$BF52` 77 and `$BA02` 30. The blocks are now labelled by their
+> real table index and the generator refuses to emit if the pointers stop matching the packed blocks.
+>
+> *This is the "parallel arrays read with one index — the order is not fixed" idiom, and this project has
+> now been caught by it twice; the other was bank 2's graphics table putting its lengths first.*
 
 **Rebuilding a screen's tiles takes three uploads, not one, and two of them are conditional.** For a
 planet screen bank 2 `$9458` decompresses the graphics set's own block to PPU `$1000` — 256 tiles — and

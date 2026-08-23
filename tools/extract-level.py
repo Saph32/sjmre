@@ -75,13 +75,21 @@ def main() -> int:
 
     # Metatile sets, packed end to end, and the boundary the screen blocks stop at.
     ms = spec["metatile_sets"]
-    for i in range(ms["count"]):
-        addr = ms["addr"] + i * ms["size"]
+    # The set number is the index in the pointer table at $8594, NOT the block's position in the
+    # bank. The table is a split pair and is not in address order - index 1 is the third block.
+    # Numbering these by address published a set number the ROM contradicts.
+    b3 = rom[boff[3] : boff[3] + 32768]
+    it = ms["index_table"] - 0x8000
+    order = [b3[it + i] | (b3[it + ms["count"] + i] << 8) for i in range(ms["count"])]
+    if sorted(order) != [ms["addr"] + i * ms["size"] for i in range(ms["count"])]:
+        raise AnnotationError("the metatile set pointers do not match the packed blocks")
+    for i, addr in enumerate(order):
         regions.append({
             "id": "bank3.metatiles_%04X" % addr, "offset": foff(3, addr), "size": ms["size"],
             "kind": "level", "name": "Metatile set %d ($%04X)" % (i, addr), "bank": 3,
             "cpu_addr": addr, "sha1": sha(foff(3, addr), ms["size"]),
-            "description": "Set %d of %d. %s" % (i, ms["count"], ms["description"]),
+            "description": "Set %d of %d, by its index in the table at $%04X. %s"
+                           % (i, ms["count"], ms["index_table"], ms["description"]),
         })
     limit = ms["addr"]
 

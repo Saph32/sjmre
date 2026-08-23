@@ -93,7 +93,10 @@ Knowing these saves hours:
   which is exactly how this project once reported "there is no pointer table for the messages" when it
   was sitting immediately in front of the text. `tools/find-tables.py` looks for the right shape.
 - **Parallel arrays read with one index.** Sources, lengths, keys and values as separate arrays. The
-  order is not fixed: bank 2's graphics table puts its *lengths* first.
+  order is not fixed: bank 2's graphics table puts its *lengths* first. **Nor is a pointer table in
+  address order** - bank 3's three metatile sets are packed `$BA02`, `$BCAA`, `$BF52` but the table at
+  `$8594` reads them 0, 2, 1, and `extract-level.py` numbered them by address for the whole life of the
+  file. Never infer an index from where a block sits; read the table.
 - **Far calls.** `LDA #bank / LDY #offset / JSR $FFAC`, landing in the target bank's `$8000` jump table.
 - **Bank switching** is always `STA $FFCB,Y` with `Y` the bank number, because AxROM has bus conflicts.
 - **Six banks carry their own copy** of the RLE decompressor rather than sharing one.
