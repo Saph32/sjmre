@@ -2397,17 +2397,13 @@ def _attr_note(rm: RomMap, nfo: dict) -> str:
     return ""
 
 
-def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
-    """One planet's whole surface, composed from the ROM at build time."""
-    screen = planet - 1
+def _map_figure(pm, screen: int, tag: str) -> tuple:
+    """The zoom controls, the picture and its key for one screen. Returns the HTML and the
+    screen's own dimensions and items, because the caller wants them for the table too."""
     nfo = pm.info(screen)
-    st = a.stats(screen)          # stats() is indexed by screen, not by planet number
-    name = st["name"].partition(" ")[2]
     width, height, rows = pm.pixels(screen)
     palette = [tuple(int(NES_RGB[c & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
                for c in nfo["palette"]]
-    src = indexed_png_uri(rows, palette)
-
     items = pm.items(screen)
     for it in items:
         it["oob"] = it["x"] >= width or it["y"] >= height
@@ -2431,35 +2427,25 @@ def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
     key += ("<span><i class='mk pod' style='position:static;margin:0;width:11px;height:11px'>"
             "</i>pod start</span>")
 
-    swatches = ""
-    for i in range(4):
-        swatches += "".join(
-            "<i style='background:#%s' title='$%02X'></i>" % (NES_RGB[c & 0x3F], c)
-            for c in nfo["palette"][i * 4:i * 4 + 4]) + "<b></b>"
+    figure = """<div class='mapunit'>
+<div class='mapzoom'>
+  <span style='color:var(--dim);font-size:.85rem'>Zoom</span>
+  <button data-z='1'>1:1</button>
+  <button data-z='0.5'>1:2</button>
+  <button data-z='0.25'>1:4</button>
+  <button data-z='fit' aria-pressed='true'>Fit width</button>
+  <span style='color:var(--dim);font-size:.85rem'>&mdash; drag the panel's bottom edge to
+  resize it</span>
+</div>
+<div class='mapbox'><div class='inner'><img class='mapimg' alt='%s' width='%d' height='%d'
+ src='%s'>%s</div></div>
+<div class='key'>%s</div></div>""" % (h(tag), width, height,
+                                      indexed_png_uri(rows, palette), "".join(marks), key)
+    return figure, nfo, width, height, items
 
-    delta = _layout_delta(rm, nfo)
-    layout_note = (" <b class='warn'>%s</b>" % h(delta)) if delta else ""
-    src_rows = [
-        ("Screen record", "bank 2 $%04X" % nfo["record_addr"], "27 bytes"),
-        ("Layout", "bank 3 $%04X" % nfo["layout"],
-         "%d x %d cells, %d bytes%s" % (nfo["cols"], nfo["rows"], nfo["layout_bytes"], layout_note)),
-        ("Chunks", "bank 3 $C1FA", "64 bytes each, 8 x 8 metatiles of 16 x 16 pixels"),
-        ("Metatile set", "bank 3 $%04X" % nfo["metatile_addr"],
-         "index %d in the table at $8594, which is not in address order"
-         % nfo["metatile_set"]),
-        ("Tiles", "bank 2 $%04X" % nfo["chr_src"], "RLE, to PPU $1000"),
-        ("More tiles", "bank 2 $F159", "to PPU $1CC0"),
-        ("Attributes", "bank 0 $%04X" % nfo["attr"],
-         "2 bits per cell, %d bytes needed%s" % (nfo["attr_bytes"], _attr_note(rm, nfo))),
-        ("Items", "bank 2 $%04X" % nfo["item_list"],
-         "%d records of 5 bytes" % nfo["items"]),
-    ]
-    if nfo["chr_extra"]:
-        src_rows.insert(6, ("Screen-specific tiles", "bank 2", nfo["chr_extra"]))
-    table = "".join("<tr><td>%s</td><td class='n'>%s</td><td>%s</td></tr>" % (h(w), v, d)
-                    for w, v, d in src_rows)
 
-    rows_out = []
+def _placements(items: list, width: int, height: int) -> str:
+    out = []
     for it in items:
         colour, _ = MAP_MARKERS.get(it["id"], MAP_OTHER)
         note = ""
@@ -2470,34 +2456,93 @@ def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
             if it["y"] >= height:
                 beyond.append("%d past the bottom" % (it["y"] - height + 1))
             note = "<b class='warn'>off the map</b>, %s" % " and ".join(beyond)
-        rows_out.append(
+        out.append(
             "<tr class='%s'><td class='n'>%d</td><td class='n'>$%04X</td>"
             "<td class='n'>%d</td><td class='n'>%d</td><td class='n'>$%02X</td>"
             "<td class='dot'><i style='background:%s'></i></td><td>%s</td><td>%s</td></tr>"
             % ("oob" if it["oob"] else "", it["index"], it["addr"], it["x"], it["y"],
                it["id"], colour, h(it["name"]), note))
-    placements = "".join(rows_out)
+    return ("<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th>"
+            "<th>ID</th><th></th><th>Item</th><th></th></tr></thead><tbody>%s</tbody></table>"
+            % "".join(out))
 
+
+def _oob_callout(items: list, width: int, height: int) -> str:
     oob = [it for it in items if it["oob"]]
-    callout = ""
-    if oob:
-        which = "; ".join("#%d, a %s at (%s, %s)"
-                          % (it["index"], h(it["name"]), "{:,}".format(it["x"]),
-                             "{:,}".format(it["y"])) for it in oob)
-        callout = (
-            "<div class='callout'><b>%d placement%s here %s outside the map.</b> %s. The layout "
-            "is %s by %s pixels, so there is no terrain under %s at all. Nothing clamps an "
-            "object's position &mdash; only the camera is clamped, by bank 6 $8938 &mdash; so the "
-            "bytes are reachable by flying past the edge, and bank 3's layout fetch at $828F is "
-            "<code>LDA ($0A),Y</code> with no bound on the column index, so out there it reads the "
-            "next row's cells rather than failing. Three of the ROM's 451 placements are like this "
-            "and two of them are on planet 2; the project owner reports that entering the wormhole "
-            "among them breaks the game. What the game actually does out there has not been traced, "
-            "so this is a lead rather than a finding. %s not marked on the map above.</div>"
-            % (len(oob), "" if len(oob) == 1 else "s", "is" if len(oob) == 1 else "are", which,
-               "{:,}".format(width), "{:,}".format(height),
-               "it" if len(oob) == 1 else "them",
-               "It is" if len(oob) == 1 else "They are"))
+    if not oob:
+        return ""
+    which = "; ".join("#%d, a %s at (%s, %s)"
+                      % (it["index"], h(it["name"]), "{:,}".format(it["x"]),
+                         "{:,}".format(it["y"])) for it in oob)
+    return (
+        "<div class='callout'><b>%d placement%s here %s outside the map.</b> %s. The layout "
+        "is %s by %s pixels, so there is no terrain under %s at all. Nothing clamps an "
+        "object's position &mdash; only the camera is clamped, by bank 6 $8938 &mdash; so the "
+        "bytes are reachable by flying past the edge, and bank 3's layout fetch at $828F is "
+        "<code>LDA ($0A),Y</code> with no bound on the column index, so out there it reads the "
+        "next row's cells rather than failing. Three of the ROM's 451 placements are like this "
+        "and two of them are on planet 2; the project owner reports that entering the wormhole "
+        "among them breaks the game. What the game actually does out there has not been traced, "
+        "so this is a lead rather than a finding. %s not marked on the map above.</div>"
+        % (len(oob), "" if len(oob) == 1 else "s", "is" if len(oob) == 1 else "are", which,
+           "{:,}".format(width), "{:,}".format(height),
+           "it" if len(oob) == 1 else "them",
+           "It is" if len(oob) == 1 else "They are"))
+
+
+def _sources(rm: RomMap, pm, nfo: dict) -> str:
+    """Where every part of one picture came from, so the page is checkable rather than pretty."""
+    delta = _layout_delta(rm, nfo)
+    layout_note = (" <b class='warn'>%s</b>" % h(delta)) if delta else ""
+    rows = [
+        ("Screen record", "bank 2 $%04X" % nfo["record_addr"], "27 bytes"),
+        ("Layout", "bank 3 $%04X" % nfo["layout"],
+         "%d x %d cells, %d bytes%s" % (nfo["cols"], nfo["rows"], nfo["layout_bytes"], layout_note)),
+        ("Chunks", "bank 3 $C1FA", "64 bytes each, 8 x 8 metatiles of 16 x 16 pixels"),
+        ("Metatile set", "bank 3 $%04X" % nfo["metatile_addr"],
+         "index %d in the table at $8594, which is not in address order" % nfo["metatile_set"]),
+        ("Tiles", "bank 2 $%04X" % nfo["chr_src"], "RLE, to PPU $1000"),
+        ("More tiles", "bank 2 $F159", "to PPU $1CC0"),
+        ("Attributes", "bank 0 $%04X" % nfo["attr"],
+         "2 bits per cell, %d bytes needed%s" % (nfo["attr_bytes"], _attr_note(rm, nfo))),
+        ("Items", "bank 2 $%04X" % nfo["item_list"], "%d records of 5 bytes" % nfo["items"]),
+    ]
+    if nfo["chr_extra"]:
+        rows.insert(6, ("Screen-specific tiles", "bank 2", nfo["chr_extra"]))
+    return ("<table><thead><tr><th>Part</th><th>Address</th><th>Shape</th></tr></thead>"
+            "<tbody>%s</tbody></table>"
+            % "".join("<tr><td>%s</td><td class='n'>%s</td><td>%s</td></tr>" % (h(w), v, d)
+                      for w, v, d in rows))
+
+
+def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
+    """One planet's whole surface and its warpship-piece cave, composed from the ROM."""
+    screen = planet - 1
+    cave = screen + 13          # bank 0 $9E26: a planet warps to its own cave at +13
+    st = a.stats(screen)          # stats() is indexed by screen, not by planet number
+    name = st["name"].partition(" ")[2]
+
+    fig, nfo, width, height, items = _map_figure(pm, screen, "the surface of planet %d" % planet)
+    cfig, cnfo, cw, ch, citems = _map_figure(pm, cave, "planet %d's warpship-piece cave" % planet)
+
+    swatches = ""
+    for i in range(4):
+        swatches += "".join(
+            "<i style='background:#%s' title='$%02X'></i>" % (NES_RGB[c & 0x3F], c)
+            for c in nfo["palette"][i * 4:i * 4 + 4]) + "<b></b>"
+
+    piece = next((i for i in citems if i["id"] == 0x13), None)
+    holes = [i for i in citems if i["id"] in (0x11, 0x12)]
+    cave_line = ""
+    if piece:
+        cave_line = ("The piece is at (%s, %s), record <code>$%04X</code>. "
+                     % ("{:,}".format(piece["x"]), "{:,}".format(piece["y"]), piece["addr"]))
+    cave_line += "%s wormhole%s: %s." % (
+        {1: "One", 2: "Two", 3: "Three"}.get(len(holes), str(len(holes))),
+        "" if len(holes) == 1 else "s",
+        "; ".join("$%02X, %s, at (%s, %s)"
+                  % (w["id"], h(w["name"]), "{:,}".format(w["x"]), "{:,}".format(w["y"]))
+                  for w in holes))
 
     others = "".join(
         "<a class='card' href='map%d.html'><b>Planet %d</b><span class='m'>%s</span></a>"
@@ -2510,24 +2555,9 @@ def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
 is %d by %d cells of 128. Every pixel below is composed at build time out of the ROM by the same
 four lookups the PPU makes &mdash; layout, chunk, metatile, tile &mdash; with the palette this
 screen's own record carries. Nothing is drawn by hand and no picture is stored.</p>
-
-<div class='mapzoom'>
-  <span style='color:var(--dim);font-size:.85rem'>Zoom</span>
-  <button data-z='1'>1:1</button>
-  <button data-z='0.5'>1:2</button>
-  <button data-z='0.25'>1:4</button>
-  <button data-z='fit' aria-pressed='true'>Fit width</button>
-  <span style='color:var(--dim);font-size:.85rem'>&mdash; drag the panel's bottom edge to
-  resize it</span>
-</div>
-<div class='mapbox'><div class='inner'><img class='mapimg' alt='the surface of planet %d'
- width='%d' height='%d' src='%s'>%s</div></div>
-<div class='key'>%s</div>
-
+%s
 <h2>Where this picture comes from</h2>
-<table><thead><tr><th>Part</th><th>Address</th><th>Shape</th></tr></thead>
-<tbody>%s</tbody></table>
-
+%s
 <h2>Palette</h2>
 <p>Background palettes 0 and 1 are the fixed palette set <code>$0B</code> and are the same on
 every planet. Palettes 2 and 3 are bytes <code>$0C</code>&ndash;<code>$11</code> of this screen's
@@ -2537,11 +2567,21 @@ own record, and the attribute map picks between all four one cell at a time.</p>
 <h2>Items</h2>
 <p>%s five-byte records at bank 2 <code>$%04X</code>, the count coming from byte
 <code>$18</code> of the screen record: X and Y as 16-bit little-endian words in world pixels,
-then a one-byte item id. The names are from <a href='planets.html'>SJ-rando</a> except the ones
-this project has confirmed on its own &mdash; see GAME.md section 3 for which is which.</p>
+then a one-byte item id. The names are from SJ-rando except the ones this project has confirmed
+on its own &mdash; see GAME.md section 3 for which is which.</p>
 %s
-<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th><th>ID</th>
-<th></th><th>Item</th><th></th></tr></thead><tbody>%s</tbody></table>
+%s
+
+<h2>The warpship-piece cave</h2>
+<p>A planet's piece of the Golden Warpship is not on the planet. It is on <b>screen %d</b>, a
+separate area with its own record, its own dimensions and its own three-item list, and bank 0's
+warp handler at <code>$9DF7</code> is what pairs them: from a screen below 13 it adds 13. So this
+is planet %d's cave, %s &times; %s pixels, and you reach it through the large wormhole on the
+surface above. %s</p>
+%s
+%s
+<h3>Where the cave comes from</h3>
+%s
 
 <h2>The other twelve</h2>
 <div class='cards'>%s</div>
@@ -2549,29 +2589,36 @@ this project has confirmed on its own &mdash; see GAME.md section 3 for which is
 <p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
 <script>
 (function () {
-  var img = document.querySelector('.mapimg'), box = img.closest('.mapbox'), w = %d;
-  var btns = document.querySelectorAll('.mapzoom button');
-  function zoom(z) {
-    img.style.width = z === 'fit' ? (box.clientWidth - 2) + 'px' : (w * parseFloat(z)) + 'px';
-    img.style.height = 'auto';
-  }
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      zoom(b.dataset.z);
+  document.querySelectorAll('.mapunit').forEach(function (unit) {
+    var img = unit.querySelector('.mapimg'), box = unit.querySelector('.mapbox');
+    var w = img.width, btns = unit.querySelectorAll('.mapzoom button');
+    function zoom(z) {
+      // Fit never magnifies: a 256-wide cave shown at 3x is not more informative, just bigger.
+      var px = z === 'fit' ? Math.min(box.clientWidth - 2, w) : w * parseFloat(z);
+      img.style.width = px + 'px';
+      img.style.height = 'auto';
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        zoom(b.dataset.z);
+      });
     });
-  });
-  zoom('fit');
-  addEventListener('resize', function () {
-    var on = document.querySelector('.mapzoom button[aria-pressed=true]');
-    if (on && on.dataset.z === 'fit') { zoom('fit'); }
+    zoom('fit');
+    addEventListener('resize', function () {
+      var on = unit.querySelector('.mapzoom button[aria-pressed=true]');
+      if (on && on.dataset.z === 'fit') { zoom('fit'); }
+    });
   });
 })();
 </script>""" % (planet, h(name), h(st["system"]), st["gravity"], st["diameter"],
                 "{:,}".format(width), "{:,}".format(height), nfo["cols"], nfo["rows"],
-                planet, width, height, src, "".join(marks), key, table, swatches,
-                "{:,}".format(nfo["items"]), nfo["item_list"], callout, placements,
-                others, width)
+                fig, _sources(rm, pm, nfo), swatches,
+                "{:,}".format(nfo["items"]), nfo["item_list"],
+                _oob_callout(items, width, height), _placements(items, width, height),
+                cave, planet, "{:,}".format(cw), "{:,}".format(ch), cave_line,
+                cfig, _placements(citems, cw, ch), _sources(rm, pm, cnfo),
+                others)
     return page("Planet %d map - Solar Jetman ROM map" % planet, "planets.html", body)
 
 
