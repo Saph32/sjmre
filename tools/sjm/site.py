@@ -222,6 +222,14 @@ table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;b
 .key span{display:flex;align-items:center;gap:.35rem}
 .key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
 .warn{color:var(--warm);font-weight:600}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -2400,9 +2408,15 @@ def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
                for c in nfo["palette"]]
     src = indexed_png_uri(rows, palette)
 
+    items = pm.items(screen)
+    for it in items:
+        it["oob"] = it["x"] >= width or it["y"] >= height
+
     marks, seen = [], {}
-    for it in pm.items(screen):
+    for it in items:
         colour, label = MAP_MARKERS.get(it["id"], MAP_OTHER)
+        if it["oob"]:
+            continue          # there is no terrain under it; it goes in the table instead
         seen[label] = colour
         marks.append(
             "<i class='mk' style='left:%.4f%%;top:%.4f%%;background:%s' "
@@ -2445,6 +2459,46 @@ def build_map(rm: RomMap, pm, a: Approach, planet: int) -> str:
     table = "".join("<tr><td>%s</td><td class='n'>%s</td><td>%s</td></tr>" % (h(w), v, d)
                     for w, v, d in src_rows)
 
+    rows_out = []
+    for it in items:
+        colour, _ = MAP_MARKERS.get(it["id"], MAP_OTHER)
+        note = ""
+        if it["oob"]:
+            beyond = []
+            if it["x"] >= width:
+                beyond.append("%d past the right edge" % (it["x"] - width + 1))
+            if it["y"] >= height:
+                beyond.append("%d past the bottom" % (it["y"] - height + 1))
+            note = "<b class='warn'>off the map</b>, %s" % " and ".join(beyond)
+        rows_out.append(
+            "<tr class='%s'><td class='n'>%d</td><td class='n'>$%04X</td>"
+            "<td class='n'>%d</td><td class='n'>%d</td><td class='n'>$%02X</td>"
+            "<td class='dot'><i style='background:%s'></i></td><td>%s</td><td>%s</td></tr>"
+            % ("oob" if it["oob"] else "", it["index"], it["addr"], it["x"], it["y"],
+               it["id"], colour, h(it["name"]), note))
+    placements = "".join(rows_out)
+
+    oob = [it for it in items if it["oob"]]
+    callout = ""
+    if oob:
+        which = "; ".join("#%d, a %s at (%s, %s)"
+                          % (it["index"], h(it["name"]), "{:,}".format(it["x"]),
+                             "{:,}".format(it["y"])) for it in oob)
+        callout = (
+            "<div class='callout'><b>%d placement%s here %s outside the map.</b> %s. The layout "
+            "is %s by %s pixels, so there is no terrain under %s at all. Nothing clamps an "
+            "object's position &mdash; only the camera is clamped, by bank 6 $8938 &mdash; so the "
+            "bytes are reachable by flying past the edge, and bank 3's layout fetch at $828F is "
+            "<code>LDA ($0A),Y</code> with no bound on the column index, so out there it reads the "
+            "next row's cells rather than failing. Three of the ROM's 451 placements are like this "
+            "and two of them are on planet 2; the project owner reports that entering the wormhole "
+            "among them breaks the game. What the game actually does out there has not been traced, "
+            "so this is a lead rather than a finding. %s not marked on the map above.</div>"
+            % (len(oob), "" if len(oob) == 1 else "s", "is" if len(oob) == 1 else "are", which,
+               "{:,}".format(width), "{:,}".format(height),
+               "it" if len(oob) == 1 else "them",
+               "It is" if len(oob) == 1 else "They are"))
+
     others = "".join(
         "<a class='card' href='map%d.html'><b>Planet %d</b><span class='m'>%s</span></a>"
         % (p, p, h(a.stats(p - 1)["name"].partition(" ")[2]))
@@ -2480,6 +2534,15 @@ every planet. Palettes 2 and 3 are bytes <code>$0C</code>&ndash;<code>$11</code>
 own record, and the attribute map picks between all four one cell at a time.</p>
 <span class='pal'>%s</span>
 
+<h2>Items</h2>
+<p>%s five-byte records at bank 2 <code>$%04X</code>, the count coming from byte
+<code>$18</code> of the screen record: X and Y as 16-bit little-endian words in world pixels,
+then a one-byte item id. The names are from <a href='planets.html'>SJ-rando</a> except the ones
+this project has confirmed on its own &mdash; see GAME.md section 3 for which is which.</p>
+%s
+<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th><th>ID</th>
+<th></th><th>Item</th><th></th></tr></thead><tbody>%s</tbody></table>
+
 <h2>The other twelve</h2>
 <div class='cards'>%s</div>
 
@@ -2506,7 +2569,9 @@ own record, and the attribute map picks between all four one cell at a time.</p>
 })();
 </script>""" % (planet, h(name), h(st["system"]), st["gravity"], st["diameter"],
                 "{:,}".format(width), "{:,}".format(height), nfo["cols"], nfo["rows"],
-                planet, width, height, src, "".join(marks), key, table, swatches, others, width)
+                planet, width, height, src, "".join(marks), key, table, swatches,
+                "{:,}".format(nfo["items"]), nfo["item_list"], callout, placements,
+                others, width)
     return page("Planet %d map - Solar Jetman ROM map" % planet, "planets.html", body)
 
 

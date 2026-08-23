@@ -155,6 +155,14 @@ table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;b
 .key span{display:flex;align-items:center;gap:.35rem}
 .key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
 .warn{color:var(--warm);font-weight:600}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
@@ -189,6 +197,15 @@ screen's own record carries. Nothing is drawn by hand and no picture is stored.<
 every planet. Palettes 2 and 3 are bytes <code>$0C</code>&ndash;<code>$11</code> of this screen's
 own record, and the attribute map picks between all four one cell at a time.</p>
 <span class='pal'><i style='background:#000000' title='$0F'></i><i style='background:#FCFCFC' title='$30'></i><i style='background:#BCBCBC' title='$10'></i><i style='background:#7C7C7C' title='$00'></i><b></b><i style='background:#000000' title='$0F'></i><i style='background:#0058F8' title='$12'></i><i style='background:#F8B800' title='$28'></i><i style='background:#E40058' title='$15'></i><b></b><i style='background:#000000' title='$0F'></i><i style='background:#00FCFC' title='$3C'></i><i style='background:#58F898' title='$2B'></i><i style='background:#00A800' title='$1A'></i><b></b><i style='background:#000000' title='$0F'></i><i style='background:#D8F878' title='$39'></i><i style='background:#F8B800' title='$28'></i><i style='background:#AC7C00' title='$18'></i><b></b></span>
+
+<h2>Items</h2>
+<p>6 five-byte records at bank 2 <code>$9A36</code>, the count coming from byte
+<code>$18</code> of the screen record: X and Y as 16-bit little-endian words in world pixels,
+then a one-byte item id. The names are from <a href='planets.html'>SJ-rando</a> except the ones
+this project has confirmed on its own &mdash; see GAME.md section 3 for which is which.</p>
+
+<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th><th>ID</th>
+<th></th><th>Item</th><th></th></tr></thead><tbody><tr class=''><td class='n'>0</td><td class='n'>$9A36</td><td class='n'>635</td><td class='n'>194</td><td class='n'>$18</td><td class='dot'><i style='background:#e5e7eb'></i></td><td>mothership</td><td></td></tr><tr class=''><td class='n'>1</td><td class='n'>$9A3B</td><td class='n'>59</td><td class='n'>59</td><td class='n'>$1B</td><td class='dot'><i style='background:#a855f7'></i></td><td>cyberzone warp</td><td></td></tr><tr class=''><td class='n'>2</td><td class='n'>$9A40</td><td class='n'>249</td><td class='n'>850</td><td class='n'>$03</td><td class='dot'><i style='background:#94a3b8'></i></td><td>shield</td><td></td></tr><tr class=''><td class='n'>3</td><td class='n'>$9A45</td><td class='n'>580</td><td class='n'>840</td><td class='n'>$10</td><td class='dot'><i style='background:#3b82f6'></i></td><td>blue crystal</td><td></td></tr><tr class=''><td class='n'>4</td><td class='n'>$9A4A</td><td class='n'>985</td><td class='n'>396</td><td class='n'>$0A</td><td class='dot'><i style='background:#22c55e'></i></td><td>fuel</td><td></td></tr><tr class=''><td class='n'>5</td><td class='n'>$9A4F</td><td class='n'>932</td><td class='n'>723</td><td class='n'>$12</td><td class='dot'><i style='background:#a855f7'></i></td><td>warp to this planet&#x27;s cave</td><td></td></tr></tbody></table>
 
 <h2>The other twelve</h2>
 <div class='cards'><a class='card' href='map2.html'><b>Planet 2</b><span class='m'>MEXOMORF</span></a><a class='card' href='map3.html'><b>Planet 3</b><span class='m'>OMEBRU</span></a><a class='card' href='map4.html'><b>Planet 4</b><span class='m'>CORSO QWERO</span></a><a class='card' href='map5.html'><b>Planet 5</b><span class='m'>BOKKY</span></a><a class='card' href='map6.html'><b>Planet 6</b><span class='m'>LEMONTE</span></a><a class='card' href='map7.html'><b>Planet 7</b><span class='m'>CHORLTON</span></a><a class='card' href='map8.html'><b>Planet 8</b><span class='m'>SHISHKEBAB</span></a><a class='card' href='map9.html'><b>Planet 9</b><span class='m'>ZLAZ TORDUS</span></a><a class='card' href='map10.html'><b>Planet 10</b><span class='m'>SHAMMY GEN</span></a><a class='card' href='map11.html'><b>Planet 11</b><span class='m'>SHANKOO</span></a><a class='card' href='map12.html'><b>Planet 12</b><span class='m'>MIPLEZUR</span></a><a class='card' href='map13.html'><b>Planet 13</b><span class='m'>UROWND</span></a></div>

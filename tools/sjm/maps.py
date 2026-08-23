@@ -57,10 +57,10 @@ ITEM_RECORD = 5
 ITEM_NAMES = {
     0x01: "extra life", 0x03: "shield", 0x04: "booster", 0x05: "points", 0x06: "map",
     0x09: "points item", 0x0A: "fuel", 0x0B: "fuel tank", 0x0C: "radioactive",
-    0x0F: "orange crystal", 0x10: "blue crystal", 0x11: "warp, towed item",
+    0x0F: "orange crystal", 0x10: "blue crystal", 0x11: "warp for a towed item",
     0x12: "warp to this planet's cave", 0x13: "warpship piece", 0x14: "hub exit",
     0x15: "mothership", 0x16: "mothership", 0x18: "mothership",
-    0x1A: "warp, planet 2 middle section", 0x1B: "cyberzone warp",
+    0x1A: "warp to the middle section", 0x1B: "cyberzone warp",
 }
 
 

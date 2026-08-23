@@ -1124,8 +1124,10 @@ one are the column and row counts, and **27 of the 30 layout blocks are exactly 
 what makes the format Confirmed rather than plausible: no block was divided by anything.
 
 **And it draws.** All thirteen surfaces are on the site, one page per planet — `docs/map1.html`
-through `map13.html`, linked from the planets page — composed at build time with the item placements
-from §3 marked on them. Rendering planet 2's 32 × 26 layout through the chunks, the metatiles and the
+through `map13.html`, linked from the planets page — composed at build time, with §3's item placements
+marked on them and tabulated underneath — index, record address, coordinates, id and name. The three
+placements in the ROM that lie outside their own map are called out there: two on planet 2 and one on
+planet 10, highlighted in the table and left off the picture, because there is no terrain under them. Rendering planet 2's 32 × 26 layout through the chunks, the metatiles and the
 decompressed CHR reproduces the published map of Preludon's neighbour cave for cave — the plateau, the
 mothership on it, the pillars, the islands, the two pools at the bottom. Planet 6's 48 × 29 comes out the
 same way with a different tile set. That is verification method 4, and it settled this in one look.
