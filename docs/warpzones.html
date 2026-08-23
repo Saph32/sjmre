@@ -1,0 +1,273 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>The two warp zones - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note > b:first-child{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.trkpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.trkpair > table{margin:0}
+table.trk td{font-size:13px}
+table.trk tr.cmd{color:var(--warm)}
+.cmdd{color:var(--dim);font-size:12px;font-weight:400;line-height:1.5;margin-top:.15rem;max-width:60ch}
+table.cmds td{vertical-align:top}
+table.cmds td.n{white-space:nowrap}
+.never{color:var(--dim);font-style:italic}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Sprite scenes are drawn at a fixed 2x and must stay there. The .tiles img rule stretches an
+   image to its column, which on a full-width column blew a 128px logo up to the page width. */
+.scenes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.scenes img{width:auto;max-width:100%}
+.msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
+.msgrid figure{margin:0;text-align:center}
+.msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
+            border:1px solid var(--line);border-radius:4px}
+.msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
+/* The planet information screens. A frame is 256x240 and must stay at a whole-number scale
+   or the starfield turns to mush, so the grid sizes to the image rather than the other way. */
+.frames{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.frames figure{margin:0;text-align:center}
+.frames img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:8px;width:256px;height:240px}
+.frames figcaption{color:var(--dim);font-size:11px;line-height:1.4;margin-top:.4rem}
+.frames figcaption b{color:var(--fg);font-weight:600}
+.bigframe{margin:0 0 1.5rem}
+.bigframe img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+              border-radius:8px;width:100%;max-width:512px}
+.bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
+/* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
+table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
+.pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
+.pal i{width:22px;height:22px;border-radius:3px;display:block}
+.pal b{width:10px;display:block}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class=''>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='planets.html' class='on'>Planets</a><a href='shop.html' class=''>Trading post</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+<h1>The two warp zones</h1>
+<p class='lede'>Two rooms that are neither a planet nor a cave. Each holds nothing but exits, and
+each exit drops you somewhere further along than you could otherwise have reached &mdash; which
+is what makes them worth a page: the destinations are in a table, and the table is small enough
+to print whole.</p>
+
+<h2>What decides where an exit goes</h2>
+<p>Bank 0 <code>$9DD5</code> is one of only two searches in this ROM &mdash; everything else
+indexes a table directly. It walks three seven-entry arrays at <code>$9DBA</code> matching two
+keys at once: <code>$DB</code> against the first and the screen selector <code>$3B</code> against
+the second, returning the third array's entry as the new screen. It stops on the negative byte at
+<code>$9DC1</code>, which is what fixes the count at seven. If nothing matches, <code>$9DEE</code>
+falls back to using <code>$DB</code> itself.</p>
+<table><thead><tr><th><code>$DB</code></th><th>From screen</th><th>New screen</th>
+<th>Which is</th></tr></thead><tbody><tr><td class='n'>$00</td><td class='n'>27</td><td class='n'>4</td><td>planet 5, BOKKY</td></tr><tr><td class='n'>$01</td><td class='n'>27</td><td class='n'>5</td><td>planet 6, LEMONTE</td></tr><tr><td class='n'>$02</td><td class='n'>27</td><td class='n'>6</td><td>planet 7, CHORLTON</td></tr><tr><td class='n'>$00</td><td class='n'>28</td><td class='n'>8</td><td>planet 9, ZLAZ TORDUS</td></tr><tr><td class='n'>$01</td><td class='n'>28</td><td class='n'>9</td><td>planet 10, SHAMMY GEN</td></tr><tr><td class='n'>$15</td><td class='n'>3</td><td class='n'>10</td><td>planet 11, SHANKOO</td></tr><tr><td class='n'>$05</td><td class='n'>0</td><td class='n'>7</td><td>planet 8, SHISHKEBAB</td></tr></tbody></table>
+<p>Five of the seven rows are the two rooms below, and the count is the argument: screen 27 has
+three <code>$14</code> objects and three rows, screen 28 has two and two. <code>$DB</code> is set
+from the object you touched, at bank 0 <code>$A395</code>, so exit <i>n</i> leading to the screen
+in row <i>n</i> is the reading that fits.</p>
+<div class='callout'><b>The last two rows do not fit that reading.</b> <code>$DB</code> = 5 from
+screen 0 and <code>$DB</code> = <code>$15</code> from screen 3 have no matching object: screen 0's
+item 5 is a <code>$12</code>, and <code>$A391</code> branches away before <code>$DB</code> is set
+for a <code>$12</code>; screen 3's list has 21 records, so index <code>$15</code> is one past its
+end. So <code>$DB</code> is not always an object index, and what sets it on those two paths has
+not been traced. Recorded as a lead, not smoothed over.</div>
+
+<h2>Warp zone 1 &mdash; screen 27</h2>
+<p>1,024 &times; 256 pixels, 8 by 2 cells. Its whole item list is <b>3</b> records and every one
+of them is id <code>$14</code>, which occurs nowhere else in the ROM. Bank 0's two-key lookup
+has <b>exactly 3 rows</b> for this screen.</p>
+<div class='mapunit'>
+<div class='mapzoom'>
+  <span style='color:var(--dim);font-size:.85rem'>Zoom</span>
+  <button data-z='1'>1:1</button>
+  <button data-z='0.5'>1:2</button>
+  <button data-z='0.25'>1:4</button>
+  <button data-z='fit' aria-pressed='true'>Fit width</button>
+  <span style='color:var(--dim);font-size:.85rem'>&mdash; drag the panel's bottom edge to
+  resize it</span>
+</div>
+<div class='mapbox'><div class='inner'><img class='mapimg' alt='warp zone 1' width='1024' height='256'
+ src='data:image/png;base64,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'><i class='mk' style='left:46.8750%;top:50.0000%;background:#a855f7' title='#0 $14 hub exit at (480, 128) - $A053'></i><i class='mk' style='left:62.5000%;top:50.0000%;background:#a855f7' title='#1 $14 hub exit at (640, 128) - $A058'></i><i class='mk' style='left:78.1250%;top:50.0000%;background:#a855f7' title='#2 $14 hub exit at (800, 128) - $A05D'></i><i class='mk pod' style='left:18.7500%;top:50.0000%' title='pod start (192, 128)'></i></div></div>
+<div class='key'><span><i style='background:#a855f7'></i>wormhole</span><span><i class='mk pod' style='position:static;margin:0;width:11px;height:11px'></i>pod start</span></div></div>
+<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th><th>ID</th>
+<th></th><th>Object</th><th>Leads to</th></tr></thead><tbody><tr><td class='n'>0</td><td class='n'>$A053</td><td class='n'>480</td><td class='n'>128</td><td class='n'>$14</td><td class='dot'><i style='background:#a855f7'></i></td><td>hub exit</td><td>&rarr; screen 4, planet 5, BOKKY</td></tr><tr><td class='n'>1</td><td class='n'>$A058</td><td class='n'>640</td><td class='n'>128</td><td class='n'>$14</td><td class='dot'><i style='background:#a855f7'></i></td><td>hub exit</td><td>&rarr; screen 5, planet 6, LEMONTE</td></tr><tr><td class='n'>2</td><td class='n'>$A05D</td><td class='n'>800</td><td class='n'>128</td><td class='n'>$14</td><td class='dot'><i style='background:#a855f7'></i></td><td>hub exit</td><td>&rarr; screen 6, planet 7, CHORLTON</td></tr></tbody></table>
+<h3>Where this picture comes from</h3>
+<table><thead><tr><th>Part</th><th>Address</th><th>Shape</th></tr></thead><tbody><tr><td>Screen record</td><td class='n'>bank 2 $98A1</td><td>27 bytes</td></tr><tr><td>Layout</td><td class='n'>bank 3 $B9B6</td><td>8 x 2 cells, 16 bytes</td></tr><tr><td>Chunks</td><td class='n'>bank 3 $C1FA</td><td>64 bytes each, 8 x 8 metatiles of 16 x 16 pixels</td></tr><tr><td>Metatile set</td><td class='n'>bank 3 $BA02</td><td>index 0 in the table at $8594, which is not in address order</td></tr><tr><td>Tiles</td><td class='n'>bank 2 $E640</td><td>RLE, to PPU $1000</td></tr><tr><td>More tiles</td><td class='n'>bank 2 $F159</td><td>to PPU $1CC0</td></tr><tr><td>Attributes</td><td class='n'>bank 0 $F1DD</td><td>2 bits per cell, 8 bytes needed</td></tr><tr><td>Items</td><td class='n'>bank 2 $A053</td><td>3 records of 5 bytes</td></tr></tbody></table>
+
+<h2>Warp zone 2 &mdash; screen 28</h2>
+<p>768 &times; 512 pixels, 6 by 4 cells. Its whole item list is <b>2</b> records and every one
+of them is id <code>$14</code>, which occurs nowhere else in the ROM. Bank 0's two-key lookup
+has <b>exactly 2 rows</b> for this screen.</p>
+<div class='mapunit'>
+<div class='mapzoom'>
+  <span style='color:var(--dim);font-size:.85rem'>Zoom</span>
+  <button data-z='1'>1:1</button>
+  <button data-z='0.5'>1:2</button>
+  <button data-z='0.25'>1:4</button>
+  <button data-z='fit' aria-pressed='true'>Fit width</button>
+  <span style='color:var(--dim);font-size:.85rem'>&mdash; drag the panel's bottom edge to
+  resize it</span>
+</div>
+<div class='mapbox'><div class='inner'><img class='mapimg' alt='warp zone 2' width='768' height='512'
+ src='data:image/png;base64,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'><i class='mk' style='left:64.9740%;top:29.6875%;background:#a855f7' title='#0 $14 hub exit at (499, 152) - $A062'></i><i class='mk' style='left:64.9740%;top:54.6875%;background:#a855f7' title='#1 $14 hub exit at (499, 280) - $A067'></i><i class='mk pod' style='left:25.0000%;top:50.0000%' title='pod start (192, 256)'></i></div></div>
+<div class='key'><span><i style='background:#a855f7'></i>wormhole</span><span><i class='mk pod' style='position:static;margin:0;width:11px;height:11px'></i>pod start</span></div></div>
+<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th><th>ID</th>
+<th></th><th>Object</th><th>Leads to</th></tr></thead><tbody><tr><td class='n'>0</td><td class='n'>$A062</td><td class='n'>499</td><td class='n'>152</td><td class='n'>$14</td><td class='dot'><i style='background:#a855f7'></i></td><td>hub exit</td><td>&rarr; screen 8, planet 9, ZLAZ TORDUS</td></tr><tr><td class='n'>1</td><td class='n'>$A067</td><td class='n'>499</td><td class='n'>280</td><td class='n'>$14</td><td class='dot'><i style='background:#a855f7'></i></td><td>hub exit</td><td>&rarr; screen 9, planet 10, SHAMMY GEN</td></tr></tbody></table>
+<h3>Where this picture comes from</h3>
+<table><thead><tr><th>Part</th><th>Address</th><th>Shape</th></tr></thead><tbody><tr><td>Screen record</td><td class='n'>bank 2 $98BC</td><td>27 bytes</td></tr><tr><td>Layout</td><td class='n'>bank 3 $B9C6</td><td>6 x 4 cells, 24 bytes</td></tr><tr><td>Chunks</td><td class='n'>bank 3 $C1FA</td><td>64 bytes each, 8 x 8 metatiles of 16 x 16 pixels</td></tr><tr><td>Metatile set</td><td class='n'>bank 3 $BA02</td><td>index 0 in the table at $8594, which is not in address order</td></tr><tr><td>Tiles</td><td class='n'>bank 2 $E640</td><td>RLE, to PPU $1000</td></tr><tr><td>More tiles</td><td class='n'>bank 2 $F159</td><td>to PPU $1CC0</td></tr><tr><td>Attributes</td><td class='n'>bank 0 $F1DD</td><td>2 bits per cell, 6 bytes needed</td></tr><tr><td>Items</td><td class='n'>bank 2 $A062</td><td>2 records of 5 bytes</td></tr></tbody></table>
+
+<h2>The screen next door</h2>
+<p>Screen 26 is the third of the three that are neither planet nor cave, and it is the odd one:
+7,168 &times; 1,536 pixels, the widest area in the game, reusing screen 25's three-item list.
+Bank 0 <code>$9DF7</code>'s arithmetic does not reach it &mdash; the cave branch would send it to
+a screen 42 that does not exist &mdash; and no path into it has been found. It is not drawn here
+because nothing yet says it is a warp zone.</p>
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
+<script>
+(function () {
+  document.querySelectorAll('.mapunit').forEach(function (unit) {
+    var img = unit.querySelector('.mapimg'), box = unit.querySelector('.mapbox');
+    var w = img.width, btns = unit.querySelectorAll('.mapzoom button');
+    function zoom(z) {
+      var px = z === 'fit' ? Math.min(box.clientWidth - 2, w) : w * parseFloat(z);
+      img.style.width = px + 'px';
+      img.style.height = 'auto';
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        zoom(b.dataset.z);
+      });
+    });
+    zoom('fit');
+    addEventListener('resize', function () {
+      var on = unit.querySelector('.mapzoom button[aria-pressed=true]');
+      if (on && on.dataset.z === 'fit') { zoom('fit'); }
+    });
+  });
+})();
+</script><footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

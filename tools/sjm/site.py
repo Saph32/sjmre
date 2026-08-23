@@ -9,7 +9,8 @@ The site is deliberately split by the question a reader arrives with:
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
     planets.html    the thirteen planets, and the screen that introduces each one
-    mapN.html       one planet's whole surface, composed from the ROM
+    mapN.html       one planet's whole surface and its warpship-piece cave
+    warpzones.html  the two hub rooms, and where each of their exits leads
     sound.html      the sound engine, its songs and its effects
     password.html   the 12-letter password format
     ram.html        the RAM map, with attribution
@@ -2195,6 +2196,10 @@ to 32, both of which were tried &mdash; was never going to hit them.</p>
 <th>Record</th><th>Byte 11</th><th>Globe</th><th>Colours</th><th>Surface</th></tr>
 {"".join(rows)}</table>
 
+<p><a href='warpzones.html'>The two warp zones</a> have a page of their own: screens 27 and 28
+hold nothing but exits, and bank 0's two-key table at <code>$9DBA</code> says where each one
+leads.</p>
+
 <p>Each <b>Map</b> link opens that planet's whole surface, composed from the ROM the same way
 the frames above are: the layout in bank 3, a 64-byte chunk per 128-pixel cell, four tiles per
 metatile, and the attribute map in bank 0 choosing between the four palettes a cell at a time.
@@ -2362,6 +2367,7 @@ MAP_MARKERS = {
     0x13: ("#facc15", "warpship piece"),
     0x11: ("#a855f7", "wormhole"), 0x12: ("#a855f7", "wormhole"),
     0x1A: ("#a855f7", "wormhole"), 0x1B: ("#a855f7", "wormhole"),
+    0x14: ("#a855f7", "wormhole"),   # shares sprite $52 with $12, the large wormhole
     0x15: ("#e5e7eb", "mothership"), 0x16: ("#e5e7eb", "mothership"),
     0x18: ("#e5e7eb", "mothership"),
     0x0A: ("#22c55e", "fuel"), 0x0B: ("#22c55e", "fuel"),
@@ -2622,6 +2628,127 @@ surface above. %s</p>
     return page("Planet %d map - Solar Jetman ROM map" % planet, "planets.html", body)
 
 
+WARP_ZONES = (27, 28)          # screens $1B and $1C, the two hub rooms
+TWO_KEY_TABLE = 0x9DBA         # bank 0, three 7-entry arrays: $DB, screen, new screen
+
+
+def _two_key_rows(rm: RomMap) -> list:
+    """Bank 0 $9DD5 walks three arrays at $9DBA matching two keys at once - $DB against the
+    first and the screen selector $3B against the second - and returns the third. It stops on
+    the negative byte at $9DC1, which fixes the count at seven."""
+    b0 = rm.rom[rm.meta["banks"][0]["offset"]:][:0x8000]
+    at = TWO_KEY_TABLE - 0x8000
+    keys = b0[at:at + 7]
+    screens = b0[at + 8:at + 15]
+    results = b0[at + 15:at + 22]
+    return list(zip(keys, screens, results))
+
+
+def build_warpzones(rm: RomMap, pm, a: Approach) -> str:
+    """The two hub rooms, and the table that says where each of their exits goes."""
+    rows = _two_key_rows(rm)
+
+    def planet_of(screen: int) -> str:
+        if screen < 13:
+            return "planet %d, %s" % (screen + 1, a.stats(screen)["name"].partition(" ")[2])
+        return "screen %d" % screen
+
+    sections = []
+    for n, screen in enumerate(WARP_ZONES, start=1):
+        fig, nfo, w, hgt, items = _map_figure(pm, screen, "warp zone %d" % n)
+        dests = [r for r in rows if r[1] == screen]
+        body = []
+        for it in items:
+            colour, _ = MAP_MARKERS.get(it["id"], MAP_OTHER)
+            match = [r for r in dests if r[0] == it["index"]]
+            where = ("&rarr; screen %d, %s" % (match[0][2], h(planet_of(match[0][2])))
+                     if match else "<span style='color:var(--dim)'>no row matches</span>")
+            body.append(
+                "<tr><td class='n'>%d</td><td class='n'>$%04X</td><td class='n'>%d</td>"
+                "<td class='n'>%d</td><td class='n'>$%02X</td><td class='dot'>"
+                "<i style='background:%s'></i></td><td>%s</td><td>%s</td></tr>"
+                % (it["index"], it["addr"], it["x"], it["y"], it["id"], colour,
+                   h(it["name"]), where))
+        sections.append("""
+<h2>Warp zone %d &mdash; screen %d</h2>
+<p>%s &times; %s pixels, %d by %d cells. Its whole item list is <b>%d</b> records and every one
+of them is id <code>$14</code>, which occurs nowhere else in the ROM. Bank 0's two-key lookup
+has <b>exactly %d rows</b> for this screen.</p>
+%s
+<table class='placements'><thead><tr><th>#</th><th>Record</th><th>X</th><th>Y</th><th>ID</th>
+<th></th><th>Object</th><th>Leads to</th></tr></thead><tbody>%s</tbody></table>
+<h3>Where this picture comes from</h3>
+%s""" % (n, screen, "{:,}".format(w), "{:,}".format(hgt), nfo["cols"], nfo["rows"],
+         nfo["items"], len(dests), fig, "".join(body), _sources(rm, pm, nfo)))
+
+    table = "".join(
+        "<tr><td class='n'>$%02X</td><td class='n'>%d</td><td class='n'>%d</td><td>%s</td></tr>"
+        % (k, sc, res, h(planet_of(res))) for k, sc, res in rows)
+
+    body = """
+<h1>The two warp zones</h1>
+<p class='lede'>Two rooms that are neither a planet nor a cave. Each holds nothing but exits, and
+each exit drops you somewhere further along than you could otherwise have reached &mdash; which
+is what makes them worth a page: the destinations are in a table, and the table is small enough
+to print whole.</p>
+
+<h2>What decides where an exit goes</h2>
+<p>Bank 0 <code>$9DD5</code> is one of only two searches in this ROM &mdash; everything else
+indexes a table directly. It walks three seven-entry arrays at <code>$9DBA</code> matching two
+keys at once: <code>$DB</code> against the first and the screen selector <code>$3B</code> against
+the second, returning the third array's entry as the new screen. It stops on the negative byte at
+<code>$9DC1</code>, which is what fixes the count at seven. If nothing matches, <code>$9DEE</code>
+falls back to using <code>$DB</code> itself.</p>
+<table><thead><tr><th><code>$DB</code></th><th>From screen</th><th>New screen</th>
+<th>Which is</th></tr></thead><tbody>%s</tbody></table>
+<p>Five of the seven rows are the two rooms below, and the count is the argument: screen 27 has
+three <code>$14</code> objects and three rows, screen 28 has two and two. <code>$DB</code> is set
+from the object you touched, at bank 0 <code>$A395</code>, so exit <i>n</i> leading to the screen
+in row <i>n</i> is the reading that fits.</p>
+<div class='callout'><b>The last two rows do not fit that reading.</b> <code>$DB</code> = 5 from
+screen 0 and <code>$DB</code> = <code>$15</code> from screen 3 have no matching object: screen 0's
+item 5 is a <code>$12</code>, and <code>$A391</code> branches away before <code>$DB</code> is set
+for a <code>$12</code>; screen 3's list has 21 records, so index <code>$15</code> is one past its
+end. So <code>$DB</code> is not always an object index, and what sets it on those two paths has
+not been traced. Recorded as a lead, not smoothed over.</div>
+%s
+%s
+
+<h2>The screen next door</h2>
+<p>Screen 26 is the third of the three that are neither planet nor cave, and it is the odd one:
+7,168 &times; 1,536 pixels, the widest area in the game, reusing screen 25's three-item list.
+Bank 0 <code>$9DF7</code>'s arithmetic does not reach it &mdash; the cave branch would send it to
+a screen 42 that does not exist &mdash; and no path into it has been found. It is not drawn here
+because nothing yet says it is a warp zone.</p>
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
+<script>
+(function () {
+  document.querySelectorAll('.mapunit').forEach(function (unit) {
+    var img = unit.querySelector('.mapimg'), box = unit.querySelector('.mapbox');
+    var w = img.width, btns = unit.querySelectorAll('.mapzoom button');
+    function zoom(z) {
+      var px = z === 'fit' ? Math.min(box.clientWidth - 2, w) : w * parseFloat(z);
+      img.style.width = px + 'px';
+      img.style.height = 'auto';
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        zoom(b.dataset.z);
+      });
+    });
+    zoom('fit');
+    addEventListener('resize', function () {
+      var on = unit.querySelector('.mapzoom button[aria-pressed=true]');
+      if (on && on.dataset.z === 'fit') { zoom('fit'); }
+    });
+  });
+})();
+</script>""" % (table, sections[0], sections[1])
+    return page("The two warp zones - Solar Jetman ROM map", "planets.html", body)
+
+
 def build_site(rm: RomMap, root, out_dir) -> list:
     out_dir.mkdir(exist_ok=True)
     written = []
@@ -2640,6 +2767,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     approach = Approach(rm)
     for planet in range(1, 14):
         emit("map%d.html" % planet, build_map(rm, pm, approach, planet))
+    emit("warpzones.html", build_warpzones(rm, pm, approach))
     emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))

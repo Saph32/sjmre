@@ -621,7 +621,11 @@ screen topology below — not a warp to the endgame.
 they are the only items on those screens. Bank 0's two-key lookup at `$9DD5` walks the table at `$9DBA`
 matching the object index in `$DB` against the current screen in `$3B`: indices 0, 1, 2 on screen 27 lead to
 screens 4, 5 and 6, and indices 0, 1 on screen 28 lead to screens 8 and 9. So screens 27 and 28 are **hub
-rooms** and `$14` is an exit wormhole, one table row per placement with none left over.
+rooms** and `$14` is an exit wormhole, one table row per placement with none left over. Both are drawn
+on `docs/warpzones.html` with their exits marked and their destinations named. *The other two rows of
+that table do not fit the same reading* — `$DB` = 5 from screen 0 and `$DB` = `$15` from screen 3 have
+no matching object, since `$A391` branches away before `$DB` is set for a `$12` and screen 3's list is
+only 21 records — so `$DB` is not always an object index, and what sets it on those two paths is open.
 
 ### Which screen is which, and how the warps join them
 
