@@ -1179,6 +1179,19 @@ position, map size, `$050C`, graphics set and gravity, **four palettes**, item c
 > got checked. The `$F48A` table is real and its extent is pinned — 13 records of 12 running exactly to
 > `$F526` — but it is not this.
 
+**Rebuilding a screen's tiles takes three uploads, not one, and two of them are conditional.** For a
+planet screen bank 2 `$9458` decompresses the graphics set's own block to PPU `$1000` — 256 tiles — and
+`$9483` follows it with `$F159`, 51 tiles at PPU `$1CC0`. Then `$87B6` compares `currentMapId` against 1
+and 8 and, on those two screens only, overlays 56 more tiles from `$D1CD` at PPU `$12D0`; `$87D7` does the
+same with `$CCA3` at `$12A0` when the graphics-set index is 3. Miss the third and the mothership draws
+from the terrain set's tiles instead of its own.
+
+*Status: **Confirmed** by a byte-for-byte diff.* Rebuilt that way, pattern table 1 matches the savestate's
+live CHR RAM in **4,093 of 4,096 bytes**. The three that differ are tiles `$FA`, `$FB` and `$FF` — the
+status bar's meter segments, which the game redraws as fuel and weapon levels change and which therefore
+cannot come out of the ROM at all. Rendering the savestate's own viewport, scroll `1650,143`, reproduces
+its screenshot pixel for pixel apart from the pod sprite and the bar.
+
 ### What makes a wall solid
 
 *Status: **Confirmed** (the pipeline), **partly decoded** (the shape records).* Collision does not test

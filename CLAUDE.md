@@ -349,6 +349,14 @@ Knowing these saves hours:
    array stride in bank 0 and a `CPX #$1F` in bank 7. The 34 songs came from three directions.
 4. **Draw it.** Rendering decompressed tiles as an image settled the codec in one look.
 5. **No illegal opcodes.** Traced code containing none is strong evidence the trace stayed on rails.
+6. **Diff against a savestate.** An FCEUX `.fc8` is zlib after a 16-byte header, and its chunks are worth
+   knowing: `RAM ` 2 KB of CPU RAM, `PRAM` the 32 palette bytes, `NTAR` the nametables, `CHRR` 8 KB of CHR
+   RAM, `LATC` the AxROM latch. Reconstructing a structure from the ROM and diffing it against the live
+   one is the strongest check available, because it is the hardware's own answer: planet 2's pattern table
+   came out 4,093 of 4,096 bytes identical, and the three that differed named themselves as the status
+   bar's meter tiles - redrawn per frame, so not ROM content at all. It also finds *missing* steps rather
+   than wrong ones, which no amount of reading the disassembly will do: two conditional CHR uploads showed
+   up purely as a run of differing tiles at a PPU address.
 
 ## Where it stands
 

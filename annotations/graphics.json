@@ -278,7 +278,7 @@
       "src": 52387,
       "len": 491,
       "codec": "rle_bank2",
-      "description": "491 bytes decoding to 513, uploaded to PPU $12A0 from $87EE. That is 32 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
+      "description": "491 bytes decoding to 513, uploaded to PPU $12A0 from $87EE. That is 32 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. CONDITIONAL: $87D7 takes this branch only when the graphics-set index in $09 is 3, so it is the same kind of per-screen overlay as $D1CD and lands just below it at tile $2A.",
       "dest": 4768
     },
     {
@@ -296,7 +296,7 @@
       "src": 53709,
       "len": 889,
       "codec": "rle_bank2",
-      "description": "889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads.",
+      "description": "889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. CONDITIONAL: $87B6 loads currentMapId and only takes this branch when it is 1 or 8, so these 56 tiles overwrite $2D-$88 of the terrain set on those two screens alone. Verified against a savestate on screen 1: rebuilding pattern table 1 as $B36F, then $F159 at tile $CC, then this block at tile $2D reproduces the live CHR RAM byte for byte apart from three tiles the status bar rewrites each frame. Without it the mothership draws from the wrong tiles.",
       "dest": 4816
     },
     {

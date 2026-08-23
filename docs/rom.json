@@ -11331,7 +11331,7 @@
       "bank": 2,
       "cpu_addr": 52387,
       "sha1": "be1a0e8cafe59d539b1e58db19d84d8fab92ad79",
-      "description": "491 bytes decoding to 513, uploaded to PPU $12A0 from $87EE. That is 32 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 32 tiles plus 1 spare byte, an overrun the next upload covers.",
+      "description": "491 bytes decoding to 513, uploaded to PPU $12A0 from $87EE. That is 32 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. CONDITIONAL: $87D7 takes this branch only when the graphics-set index in $09 is 3, so it is the same kind of per-screen overlay as $D1CD and lands just below it at tile $2A. That is 32 tiles plus 1 spare byte, an overrun the next upload covers.",
       "end": 85662,
       "fields": []
     },
@@ -11373,7 +11373,7 @@
       "bank": 2,
       "cpu_addr": 53709,
       "sha1": "81d2ce97e5576f2a7c06d9c68ea0486fd5378fa6",
-      "description": "889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. That is 56 tiles plus 1 spare byte, an overrun the next upload covers.",
+      "description": "889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare byte. Resolved by interpreting the constants the call site loads. CONDITIONAL: $87B6 loads currentMapId and only takes this branch when it is 1 or 8, so these 56 tiles overwrite $2D-$88 of the terrain set on those two screens alone. Verified against a savestate on screen 1: rebuilding pattern table 1 as $B36F, then $F159 at tile $CC, then this block at tile $2D reproduces the live CHR RAM byte for byte apart from three tiles the status bar rewrites each frame. Without it the mothership draws from the wrong tiles. That is 56 tiles plus 1 spare byte, an overrun the next upload covers.",
       "end": 87382,
       "fields": []
     },
