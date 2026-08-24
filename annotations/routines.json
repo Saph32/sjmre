@@ -123,6 +123,18 @@
     },
     {
       "bank": 0,
+      "addr": 39476,
+      "name": "Show a message by number",
+      "description": "STA $04 / LDA #$01 / LDY #$18 / JMP $FFAC - stores the message number where bank 1 expects it and far-calls bank 1's entry $18, which indexes the split pointer table at $9C72/$9CA6 and renders. It is a JMP rather than a JSR, which is why a byte search for the far-call sequence preceded by LDA #$01 finds only one caller in the whole ROM and misses every message the game shows in play."
+    },
+    {
+      "bank": 0,
+      "addr": 40050,
+      "name": "Store a crystal at the mothership",
+      "description": "The crystal arm of the store-at-the-mothership dispatch: CMP #$0F / BEQ, CMP #$10 / BNE, so both crystals take the same path and neither ever reaches the per-item money table at $D52D - which is why that table gives both of them zero. $E0 is the stored-crystal counter. Below six, $9CAA increments it, adds 500 with LDA #$00 / LDX #$05 / TAY / JSR $DA6F - packed BCD 00 05 00, an immediate and not a table entry - and shows message $19, whose text reads STORING  CRYSTAL / VALUE 500 / MORE CRYSTALS NEEDED FOR / A BONUS LIFE. At six, $9C90 resets the counter to zero, increments $3E and $3D, shows message $32, YOU HAVE ENOUGH CRYSTALS, and adds 2,000 the same way with LDX #$20. The CMP #$06 is what the message's second line is talking about."
+    },
+    {
+      "bank": 0,
       "addr": 40405,
       "name": "Two-key lookup",
       "description": "Walks the table at $9DBA matching two keys at once - $DB against the first array and the screen selector $3B against the second - and returns the third array's entry. Stops on a negative byte, the $FF at $9DC1. Every other lookup in this ROM indexes a table directly; this one and bank 6's $81EE are the only searches found."
@@ -270,6 +282,12 @@
       "addr": 54431,
       "name": "Set object coordinate",
       "description": "Tests bits 1 and 2 of the flag byte $5C, then derives a coordinate from $4C/$4D and stores it into the per-object array at $0200,X. It was named 'build sprite entries' here on the assumption that $0200 was the OAM buffer; the OAM DMA at $B0CB writes page $07, so the sprite buffer is $0700 and $0200 is an ordinary object array. The routine sets an object's position, not a hardware sprite."
+    },
+    {
+      "bank": 0,
+      "addr": 54791,
+      "name": "Cash in the towed object",
+      "description": "Reads the carried object's item id from $03B2, multiplies it by three and pulls a three-byte packed-BCD amount from the 36 records at $D52D - addressed as $D52A,X, three below the table, because the id is 1-based - then hands it to $DA6F. Two ids divert first: $13, the warpship piece, goes through $D5D5, which ORs a screen-derived bit into $DE instead of paying; and $09, the points item, goes through $D5CC, which turns the value $D5BB left in $68 into record 20 + n, one of the seventeen cargoes."
     },
     {
       "bank": 0,

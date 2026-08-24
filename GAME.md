@@ -535,7 +535,7 @@ which fits the score being stored as decimal digits. What earns each step is now
 
 | Value | Context in ROM |
 | --- | --- |
-| 500 | `STORING CRYSTAL` / `VALUE 500` |
+| 500 | `STORING CRYSTAL` / `VALUE 500` — *and see below: it is an immediate, not a table entry* |
 | 750 | `RADIOACTIVES` — URANIUM 235, PLEBIUM 232, QUORUM 220 / `VALUE 750` |
 | 1000 | `FANCY ALIEN ITEMS` / `VERY RARE` / `VALUE 1000` |
 
@@ -724,6 +724,26 @@ mod 17* and turns it into **record 20 + n**. Seventeen records, and the cargo na
 seventeen names. Read in order: **ABSOLUTELY NOTHING is worth 1 credit** and A PILE OF GEMS 4,872, the
 highest of the seventeen. Nothing was fitted to make that come out; the two lists were lined up by
 index alone.
+
+**Where the crystal's 500 comes from — answered.** It is not in any table, and the money table's
+zero for both crystals is correct rather than missing. Bank 0 `$9C72` is the crystal arm of the
+store-at-the-mothership dispatch — `CMP #$0F / BEQ`, `CMP #$10 / BNE`, so both crystals take it —
+and it runs *before* the table lookup at `$D607`, which a crystal therefore never reaches. The
+payment is an immediate: `LDA #$00 / LDX #$05 / TAY / JSR $DA6F` at `$9CAC`, packed BCD `00 05 00`.
+The words "VALUE 500" are literal text inside message `$19`. **Every sixth crystal goes the other
+way**: `$E0` is the stored-crystal counter, and at six `$9C90` resets it, increments `$3E` and `$3D`,
+shows message `$32` — YOU HAVE ENOUGH CRYSTALS — and pays **2,000** with `LDX #$20`. That `CMP #$06`
+is what message `$19`'s own second line, MORE CRYSTALS NEEDED FOR A BONUS LIFE, is counting toward.
+
+The dispatch also settles what each stored item says: `$0C` shows RADIOACTIVES, and the money table
+gives it 750, which is what that screen prints; `$13` shows YOU HAVE FOUND A PIECE; everything else
+shows message 6 followed by message **id + 6**, and ids 4 to 14 share one pointer, so most items get
+the same fuel-status screen. **The ANALYSIS screen is still not reached from here** — `id + 6` would
+need id 21, a mothership — so where it is shown from remains open.
+
+*How the messages were found at all:* bank 0 `$9A34` is "show message N", and it ends in a `JMP` to
+the far-call trampoline rather than a `JSR`. A byte search for `LDA #$01 / LDY #$18 / JSR $FFAC`
+finds exactly one caller in the ROM and misses every message the game shows in play.
 
 **Towing has a weight table, at bank 0 `$A535`** — nineteen bytes of 0, 1 or 2 for ids `$01`–`$13`,
 which is exactly the range that can be towed. `$A4EE` reads it as `LDA $A534,Y`, one byte below the
