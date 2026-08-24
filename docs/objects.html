@@ -1,0 +1,286 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Objects - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note > b:first-child{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.trkpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.trkpair > table{margin:0}
+table.trk td{font-size:13px}
+table.trk tr.cmd{color:var(--warm)}
+.cmdd{color:var(--dim);font-size:12px;font-weight:400;line-height:1.5;margin-top:.15rem;max-width:60ch}
+table.cmds td{vertical-align:top}
+table.cmds td.n{white-space:nowrap}
+.never{color:var(--dim);font-style:italic}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Sprite scenes are drawn at a fixed 2x and must stay there. The .tiles img rule stretches an
+   image to its column, which on a full-width column blew a 128px logo up to the page width. */
+.scenes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.scenes img{width:auto;max-width:100%}
+.msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
+.msgrid figure{margin:0;text-align:center}
+.msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
+            border:1px solid var(--line);border-radius:4px}
+.msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
+/* The planet information screens. A frame is 256x240 and must stay at a whole-number scale
+   or the starfield turns to mush, so the grid sizes to the image rather than the other way. */
+.frames{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.frames figure{margin:0;text-align:center}
+.frames img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:8px;width:256px;height:240px}
+.frames figcaption{color:var(--dim);font-size:11px;line-height:1.4;margin-top:.4rem}
+.frames figcaption b{color:var(--fg);font-weight:600}
+.bigframe{margin:0 0 1.5rem}
+.bigframe img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+              border-radius:8px;width:100%;max-width:512px}
+.bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
+/* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
+table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
+/* Thumbnails are averaged down at build time, so let the browser smooth them rather
+   than point-sample the way a 1:1 map wants. */
+img.thumb{image-rendering:auto;border-radius:7px;width:192px;max-width:100%}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
+.pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
+.pal i{width:22px;height:22px;border-radius:3px;display:block}
+.pal b{width:10px;display:block}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class=''>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='objects.html' class='on'>Objects</a><a href='planets.html' class=''>Planets</a><a href='shop.html' class=''>Trading post</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+<h1>Objects</h1>
+<p class='lede'>What a thing in this game <i>is</i> takes three tables. A screen's item list
+stores a one-byte <b>id</b>; bank 2 turns that id into a <b>sprite</b> and an <b>object type</b>;
+and the type indexes a byte of <b>behaviour flags</b> that decides what happens when you touch it,
+shoot it or tow it. This page is those tables put side by side.</p>
+
+<h2>The twenty-eight ids</h2>
+<p>Bank 2 <code>$86B1</code> and <code>$86CD</code> are two parallel 28-byte arrays read with one
+index at <code>$8662</code>: the first supplies the sprite written to <code>$0374</code> and the
+second the type written to <code>$0317</code>. The id is the last byte of a five-byte placement
+record, so an id is what a level designer writes and a type is what the engine runs.</p>
+<table><thead><tr><th>Id</th><th></th><th>Item</th><th>Sprite</th><th>Type</th><th>Tow</th>
+<th>Value</th><th>Placed</th></tr></thead><tbody><tr style='color:var(--dim)'><td class='n'>$00</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$00</td><td class='n'>$00</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$01</td><td class='dot'><i style='background:#ef4444'></i></td><td>extra life</td><td class='n'>$54</td><td class='n'>$0A</td><td class='n'>&times;4</td><td class='n'>4000</td><td class='n'>26</td></tr><tr style='color:var(--dim)'><td class='n'>$02</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$55</td><td class='n'>$82</td><td class='n'>&times;1</td><td class='n'>6000</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$03</td><td class='dot'><i style='background:#94a3b8'></i></td><td>shield</td><td class='n'>$59</td><td class='n'>$0A</td><td class='n'>&times;2</td><td class='n'>&mdash;</td><td class='n'>1</td></tr><tr><td class='n'>$04</td><td class='dot'><i style='background:#94a3b8'></i></td><td>booster</td><td class='n'>$5A</td><td class='n'>$0A</td><td class='n'>&times;2</td><td class='n'>&mdash;</td><td class='n'>1</td></tr><tr><td class='n'>$05</td><td class='dot'><i style='background:#94a3b8'></i></td><td>points</td><td class='n'>$58</td><td class='n'>$0A</td><td class='n'>&times;2</td><td class='n'>1000</td><td class='n'>2</td></tr><tr><td class='n'>$06</td><td class='dot'><i style='background:#94a3b8'></i></td><td>map</td><td class='n'>$57</td><td class='n'>$0A</td><td class='n'>&times;4</td><td class='n'>&mdash;</td><td class='n'>1</td></tr><tr style='color:var(--dim)'><td class='n'>$07</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$5A</td><td class='n'>$0A</td><td class='n'>&times;4</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr style='color:var(--dim)'><td class='n'>$08</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$5B</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$09</td><td class='dot'><i style='background:#94a3b8'></i></td><td>points item</td><td class='n'>$5E</td><td class='n'>$0A</td><td class='n'>&times;2</td><td class='n'>450</td><td class='n'>29</td></tr><tr><td class='n'>$0A</td><td class='dot'><i style='background:#22c55e'></i></td><td>fuel</td><td class='n'>$5C</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>50</td></tr><tr><td class='n'>$0B</td><td class='dot'><i style='background:#22c55e'></i></td><td>fuel tank</td><td class='n'>$60</td><td class='n'>$0A</td><td class='n'>&times;2</td><td class='n'>&mdash;</td><td class='n'>26</td></tr><tr><td class='n'>$0C</td><td class='dot'><i style='background:#94a3b8'></i></td><td>radioactive</td><td class='n'>$61</td><td class='n'>$0A</td><td class='n'>&times;2</td><td class='n'>750</td><td class='n'>22</td></tr><tr style='color:var(--dim)'><td class='n'>$0D</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$62</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr style='color:var(--dim)'><td class='n'>$0E</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$64</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$0F</td><td class='dot'><i style='background:#f59e0b'></i></td><td>orange crystal</td><td class='n'>$65</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>13</td></tr><tr><td class='n'>$10</td><td class='dot'><i style='background:#3b82f6'></i></td><td>blue crystal</td><td class='n'>$66</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>166</td></tr><tr><td class='n'>$11</td><td class='dot'><i style='background:#a855f7'></i></td><td>warp for a towed item</td><td class='n'>$67</td><td class='n'>$0E</td><td class='n'>&times;4</td><td class='n'>&mdash;</td><td class='n'>50</td></tr><tr><td class='n'>$12</td><td class='dot'><i style='background:#a855f7'></i></td><td>warp to this planet&#x27;s cave</td><td class='n'>$52</td><td class='n'>$0A</td><td class='n'>&times;1</td><td class='n'>&mdash;</td><td class='n'>27</td></tr><tr><td class='n'>$13</td><td class='dot'><i style='background:#facc15'></i></td><td>warpship piece</td><td class='n'>$53</td><td class='n'>$0A</td><td class='n'>&times;4</td><td class='n'>&mdash;</td><td class='n'>14</td></tr><tr><td class='n'>$14</td><td class='dot'><i style='background:#a855f7'></i></td><td>hub exit</td><td class='n'>$52</td><td class='n'>$0A</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>5</td></tr><tr><td class='n'>$15</td><td class='dot'><i style='background:#e5e7eb'></i></td><td>mothership</td><td class='n'>$FF</td><td class='n'>$07</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>9</td></tr><tr><td class='n'>$16</td><td class='dot'><i style='background:#e5e7eb'></i></td><td>mothership</td><td class='n'>$8A</td><td class='n'>$07</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>3</td></tr><tr style='color:var(--dim)'><td class='n'>$17</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$8B</td><td class='n'>$07</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$18</td><td class='dot'><i style='background:#e5e7eb'></i></td><td>mothership</td><td class='n'>$8C</td><td class='n'>$07</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>1</td></tr><tr style='color:var(--dim)'><td class='n'>$19</td><td class='dot'><i style='background:#3a3f47'></i></td><td><i>never placed, and unnamed</i></td><td class='n'>$8D</td><td class='n'>$07</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$1A</td><td class='dot'><i style='background:#a855f7'></i></td><td>warp to the middle section</td><td class='n'>$67</td><td class='n'>$0E</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>1</td></tr><tr><td class='n'>$1B</td><td class='dot'><i style='background:#a855f7'></i></td><td>cyberzone warp</td><td class='n'>$7E</td><td class='n'>$0A</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>4</td></tr></tbody></table>
+<p>The value column stops at <code>$13</code>. The money table has 36 records and only the first
+19 are item values &mdash; records 20 to 36 are the cargo list further down &mdash; so a
+<q>value</q> for id <code>$14</code> or above would be an artefact of the indexing rather than
+anything about the item. Those ids are motherships, hub exits and warps: nothing you can tow to a
+mothership and sell.</p>
+
+<p>Eight ids are never placed on any screen and this project has no name for them. They are not
+padding &mdash; each has a real sprite and type, and <code>$02</code> is the only id in the table
+whose type is negative &mdash; so they read as objects the game can still make, just not from a
+screen's list.</p>
+
+<h2>Towing, and how heavy a thing is</h2>
+<div class='callout' style='border-left-color:var(--accent)'><b>Bank 0 <code>$A535</code> is the
+weight table, and this project had it recorded as read by nothing.</b> Its annotation said
+<q>nothing reads it &mdash; no absolute-indexed load in the ROM is based here</q>. The reader is
+<code>$A4EE</code>: <code>LDA $A534,Y</code>, based one byte below the table because the index is
+a 1-based item id. That is the exact idiom <code>CLAUDE.md</code> warns about, and it caught this
+project again.</div>
+<p>When the tow line attaches, <code>$A4DE</code> stores the slot in <code>$66</code> and
+<code>$A4EE</code> looks the item's weight up into <code>$67</code>. Bank 7 spends it in the tow
+physics: <code>$8576</code> for the X axis and <code>$8602</code> for the Y both compute a force
+into <code>$06</code>/<code>$07</code> and then <b>shift it left once if <code>$67</code> is 1 and
+twice if it is 2</b>, so the three weight classes pull the pod &times;1, &times;2 and &times;4.
+Nineteen entries covers ids <code>$01</code>&ndash;<code>$13</code>, and the ids above that
+&mdash; the motherships, the hub exit, the warps &mdash; are the ones you cannot tow.</p>
+<p>The values agree with the game: crystals and fuel are the lightest class, and the warpship
+piece is in the heaviest.</p>
+
+<h2>What a type does</h2>
+<p>Bank 1 keeps one byte of flags per object type, in two arrays because types come in two signs:
+<code>$87F8</code> for the 37 positive types <code>$00</code>&ndash;<code>$24</code>, and
+<code>$881D</code> for the negative ones, indexed after <code>AND #$7F</code>. Two routines read
+them, and between them they test every bit below:</p>
+<table><thead><tr><th>Bit</th><th>Short</th><th>What tests it</th></tr></thead>
+<tbody><tr><td class='n'>$80</td><td>custom</td><td>bit 7 &mdash; the low nibble is an index into the jump table at $89BC and the other bits do not apply ($88E2)</td></tr><tr><td class='n'>$40</td><td>pops</td><td>bit 6 &mdash; destroyed the moment the pod touches it, with no health check ($83A2)</td></tr><tr><td class='n'>$20</td><td>dmg hi</td><td>bit 5 &mdash; part of the contact damage class ($83D1)</td></tr><tr><td class='n'>$10</td><td>dmg lo</td><td>bit 4 &mdash; part of the contact damage class ($83D5)</td></tr><tr><td class='n'>$08</td><td>fragments</td><td>bit 3 &mdash; leaves a fragment object behind when hit ($886D)</td></tr><tr><td class='n'>$04</td><td>bit 2</td><td>bit 2 &mdash; takes a further path at $8906 after surviving damage ($88DD); what that path does is not established</td></tr><tr><td class='n'>$01</td><td>tough</td><td>bit 0 &mdash; cannot be damaged at all ($83B1, $88CA)</td></tr></tbody></table>
+
+<h3>Touching one &mdash; bank 1 <code>$839E</code></h3>
+<p>Bit 6 destroys the object outright. Otherwise, unless bit 0 says it cannot be hurt, its health
+byte at <code>$0441</code> is decremented and it dies at zero; an object that survives just plays
+sound <code>$15</code>. Then the pod pays: <code>$83CC</code> tests <code>$65</code>, and with
+that flag set the damage is 32 if bit 4 is set and 8 otherwise, while with bits 4 and 5 both clear
+it is 64. The subtraction is from <code>$C7</code>, the high byte of the fuel pair, and on borrow
+<b>fuel is zeroed outright</b> &mdash; so a hard enough contact empties the tank rather than
+denting it.</p>
+
+<h3>Shooting one &mdash; bank 1 <code>$8858</code></h3>
+<p>Bit 7 short-circuits everything: the low nibble becomes an index into the seven-entry jump
+table at <code>$89BC</code>/<code>$89C3</code> and the object handles the hit itself. Otherwise
+bit 3 spawns a fragment into the first free slot of <code>$0B</code>&ndash;<code>$0E</code>,
+copying the position across and making it type <code>$24</code> with sprite <code>$55</code>
+&mdash; or type <code>$25</code>, sprite <code>$64</code>, if what was hit was type
+<code>$23</code>. Bit 0 makes the object immune; anything else takes damage through
+<code>$88F3</code>.</p>
+
+<h4>Positive types</h4>
+<table><thead><tr><th>Type</th><th>Flags</th><th>Meaning</th></tr></thead><tbody><tr><td class='n'>$00</td><td class='n'>$14</td><td>dmg lo, bit 2</td></tr><tr><td class='n'>$01</td><td class='n'>$14</td><td>dmg lo, bit 2</td></tr><tr><td class='n'>$02</td><td class='n'>$07</td><td>bit 2, tough</td></tr><tr><td class='n'>$03</td><td class='n'>$08</td><td>fragments</td></tr><tr><td class='n'>$04</td><td class='n'>$08</td><td>fragments</td></tr><tr><td class='n'>$07</td><td class='n'>$02</td><td>no bit set</td></tr><tr><td class='n'>$08</td><td class='n'>$03</td><td>tough</td></tr><tr><td class='n'>$09</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$0A</td><td class='n'>$08</td><td>fragments</td></tr><tr><td class='n'>$0B</td><td class='n'>$08</td><td>fragments</td></tr><tr><td class='n'>$0C</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$0D</td><td class='n'>$10</td><td>dmg lo</td></tr><tr><td class='n'>$0E</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$0F</td><td class='n'>$61</td><td>pops, dmg hi, tough</td></tr><tr><td class='n'>$15</td><td class='n'>$61</td><td>pops, dmg hi, tough</td></tr><tr><td class='n'>$16</td><td class='n'>$61</td><td>pops, dmg hi, tough</td></tr><tr><td class='n'>$17</td><td class='n'>$21</td><td>dmg hi, tough</td></tr><tr><td class='n'>$18</td><td class='n'>$21</td><td>dmg hi, tough</td></tr><tr><td class='n'>$19</td><td class='n'>$40</td><td>pops</td></tr><tr><td class='n'>$1A</td><td class='n'>$51</td><td>pops, dmg lo, tough</td></tr><tr><td class='n'>$1B</td><td class='n'>$51</td><td>pops, dmg lo, tough</td></tr><tr><td class='n'>$1E</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$1F</td><td class='n'>$0C</td><td>fragments, bit 2</td></tr><tr><td class='n'>$20</td><td class='n'>$40</td><td>pops</td></tr><tr><td class='n'>$21</td><td class='n'>$40</td><td>pops</td></tr><tr><td class='n'>$22</td><td class='n'>$01</td><td>tough</td></tr><tr><td class='n'>$23</td><td class='n'>$0C</td><td>fragments, bit 2</td></tr><tr><td class='n'>$24</td><td class='n'>$01</td><td>tough</td></tr></tbody></table>
+<h4>Negative types</h4>
+<p>The negative range in use is <code>$86</code>&ndash;<code>$BA</code>, which is fixed from
+outside bank 1: it is what bank 4's 97-entry type array stores and where bank 7's dispatch stops.
+Rows whose byte is zero are left out of both tables.</p>
+<table><thead><tr><th>Type</th><th>Flags</th><th>Meaning</th></tr></thead><tbody><tr><td class='n'>$86</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$87</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$88</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$89</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$8A</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$8B</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$8C</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$8D</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$8E</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$8F</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$90</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$91</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$92</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$93</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$94</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$95</td><td class='n'>$80</td><td>custom handler 0</td></tr><tr><td class='n'>$97</td><td class='n'>$20</td><td>dmg hi</td></tr><tr><td class='n'>$98</td><td class='n'>$81</td><td>custom handler 1</td></tr><tr><td class='n'>$99</td><td class='n'>$01</td><td>tough</td></tr><tr><td class='n'>$9A</td><td class='n'>$01</td><td>tough</td></tr><tr><td class='n'>$9B</td><td class='n'>$01</td><td>tough</td></tr><tr><td class='n'>$9C</td><td class='n'>$01</td><td>tough</td></tr><tr><td class='n'>$9D</td><td class='n'>$81</td><td>custom handler 1</td></tr><tr><td class='n'>$9E</td><td class='n'>$81</td><td>custom handler 1</td></tr><tr><td class='n'>$A4</td><td class='n'>$20</td><td>dmg hi</td></tr><tr><td class='n'>$A5</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$A6</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$A7</td><td class='n'>$A2</td><td>custom handler 2</td></tr><tr><td class='n'>$A8</td><td class='n'>$A3</td><td>custom handler 3</td></tr><tr><td class='n'>$A9</td><td class='n'>$10</td><td>dmg lo</td></tr><tr><td class='n'>$AA</td><td class='n'>$20</td><td>dmg hi</td></tr><tr><td class='n'>$AB</td><td class='n'>$24</td><td>dmg hi, bit 2</td></tr><tr><td class='n'>$AC</td><td class='n'>$81</td><td>custom handler 1</td></tr><tr><td class='n'>$AF</td><td class='n'>$04</td><td>bit 2</td></tr><tr><td class='n'>$B4</td><td class='n'>$84</td><td>custom handler 4</td></tr><tr><td class='n'>$B5</td><td class='n'>$84</td><td>custom handler 4</td></tr><tr><td class='n'>$B6</td><td class='n'>$84</td><td>custom handler 4</td></tr><tr><td class='n'>$B7</td><td class='n'>$85</td><td>custom handler 5</td></tr><tr><td class='n'>$B8</td><td class='n'>$86</td><td>custom handler 6</td></tr><tr><td class='n'>$B9</td><td class='n'>$20</td><td>dmg hi</td></tr><tr><td class='n'>$BA</td><td class='n'>$20</td><td>dmg hi</td></tr></tbody></table>
+
+<h2>Cashing one in</h2>
+<p>Bank 0 <code>$D607</code> is what happens when a towed object reaches the mothership. It reads
+the carried object's id from <code>$03B2</code>, multiplies by three, and pulls a three-byte
+packed-BCD amount out of the 36 records at <code>$D52D</code> &mdash; addressed as
+<code>$D52A,X</code>, three below the table, because the id is 1-based again. <code>$DA6F</code>
+adds it to the six-digit total. Two ids do not take that path:</p>
+<ul>
+<li><b><code>$13</code>, the warpship piece</b>, goes through <code>$D5D5</code>, which builds a
+single-bit mask from the current screen and ORs it into <code>$DE</code>. Collecting a piece sets
+a bit rather than paying money, and <code>$D5DD</code> is the matching test.</li>
+<li><b><code>$09</code>, the points item</b>, goes through <code>$D5BB</code>, which adds the
+object's list index to the screen number and takes the result modulo 17, then
+<code>$D5CC</code> turns that into <b>record 20 + n</b>. So a points item is one of seventeen
+cargoes, and which one depends on where it was and which planet you are on.</li>
+</ul>
+
+<h2>The seventeen cargoes</h2>
+<p>Seventeen names at bank 0 <code>$9F34</code>, split by the eighteen offsets at
+<code>$9F22</code>; seventeen values in records 20 to 36 of the same money table. Nothing in the
+ROM states that these two lists are the same list &mdash; but they are the same length, they are
+the only things the modulo 17 can be choosing between, and read in order they are obviously
+paired.</p>
+<table><thead><tr><th>n</th><th>Cargo</th><th>Money record</th><th>Credits</th></tr></thead>
+<tbody><tr><td class='n'>0</td><td>TENNIS BALLS</td><td class='n'>20</td><td class='n'>423</td></tr><tr><td class='n'>1</td><td>HAMBURGERS</td><td class='n'>21</td><td class='n'>618</td></tr><tr><td class='n'>2</td><td>JELLYBEANS</td><td class='n'>22</td><td class='n'>194</td></tr><tr><td class='n'>3</td><td>EMPTY CONTAINERS</td><td class='n'>23</td><td class='n'>865</td></tr><tr><td class='n'>4</td><td>ABSOLUTELY NOTHING</td><td class='n'>24</td><td class='n'>1</td></tr><tr><td class='n'>5</td><td>TRIBBLES</td><td class='n'>25</td><td class='n'>748</td></tr><tr><td class='n'>6</td><td>BANANAS</td><td class='n'>26</td><td class='n'>554</td></tr><tr><td class='n'>7</td><td>SPEAKERS</td><td class='n'>27</td><td class='n'>663</td></tr><tr><td class='n'>8</td><td>SOFT DRINKS</td><td class='n'>28</td><td class='n'>299</td></tr><tr><td class='n'>9</td><td>GEOLOGICAL SAMPLES</td><td class='n'>29</td><td class='n'>354</td></tr><tr><td class='n'>10</td><td>ROBOT KIT</td><td class='n'>30</td><td class='n'>1287</td></tr><tr><td class='n'>11</td><td>ENGLISH PHONE BOX</td><td class='n'>31</td><td class='n'>402</td></tr><tr><td class='n'>12</td><td>COMPUTER GEAR</td><td class='n'>32</td><td class='n'>93</td></tr><tr><td class='n'>13</td><td>EASTER ISLAND HEADS</td><td class='n'>33</td><td class='n'>2453</td></tr><tr><td class='n'>14</td><td>SOME GRASS</td><td class='n'>34</td><td class='n'>493</td></tr><tr><td class='n'>15</td><td>MICROWAVE OVENS</td><td class='n'>35</td><td class='n'>893</td></tr><tr><td class='n'>16</td><td>A PILE OF GEMS</td><td class='n'>36</td><td class='n'>4872</td></tr></tbody></table>
+<p><b>ABSOLUTELY NOTHING is worth one credit</b> and A PILE OF GEMS is worth 4,872, the most of
+any. That is the pairing checking itself: no arithmetic was used to line the two lists up, and the
+joke lands on the right row.</p>
+
+<div class='callout'><b>What is not traced.</b> The ROM holds the screens these values are
+announced on &mdash; message 25 is <q>STORING&nbsp;&nbsp;CRYSTAL</q>, message 27 is
+<q>ANALYSIS</q>, and messages 28 onward are the element names it lists underneath. Nothing here
+establishes <i>which</i> screen a given cargo gets, or what picks the elements. Note also that the
+money table gives both crystals <b>zero</b>, while the crystal screen says VALUE 500: what a
+crystal is worth does not come from this table, and where it does come from is still open.</div>
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
+<footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

@@ -28,11 +28,11 @@
       "offset": 9541,
       "size": 19,
       "kind": "data",
-      "name": "Nineteen small values",
+      "name": "Tow weight per item id",
       "bank": 0,
       "cpu_addr": 42293,
       "sha1": "3b6838a2c5716147bf33a6987d9e30993f79be34",
-      "description": "02 00 01 01 01 02 02 00 01 00 01 01 00 00 00 00 02 00 02 - nineteen bytes, every one 0, 1 or 2. Not code: decoded linearly it takes four illegal opcodes in fifteen. Nothing reads it - no absolute-indexed load in the ROM is based here - so the entry count is the gap and not a structure, which is worth saying plainly. Three-valued arrays elsewhere in this bank index something with three variants; that is a pattern, not evidence about these bytes."
+      "description": "02 00 01 01 01 02 02 00 01 00 01 01 00 00 00 00 02 00 02 - nineteen bytes, every one 0, 1 or 2. Not code: decoded linearly it takes four illegal opcodes in fifteen.\n\nCORRECTED. This entry said \"nothing reads it - no absolute-indexed load in the ROM is based here - so the entry count is the gap and not a structure\". Every clause of that is wrong except the first. The reader is $A4EE, LDA $A534,Y, based ONE BYTE BELOW the table because the index is a 1-based item id - which is the exact idiom CLAUDE.md records under \"find-readers.py cannot see a table addressed from one byte below itself\", listed there with four other examples. The byte below is the RTS at $A534. Nineteen entries is not the gap either: it is ids $01 to $13, and $13 is the warpship piece, the last id that can be towed. Everything above it - the motherships, the hub exit, the warps - is not towable and has no entry.\n\nWHAT IT IS: the towed object's weight. $A4DE stores the towed slot in $66 and $A4EE puts this byte in $67. Bank 7 spends it in the tow physics, $8576 for the X axis and $8602 for the Y: each computes a force into $06/$07 through the table of squares at $8BF5, then shifts it left once if $67 is 1 and twice if it is 2. So the three classes pull the pod by a factor of 1, 2 and 4. The values fit what the game does - both crystals and plain fuel are in the lightest class, the warpship piece and the extra life in the heaviest.\n\nWhether a larger value means heavier or merely more responsive is a reading rather than a finding: what the code establishes is the factor, not its sign."
     },
     {
       "id": "bank0.code_BB76",

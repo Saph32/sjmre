@@ -125,7 +125,11 @@ Knowing these saves hours:
   appears in a gap and the table never gets reported. Bank 2's `$9055` sat unfound for that reason alone
   — its reader is `LDA $9054,X` and `$9054` is the `RTS` ending the routine above. Bank 0's money table
   at `$D52D`, bank 1's price table and bank 7's `$80F5` are the same shape. **When a small gap has no
-  reader, try the address one below it as a base before concluding anything.**
+  reader, try the address one below it as a base before concluding anything.** This has now cost the
+  project a *published negative*: bank 0's `$A535` was written up as "nothing reads it - no
+  absolute-indexed load in the ROM is based here", and the reader is `LDA $A534,Y` at `$A4EE`. The
+  table is the tow weight per item id. **Writing the idiom down five times did not stop it happening a
+  sixth**; the check has to be run, not remembered.
 - **Blocks are bounded by the next pointer.** Nothing records lengths. This is only safe when the
   result tiles exactly — check that it does, and say so in the description.
 - **Sources are built from immediates, not operands.** Bank 1's CHR loader at `$98F1` names none of the

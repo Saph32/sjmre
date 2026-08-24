@@ -8,6 +8,7 @@ The site is deliberately split by the question a reader arrives with:
     code.html       what is executable, and how that was established
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
+    objects.html    every object id and type, and the tables that say what each does
     planets.html    the thirteen planets, and the screen that introduces each one
     mapN.html       one planet's whole surface and its warpship-piece cave
     warpzones.html  the two hub rooms, and where each of their exits leads
@@ -28,8 +29,9 @@ from .approach import Approach
 from .disasm import Bank
 from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
                   rgb_png_uri)
-from .maps import PlanetMap
+from .maps import ITEM_NAMES, PlanetMap
 from .model import KINDS, RomMap
+from .text import decode as decode_text
 from .track import COMMANDS, REST, TERMINATORS, note_name, usage, walk, walk_effect
 from . import text as textmod
 
@@ -47,6 +49,7 @@ NAV = [
     ("text.html", "Text"),
     ("graphics.html", "Graphics"),
     ("sound.html", "Sound"),
+    ("objects.html", "Objects"),
     ("planets.html", "Planets"),
     ("shop.html", "Trading post"),
     ("password.html", "Password"),
@@ -3003,6 +3006,224 @@ palette from its own screen record. The swatches under each are that record's by
     return page("The thirteen cyberzones - Solar Jetman ROM map", "planets.html", body)
 
 
+ITEM_PRESET_SPRITE, ITEM_PRESET_TYPE = 0x86B1, 0x86CD   # bank 2, 28 entries each
+TOW_WEIGHT = 0xA535            # bank 0, 19 entries, read as $A534,Y with Y = item id
+ITEM_MONEY = 0xD52D            # bank 0, 36 three-byte packed-BCD records
+FLAGS_POSITIVE = 0x87F8        # bank 1, 37 entries, object type used directly
+FLAGS_NEGATIVE = 0x881D        # bank 1, type AND $7F
+CARGO_OFFSETS, CARGO_TEXT = 0x9F22, 0x9F34             # bank 0
+
+# Every bit of the behaviour byte that some reader actually tests, and where it is tested.
+FLAG_BITS = [
+    (0x80, "custom", "bit 7 &mdash; the low nibble is an index into the jump table at $89BC "
+                     "and the other bits do not apply ($88E2)"),
+    (0x40, "pops", "bit 6 &mdash; destroyed the moment the pod touches it, with no health "
+                   "check ($83A2)"),
+    (0x20, "dmg hi", "bit 5 &mdash; part of the contact damage class ($83D1)"),
+    (0x10, "dmg lo", "bit 4 &mdash; part of the contact damage class ($83D5)"),
+    (0x08, "fragments", "bit 3 &mdash; leaves a fragment object behind when hit ($886D)"),
+    (0x04, "bit 2", "bit 2 &mdash; takes a further path at $8906 after surviving damage "
+                    "($88DD); what that path does is not established"),
+    (0x01, "tough", "bit 0 &mdash; cannot be damaged at all ($83B1, $88CA)"),
+]
+
+
+def _bcd(three: bytes) -> str:
+    return "%d" % int("".join("%02X" % b for b in three))
+
+
+def build_objects(rm: RomMap, pm, a: Approach) -> str:
+    """Everything the ROM stores about an object, gathered from the tables that store it."""
+    def bank(n):
+        off = rm.meta["banks"][n]["offset"]
+        return rm.rom[off:off + 0x8000]
+
+    b0, b1, b2 = bank(0), bank(1), bank(2)
+
+    def rd(b, addr, n):
+        return b[addr - 0x8000:addr - 0x8000 + n]
+
+    sprite = rd(b2, ITEM_PRESET_SPRITE, 28)
+    otype = rd(b2, ITEM_PRESET_TYPE, 28)
+    tow = rd(b0, TOW_WEIGHT, 19)
+    money = rd(b0, ITEM_MONEY, 108)
+
+    placed = {}
+    for sc in range(42):
+        for it in pm.items(sc):
+            placed[it["id"]] = placed.get(it["id"], 0) + 1
+
+    rows = []
+    for i in range(28):
+        name = ITEM_NAMES.get(i, "")
+        weight = tow[i - 1] if 1 <= i <= 19 else None
+        # Records 20-36 are the cargo values, not item values: an id of $14 or more is a
+        # mothership or a warp and is never cashed in, so reading a record for it would be
+        # an artefact of the indexing rather than a fact about the item.
+        value = _bcd(money[(i - 1) * 3:(i - 1) * 3 + 3]) if 1 <= i <= 19 else ""
+        colour = MAP_MARKERS.get(i, MAP_OTHER)[0] if name else "#3a3f47"
+        rows.append(
+            "<tr%s><td class='n'>$%02X</td><td class='dot'><i style='background:%s'></i></td>"
+            "<td>%s</td><td class='n'>$%02X</td><td class='n'>$%02X</td><td class='n'>%s</td>"
+            "<td class='n'>%s</td><td class='n'>%s</td></tr>"
+            % ("" if name else " style='color:var(--dim)'", i, colour,
+               h(name) if name else "<i>never placed, and unnamed</i>",
+               sprite[i], otype[i],
+               ("&times;%d" % (1 << weight)) if weight is not None else "&mdash;",
+               value if value and value != "0" else "&mdash;",
+               placed.get(i, 0) or "&mdash;"))
+    items_table = "".join(rows)
+
+    # Behaviour flags. Positive types are indexed directly; negative ones are masked with $7F,
+    # and the range in use is $86-$BA because that is what the spawn tables store.
+    def flag_rows(base, first, last, mask):
+        out = []
+        for t in range(first, last + 1):
+            byte = b1[base - 0x8000 + (t & mask)]
+            if byte == 0:
+                continue
+            if byte & 0x80:
+                what = "custom handler %d" % (byte & 0x0F)
+            else:
+                bits = [n for m, n, _ in FLAG_BITS if m != 0x80 and byte & m]
+                what = ", ".join(bits) if bits else "no bit set"
+            out.append("<tr><td class='n'>$%02X</td><td class='n'>$%02X</td><td>%s</td></tr>"
+                       % (t, byte, what))
+        return "".join(out)
+
+    pos = flag_rows(FLAGS_POSITIVE, 0x00, 0x24, 0xFF)
+    neg = flag_rows(FLAGS_NEGATIVE, 0x86, 0xBA, 0x7F)
+
+    bits_table = "".join("<tr><td class='n'>$%02X</td><td>%s</td><td>%s</td></tr>"
+                         % (m, h(n), d) for m, n, d in FLAG_BITS)
+
+    # The seventeen cargoes, paired with the seventeen money records a points item can take.
+    offs = rd(b0, CARGO_OFFSETS, 18)
+    cargo = []
+    for i in range(17):
+        start, end = offs[i], offs[i + 1]
+        label = decode_text(rm.rom, rm.meta["banks"][0]["offset"] + CARGO_TEXT - 0x8000 + start,
+                            end - start).strip()
+        cargo.append("<tr><td class='n'>%d</td><td>%s</td><td class='n'>%d</td>"
+                     "<td class='n'>%s</td></tr>"
+                     % (i, h(label), 20 + i, _bcd(money[(19 + i) * 3:(19 + i) * 3 + 3])))
+
+    body = """
+<h1>Objects</h1>
+<p class='lede'>What a thing in this game <i>is</i> takes three tables. A screen's item list
+stores a one-byte <b>id</b>; bank 2 turns that id into a <b>sprite</b> and an <b>object type</b>;
+and the type indexes a byte of <b>behaviour flags</b> that decides what happens when you touch it,
+shoot it or tow it. This page is those tables put side by side.</p>
+
+<h2>The twenty-eight ids</h2>
+<p>Bank 2 <code>$86B1</code> and <code>$86CD</code> are two parallel 28-byte arrays read with one
+index at <code>$8662</code>: the first supplies the sprite written to <code>$0374</code> and the
+second the type written to <code>$0317</code>. The id is the last byte of a five-byte placement
+record, so an id is what a level designer writes and a type is what the engine runs.</p>
+<table><thead><tr><th>Id</th><th></th><th>Item</th><th>Sprite</th><th>Type</th><th>Tow</th>
+<th>Value</th><th>Placed</th></tr></thead><tbody>%s</tbody></table>
+<p>The value column stops at <code>$13</code>. The money table has 36 records and only the first
+19 are item values &mdash; records 20 to 36 are the cargo list further down &mdash; so a
+<q>value</q> for id <code>$14</code> or above would be an artefact of the indexing rather than
+anything about the item. Those ids are motherships, hub exits and warps: nothing you can tow to a
+mothership and sell.</p>
+
+<p>Eight ids are never placed on any screen and this project has no name for them. They are not
+padding &mdash; each has a real sprite and type, and <code>$02</code> is the only id in the table
+whose type is negative &mdash; so they read as objects the game can still make, just not from a
+screen's list.</p>
+
+<h2>Towing, and how heavy a thing is</h2>
+<div class='callout' style='border-left-color:var(--accent)'><b>Bank 0 <code>$A535</code> is the
+weight table, and this project had it recorded as read by nothing.</b> Its annotation said
+<q>nothing reads it &mdash; no absolute-indexed load in the ROM is based here</q>. The reader is
+<code>$A4EE</code>: <code>LDA $A534,Y</code>, based one byte below the table because the index is
+a 1-based item id. That is the exact idiom <code>CLAUDE.md</code> warns about, and it caught this
+project again.</div>
+<p>When the tow line attaches, <code>$A4DE</code> stores the slot in <code>$66</code> and
+<code>$A4EE</code> looks the item's weight up into <code>$67</code>. Bank 7 spends it in the tow
+physics: <code>$8576</code> for the X axis and <code>$8602</code> for the Y both compute a force
+into <code>$06</code>/<code>$07</code> and then <b>shift it left once if <code>$67</code> is 1 and
+twice if it is 2</b>, so the three weight classes pull the pod &times;1, &times;2 and &times;4.
+Nineteen entries covers ids <code>$01</code>&ndash;<code>$13</code>, and the ids above that
+&mdash; the motherships, the hub exit, the warps &mdash; are the ones you cannot tow.</p>
+<p>The values agree with the game: crystals and fuel are the lightest class, and the warpship
+piece is in the heaviest.</p>
+
+<h2>What a type does</h2>
+<p>Bank 1 keeps one byte of flags per object type, in two arrays because types come in two signs:
+<code>$87F8</code> for the 37 positive types <code>$00</code>&ndash;<code>$24</code>, and
+<code>$881D</code> for the negative ones, indexed after <code>AND #$7F</code>. Two routines read
+them, and between them they test every bit below:</p>
+<table><thead><tr><th>Bit</th><th>Short</th><th>What tests it</th></tr></thead>
+<tbody>%s</tbody></table>
+
+<h3>Touching one &mdash; bank 1 <code>$839E</code></h3>
+<p>Bit 6 destroys the object outright. Otherwise, unless bit 0 says it cannot be hurt, its health
+byte at <code>$0441</code> is decremented and it dies at zero; an object that survives just plays
+sound <code>$15</code>. Then the pod pays: <code>$83CC</code> tests <code>$65</code>, and with
+that flag set the damage is 32 if bit 4 is set and 8 otherwise, while with bits 4 and 5 both clear
+it is 64. The subtraction is from <code>$C7</code>, the high byte of the fuel pair, and on borrow
+<b>fuel is zeroed outright</b> &mdash; so a hard enough contact empties the tank rather than
+denting it.</p>
+
+<h3>Shooting one &mdash; bank 1 <code>$8858</code></h3>
+<p>Bit 7 short-circuits everything: the low nibble becomes an index into the seven-entry jump
+table at <code>$89BC</code>/<code>$89C3</code> and the object handles the hit itself. Otherwise
+bit 3 spawns a fragment into the first free slot of <code>$0B</code>&ndash;<code>$0E</code>,
+copying the position across and making it type <code>$24</code> with sprite <code>$55</code>
+&mdash; or type <code>$25</code>, sprite <code>$64</code>, if what was hit was type
+<code>$23</code>. Bit 0 makes the object immune; anything else takes damage through
+<code>$88F3</code>.</p>
+
+<h4>Positive types</h4>
+<table><thead><tr><th>Type</th><th>Flags</th><th>Meaning</th></tr></thead><tbody>%s</tbody></table>
+<h4>Negative types</h4>
+<p>The negative range in use is <code>$86</code>&ndash;<code>$BA</code>, which is fixed from
+outside bank 1: it is what bank 4's 97-entry type array stores and where bank 7's dispatch stops.
+Rows whose byte is zero are left out of both tables.</p>
+<table><thead><tr><th>Type</th><th>Flags</th><th>Meaning</th></tr></thead><tbody>%s</tbody></table>
+
+<h2>Cashing one in</h2>
+<p>Bank 0 <code>$D607</code> is what happens when a towed object reaches the mothership. It reads
+the carried object's id from <code>$03B2</code>, multiplies by three, and pulls a three-byte
+packed-BCD amount out of the 36 records at <code>$D52D</code> &mdash; addressed as
+<code>$D52A,X</code>, three below the table, because the id is 1-based again. <code>$DA6F</code>
+adds it to the six-digit total. Two ids do not take that path:</p>
+<ul>
+<li><b><code>$13</code>, the warpship piece</b>, goes through <code>$D5D5</code>, which builds a
+single-bit mask from the current screen and ORs it into <code>$DE</code>. Collecting a piece sets
+a bit rather than paying money, and <code>$D5DD</code> is the matching test.</li>
+<li><b><code>$09</code>, the points item</b>, goes through <code>$D5BB</code>, which adds the
+object's list index to the screen number and takes the result modulo 17, then
+<code>$D5CC</code> turns that into <b>record 20 + n</b>. So a points item is one of seventeen
+cargoes, and which one depends on where it was and which planet you are on.</li>
+</ul>
+
+<h2>The seventeen cargoes</h2>
+<p>Seventeen names at bank 0 <code>$9F34</code>, split by the eighteen offsets at
+<code>$9F22</code>; seventeen values in records 20 to 36 of the same money table. Nothing in the
+ROM states that these two lists are the same list &mdash; but they are the same length, they are
+the only things the modulo 17 can be choosing between, and read in order they are obviously
+paired.</p>
+<table><thead><tr><th>n</th><th>Cargo</th><th>Money record</th><th>Credits</th></tr></thead>
+<tbody>%s</tbody></table>
+<p><b>ABSOLUTELY NOTHING is worth one credit</b> and A PILE OF GEMS is worth 4,872, the most of
+any. That is the pairing checking itself: no arithmetic was used to line the two lists up, and the
+joke lands on the right row.</p>
+
+<div class='callout'><b>What is not traced.</b> The ROM holds the screens these values are
+announced on &mdash; message 25 is <q>STORING&nbsp;&nbsp;CRYSTAL</q>, message 27 is
+<q>ANALYSIS</q>, and messages 28 onward are the element names it lists underneath. Nothing here
+establishes <i>which</i> screen a given cargo gets, or what picks the elements. Note also that the
+money table gives both crystals <b>zero</b>, while the crystal screen says VALUE 500: what a
+crystal is worth does not come from this table, and where it does come from is still open.</div>
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
+""" % (items_table, bits_table, pos, neg, "".join(cargo))
+    return page("Objects - Solar Jetman ROM map", "objects.html", body)
+
+
 def build_site(rm: RomMap, root, out_dir) -> list:
     out_dir.mkdir(exist_ok=True)
     written = []
@@ -3023,6 +3244,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
         emit("map%d.html" % planet, build_map(rm, pm, approach, planet))
     emit("warpzones.html", build_warpzones(rm, pm, approach))
     emit("cyberzones.html", build_cyberzones(rm, pm, approach))
+    emit("objects.html", build_objects(rm, pm, approach))
     emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))

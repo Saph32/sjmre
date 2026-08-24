@@ -716,6 +716,21 @@ has not been traced, and the pod difference has not been checked against the ROM
 > the claim rested on an untraced assumption about which base the caller reaches. Corrected by the
 > project owner. The crystal identification stands on the two sources below, not three.
 
+**The seventeen cargoes are records 20–36 of that table, and the pairing is unmistakable.** Bank 0
+`$D607` cashes in a towed object: id × 3 into `$D52D`, then `$DA6F` adds the amount. Two ids divert —
+`$13`, the warpship piece, goes to `$D5D5`, which ORs a screen-derived bit into `$DE` instead of paying;
+and `$09`, the points item, goes to `$D5BB`, which takes *(the object's list index + the screen number)
+mod 17* and turns it into **record 20 + n**. Seventeen records, and the cargo name list at `$9F34` is
+seventeen names. Read in order: **ABSOLUTELY NOTHING is worth 1 credit** and A PILE OF GEMS 4,872, the
+highest of the seventeen. Nothing was fitted to make that come out; the two lists were lined up by
+index alone.
+
+**Towing has a weight table, at bank 0 `$A535`** — nineteen bytes of 0, 1 or 2 for ids `$01`–`$13`,
+which is exactly the range that can be towed. `$A4EE` reads it as `LDA $A534,Y`, one byte below the
+table because the id is 1-based, and bank 7's tow physics at `$8576` and `$8602` shift the pull left by
+it: ×1, ×2, ×4. Crystals and fuel are lightest, the warpship piece heaviest. *This project had the
+table annotated as read by nothing* — see the correction in `55-bank0-fragments.json`.
+
 **Per-item money.** Bank 0 `$D52D` is 36 three-byte records, one per item ID, indexed as ID × 3 from a
 base three bytes below the table because the index starts at 1. All 108 bytes are valid packed BCD — both
 nibbles 0–9 in every one — and they are handed to `$DA6F`, which adds or subtracts them from the six-digit
