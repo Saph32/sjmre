@@ -11,6 +11,7 @@ The site is deliberately split by the question a reader arrives with:
     planets.html    the thirteen planets, and the screen that introduces each one
     mapN.html       one planet's whole surface and its warpship-piece cave
     warpzones.html  the two hub rooms, and where each of their exits leads
+    cyberzones.html the thirteen bonus rooms, which are one room recoloured
     sound.html      the sound engine, its songs and its effects
     password.html   the 12-letter password format
     ram.html        the RAM map, with attribution
@@ -223,6 +224,9 @@ table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;b
 .key span{display:flex;align-items:center;gap:.35rem}
 .key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
 .warn{color:var(--warm);font-weight:600}
+/* Thumbnails are averaged down at build time, so let the browser smooth them rather
+   than point-sample the way a 1:1 map wants. */
+img.thumb{image-rendering:auto;border-radius:7px;width:192px;max-width:100%}
 table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
                           border:1px solid #0006}
 table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
@@ -2198,7 +2202,8 @@ to 32, both of which were tried &mdash; was never going to hit them.</p>
 
 <p><a href='warpzones.html'>The two warp zones</a> have a page of their own: screens 27 and 28
 hold nothing but exits, and bank 0's two-key table at <code>$9DBA</code> says where each one
-leads.</p>
+leads. So do <a href='cyberzones.html'>the thirteen cyberzones</a>, which turn out to be one room
+in thirteen colour schemes.</p>
 
 <p>Each <b>Map</b> link opens that planet's whole surface, composed from the ROM the same way
 the frames above are: the layout in bank 3, a 64-byte chunk per 128-pixel cell, four tiles per
@@ -2644,6 +2649,132 @@ def _two_key_rows(rm: RomMap) -> list:
     return list(zip(keys, screens, results))
 
 
+SCREEN_HANDLERS = 0xA81A       # bank 0, 42 split pointers, the per-screen tick
+
+
+def _screen_handlers(rm: RomMap) -> list:
+    b0 = rm.rom[rm.meta["banks"][0]["offset"]:][:0x8000]
+    at = SCREEN_HANDLERS - 0x8000
+    return [b0[at + i] | (b0[at + 42 + i] << 8) for i in range(42)]
+
+
+def _secret_warps(rm: RomMap, pm, a: Approach) -> str:
+    """The hard-coded warps: what the per-screen handler at $A81A does for each screen."""
+    handlers = _screen_handlers(rm)
+    b0 = rm.rom[rm.meta["banks"][0]["offset"]:][:0x8000]
+    # A handler that is a bare RTS does nothing. Saying which are bare is a fact about bytes.
+    rows = []
+    for sc in range(13):
+        addr = handlers[sc]
+        bare = b0[addr - 0x8000] == 0x60
+        what = {
+            0: "counts to $5E = 5, then zeroes $0460 &mdash; a timed despawn",
+            1: "counts to $5E = 2, then zeroes persist slot 1, which is this screen's "
+               "<code>$1A</code> warp",
+            2: "position box, and four objects of type $AA &rarr; warp zone 1",
+            3: "counts to $5E = 5, then zeroes $04A6 &mdash; a timed despawn",
+            5: "position box &rarr; warp zone 2",
+            6: "sets $0595 from the pod's height",
+            11: "sets $0595 and cycles the palette with height",
+        }.get(sc, "nothing &mdash; a bare <code>RTS</code>" if bare else "palette work only")
+        rows.append("<tr%s><td class='n'>%d</td><td>%s</td><td class='n'>$%04X</td><td>%s</td></tr>"
+                    % (" class='oob'" if sc in (0, 1, 2, 3, 5) else "", sc + 1,
+                       h(a.stats(sc)["name"].partition(" ")[2]), addr, what))
+    table = "".join(rows)
+
+    # Where the $1B objects are, straight out of the item lists.
+    cyber = []
+    for sc in range(13):
+        for it in pm.items(sc):
+            if it["id"] == 0x1B:
+                nfo = pm.info(sc)
+                cyber.append(
+                    "<tr><td class='n'>%d</td><td>%s</td><td class='n'>#%d</td>"
+                    "<td class='n'>$%04X</td><td class='n'>%d, %d</td><td>%s</td></tr>"
+                    % (sc + 1, h(a.stats(sc)["name"].partition(" ")[2]), it["index"],
+                       it["addr"], it["x"], it["y"],
+                       "at the very top of the map" if it["y"] < 64 else
+                       "near the top" if it["y"] < 256 else "mid-map"))
+
+    return """
+<h2>The secret warps</h2>
+<p>Five of the thirteen planets run a handler that does something beyond palette work, and two of
+the five can move you somewhere no item list mentions.
+Bank 0 keeps a <b>42-entry per-screen jump table at <code>$A81A</code></b>, the largest in the ROM,
+indexed by the screen selector <code>$3B</code> and entered from <code>$A817</code>; it is called
+once a frame. All thirteen caves share one handler, both warp zones share another and all thirteen
+cyberzones a third, which is the 13 + 13 + 1 + 2 + 13 grouping again. The planets are where the
+interesting ones are:</p>
+<table><thead><tr><th>Planet</th><th></th><th>Handler</th><th>What it does</th></tr></thead>
+<tbody>%s</tbody></table>
+
+<h3>Two of them are a place, not an object</h3>
+<p>Planet 3's handler at <code>$A9D3</code> and planet 6's at <code>$AA1F</code> are the same
+idea: they compare the pod's own position against a fixed box a few pixels across and, if it is
+inside, set <code>$DB</code> and trigger the warp. Nothing is drawn there and nothing is in the
+item list &mdash; the warp <i>is</i> the coordinate.</p>
+<ul>
+<li><b>Planet 3</b>, <code>$A9D3</code>: X in <b>1536&ndash;1543</b> and Y in <b>864&ndash;871</b>,
+an eight-pixel square. It then counts object slots <code>$17</code>&ndash;<code>$1E</code> whose
+type is <code>$AA</code> and needs <b>at least four</b> of them present. Only then does it load
+<code>#$1B</code> &mdash; 27, <b>warp zone 1</b>.</li>
+<li><b>Planet 6</b>, <code>$AA1F</code>: X in <b>2876&ndash;2883</b> and Y in
+<b>3436&ndash;3451</b>, and it loads <code>#$1C</code> &mdash; 28, <b>warp zone 2</b>. No object
+count on this one.</li>
+</ul>
+<p>Both go through <code>$AA0B</code>, which first reads the pod's own object type through the
+flag table at <code>$BE0E</code> and does nothing if that entry is zero. Neither destination has a
+row in the two-key table, so both fall through <code>$9DEE</code> to <q>use <code>$DB</code> as
+the screen</q>, which is how <code>$1B</code> and <code>$1C</code> become screens 27 and 28.</p>
+
+<h3>Three of them despawn on a timer</h3>
+<p><code>$5E</code> is the high byte of the frame counter: <code>$8182</code> increments
+<code>$5D</code> every frame and carries into <code>$5E</code>, and both are zeroed when a screen
+is set up. So one tick of <code>$5E</code> is 256 frames, about <b>4.3 seconds</b>.</p>
+<ul>
+<li><b>Planet 1</b>, <code>$A943</code>: at <code>$5E</code> = 5 &mdash; about <b>21 seconds</b>
+into the screen &mdash; it writes zero to <code>$0460</code>, the head of the persistent enemy
+array.</li>
+<li><b>Planet 4</b>, <code>$A976</code>: the same, at the same 21 seconds, to
+<code>$04A6</code>.</li>
+<li><b>Planet 2</b>, <code>$AA59</code>: at <code>$5E</code> = 2 &mdash; about <b>8.5 seconds</b>
+&mdash; it writes zero to <code>persistObjectId[1]</code>, and item 1 of planet 2's list is the
+<code>$1A</code> warp to the middle section. So that wormhole is on a timer, and this is the only
+place in the ROM that touches a placed item's id after loading.</li>
+</ul>
+
+<div class='callout' style='border-left-color:var(--accent)'><b>This resolves the two rows that
+did not fit.</b> The two-key table's leftovers are <code>$DB</code> = 5 from screen 0 and
+<code>$DB</code> = <code>$15</code> from screen 3 &mdash; <b>planets 1 and 4</b>, which are
+exactly the two screens with a timed despawn and no other business. Their <code>$DB</code> values
+match no entry in either screen's item list, and they do not have to: an object spawned at runtime
+carries its own index in <code>$0393</code>, and <code>$A395</code> copies that into
+<code>$DB</code> whatever it is. So those two rows are warps from objects that are not placements
+at all. <b>Reported by the project owner:</b> planet 1's appears only after a certain enemy is
+defeated and goes away again if you leave it. The ROM half of that &mdash; a timed despawn on
+exactly that screen, and a warp row keyed to an index its list does not contain &mdash; agrees;
+the enemy, and which object carries index 5, have not been traced.</div>
+
+<div class='callout'><b>One report this project cannot yet match to bytes.</b> The owner's note
+says planet 1's warp leads to <b>planet 7</b>. The table's result byte is <b>7</b>, and screen 7
+is planet <b>8</b>, SHISHKEBAB, under the screen-to-planet mapping this project confirmed three
+ways. One of the two is off by one and nothing here settles which; a save state taken after
+using it would, in one line. The note also reports a secret wormhole at the top of planet 8
+leading to planet 13. Planet 8's handler is a bare <code>RTS</code>, so it is not one of the
+hard-coded warps &mdash; but planet 8's item 1 <i>is</i> a <code>$1B</code> at (3701, 24), which
+is the top edge, so the object is there. Where <code>$1B</code> leads has never been traced here:
+the <q>cyberzone warp</q> name comes from SJ-rando, not from this project, and if it goes to
+planet 13 then that label is wrong for at least this one.</div>
+
+<h3>Where the <code>$1B</code> objects are</h3>
+<p>Four planets carry one, and two of the four sit within 50 pixels of the top edge of a map
+thousands of pixels tall &mdash; which is what <q>secret</q> looks like in a list of
+coordinates.</p>
+<table><thead><tr><th>Planet</th><th></th><th>Item</th><th>Record</th><th>X, Y</th>
+<th>Where</th></tr></thead><tbody>%s</tbody></table>
+""" % (table, "".join(cyber))
+
+
 def build_warpzones(rm: RomMap, pm, a: Approach) -> str:
     """The two hub rooms, and the table that says where each of their exits goes."""
     rows = _two_key_rows(rm)
@@ -2686,7 +2817,7 @@ has <b>exactly %d rows</b> for this screen.</p>
         % (k, sc, res, h(planet_of(res))) for k, sc, res in rows)
 
     body = """
-<h1>The two warp zones</h1>
+<h1>Warps</h1>
 <p class='lede'>Two rooms that are neither a planet nor a cave. Each holds nothing but exits, and
 each exit drops you somewhere further along than you could otherwise have reached &mdash; which
 is what makes them worth a page: the destinations are in a table, and the table is small enough
@@ -2714,6 +2845,7 @@ not been traced. Recorded as a lead, not smoothed over.</div>
 %s
 %s
 
+%s
 <h2>The screen next door</h2>
 <p>Screen 26 is the third of the three that are neither planet nor cave, and it is the odd one:
 7,168 &times; 1,536 pixels, the widest area in the game, reusing screen 25's three-item list.
@@ -2745,8 +2877,130 @@ because nothing yet says it is a warp zone.</p>
     });
   });
 })();
-</script>""" % (table, sections[0], sections[1])
-    return page("The two warp zones - Solar Jetman ROM map", "planets.html", body)
+</script>""" % (table, sections[0], sections[1], _secret_warps(rm, pm, a))
+    return page("Warps - Solar Jetman ROM map", "planets.html", body)
+
+
+CYBERZONES = tuple(range(29, 42))     # screens $1D-$29, one per planet
+
+
+def _thumb(rows: list, palette: list, factor: int) -> list:
+    """Box-average a map down for a thumbnail.
+
+    Not the browser's job. `image-rendering: pixelated` point-samples, which throws away
+    fifteen pixels in sixteen and turns tile texture into noise - a mistake already made once
+    on this project's planet renders. So the averaging happens here where the pixels are, and
+    the result is RGB rather than indexed, because an average is not a palette entry.
+    """
+    rgb = [tuple(int(NES_RGB[c & 0x3F][k:k + 2], 16) for k in (0, 2, 4)) for c in palette]
+    out = []
+    n = factor * factor
+    for y in range(0, len(rows) - factor + 1, factor):
+        band = rows[y:y + factor]
+        line = []
+        for x in range(0, len(rows[0]) - factor + 1, factor):
+            r = g = b = 0
+            for row in band:
+                for px in row[x:x + factor]:
+                    c = rgb[px]
+                    r += c[0]
+                    g += c[1]
+                    b += c[2]
+            line.append((r // n, g // n, b // n))
+        out.append(line)
+    return out
+
+
+def build_cyberzones(rm: RomMap, pm, a: Approach) -> str:
+    """The thirteen cyberzones, which are one room in thirteen colour schemes."""
+    first = CYBERZONES[0]
+    fig, nfo, w, hgt, items = _map_figure(pm, first, "a cyberzone")
+    _, _, rows = pm.pixels(first)
+
+    # The records differ in exactly six bytes, and they are the palette. Say which, from the
+    # bytes, rather than asserting it.
+    recs = [bytes(pm.record(sc)) for sc in CYBERZONES]
+    differ = [i for i in range(27) if len({r[i] for r in recs}) > 1]
+    same = all(pm.info(sc)["layout"] == nfo["layout"]
+               and pm.info(sc)["item_list"] == nfo["item_list"]
+               and pm.info(sc)["attr"] == nfo["attr"] for sc in CYBERZONES)
+
+    gallery = []
+    for n, sc in enumerate(CYBERZONES, start=1):
+        swatch = "".join("<i style='background:#%s' title='$%02X'></i>"
+                         % (NES_RGB[c & 0x3F], c) for c in pm.palette(sc)[8:])
+        gallery.append(
+            "<figure><img class='thumb' alt='cyberzone %d' src='%s'>"
+            "<figcaption><b>Cyberzone %d</b><br>planet %d, %s<br>"
+            "<span class='m'>screen %d &middot; record $%04X</span><br>"
+            "<span class='pal' style='margin:.3rem 0 0;justify-content:center'>%s</span>"
+            "</figcaption></figure>"
+            % (n, rgb_png_uri(_thumb(rows, pm.palette(sc), 4), 1), n, n,
+               h(a.stats(n - 1)["name"].partition(" ")[2]), sc,
+               pm.info(sc)["record_addr"], swatch))
+
+    body = """
+<h1>The thirteen cyberzones</h1>
+<p class='lede'>One per planet, reached from that planet's warpship-piece cave: bank 0's warp
+handler at <code>$9DF7</code> adds 16 to a cave's screen number, so cave 13 leads to screen 29 and
+cave 25 to screen 41. Ten blue crystals, a timer, and a bonus for taking all ten.</p>
+
+<div class='callout' style='border-left-color:var(--accent)'><b>They are the same room thirteen
+times.</b> All thirteen screen records point at the same layout <code>$%04X</code>, the same item
+list <code>$%04X</code> and the same attribute block <code>$%04X</code>, and comparing the records
+byte by byte, the only ones that differ are <b>%s</b> &mdash; which is exactly the range this
+project decoded as the screen's two background palettes. So the thirteen differ in colour and in
+nothing else, and that is a second, independent confirmation of what bytes
+<code>$0C</code>&ndash;<code>$11</code> are for: they are the only thing thirteen otherwise
+identical rooms need to vary.</div>
+
+<h2>The room</h2>
+%s
+<p>%s five-byte records at bank 2 <code>$%04X</code>, and every one of them is id
+<code>$10</code>, the blue crystal. The count comes from byte <code>$18</code> of the record.</p>
+%s
+<div class='callout'><b>Twelve more records follow the ten, and nothing reads them.</b> The list
+runs to <code>$A0D9</code>, which is 110 bytes rather than the 50 the count asks for, and records
+10 to 21 at <code>$A09E</code> are byte-identical copies of record 0 &mdash; X = 320, Y = 192,
+id <code>$10</code>. Filler. It is the reason this project's "340 item placements" was corrected
+to 328: the lists tile their range exactly, and filler tiles just as well as data.</div>
+
+<h2>Thirteen colour schemes</h2>
+<p>Every picture below is the same layout, the same chunks and the same tiles, drawn with the
+palette from its own screen record. The swatches under each are that record's bytes
+<code>$0C</code>&ndash;<code>$11</code>, background palettes 2 and 3.</p>
+<div class='frames'>%s</div>
+
+<h2>Where this picture comes from</h2>
+%s
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
+<script>
+(function () {
+  document.querySelectorAll('.mapunit').forEach(function (unit) {
+    var img = unit.querySelector('.mapimg'), box = unit.querySelector('.mapbox');
+    var w = img.width, btns = unit.querySelectorAll('.mapzoom button');
+    function zoom(z) {
+      var px = z === 'fit' ? Math.min(box.clientWidth - 2, w) : w * parseFloat(z);
+      img.style.width = px + 'px';
+      img.style.height = 'auto';
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        zoom(b.dataset.z);
+      });
+    });
+    zoom('fit');
+  });
+})();
+</script>""" % (nfo["layout"], nfo["item_list"], nfo["attr"],
+                ", ".join("$%02X" % i for i in differ) if differ else "none",
+                fig, "{:,}".format(nfo["items"]), nfo["item_list"],
+                _placements(items, w, hgt), "".join(gallery), _sources(rm, pm, nfo))
+    if not same:
+        body = body.replace("point at the same layout", "do NOT all point at the same layout")
+    return page("The thirteen cyberzones - Solar Jetman ROM map", "planets.html", body)
 
 
 def build_site(rm: RomMap, root, out_dir) -> list:
@@ -2768,6 +3022,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     for planet in range(1, 14):
         emit("map%d.html" % planet, build_map(rm, pm, approach, planet))
     emit("warpzones.html", build_warpzones(rm, pm, approach))
+    emit("cyberzones.html", build_cyberzones(rm, pm, approach))
     emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))

@@ -627,6 +627,42 @@ that table do not fit the same reading* — `$DB` = 5 from screen 0 and `$DB` = 
 no matching object, since `$A391` branches away before `$DB` is set for a `$12` and screen 3's list is
 only 21 records — so `$DB` is not always an object index, and what sets it on those two paths is open.
 
+### The secret warps, and the handler table behind them
+
+*Status: **Confirmed** (the code), **Lead** (what a player sees).* Bank 0 keeps a **42-entry
+per-screen jump table at `$A81A`**, the largest in the ROM, indexed by `$3B` and called once a frame
+from `$A817`. All thirteen caves share one handler, both warp zones share another and all thirteen
+cyberzones a third — the 13 + 13 + 1 + 2 + 13 grouping again. Five planet handlers do real work:
+
+| Planet | Handler | What it does |
+| --- | --- | --- |
+| 1 | `$A943` | at `$5E` = 5, zeroes `$0460` — a timed despawn |
+| 2 | `$AA59` | at `$5E` = 2, zeroes `persistObjectId[1]`, which is this screen's `$1A` warp |
+| 3 | `$A9D3` | position box **plus four objects of type `$AA`** → warp zone 1 |
+| 4 | `$A976` | at `$5E` = 5, zeroes `$04A6` — a timed despawn |
+| 6 | `$AA1F` | position box → warp zone 2 |
+
+**Two warps are a place, not an object.** Planet 3's fires when the pod is at X 1536–1543 and
+Y 864–871 — an eight-pixel square — *and* at least four objects of type `$AA` are in slots
+`$17`–`$1E`; it then loads `#$1B`, which is screen 27. Planet 6's is X 2876–2883, Y 3436–3451, and
+loads `#$1C`, screen 28. Neither destination has a row in the two-key table, so both fall through
+`$9DEE`'s "use `$DB` as the screen". Nothing is placed at either coordinate: the warp *is* the spot.
+
+**`$5E` is the frame counter's high byte.** `$8182` increments `$5D` each frame and carries into
+`$5E`, and both are zeroed at screen setup, so one tick is 256 frames — about 4.3 seconds. Planets 1
+and 4 despawn something after five ticks, roughly 21 seconds; planet 2 after two, roughly 8.5. That
+last one is the `$1A` middle-section wormhole, and it is the only place in the ROM that rewrites a
+placed item's id after loading.
+
+**This resolves the two-key table's odd rows.** `$DB` = 5 from screen 0 and `$DB` = `$15` from
+screen 3 are planets 1 and 4 — exactly the two screens with a timed despawn. Their `$DB` values match
+no entry in either item list and do not need to: a runtime-spawned object carries its own index in
+`$0393` and `$A395` copies that into `$DB`. *Reported by the project owner:* planet 1's warp appears
+only after a certain enemy is defeated and goes away if you linger. The ROM agrees in shape; the
+enemy has not been traced. **One thing does not line up** — the report says that warp leads to planet
+7, while the table's result is screen 7, which is planet 8. One of the two is off by one and nothing
+here settles which.
+
 ### Which screen is which, and how the warps join them
 
 *Status: **Confirmed**, from arithmetic in one routine.* Bank 0's warp handler at `$9DF7` does the whole
