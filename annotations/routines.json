@@ -129,6 +129,12 @@
     },
     {
       "bank": 0,
+      "addr": 39880,
+      "name": "Store cargo: the ANALYSIS screen",
+      "description": "The points-item arm of the store-at-the-mothership dispatch, CMP #$09. It calls $D5BB to work the cargo number out into $68, loads palette set $1A, far-calls bank 6 entry $0F and then entry 0 with $68 in $04 - which uploads that cargo's eighteen-tile picture from $AF76 + n * 288 - shows message $1B, ANALYSIS, and then message $1C + n, which is that cargo's list of elements. $9BF9 finishes with a two-colour palette from $D599 + n * 2. This is the only path to the ANALYSIS screen: a search for a request of message $1B finds exactly one site in the ROM, $9BE8, and it is here."
+    },
+    {
+      "bank": 0,
       "addr": 40050,
       "name": "Store a crystal at the mothership",
       "description": "The crystal arm of the store-at-the-mothership dispatch: CMP #$0F / BEQ, CMP #$10 / BNE, so both crystals take the same path and neither ever reaches the per-item money table at $D52D - which is why that table gives both of them zero. $E0 is the stored-crystal counter. Below six, $9CAA increments it, adds 500 with LDA #$00 / LDX #$05 / TAY / JSR $DA6F - packed BCD 00 05 00, an immediate and not a table entry - and shows message $19, whose text reads STORING  CRYSTAL / VALUE 500 / MORE CRYSTALS NEEDED FOR / A BONUS LIFE. At six, $9C90 resets the counter to zero, increments $3E and $3D, shows message $32, YOU HAVE ENOUGH CRYSTALS, and adds 2,000 the same way with LDX #$20. The CMP #$06 is what the message's second line is talking about."

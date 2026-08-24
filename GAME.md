@@ -722,8 +722,15 @@ has not been traced, and the pod difference has not been checked against the ROM
 and `$09`, the points item, goes to `$D5BB`, which takes *(the object's list index + the screen number)
 mod 17* and turns it into **record 20 + n**. Seventeen records, and the cargo name list at `$9F34` is
 seventeen names. Read in order: **ABSOLUTELY NOTHING is worth 1 credit** and A PILE OF GEMS 4,872, the
-highest of the seventeen. Nothing was fitted to make that come out; the two lists were lined up by
-index alone.
+highest of the seventeen.
+
+**Five structures are indexed by that one byte and all five are seventeen long**, which is what pairs
+the names with the values — the order they are written in is not the argument. `$68` reaches the
+cargo's *name* through the offsets at `$9F22` (`$A041`), its *value* at record 20 + n of `$D52D`
+(`$D5CC`), its *element list* at message 28 + n (`$9BF0`), its *picture*, eighteen tiles at bank 6
+`$AF76` + n × 288 (bank 6 `$84C4`), and its *two-colour palette* at `$D599` + n × 2 (`$9BF9`). The
+ANALYSIS screen is where four of the five are shown at once: bank 0 `$9BC8` is the points-item arm of
+the store dispatch, and it is the only path to message `$1B`.
 
 **Where the crystal's 500 comes from — answered.** It is not in any table, and the money table's
 zero for both crystals is correct rather than missing. Bank 0 `$9C72` is the crystal arm of the
@@ -738,8 +745,9 @@ is what message `$19`'s own second line, MORE CRYSTALS NEEDED FOR A BONUS LIFE, 
 The dispatch also settles what each stored item says: `$0C` shows RADIOACTIVES, and the money table
 gives it 750, which is what that screen prints; `$13` shows YOU HAVE FOUND A PIECE; everything else
 shows message 6 followed by message **id + 6**, and ids 4 to 14 share one pointer, so most items get
-the same fuel-status screen. **The ANALYSIS screen is still not reached from here** — `id + 6` would
-need id 21, a mothership — so where it is shown from remains open.
+the same fuel-status screen. **The ANALYSIS screen is the points item**, `$09`, which has its own arm at
+`$9BC8` — which is why `id + 6` never reaches it. A search of the ROM for a request of message `$1B`
+finds exactly one site, `$9BE8`, and it is there.
 
 *How the messages were found at all:* bank 0 `$9A34` is "show message N", and it ends in a `JMP` to
 the far-call trampoline rather than a `JSR`. A byte search for `LDA #$01 / LDY #$18 / JSR $FFAC`
