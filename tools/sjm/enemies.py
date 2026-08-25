@@ -30,6 +30,17 @@ why sixteen types share nine sprites.
 **A tile number in these records is relative to the block the sprite id maps to**, not an index
 into any fixed sheet - see GAME.md section 7. ``sprite_cells`` composes each record against its
 own block, which is what makes the shapes come out as shapes.
+
+**There are two of every table in that path and the OBJECT SLOT picks, not the sprite id.**
+``$8D83`` opens ``CPY #$0F`` and takes the block's base tile from ``$05EF``/``$05F7`` below that
+or ``$05CF``/``$05DF`` at or above; ``$8E73`` runs the same test again to choose between the
+metasprite pointer tables ``$AA1B``/``$AAF5`` and ``$A899``/``$A95A``; and the screen loader
+fills the two array pairs from two different keyed tables, ``$CAB4`` and ``$CB13``. Enemies live
+in slots ``$0F`` and up, which is why this module defaults to the high half - but nineteen
+sprite ids appear in both keyed tables with different sources, so passing the wrong half does
+not fail, it draws a different object. This module merged the two tables for a long time and
+the Equipment page shipped the shield item as an enemy because of it. ``reading`` picks the
+half whose block accounts for its own record's tiles, and says so.
 """
 
 from __future__ import annotations
@@ -49,8 +60,26 @@ HP_NEG, HP_POS = 0xAB29, 0xAB07
 
 # --- bank 1: damage flags, metasprites, and which block a sprite id draws from ------------
 FLAGS_NEG = 0x881D
-MS_LO, MS_HI = 0xA899, 0xA95A
-BLOCK_TABLES = ((0xCAB4, 0xCB13), (0xCB13, 0xCB45))
+
+# BOTH of these come in pairs, and the pair is chosen by the OBJECT SLOT, not by the sprite id.
+# Bank 1 $8D83 opens `CPY #$0F` and searches $05EF/$05F7 below that and $05CF/$05DF at or above
+# it for the block's base tile; $8E73 does the same test again to pick the metasprite pointer
+# table. Enemies live in slots $0F and up and items, weapons and the player's own effects live
+# below, so an id read through the wrong half of either pair produces a real record drawn from
+# real tiles and is still the wrong object. That is exactly what this module did to the shield
+# item: slot 11, sprite $59, drawn from an enemy's record and an enemy's sheet.
+MS_LO, MS_HI = 0xA899, 0xA95A               # slots $0F and up
+MS_LO_LOW, MS_HI_LOW = 0xAA1B, 0xAAF5       # slots below $0F
+MS_RANGE = (0xABCF, 0xC88C)                 # where the high table's records live
+MS_RANGE_LOW = (0xA54C, 0xC88C)             # the low table also reaches the $A54C block
+
+# The screen loader at $C88C reads TWO length-prefixed runs per screen and looks each up in a
+# different keyed table: $C90F files a hit from $CAB4 into $05CF/$05DF and anything else into
+# $05EF/$05F7, and $C953 is where it swaps the table to $CB13 for the second run. So these are
+# not two halves of one table - they are the high-slot table and the low-slot table, and
+# nineteen sprite ids appear in both with different sources.
+BLOCK_TABLE_HIGH = (0xCAB4, 0xCB13)
+BLOCK_TABLE_LOW = (0xCB13, 0xCB45)
 HIT_LO, HIT_HI = 0x89BC, 0x89C3             # the seven custom hit handlers
 
 # The in-game sprite palettes. Bank 0 $90F7 - the routine that sets the play screen up and then
@@ -83,16 +112,29 @@ class Enemies:
         self.b2 = self._bank(2)
         self.b4 = self._bank(4)
         self.b7 = self._bank(7)
-        self._blocks = self._read_blocks()
-        self._sheets: dict[int, bytes] = {}
-        self._sources: dict[int, tuple] = {}
-        for first, last, src, count in self._blocks:
+        self._blocks = self._read_blocks(*BLOCK_TABLE_HIGH)
+        self._blocks_low = self._read_blocks(*BLOCK_TABLE_LOW)
+        self._sheets, self._sources = self._build(self._blocks)
+        self._sheets_low, self._sources_low = self._build(self._blocks_low)
+        self._walked = {s: self._walk(s) for s in range(SCREENS)}
+
+    def _build(self, blocks) -> tuple[dict, dict]:
+        """Sheets keyed by sprite id, for one of the two tables.
+
+        A record's tile numbers are relative to whatever base the loader filed for its range -
+        $8F80 adds $B9 on the way to OAM - so laying the block's tiles at index 0 of a blank
+        pattern table is the right model and the base itself never has to be known. What does
+        have to be right is *which* block, and that is what the two tables disagree about.
+        """
+        sheets: dict[int, bytes] = {}
+        sources: dict[int, tuple] = {}
+        for first, last, src, count in blocks:
             table = bytearray(0x1000)
             table[: count * 16] = self.b1[src - 0x8000 : src - 0x8000 + count * 16]
             for sid in range(first, last):
-                self._sheets.setdefault(sid, bytes(table))
-                self._sources.setdefault(sid, (src, count))
-        self._walked = {s: self._walk(s) for s in range(SCREENS)}
+                sheets.setdefault(sid, bytes(table))
+                sources.setdefault(sid, (src, count))
+        return sheets, sources
 
     # ---------------------------------------------------------------- reading the ROM
     def _bank(self, n: int) -> bytes:
@@ -106,13 +148,12 @@ class Enemies:
     def _byte(self, bank: bytes, addr: int) -> int:
         return bank[addr - 0x8000]
 
-    def _read_blocks(self) -> list[tuple]:
-        """The 29 keyed records of bank 1's screen loader: id range, source, tile count."""
+    def _read_blocks(self, lo: int, hi: int) -> list[tuple]:
+        """One keyed table of bank 1's screen loader: id range, source, tile count."""
         out = []
-        for lo, hi in BLOCK_TABLES:
-            for a in range(lo, hi, 5):
-                r = self._rd(self.b1, a, 5)
-                out.append((r[0], r[1], r[2] | (r[3] << 8), r[4]))
+        for a in range(lo, hi, 5):
+            r = self._rd(self.b1, a, 5)
+            out.append((r[0], r[1], r[2] | (r[3] << 8), r[4]))
         return out
 
     # ------------------------------------------------------------------- per-screen data
@@ -260,26 +301,65 @@ class Enemies:
         return out
 
     # ------------------------------------------------------------------- sprites
-    def metasprite_ptr(self, sid: int) -> int:
-        return (self._byte(self.b1, MS_LO + sid) | (self._byte(self.b1, MS_HI + sid) << 8))
+    def metasprite_ptr(self, sid: int, low: bool = False) -> int:
+        """The record for one sprite id. ``low`` selects the table for object slots under $F."""
+        lo, hi = (MS_LO_LOW, MS_HI_LOW) if low else (MS_LO, MS_HI)
+        return self._byte(self.b1, lo + sid) | (self._byte(self.b1, hi + sid) << 8)
 
-    def block_of(self, sid: int):
+    def block_of(self, sid: int, low: bool = False):
         """The tile block this sprite id draws against, or None if no range covers it."""
-        return self._sources.get(sid)
+        return (self._sources_low if low else self._sources).get(sid)
 
-    def sprite_cells(self, sid: int):
+    def _record_tiles(self, sid: int, low: bool) -> list[int] | None:
+        """Every tile index one record names, or None if the pointer is not a record."""
+        ptr = self.metasprite_ptr(sid, low)
+        first, last = MS_RANGE_LOW if low else MS_RANGE
+        if not first <= ptr < last:
+            return None
+        n = self._byte(self.b1, ptr)
+        if n == 0:
+            return [self._byte(self.b1, ptr + 1)]
+        return [self._byte(self.b1, ptr + 3 + 4 * i) for i in range(n)]
+
+    def accounts_for(self, sid: int, low: bool) -> bool:
+        """Does that table's block hold every tile that table's record names?"""
+        blk = self.block_of(sid, low)
+        names = self._record_tiles(sid, low)
+        return bool(blk) and names is not None and max(names) < blk[1]
+
+    def reading(self, sid: int) -> bool:
+        """Which of the two tables to draw a placed object's sprite id with.
+
+        The rule, and it is a rule rather than a guess: **use the high-slot pair, unless it
+        cannot account for the record's tiles and the low-slot pair can.** Bank 4 places its
+        objects in slots $0F and up, so the high pair is the right default; but four of the
+        thirty-eight sprite ids that appear on a screen - $AF to $B2 - have no high-slot range
+        at all, while their low-slot records name tiles 0-5 and their low-slot block holds
+        exactly six. One pair accounts for the record and the other does not, which is the
+        whole of the evidence and is why this is not decided by preference.
+        """
+        return self.accounts_for(sid, True) and not self.accounts_for(sid, False)
+
+    def sprite_cells(self, sid: int, low: bool = False):
         """Compose one metasprite into a grid of ``palette * 4 + pixel``, 0 being transparent.
 
+        ``low`` picks the tables used for object slots below $0F - items, weapons and the
+        player's own effects - and the default picks the ones used for slots $0F and up, which
+        is where enemies live. Passing the wrong one does not fail: it draws a real record from
+        a real block and gets a different object.
+
         Returns ``(width, height, rows)``, or ``None`` when nothing honest can be drawn -
-        either no keyed range covers this sprite id, or the record's tiles all fall outside
-        the block it does map to.
+        either no keyed range in that table covers this sprite id, or the record's tiles all
+        fall outside the block it does map to.
         """
-        if sid not in self._sheets:
+        sheets = self._sheets_low if low else self._sheets
+        if sid not in sheets:
             return None
-        ptr = self.metasprite_ptr(sid)
-        if not 0xABCF <= ptr < 0xC88C:
+        ptr = self.metasprite_ptr(sid, low)
+        first, last = MS_RANGE_LOW if low else MS_RANGE
+        if not first <= ptr < last:
             return None
-        sheet = self._sheets[sid]
+        sheet = sheets[sid]
         n = self._byte(self.b1, ptr)
         if n == 0:                                   # the three-byte shorthand: one sprite
             entries = [(0, 0, self._byte(self.b1, ptr + 1), self._byte(self.b1, ptr + 2))]
@@ -311,9 +391,10 @@ class Enemies:
             return None
         return w, h, rows
 
-    def palettes_used(self, sid: int) -> list[int]:
-        ptr = self.metasprite_ptr(sid)
-        if not 0xABCF <= ptr < 0xC88C:
+    def palettes_used(self, sid: int, low: bool = False) -> list[int]:
+        ptr = self.metasprite_ptr(sid, low)
+        first, last = MS_RANGE_LOW if low else MS_RANGE
+        if not first <= ptr < last:
             return []
         n = self._byte(self.b1, ptr)
         if n == 0:

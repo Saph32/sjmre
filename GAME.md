@@ -1276,15 +1276,20 @@ object's own graphics were uploaded to**, starting at zero, and the renderer add
 
 The mechanism, end to end:
 
-1. Bank 1's screen loader at `$C88C` reads the current screen's list at `$C980` and, for each entry,
-   finds a five-byte record in the keyed tables at `$CAB4` or `$CB13`. The two key bytes are the ends of
-   a **sprite-ID range** — they chain, one record's second byte being the next record's first.
+1. Bank 1's screen loader at `$C88C` reads the current screen's list at `$C980`. That list holds **two**
+   length-prefixed runs, and the loader looks the first up in the keyed table at `$CAB4` and the second
+   in the one at `$CB13` — `$C953` is where it swaps `$06`/`$07` between them. The two key bytes of a
+   record are the ends of a **sprite-ID range**; they chain, one record's second byte being the next
+   record's first.
 2. It uploads that record's block to pattern table 0, tracking a running tile index in `$09` that starts
-   at `$41`, and files the range start and the base tile into `$05CF`/`$05DF` (object slots `$0F` and up)
-   or `$05EF`/`$05F7` (slots below).
-3. At draw time `$8D83` takes the object's sprite ID, walks those arrays two entries at a time testing
-   *id ≥ start* and *id < next start*, and puts the matching base in `$B9`.
-4. `$8F7D` reads a record's tile byte, `$8F80` adds `$B9`, `$8F82` writes it to the OAM tile slot.
+   at `$41`, and files the range start and the base tile into `$05CF`/`$05DF` for a `$CAB4` hit or
+   `$05EF`/`$05F7` otherwise — the test is `CMP #$B4` on the table pointer, at `$C90D`.
+3. At draw time `$8D83` takes the object's sprite ID, and **`CPY #$0F` on the object's slot picks which
+   pair of arrays to walk**: `$05EF`/`$05F7` below `$0F`, `$05CF`/`$05DF` at or above. It walks them two
+   entries at a time testing *id ≥ start* and *id < next start*, and puts the matching base in `$B9`.
+4. `$8E73` runs the *same* `CPY #$0F` again to pick the metasprite pointer table: `$AA1B`/`$AAF5` for
+   the low slots, `$A899`/`$A95A` for the high ones.
+5. `$8F7D` reads a record's tile byte, `$8F80` adds `$B9`, `$8F82` writes it to the OAM tile slot.
 
 `$B9` is preset to zero at `$8D87`, and that default is load-bearing: a sprite ID in no range leaves its
 record's tiles untouched, so the pod, Jetman and the status tiles — which *do* carry absolute numbers —
@@ -1302,10 +1307,20 @@ in 2×2 groups — 18 distinct tiles, numbered from zero, for an 18-tile block:
 | `$81` | `08 09 06 07` |
 | `$82` | `01 00` |
 
-Across all 29 blocks the loader names, **21 ranges use exactly as many distinct tiles as their block
-holds**, numbered from `$00`. Of the eight that do not, five are narrow table-2 ranges sitting inside a
-wider table-1 range — searched only when the first table misses, so their tiles are relative to the
-larger block — and three use high tile numbers with no matching range, which is the `$B9` = 0 case.
+Across all 29 blocks the loader names, **28 ranges use exactly as many distinct tiles as their block
+holds**, numbered from `$00` — 18 of the 19 in `$CAB4` and **all 10** in `$CB13`. The single exception is
+`$BF`–`$C1`, which names six distinct tiles up to `$EE` against a four-tile block: the `$B9` = 0 case,
+tiles that are absolute rather than relative.
+
+> **Correction, and it is the interesting part.** This paragraph used to read *21 of 29*, and explained
+> the eight failures by calling `$CB13` a fallback: "narrow table-2 ranges sitting inside a wider
+> table-1 range — searched only when the first table misses, so their tiles are relative to the larger
+> block". **`$CB13` is not a fallback.** It is the low-slot table, and nothing ever searches one table
+> and then the other; `$8D83` picks one on the slot and walks only that. Step 2 above stated the right
+> mechanism the whole time and this gloss contradicted it two paragraphs later. Reading each table
+> against its own metasprite pointer table takes the count from 21 with three excuses to 28 with one,
+> which is what a right model looks like next to a wrong one. See the correction on the Equipment page
+> for what the wrong one cost.
 
 **Why the earlier attempts failed.** Twenty-eight standalone blocks and six replayed composites were
 judged wrong by eye, and every one of them was a reasonable guess against the wrong model: the numbers

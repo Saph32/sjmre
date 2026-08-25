@@ -824,4 +824,27 @@ Good next targets:
   only what it actually draws, and *how the frames are placed relative to each other is part of what it
   draws*.
 
+- Drew the shield item on the Equipment page from an **enemy's** metasprite and an enemy's tile block,
+  and published it. Reported by the project owner with a savestate. There are *two* of everything in
+  the sprite path and **the object's slot picks**, not the sprite id: bank 1 `$8D83` opens `CPY #$0F`
+  and takes the base tile from `$05EF`/`$05F7` below that or `$05CF`/`$05DF` at or above, and `$8E73`
+  runs the same test again to choose between the metasprite pointer tables `$AA1B`/`$AAF5` and
+  `$A899`/`$A95A`. `sjm/enemies.py` merged the two keyed tables into one dict with `setdefault`, so for
+  the nineteen sprite ids that appear in both the enemy half simply won. **The failure mode is the one
+  to learn:** the wrong pair is not a decode error. It composes a real record out of real tiles and
+  draws a coherent object; the only thing wrong with it is that it is a different object, so nothing
+  looks broken. Three checks now stand behind the fix and none of them is "it looks right" — the four
+  ROM tiles are byte for byte the savestate's live CHR; rebuilding the seven OAM entries from the ROM
+  reproduces the hardware's seven exactly, position, tile and attribute; and re-running GAME.md §7's
+  own tile-count survey under the corrected pairing takes it from **21 of 29 ranges** to **28 of 29**.
+- **And the rule was already written down twice, in the two files that needed it.** GAME.md §7 step 2
+  said the loader files into one array pair "or" the other by slot; the disassembly's own comment on
+  bank 1 `$8E5E` said "objects `$0F` and up index `$A899`/`$A95A` with their sprite ID, lower slots use
+  `$AA1B`/`$AAF5`". Two paragraphs below step 2, the same section then explained the eight ranges that
+  did not fit by calling `$CB13` a *fallback searched when the first table misses* — a sentence that
+  contradicted the step above it, was never checked, and is exactly the model the tool implemented.
+  **A section that states a mechanism and then glosses it differently has published two claims, and
+  nothing in this project compares them.** When a survey needs excuses for a third of its cases, the
+  excuses are the finding: 21 of 29 with three explanations was the model being wrong, not the data.
+
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

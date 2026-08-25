@@ -2274,8 +2274,24 @@ def build_equipment(rm: RomMap, pm) -> str:
                 f"src='{png_data_uri(d['picture'](n, variant), 3, scale)}'>")
 
     def sprite(sid: int, screen: int = 0, scale: int = 3) -> str:
-        uri = _foe_sprite(en, sid, en.sprite_palette(screen), scale)
-        return "" if uri is None else f"<img alt='sprite ${sid:02X}' src='{uri}'>"
+        """One sprite, drawn with the LOW-slot tables.
+
+        Everything on this page - the three pickups, the projectiles, the shield effect - is an
+        object in a slot below $0F, and bank 1 $8D83 and $8E73 both pick their tables on
+        `CPY #$0F`. Drawing one of these with the default (enemy) tables is what this page
+        shipped once, and it produced a real shape out of real tiles belonging to something
+        else.
+        """
+        cells = en.sprite_cells(sid, low=True)
+        if cells is None:
+            return ""
+        w, hh, rows = cells
+        pal = en.sprite_palette(screen)
+        rgb = [None if c == 0 else
+               tuple(int(NES_RGB[pal[c] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+               for c in range(16)]
+        uri = rgba_png_uri([[rgb[c] for c in row] for row in rows], scale)
+        return f"<img alt='sprite ${sid:02X}' src='{uri}'>"
 
     # --- the three things you find rather than buy ----------------------------------
     found = []
@@ -2327,19 +2343,12 @@ def build_equipment(rm: RomMap, pm) -> str:
         "<tr><td class='n'>%d</td><td>%s</td><td>%s</td></tr>"
         % (i, h(names[i - 1]), WEAPON_NOTES[d["to_code"][i - 1]]) for i in range(1, 7))
 
-    proj = "".join(
-        "<figure>%s<figcaption>$%02X</figcaption></figure>" % (sprite(sid, 0, 3), sid)
-        for sid in (0x27, 0x3D))
-    bullets = "".join(
-        "<figure>%s<figcaption>$%02X<br>%s</figcaption></figure>" % (sprite(sid, 0, 3), sid, lbl)
-        for sid, lbl in ((0x37, "none"), (0x62, "either pack"), (0x63, "MILITARY")))
-    # The four shield frames are symmetric about the metasprite origin, so they must be laid
-    # out centre-aligned. Bottom-aligning them - which is what .foeart does by default - hides
-    # the one thing they show, which is that the two halves separate as the frame advances.
-    bubble = "".join(
-        "<figure>%s<figcaption>$%02X<br>&plusmn;%d</figcaption></figure>"
-        % (sprite(sid, 0, 3), sid, off)
-        for sid, off in ((0x69, 3), (0x6A, 4), (0x6B, 5), (0x6C, 6)))
+    # The nine sprite ids the weapons and the shield effect use are covered by NO keyed range
+    # in either table, so $8D83 leaves the base at zero and their tile numbers are absolute
+    # indices into whatever the player CHR loader last uploaded. There is no single ROM block
+    # to draw them from, so this page does not draw them and says why.
+    undrawn = [sid for sid in (0x27, 0x3D, 0x37, 0x62, 0x63, 0x69, 0x6A, 0x6B, 0x6C)
+               if en.block_of(sid, low=True) is None]
 
     # --- pod enhancers ---------------------------------------------------------------
     ench = "".join(
@@ -2363,6 +2372,8 @@ def build_equipment(rm: RomMap, pm) -> str:
         "<tr><td>%s</td><td class='n'>%d</td><td class='n'>%s</td><td>%s</td><td>%s</td></tr>"
         % (h(group), bnk, _region_link(rm, bnk, addr), h(what), note)
         for group, bnk, addr, what, note in EQUIP_CODE)
+
+    undrawn_list = ", ".join("$%02X" % n for n in undrawn)
 
     body = f"""
 <h1>Equipment</h1>
@@ -2436,6 +2447,41 @@ letters.</p>
 <p>Three of the twenty-eight object ids are equipment lying on the ground, and each occurs
 <b>exactly once in the whole ROM</b> &mdash; three placements out of 451.</p>
 <div class='foeart' style='margin-bottom:1.25rem'>{found_cards}</div>
+<div class='note'><b>Correction: these three were published drawn from the wrong tables</b>
+<p>The first version of this page drew all three with the tables the <a href='enemies.html'>enemy
+roster</a> uses, and got three other objects &mdash; the shield came out as an enemy metasprite.
+Reported by the project owner, with a savestate.</p>
+<p><b>There are two of everything, and the slot picks.</b> Bank 1 <code>$8D83</code> opens
+<code>CPY #$0F</code> and looks the block's base tile up in <code>$05EF</code>/<code>$05F7</code>
+below that and <code>$05CF</code>/<code>$05DF</code> at or above it; <code>$8E73</code> does the
+same test again to choose between the metasprite pointer tables at <code>$AA1B</code>/<code>$AAF5</code>
+and <code>$A899</code>/<code>$A95A</code>. The screen loader fills the two the same way: it reads
+<b>two</b> length-prefixed runs per screen and looks the first up in the keyed table at
+<code>$CAB4</code> and the second in the one at <code>$CB13</code>, swapping tables at
+<code>$C953</code> and choosing the destination array at <code>$C90F</code>. Nineteen sprite ids
+appear in both keyed tables with different sources, and <code>$59</code> is one of them.</p>
+<p>Items sit in low slots &mdash; the shield is slot 11 in the savestate &mdash; so both lookups
+should take the low half. It is now checked against the hardware rather than argued: sprite
+<code>$59</code> resolves to record <code>$B055</code> and block <code>$E3B5</code>, four tiles,
+and those four tiles are <b>byte for byte</b> the live CHR at <code>$0840</code>. Rebuilding the
+seven OAM entries from the ROM and the savestate's scroll reproduces the seven the hardware had,
+exactly, position, tile and attribute. The bad reading pointed at record <code>$B417</code> and a
+thirty-tile enemy block.</p>
+<p><b>A third check, from a direction that has nothing to do with this page.</b> GAME.md &sect;7
+counts, for every one of the loader's 29 keyed ranges, whether the records in that range use
+exactly as many distinct tiles as the block holds, numbered from zero. Under the old model that
+came out <b>21 of 29</b>, and the eight failures were explained away. Re-running it with each
+keyed table read against its own metasprite pointer table gives <b>28 of 29</b> &mdash; 18 of 19
+in <code>$CAB4</code> and all 10 in <code>$CB13</code> &mdash; and the one exception,
+<code>$BF</code>&ndash;<code>$C1</code>, is the <code>$B9</code>&nbsp;=&nbsp;0 absolute-tile case
+the model already predicts. A survey that needed three excuses for a third of its cases was the
+model being wrong, not the data.</p>
+<p><b>What made it survive review.</b> The wrong pair is not a decoding failure &mdash; it is a
+real record composed from real tiles, so it draws a coherent object, and the only thing wrong
+with it is that it is a different one. The disassembly already carried the rule, in the comment
+on bank 1 <code>$8E5E</code>: <q>objects <code>$0F</code> and up index <code>$A899</code>/<code>$A95A</code>
+with their sprite ID, lower slots use <code>$AA1B</code>/<code>$AAF5</code></q>. Nothing was
+missing; it had not been read against the module that needed it.</p></div>
 <div class='scrollx'><table>
 <thead><tr><th>Id</th><th>Item</th><th>Planet</th><th>Record</th><th>At</th><th>Sprite</th>
 <th>Credits</th><th>Message</th></tr></thead><tbody>{found_rows}</tbody></table></div>
@@ -2474,15 +2520,17 @@ into <b>slot 2</b> every frame, <code>$CA16</code> gives that slot type <code>$0
 <code>$CA07</code> steps its sprite through <code>$69</code>&ndash;<code>$6C</code> &mdash; at half
 rate if SUPER SHIELDS is equipped. <code>$C742</code> clears the type again when they come
 down.</p>
-<p>Those four metasprites say what the effect is without anyone having to name it. Each is
+<p>Those four records say what the effect is without anyone having to name it, and without
+drawing it. Read from the low-slot table at <code>$AA1B</code>/<code>$AAF5</code> they are
+<code>$AF87</code>, <code>$AF98</code>, <code>$AFA9</code> and <code>$AFBA</code>, and each is
 <b>symmetric about the origin</b>: two tiles above the pod's centre and two below, at
 &plusmn;3 in the first frame and opening to &plusmn;6 by the fourth, with a fifth tile appearing
-from frame two to fill the widening middle. It is a shell that expands away from the pod. Four
-records, five tiles, and the block the screen loader keys for this range holds exactly five.</p>
-<div class='foeart' style='margin-bottom:1.25rem;align-items:center'>{bubble}</div>
-<p class='cap'>Centre-aligned, because the records are. The first attempt at this drawing
-bottom-aligned the four frames, which turned an expanding shell into a growing pillar and read
-as evidence that the tile sheet was wrong. The sheet was right and the layout was not.</p>
+from frame two to fill the widening middle. It is a shell that expands away from the pod.</p>
+<p class='cap'>Not drawn here, and the reason is the same mechanism as the correction above.
+No keyed range in either table covers <code>$69</code>&ndash;<code>$6C</code>, so
+<code>$8D83</code> leaves the base tile at zero and the record's tile numbers are absolute
+indices into whatever the player's CHR loader last uploaded. There is no one ROM block to draw
+them from. The same is true of the weapon projectiles and the ordinary bullet.</p>
 <p>Shields cost one unit of fuel a frame (<code>$C9D8</code>), and they change three
 things.</p>
 
@@ -2528,7 +2576,11 @@ energy pair <code>$C8</code>/<code>$C9</code> not empty. Without Select the same
 ordinary bullet. The projectile weapons then go through <code>$CDA0</code>, which refuses above
 object slot 6 &mdash; four in the air at once, at most &mdash; and <code>$CDFD</code>, which adds
 the pod's own velocity to the launch impulse, so a missile fired while running away is slower.</p>
-<div class='foeart' style='margin-bottom:1.25rem'>{proj}</div>
+<p class='cap'>The sprite column names the id <code>$CEA0</code> stores, not a picture. None of
+these ids &mdash; <code>{undrawn_list}</code> &mdash; is covered by a keyed range in either tile
+table, so their tile numbers are absolute rather than relative to a block, and this page has no
+honest way to draw them from the ROM alone. Saying so is the point: the first version of this
+page drew several of them from a block chosen by the wrong rule.</p>
 <div class='scrollx'><table><thead><tr><th>#</th><th>Item</th><th>What the handler does</th></tr>
 </thead><tbody>{wnotes}</tbody></table></div>
 <div class='note'><b>Row 3 of those arrays is used after all</b>
@@ -2571,8 +2623,9 @@ survives before it is spent.</p>
 <td class='n'>${prices[7]:,}</td></tr></table>
 <p>Bank 7 <code>$AE4C</code> does the redraw, and it is worth reading because it is the one place
 the two packs are told apart by eye: sprite <code>$37</code> becomes <code>$62</code> for either
-pack, and only <code>$62</code> becomes <code>$63</code> when <code>$050E</code> is 2.</p>
-<div class='foeart' style='margin-bottom:1.25rem'>{bullets}</div>
+pack, and only <code>$62</code> becomes <code>$63</code> when <code>$050E</code> is 2. Those three
+ids are in the same position as the projectiles above &mdash; no keyed range covers them, so they
+are not drawn here.</p>
 
 <h2>Pod enhancers &mdash; items 9 to 12</h2>
 <p>These four share one slot, so <b>only one can be equipped at a time</b>, and each is a single
@@ -3966,7 +4019,7 @@ def _region_link(rm: RomMap, bank: int, addr: int, label: str | None = None) -> 
 
 def _foe_sprite(en: Enemies, sid: int, palette: list[int], scale: int = 3) -> str | None:
     """One metasprite drawn in the colours the PPU would give it, or None if it cannot be."""
-    cells = en.sprite_cells(sid)
+    cells = en.sprite_cells(sid, en.reading(sid))
     if cells is None:
         return None
     w, hh, rows = cells
@@ -4024,9 +4077,10 @@ def build_enemies(rm: RomMap, pm) -> str:
             if uri is None:
                 missing.append(sid)
                 continue
-            blk = en.block_of(sid)
+            low = en.reading(sid)
+            blk = en.block_of(sid, low)
             title = ("metasprite $%04X, block $%04X, %d tiles"
-                     % (en.metasprite_ptr(sid), blk[0], blk[1])) if blk else ""
+                     % (en.metasprite_ptr(sid, low), blk[0], blk[1])) if blk else ""
             figs.append(f"<figure><img alt='sprite ${sid:02X}' src='{uri}' title='{h(title)}'>"
                         f"<figcaption>${sid:02X}</figcaption></figure>")
         # Two different reasons a shape cannot be drawn, and they are worth telling apart:
@@ -4035,10 +4089,10 @@ def build_enemies(rm: RomMap, pm) -> str:
         # "found and it does not fit".
         for reason, group in (
                 ("no keyed range covers %s",
-                 [s for s in missing if en.block_of(s) is None]),
+                 [s for s in missing if en.block_of(s, en.reading(s)) is None]),
                 ("a range covers %s, but every tile the record names lies past the end of "
                  "the block it points at",
-                 [s for s in missing if en.block_of(s) is not None])):
+                 [s for s in missing if en.block_of(s, en.reading(s)) is not None])):
             if not group:
                 continue
             figs.append(
@@ -4075,7 +4129,7 @@ def build_enemies(rm: RomMap, pm) -> str:
             seen_flags.setdefault(en.flags(t), ", ".join(en.flag_words(t)))
         flagwords = " &middot; ".join("$%02X %s" % (b, w) for b, w in sorted(seen_flags.items()))
         hit = list(dict.fromkeys(x for t in types if (x := en.hit_handler(t))))
-        pal_used = sorted({p for s in sids for p in en.palettes_used(s)})
+        pal_used = sorted({p for s in sids for p in en.palettes_used(s, en.reading(s))})
 
         chips = "".join(
             "<span class='%s%s'%s>%s <b>&times;%d</b></span>"
