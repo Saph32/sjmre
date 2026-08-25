@@ -803,4 +803,25 @@ Good next targets:
   194-byte region made by looking at the start of it.** `$A9` is where the first sixteen ids' types stop.
   Nothing checks a count in prose, so count it in code and paste the number.
 
+- Published `$C8`/`$C9` as `maxFuel`, "the ceiling the meter is drawn against", and **quoted the
+  source that contradicted it inside the same annotation**: TASvideos calls the pair weapon power
+  remaining, and the entry dismissed that with *"which does not match a maximum"*. It does not match a
+  maximum because it is not one. Nothing in the 256 KB compares it against `$C6`/`$C7`; six sites spend
+  it per shot, spend it per frame, refuse to fire when it is empty, refill it on a kill, clamp it at
+  `$E000` and draw it as a bar. **This is worse than missing evidence: the evidence was in the file and
+  was argued away in one clause.** When an annotation records a disagreement with a source and resolves
+  it in a subordinate clause, that clause is a claim nobody has checked. The same pass corrected
+  `$05CE` from Data Crystal's `healthDisplayed` - it is the *fuel* reading, eased toward `$C7` a step a
+  frame by `$A68A`, which is why the two status-bar meters are drawn from different kinds of byte.
+- Drew four metasprites side by side, **bottom-aligned**, and read the picture as evidence that the
+  tile sheet was wrong. The sheet was right. Bank 1's shield records `$B643`-`$B67E` are symmetric
+  about the metasprite origin — two tiles at −3 and two at +3, opening to ±6 — so the correct layout is
+  **centre-aligned**, and it draws a shell expanding away from the pod. Bottom-aligning them turned
+  that into a growing pillar, which looks exactly like a block decoded with the wrong tiles.
+  `sprite_cells` normalises each frame to its own bounding box, so **the moment more than one frame is
+  shown, the alignment is a claim about the data and has to be derived from the records** — here, from
+  the `dy` values. This is the same lesson as the point-sampled map, one level in: a drawing verifies
+  only what it actually draws, and *how the frames are placed relative to each other is part of what it
+  draws*.
+
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

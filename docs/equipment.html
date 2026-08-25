@@ -1,0 +1,549 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Equipment - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note > b:first-child{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.trkpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.trkpair > table{margin:0}
+table.trk td{font-size:13px}
+table.trk tr.cmd{color:var(--warm)}
+.cmdd{color:var(--dim);font-size:12px;font-weight:400;line-height:1.5;margin-top:.15rem;max-width:60ch}
+table.cmds td{vertical-align:top}
+table.cmds td.n{white-space:nowrap}
+.never{color:var(--dim);font-style:italic}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Sprite scenes are drawn at a fixed 2x and must stay there. The .tiles img rule stretches an
+   image to its column, which on a full-width column blew a 128px logo up to the page width. */
+.scenes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.scenes img{width:auto;max-width:100%}
+.msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
+.msgrid figure{margin:0;text-align:center}
+.msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
+            border:1px solid var(--line);border-radius:4px}
+.msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
+/* The planet information screens. A frame is 256x240 and must stay at a whole-number scale
+   or the starfield turns to mush, so the grid sizes to the image rather than the other way. */
+.frames{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.frames figure{margin:0;text-align:center}
+.frames img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:8px;width:256px;height:240px}
+.frames figcaption{color:var(--dim);font-size:11px;line-height:1.4;margin-top:.4rem}
+.frames figcaption b{color:var(--fg);font-weight:600}
+.bigframe{margin:0 0 1.5rem}
+.bigframe img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+              border-radius:8px;width:100%;max-width:512px}
+.bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
+/* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
+table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
+/* Thumbnails are averaged down at build time, so let the browser smooth them rather
+   than point-sample the way a 1:1 map wants. */
+img.thumb{image-rendering:auto;border-radius:7px;width:192px;max-width:100%}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
+.pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
+.pal i{width:22px;height:22px;border-radius:3px;display:block}
+.pal b{width:10px;display:block}
+/* One enemy. The art column is fixed so that a 17x8 dome and a 40x62 spider sit in the same
+   grid without either being scaled - these are the ROM's own pixels and stretching them to a
+   column width would be inventing sub-pixels the PPU never drew. */
+.foe{background:var(--panel);border:1px solid var(--line);border-radius:11px;
+     padding:1.1rem 1.25rem;margin:0 0 1.1rem;scroll-margin-top:4rem}
+.foe > h3{margin:0 0 .1rem;font-size:1.15rem}
+.foe .coined{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);
+             border:1px solid color-mix(in srgb,var(--warm) 40%,var(--line));border-radius:4px;
+             padding:.05rem .4rem;margin-left:.5rem;vertical-align:.18em;font-weight:600}
+.foe .split{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:.8rem}
+@media(min-width:760px){.foe .split{grid-template-columns:270px minmax(0,1fr)}}
+.foeart{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;align-content:flex-start}
+.foeart figure{margin:0;text-align:center}
+.foeart img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:6px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.foeart figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.foeart .nodraw{color:var(--dim);font-size:.82rem;line-height:1.5}
+.foe dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:0 0 .9rem;
+        font-size:.86rem}
+.foe dt{color:var(--dim);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;
+        padding-top:.22rem}
+.foe dd{margin:0;font-family:ui-monospace,Consolas,monospace}
+.foe dd.plain{font-family:inherit}
+.foe p{font-size:.92rem}
+.foe p:last-child{margin-bottom:0}
+.hp{display:inline-flex;align-items:center;gap:.45rem}
+.hp i{display:block;height:8px;border-radius:4px;background:var(--good);min-width:3px}
+.where{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 0}
+.where span{font-size:.78rem;border:1px solid var(--line);border-radius:5px;padding:.05rem .45rem;
+            color:var(--dim);white-space:nowrap}
+.where span.planet{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.where span.cave{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.where span.warp,.where span.cyberzone{border-color:color-mix(in srgb,var(--warm) 45%,var(--line))}
+.where span.off{opacity:.6;text-decoration:line-through;text-decoration-thickness:1px}
+.where b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+/* A wide table scrolls inside its own box rather than pushing the page sideways. The enemy
+   tables run to eight columns and a phone is 375 pixels. */
+.scrollx{overflow-x:auto;margin:0 0 1rem}
+.scrollx > table{margin:0}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class=''>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='objects.html' class=''>Objects</a><a href='enemies.html' class=''>Enemies</a><a href='planets.html' class=''>Planets</a><a href='shop.html' class=''>Trading post</a><a href='equipment.html' class='on'>Equipment</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+<h1>Equipment</h1>
+<p class='lede'>Sixteen things to buy, two more that exist only as objects lying on a planet, and
+one byte of permanent upgrades that survives a password. This page is about what each of them
+<i>does</i> &mdash; the comparison, in which bank, that turns an inventory slot into a change in
+how the pod flies. <a href='shop.html'>The trading post</a> covers where you buy them.</p>
+
+<div class='stats'>
+  <div><b>16</b><span>buyable</span></div>
+  <div><b>3</b><span>found on a planet</span></div>
+  <div><b>3</b><span>equipped slots</span></div>
+  <div><b>6</b><span>weapon codes reachable</span></div>
+  <div><b>2</b><span>meters on the bar</span></div>
+</div>
+
+<h2>Where equipment lives</h2>
+<p>Owning something and having it in use are different bytes. <code>$0600</code> is a sixteen-byte
+inventory, one count per item, and equipping <i>moves</i> a count out of it into one of three
+slots &mdash; which is why the YOU OWN figure in the shop drops by one when you select something.
+The three slots encode the item three different ways, and the two upgrades you cannot buy are not
+in the inventory at all.</p>
+<div class='scrollx'><table>
+<thead><tr><th>Address</th><th>Holds</th><th>Encoding</th><th>Written by</th><th>Read by</th></tr>
+</thead><tbody>
+<tr><td class='n'>$0600</td><td>how many of each of the sixteen you own</td>
+<td>one byte per item, indexed by item number &minus; 1</td>
+<td class='n'>$DB87, $9BB4</td><td class='n'>$8CC7, $9464, $8D5A</td></tr>
+<tr><td class='n'>$D1</td><td>the equipped weapon, items 1&ndash;6</td>
+<td>a <b>code</b> 1&ndash;8 from the table at <code>$96B7</code>, not an item number</td>
+<td class='n'>$94C7</td><td class='n'>$CF01, $CD8E, $C89E, b2 $905D, b1 $999B, b7 $C80E</td></tr>
+<tr><td class='n'>$050E</td><td>the equipped bullet pack, items 7&ndash;8</td>
+<td>the inventory index less five, so 0, 1 or 2</td>
+<td class='n'>$94A5</td><td class='n'>$CD5B, b7 $AE4C</td></tr>
+<tr><td class='n'>$D3</td><td>the equipped pod enhancer, items 9&ndash;12</td>
+<td>the raw inventory index, 8&ndash;11</td>
+<td class='n'>$9485</td><td class='n'>$C848, $CA07, b1 $8227, b2 $9013, b7 $8671, b7 $86D8</td></tr>
+<tr><td class='n'>$060C / $060D</td><td>the two mapping devices</td>
+<td>flags. They are also inventory slots 13 and 14, which is why buying item 13 sets one</td>
+<td class='n'>$DB87, $9BB4, b1 $98C0/$98C7</td><td class='n'>$8D5A, $9227, $E0C0, b1 $97D2</td></tr>
+<tr><td class='n'>$DC</td><td>shields, boosters and which pod</td>
+<td>bit 7 shields, bit 6 boosters, bits 1&ndash;0 the pod</td>
+<td class='n'>$9B75, $9B8C, $DB83, b1 $98B5</td>
+<td class='n'>$C825, $CBEE, b7 $8677, b1 $8BA4, b4 $9535, $BE73</td></tr>
+<tr><td class='n'>$65</td><td>shields raised <i>right now</i></td><td>bit 7</td>
+<td class='n'>$C82F up, $C73A down</td><td class='n'>$C9D4, b1 $83CC, b2 $8FFC, $A385, $A448</td></tr>
+<tr><td class='n'>$C8/$C9</td><td>special-weapon energy</td>
+<td>sixteen bits, ceiling <code>$E000</code></td>
+<td class='n'>$CE86, $BEC3, $A2A3, b1 $8512</td><td class='n'>$CF01, $9913</td></tr>
+<tr><td class='n'>$D2</td><td>ANTI GRAVITY switched on</td>
+<td>bit 7 only; the rest of the byte is the bonus-run award</td>
+<td class='n'>$CD93</td><td class='n'>$BEBF, $C89A, b7 $C80A</td></tr>
+</tbody></table></div>
+<p>Two of those rows are corrections this page makes to the <a href='ram.html'>RAM map</a>; both
+are set out at the bottom.</p>
+
+<h2>The three roads in</h2>
+<p>Equipment reaches the player three ways, and only one of them is the shop.</p>
+<table><tr><th>How</th><th>What it can deliver</th><th>Where</th></tr>
+<tr><td>Bought</td><td>all sixteen items, subject to the shelf</td>
+<td>bank 1 <code>$94CC</code> accepts, bank 0 <code>$DB3E</code> credits</td></tr>
+<tr><td>Towed to the mothership</td><td>shields, boosters, the navigator</td>
+<td>bank 0 <code>$9B62</code>, from mode 1</td></tr>
+<tr><td>Typed in</td><td>the pod, shields, boosters and which mapping device &mdash; nothing
+else</td><td>bank 1 <code>$98B5</code>, <code>$98C0</code>, <code>$98C7</code></td></tr></table>
+<p>Nothing else survives a password. The missiles, the bombs, the bullet packs and the four pod
+enhancers all live in <code>$0600</code>, and <code>$0600</code> has no representation in twelve
+letters.</p>
+
+<h2>Found on a planet, not bought</h2>
+<p>Three of the twenty-eight object ids are equipment lying on the ground, and each occurs
+<b>exactly once in the whole ROM</b> &mdash; three placements out of 451.</p>
+<div class='foeart' style='margin-bottom:1.25rem'><figure><img alt='sprite $59' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABLCAYAAAAIwmvLAAABa0lEQVR42u3bWwrCMBCF4SzDpbmULq1LcSl5q09KCjkwQy7TtP+BeRFN7ScMaRJTIoQQQgghhBBCCCGETMs7H7Xa93qp94MIIojhcArLW88DBRHEW8E9DxREEMdnT8e0MvwwIIIIos8tv45fyZs0fNZbp3Es/RFEEJ+NWH7pT96q1auvqfFP13L2wby9/xXWH0EEMQ7R1OOK18ub7NXjLIiq95VwquS0DEQQ10dsmaYoUG9FIcr+DiKIayLKaUTDOG5EcQOqb/aa4qieDiKIIHaf7oxYgDB9B29/BBFEED2IvbYH1JgggngDxBFPLE2IlulOw1aECQ5EENdE7LWe6N0ekE8Lhuuqnmg5QWuCAxHE9RFn7vaNQDSdxRkNByKI10OM2il0XxhEEEGMPrujEL1ncUyIFtCrnVUEEcTAPmhZ1m9YsHD3wVX+iQoiiOnaoM6nFPe6HogggjhPdPASPIgggnibgAgiiJV8AVHMzUyQG5f2AAAAAElFTkSuQmCC'><figcaption>planet 1<br><b>SHIELDS</b><br>sprite $59</figcaption></figure><figure><img alt='sprite $5A' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABLCAYAAADTecHpAAAA/0lEQVR42u3a0Q2DIBQFUMfuSB3BITpAPzuGH03aBXgJCESBc5P3Y4zEY/IQdNtERERERERERORsjsfxS9X380xWdD4gQICSKBFEaU2FBQjQPVCmwgIEqB3Qe3slK5rCo8q5DiBAEwNFfacGJQdrmH4ECFB5opvPWXAee2FlLHQjRECAVgHaGxUgQID0IECArgXq/CYNCNAEQFctVnMextKreUAzAuV8g4+wWh0fck8aEKA+rwI1x283hQMCdO8Ph0s3aUCA+gC16kGAAAHqWoAALQJU+mdYD6BhNswAAQIECNAgQNHeUE2VjgsI0CJANVitxgUEaBGg0ccFBCgvf/MlO0Jt6TNVAAAAAElFTkSuQmCC'><figcaption>planet 2<br><b>BOOSTERS</b><br>sprite $5A</figcaption></figure><figure><img alt='sprite $57' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABLCAYAAADTecHpAAABKklEQVR42u3aQQ7CIBAF0B7bI3kED+EBXHqMLkx0WxMmGYSaQt9P2CGUZzJA02UREREREREREZFfs17Wd6m9ntdii/oDAgSoiBJB1LapsAABOgbKVFiAAPUDeiz3You28KhlxgEEaGKgqO70WkyENUw9AgSoPtHiMw/99dvbWmzbPpk/I0IEBOgkQBFKuIUHfQABAlTe5jcLrt7mAyxAgE4OlNm2q+fajAkI0MRAqdNtQ93J1KPhb/OAALVh7V2Dhn8nDQhQx6PADifpZfQAAtRYg3Z+HzR+kQYEqBtQ5iiQ2cIBAQJUBZQZBxCgkwOFX4cFp+emGhT0GeaFGSBAHYESi8xcUFvmAgRoZqBgkZnLZ/iF2RmKNCBAbUBNcwECBOhfDwoI0LHn/QAw/EyARGRPWgAAAABJRU5ErkJggg=='><figcaption>planet 2<br><b>NAVIGATORS</b><br>sprite $57</figcaption></figure></div>
+<div class='scrollx'><table>
+<thead><tr><th>Id</th><th>Item</th><th>Planet</th><th>Record</th><th>At</th><th>Sprite</th>
+<th>Credits</th><th>Message</th></tr></thead><tbody><tr><td class='n'>$03</td><td>shield</td><td class='n'>1</td><td class='n'>$9A40</td><td class='n'>249, 850</td><td class='n'>$59</td><td class='n'>$DC bit 7</td><td class='n'>7</td></tr><tr><td class='n'>$04</td><td>booster</td><td class='n'>2</td><td class='n'>$9E3C</td><td class='n'>592, 333</td><td class='n'>$5A</td><td class='n'>$DC bit 6</td><td class='n'>8</td></tr><tr><td class='n'>$06</td><td>map</td><td class='n'>2</td><td class='n'>$9E41</td><td class='n'>540, 2800</td><td class='n'>$57</td><td class='n'>$060C</td><td class='n'>9</td></tr></tbody></table></div>
+<p>Picking one up is not enough. The credit happens in <b>mode 1</b>, bank 0 <code>$9A93</code>,
+which bank 7 <code>$C526</code> enters when a towed object reaches the mothership &mdash; and
+bank 7 <code>$C517</code> excludes ids <code>$01</code>, <code>$0B</code> and <code>$11</code>
+from that, so an extra life, a fuel tank and a warp are consumed some other way. Everything else
+goes through the dispatch at <code>$9B62</code>, and its first three arms are these:</p>
+<pre><code>$9B6F  CMP #$03 / BNE      $9B86  CMP #$04 / BNE      $9BAE  CMP #$06 / BNE
+       LDA #$80                   LDA #$40                   LDA #$01
+       ORA $DC                    ORA $DC                    STA $060C
+       STA $DC                    STA $DC                    JSR $D85B
+       JSR $D85B                  JSR $D85B                  LDA #$09
+       LDA #$07                   LDA #$08                   JSR $9A34
+       JSR $9A34                  JSR $9A34</code></pre>
+<p>Three near-identical arms, and the difference between them is the whole finding: the first two
+set a bit in <code>$DC</code> and the third writes an inventory slot. The messages they then show
+are numbers 7, 8 and 9, and the text is what the game calls each one:</p>
+<div class='strings'>YOUR PROBES ARE NOW
+EQUIPPED WITH SHIELDS
+-PRESS DOWN TO ACTIVATE</div><div class='strings'>YOU HAVE EQUIPPED YOUR
+PROBES WITH BOOSTERS
+-SELECT AND B TO THRUST</div><div class='strings'>YOU HAVE EQUIPPED YOUR
+PROBES WITH NAVIGATORS</div>
+<div class='note'><b>The navigator is the mapping device</b>
+<p><code>$9BB4</code> writes <code>$060C</code>, which is the flag buying stock number 13 sets
+&mdash; the shop reaches the inventory as <code>$05FF,X</code> with X the item number, so
+<code>INC $05FF,X</code> with X = 13 lands on the same byte. The thing on planet 2 and MAPPING
+DEVICE on the shelf are one upgrade reached two ways, and the shelf filter at <code>$8D5A</code>
+knows it: number 13 disappears from the shop once either flag is set. It is the <i>Super</i>
+Mapping Device at <code>$060D</code> that has no ground copy anywhere in the 42 screens.</p></div>
+
+<h2>Shields</h2>
+<p>Shields are a held state, and the tow beam is what they displace. Bank 0 <code>$C810</code>
+reads the newly-pressed byte <code>$19</code>: bit 3 (Up) calls <code>$C735</code>, which clears
+<code>$65</code> and blanks object slot 2; bit 2 (Down) writes <code>$80</code> into
+<code>$65</code>, but only past <code>BIT $DC / BPL</code> &mdash; before the planet 1 shield has
+been delivered the button does nothing at all.</p>
+<p>Raising them also creates an object. <code>$C9EC</code> copies the pod's four position bytes
+into <b>slot 2</b> every frame, <code>$CA16</code> gives that slot type <code>$0C</code>, and
+<code>$CA07</code> steps its sprite through <code>$69</code>&ndash;<code>$6C</code> &mdash; at half
+rate if SUPER SHIELDS is equipped. <code>$C742</code> clears the type again when they come
+down.</p>
+<p>Those four metasprites say what the effect is without anyone having to name it. Each is
+<b>symmetric about the origin</b>: two tiles above the pod's centre and two below, at
+&plusmn;3 in the first frame and opening to &plusmn;6 by the fourth, with a fifth tile appearing
+from frame two to fill the widening middle. It is a shell that expands away from the pod. Four
+records, five tiles, and the block the screen loader keys for this range holds exactly five.</p>
+<div class='foeart' style='margin-bottom:1.25rem;align-items:center'><figure><img alt='sprite $69' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAqCAYAAAD1T9h6AAAAl0lEQVR42u3VwQ2AIAxAUcZwNEZxtI7iKNzwpOKhSbGYUP0m/+JBeImFlCTV0AGYCSBlOdvKOiTtm+37Nm0/AAAA+AOAewDAE0DnY5kT0787akMAogF6j91uDIDPAHKpRyJXHoAJ06x7C0BkgNqo29SyFoBwAMM8aKnzkzt7+0gFAAAAAAAAAABwbNSTCwkgAmDqAEwE2AF2tbv3XY9LXgAAAABJRU5ErkJggg=='><figcaption>$69<br>&plusmn;3</figcaption></figure><figure><img alt='sprite $6A' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAuUlEQVR42u3XsQ2AIBCFYcZwNEdhNEZxFDqsNEdxCSAgp7/JayyUL4F76lxwyXQArAQIcbtzRN8l2jPlfRltPQAAAPgDgB4A0AKovErOSdHe7bUgANYAtWO3GgMAgK9uXAD/AiiYqW0KwARgj+lKCCIP/hm085CdDfHeLAAsA7KMHqMAPgPQMDMBI0YqgLcBcqR2a+Ih+x7AqoCZTQzgiwB6AEDLP4AyOqd+zBXBACwEKMroJgZgAHACcSJl+O92BzoAAAAASUVORK5CYII='><figcaption>$6A<br>&plusmn;4</figcaption></figure><figure><img alt='sprite $6B' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAA2CAYAAACBWxqaAAAAvklEQVR42u3XwQ2AIAyFYcZwNEdxNEZxFG54UvHQpCiQVn6Td/Eg/YylGEIM2XUAWALEtFzZ09Yk0jPL+2WkegAAADADgDkA4A2g8tL0ierbbVUQAG+A2m23GgMAwFY9cQHMBRAwQ6cpAM+AL/8MUj88egPA3wHMAQDaa035TIx3ugOKdR8B4BkgptUk1qwFwB1A6ofek7hZ0QCMAoZuowAAAACgPth1mcQA3AGEQntEfCmfDnYADAFMB4AhwAE/4fdfH1qqcwAAAABJRU5ErkJggg=='><figcaption>$6B<br>&plusmn;5</figcaption></figure><figure><img alt='sprite $6C' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAA8CAYAAAAgwDn8AAAAw0lEQVR42u3XwQ2AIAyFYcZwNEdxNEZxFG540pRDEyugVH6Td/Gg/RLaaggxZNcBMBIgpuXKnrYm0Z4p78to9QAAAGAGAHsAwBOA8brTJ7fObquCAHgDWMeuGQMAwGbeuADmAiiYV7cpAM+Amn8GrR+K3gDwdwB7AAAAAHwLAfABWFM+E6NI700s3lsEgGdAkd5jFMBvABrmTUCPkQrga4Acqc02cZdzD8ABQIsKXo0BAADAbABjoTWpQgLwABg6AAYCHEp0aR+xrKjMAAAAAElFTkSuQmCC'><figcaption>$6C<br>&plusmn;6</figcaption></figure></div>
+<p class='cap'>Centre-aligned, because the records are. The first attempt at this drawing
+bottom-aligned the four frames, which turned an expanding shell into a growing pillar and read
+as evidence that the tile sheet was wrong. The sheet was right and the layout was not.</p>
+<p>Shields cost one unit of fuel a frame (<code>$C9D8</code>), and they change three
+things.</p>
+
+<h3>1. Contact with an enemy &mdash; bank 1 <code>$83CC</code></h3>
+<p>The amount comes off <code>$C7</code>, the <i>high</i> byte of the fuel pair, so one unit here
+is 256 and a full tank is <code>$E0</code>. Y holds the colliding type's behaviour-flag byte from
+<code>$87F8</code>/<code>$881D</code>, and the branch reads out loud as: with shields up, no
+damage bit means no damage; with shields down, any damage bit means all of it.</p>
+<table><tr><th>Flag bits 5&ndash;4</th><th>Shields up</th><th>Shields down</th></tr>
+<tr><td class='n'>neither set</td><td class='n'>nothing</td>
+<td class='n'>$40 &mdash; 29% of a tank</td></tr>
+<tr><td class='n'>bit 4 set</td><td class='n'>$20</td><td class='n'><b>fuel to zero</b></td></tr>
+<tr><td class='n'>bit 5 only</td><td class='n'>$08</td><td class='n'><b>fuel to zero</b></td></tr>
+</table>
+
+<h3>2. Hitting the terrain &mdash; bank 2 <code>$8FEE</code></h3>
+<p>Here the damage is the pod's own speed: all three callers form the sum of the two velocity
+magnitudes, shift it up and hand it over in <code>$04</code>/<code>$05</code>. What the shield
+does is scale it.</p>
+<table><tr><th>State</th><th>Multiplier</th><th>Then</th></tr>
+<tr><td>shields down</td><td class='n'>&times;4</td>
+<td>48 frames of invulnerability at <code>$99</code>, and the pod flashes</td></tr>
+<tr><td>shields up</td><td class='n'>&divide;2</td><td>no invulnerability window at all</td></tr>
+<tr><td>shields up, SUPER SHIELDS equipped</td><td class='n'>&divide;4</td><td></td></tr></table>
+<p>Between the worst case and the best that is a factor of sixteen.</p>
+
+<h3>3. You cannot pick anything up</h3>
+<p><code>$A385</code> and <code>$A441</code> both open with <code>BIT $65 / BMI</code> and give
+up. The manual's rule that lowering the shields is how you grab things is one instruction, in two
+places.</p>
+
+<h2>Weapons &mdash; items 1 to 6</h2>
+<p>The weapon is not stored as an item number. <code>$94C4</code> looks it up in the ten-entry
+table at bank 1 <code>$96B7</code> and stores a <b>code</b> in <code>$D1</code>;
+<code>$96C1</code> is the inverse. The code is then the index into three parallel nine-entry
+arrays in bank 0 that sit end to end in one 27-byte block:</p>
+<div class='scrollx'><table>
+<thead><tr><th>#</th><th>Item</th><th>Code</th><th>Object type<br><code>$CE97</code></th>
+<th>Sprite<br><code>$CEA0</code></th><th>Energy<br><code>$CEA9</code></th>
+<th>Shots on a full meter</th><th>Price</th></tr></thead><tbody><tr><td class='n'>1</td><td>HOMING MISSILES</td><td class='n'>1</td><td class='n'>$0F</td><td class='n'>$27</td><td class='n'>$04</td><td class='n'>56</td><td class='n'>$400</td></tr><tr><td class='n'>2</td><td>ANTI GRAVITY</td><td class='n'>2</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>$10</td><td class='n'>per frame</td><td class='n'>$1,000</td></tr><tr><td class='n'>3</td><td>SMART BOMBS</td><td class='n'>4</td><td class='n'>&mdash;</td><td class='n'>&mdash;</td><td class='n'>$80</td><td class='n'>1</td><td class='n'>$2,500</td></tr><tr><td class='n'>4</td><td>TIME BOMBS</td><td class='n'>5</td><td class='n'>$10</td><td class='n'>$3D</td><td class='n'>$20</td><td class='n'>7</td><td class='n'>$150</td></tr><tr><td class='n'>5</td><td>STAR BULLETS</td><td class='n'>8</td><td class='n'>$12</td><td class='n'>$27</td><td class='n'>$20</td><td class='n'>7</td><td class='n'>$400</td></tr><tr><td class='n'>6</td><td>MULTI WARHEAD MISSILES</td><td class='n'>6</td><td class='n'>$14</td><td class='n'>$27</td><td class='n'>$10</td><td class='n'>14</td><td class='n'>$400</td></tr></tbody></table></div>
+<p>Firing one is <code>$CF01</code>: <b>Select held</b>, a weapon in <code>$D1</code>, and the
+energy pair <code>$C8</code>/<code>$C9</code> not empty. Without Select the same button makes an
+ordinary bullet. The projectile weapons then go through <code>$CDA0</code>, which refuses above
+object slot 6 &mdash; four in the air at once, at most &mdash; and <code>$CDFD</code>, which adds
+the pod's own velocity to the launch impulse, so a missile fired while running away is slower.</p>
+<div class='foeart' style='margin-bottom:1.25rem'><figure><img alt='sprite $27' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAqCAYAAADFw8lbAAAAjklEQVR42u3YQQrAMAhE0RyzR83Rumu33QQURzTpH8j+GYxCxrDkuh/XKQtQMWhO38kvBqgCGgDJCgBaAv3E22ch9OptAK2AhraRoQD3pQAtgYrQK5xphAEth3rRgc0HtC/UslFEWy3ndoFmtgHQX0ET0ED3g4pGFdC9oc6/rdb/rEAV6deXQKt7t3VOgr4g3X52L+XCtgAAAABJRU5ErkJggg=='><figcaption>$27</figcaption></figure><figure><img alt='sprite $3D' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAQklEQVR42mNgGAWjgHKwg+E/DN/4UUE23vFDAo6RxYeBBaRqGIEW4JZgoBIe8hYgc5AtwyWOC+M0ZxhYMApGAaUAAC0f+t8HnfANAAAAAElFTkSuQmCC'><figcaption>$3D</figcaption></figure></div>
+<div class='scrollx'><table><thead><tr><th>#</th><th>Item</th><th>What the handler does</th></tr>
+</thead><tbody><tr><td class='n'>1</td><td>HOMING MISSILES</td><td>Steers. Bank 7 <code>$C28D</code> picks a target slot into <code>$0393</code>, copies its position into <code>$0C</code>&ndash;<code>$0F</code>, calls the angle routine at <code>$C1FA</code> and turns toward the answer. <code>$CDB0</code> gives it a life of <code>$C0</code>, ticked down two frames in four by <code>$C395</code>.</td></tr><tr><td class='n'>2</td><td>ANTI GRAVITY</td><td>A switch, not a projectile. <code>$CD93</code> does <code>LDA $D2 / EOR #$80 / STA $D2</code>, and <code>$BEC3</code> then spends <code>$10</code> of weapon energy every frame it stays on and turns it off when the meter empties. Bank 0 <code>$C89A</code> and bank 7 <code>$C80A</code> both test that bit and take a different gravity path. It is the only item in the shop whose cost is per second rather than per shot, which is why its own <code>$CEA9</code> entry is never read.</td></tr><tr><td class='n'>3</td><td>SMART BOMBS</td><td>The only weapon that is not an object at all. <code>$CD7E</code> catches code 4 before the spawn path and far-calls bank 1 entry <code>$36</code>, then hard-codes <code>LDY #$03</code> for the cost &mdash; so a smart bomb is charged row&nbsp;3 of <code>$CEA9</code>, <code>$80</code>, which is more than half a full meter.</td></tr><tr><td class='n'>4</td><td>TIME BOMBS</td><td>Dropped, not fired. <code>$CDED</code> zeroes all four velocity bytes before the launch add, so it stays where it was let go. Bank 7 <code>$C3BC</code> steps its sprite up from <code>$3D</code> every 32 frames and detonates at <code>$42</code> &mdash; five steps, about two and a half seconds.</td></tr><tr><td class='n'>5</td><td>STAR BULLETS</td><td>Splits. Bank 7 <code>$C402</code> looks for a free slot in 3&ndash;6 every frame and copies itself into it, spending one of its <code>$18</code> lives each time. <code>$CDC5</code> also gives it a shorter life than the missiles and shifts the inherited velocity down two more places, so it is slower and sprays.</td></tr><tr><td class='n'>6</td><td>MULTI WARHEAD MISSILES</td><td>Bank 7 hands types <code>$0F</code> and <code>$14</code> to the same handler, so a multi warhead steers exactly like a homing missile. What differs is the fuse: <code>$C389</code> tests <code>CMP #$14</code> and ticks its life down two frames in sixteen instead of two in four, so it lasts four times as long &mdash; and it costs four times as much energy.</td></tr></tbody></table></div>
+<div class='note'><b>Row 3 of those arrays is used after all</b>
+<p>The <a href='shop.html'>trading post</a> page records that <code>$96B7[9]</code>,
+<code>$96C1[3]</code> and bank 2's <code>$9057</code> all define weapon code 3 as MOMENTUM KILLER
+and that nothing can produce it. That still stands for <code>$D1</code>. But row 3 of
+<code>$CEA9</code> is not dead: SMART BOMBS takes its cost through a hard-coded
+<code>LDY #$03</code> at <code>$CD89</code> rather than through its own code 4, so
+<code>$CEA9[3] = $80</code> is the smart bomb's price in energy and <code>$CEA9[4] = $10</code> is
+what is never read. The two facts do not resolve each other; they are recorded together because a
+reader who finds one will go looking for the other.</p></div>
+
+<h3>The energy meter</h3>
+<p><code>$C8</code>/<code>$C9</code> is the second bar on the status bar. <code>$F1F3</code>
+starts it at <code>$E000</code>, the same as the fuel tank; <code>$CE86</code> charges a weapon
+against it; bank 0 <code>$A2A3</code> and bank 1 <code>$8512</code> both add <code>$1F</code> to
+the high byte on a kill and clamp at <code>$E0</code>; and <code>$9913</code> draws it at PPU
+<code>$20C2</code> from <code>$C9</code> directly, four rows below where <code>$9907</code> draws
+the fuel bar from the eased copy at <code>$05CE</code>.</p>
+<p>Both bars are the same routine. <code>$991C</code> walks fourteen tiles subtracting
+<code>$10</code> a time, and <code>$9947</code>/<code>$994E</code> handle the partial one by
+<b>rewriting the tile itself</b> &mdash; it takes one of the eight bytes at <code>$9973</code>
+(<code>00 80 C0 E0 E0 E8 EC EE</code>) and pushes it to CHR <code>$1FA0</code> or
+<code>$1FB0</code>, eight rows of it, every frame. Which is why a savestate's pattern table
+differs from the ROM's in exactly two tiles, and this project once had to explain those two
+tiles away.</p>
+
+<h2>Bullet packs &mdash; items 7 and 8</h2>
+<p>The ordinary shot: the button without Select. <code>$050E</code> is the only equipment slot
+whose value is used as a number rather than as a selector. <code>$CD5B</code> is
+<code>LDA $050E / CLC / ADC #$01 / STA $0441,X</code>, so the pack sets how many hits the bullet
+survives before it is spent.</p>
+<table><tr><th>Item</th><th><code>$050E</code></th><th>Bullet health</th><th>Sprite</th>
+<th>Price</th></tr>
+<tr><td><i>none</i></td><td class='n'>0</td><td class='n'>1</td><td class='n'>$37</td>
+<td class='n'>&mdash;</td></tr>
+<tr><td>7 TITANIUM BULLET PACK</td><td class='n'>1</td><td class='n'>2</td><td class='n'>$62</td>
+<td class='n'>$800</td></tr>
+<tr><td>8 MILITARY BULLET SYSTEM</td><td class='n'>2</td><td class='n'>3</td><td class='n'>$63</td>
+<td class='n'>$1,600</td></tr></table>
+<p>Bank 7 <code>$AE4C</code> does the redraw, and it is worth reading because it is the one place
+the two packs are told apart by eye: sprite <code>$37</code> becomes <code>$62</code> for either
+pack, and only <code>$62</code> becomes <code>$63</code> when <code>$050E</code> is 2.</p>
+<div class='foeart' style='margin-bottom:1.25rem'><figure><img alt='sprite $37' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAATUlEQVR42mNgwAV2MPyH4Rs/KuB4xw8JOEZWw0AyGPIWIBuKC6NYNrItwBnu1IqDoW8BMkY2lCaRPGrBqAUjyQJkzTTJyUPfgtFUBAMAe7r63xG3fccAAAAASUVORK5CYII='><figcaption>$37<br>none</figcaption></figure><figure><img alt='sprite $62' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAABICAYAAADs+TUPAAAAeUlEQVR42u3YsQmAQAyF4YzlAA7lOI7lKBbCWamxOBDU4rgv8Jo0PwmXF3IRD2IdopxapkspH2+ifcANlgG/VNM8YJvHcigDcr5zQPXJJgEAGLSxsOvvAZa+trBiVsyKARwXjoveAJa+dvkvYuksHcCRYtDYtaVfB+wtvzQCEdIFvwAAAABJRU5ErkJggg=='><figcaption>$62<br>either pack</figcaption></figure><figure><img alt='sprite $63' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAABICAYAAADs+TUPAAAAeklEQVR42u2YsQ1AIQhEGcsB/lCO41iO8gsT7QiNiQYb9JHQ+iyOO1RkUn+Srl2zdiuftngqPmAFdgwcH2DLHjSD2Qs9CEBRAPwABg3lrAMI/TPS9Og9JgCfwWdIKABsy7y/7gAQ+o9tdvwX4VckIAC2cQYN5RD6W4ABX7sbLtut1McAAAAASUVORK5CYII='><figcaption>$63<br>MILITARY</figcaption></figure></div>
+
+<h2>Pod enhancers &mdash; items 9 to 12</h2>
+<p>These four share one slot, so <b>only one can be equipped at a time</b>, and each is a single
+comparison against the raw inventory index in <code>$D3</code>. There is no table: the index is
+compared against a literal wherever the effect belongs.</p>
+<div class='scrollx'><table><thead><tr><th>#</th><th>Item</th><th><code>$D3</code></th>
+<th>Where it is tested, and what it does there</th></tr></thead><tbody><tr><td class='n'>9</td><td>SUPER SHIELDS<div style='margin-top:.4rem'><img alt='SUPER SHIELDS' title='SUPER SHIELDS' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABQ0lEQVR42u2Z0Q3CMAxEO0eHYBu2YCa+GYNR2KRIVEKWjjuuocI2IvJHVSXOAzuO7U7zfDBleYzL9faU4+n8UuKcdZW/y9QMKELojTWoD9cHCFWz7R1BPZ2Bogq2QTSl84xwDKs2EENZwsA3zvCxqgKtyxgKQsRV+MzCBwutcW1VIPwbfRQWSP3LJ86vB4TGQhQGoR2WzdeGqwfkHHVHKQue+JN0COgAxBRhKqKxdIDoA+SjsISVYWlzM6zaQKgohqytQIjiuHZtIDQZhsoxY+3mQ8lA7LiypIwdeIaygw8lAOmrIxrOEecyZmHWustKALFr1UcZc+eqQDq9d5IyB8VP6OoBOSWiU+hoCMed31QdyUBOqq+TE43C2g8bKtdkIF0ujg3WqPio+5EM5Dh4oQ5aGtC/C5vXOC/3aeEXP758H+gOpuo9Ue3pse0AAAAASUVORK5CYII='></div></td><td class='n'>8</td><td><div style='margin-bottom:.35rem'>bank 2 <code>$9015</code> &mdash; <code>CMP #$08</code><br>halves the wall-impact damage a second time, so a shielded hit costs a quarter</div><div style='margin-bottom:.35rem'>bank 1 <code>$822A</code> &mdash; <code>SBC #$08</code><br>returns zero, and both callers <code>BEQ</code> past the knockback &mdash; a collision no longer adds half the other object's velocity to yours</div><div style='margin-bottom:.35rem'>bank 0 <code>$CA09</code> &mdash; <code>CPY #$08</code><br>one more <code>LSR</code> on the frame counter, so the shell drawn around the pod cycles at half speed</div></td></tr><tr><td class='n'>10</td><td>MOMENTUM KILLER<div style='margin-top:.4rem'><img alt='MOMENTUM KILLER' title='MOMENTUM KILLER' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABS0lEQVR42t2Z0Q0CIRBEr44rwm7swpr8towrxU7U5IyZZJh1AA3LEb4IYd5ldmHhlnU9/bU/oJ0v11e/bfdP38dx/nJYIBTGERTegbgj4hGBcDmUR4gYCLHmB2IjEAWX9oG6LBsGxJIsr5IZIeLGnzEDkBJWwavCmZuyCdfJB8SbtyMcy6MRcVAXLEsK1GaBCmQWq0j7pECM5Yd2m7lqO80K1CMZf5JToBXSPh2QY5CaqXpX2qcDcixjATUn3g669qFhQE5CsoBjWVzkc0jkBorDOU7y2qNGjecG8lP6V2lfuAYlBXJKehXOqlx30r5iYxwMFJvVFp6c9mylVaClAPLLj55rUHxFzArkXw5ri1r/6ChcpdMB+c8uPYdxjPI+XKcBch4hnMe8GKhQ5E8M5D/sOeZ+SfvpgWoNVY8QhRL2sECOrYP/BrUBPQGX7K1shGjzfwAAAABJRU5ErkJggg=='></div></td><td class='n'>9</td><td><div style='margin-bottom:.35rem'>bank 0 <code>$C84A</code> &mdash; <code>CMP #$09</code><br>every frame the B button is <i>not</i> held, <code>$BA50</code> and <code>$BAC9</code> take <code>$20</code> off the X and Y velocity magnitudes, floored at zero</div></td></tr><tr><td class='n'>11</td><td>EFFICIENT ENGINES<div style='margin-top:.4rem'><img alt='EFFICIENT ENGINES' title='EFFICIENT ENGINES' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABZElEQVR42uWY0Q3CQAxDO0eHYBu2YCa+GYNR2KRInIRcuXaNVKQEqnygFuVez8mde9M8nw6J5XXd7o/NWODyeaY2QDwApsMBxtPz5foOhTWiGxBP47iDqXl4DERhrPGbM/QB8hLgfUb0ECwf5lcFXhVoBKbjFIioxFJAjKKEqwrEw7A0ClEJpNoCX54nojaQL95vALGU9YC4/RKgfOtQ26p6Wg+IGy+XTImY2I9oHWoGxPZDYXkUBbdq+8ZAONVqs1zEpXA31qFyQMnCmNh4lCAx/LLtywFxcSFE0vbKCvuF8QM/VAIIi5qBRvjBctwd+9EASJl5Zc5ZXFXykR8qCsSF5otamZDD7EchIBbFN3PyEZ1Ixi1SG8h/ICcmP5HMH/RUBVKGNfk0To6quPx3NtdyQH4yGUUd4uRmg/N0AFLmgY8sc0vvj1P5n32AknR5w/sF9l+BcoP7W0CqqHPhfMmXA3oCXDz76ibIoiwAAAAASUVORK5CYII='></div></td><td class='n'>10</td><td><div style='margin-bottom:.35rem'>bank 7 <code>$8673</code> &mdash; <code>CMP #$0A</code><br>thrust costs 1 unit of fuel a frame instead of 2, and 8 instead of 16 while boosting</div></td></tr><tr><td class='n'>12</td><td>DOUBLE STRENGTH THRUSTERS<div style='margin-top:.4rem'><img alt='DOUBLE STRENGTH THRUSTERS' title='DOUBLE STRENGTH THRUSTERS' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABBUlEQVR42u2Y0Q3CMAxEO0eHYBu2YCa+GYNR2AQ+LCFL5k4XQOIsHPmrSePXOvE52fb9YGXbAA3QAA2QZHeh/QdQdXO53p52PJ1fWh6ziugNxN1XBwocQuwDFN3xWnajTI0QP4HzA6qD+HT6EuboeUzG8gPKj1aB+CbgG74PUO1WAsTd5NmUxBszewOF1WWIwqQLjg4UHjsAIVnQHShLG6VTbyBlG+vB4mkTfXYHICQCeYxeylXZRsLSAai65HLIW00cSvrtAIRCk5eqXngg2UG9fYAQFvrhiuzwcC+cy4yAlC2tl7mK6PYEWj1M8vL+y7cfdkDvXdP87AbNDmjuGAdogIo9AHtQROK2z1FVAAAAAElFTkSuQmCC'></div></td><td class='n'>11</td><td><div style='margin-bottom:.35rem'>bank 7 <code>$86E8</code> &mdash; <code>CPY #$0B</code><br>skips one of the two halvings the thrust vector otherwise takes</div><div style='margin-bottom:.35rem'>bank 7 <code>$86F3</code> &mdash; <code>CPY #$0B</code><br>and then doubles it &mdash; so thrust is &times;4 normally and &times;2 while boosting</div></td></tr></tbody></table>
+</div>
+<div class='note'><b>One of them needs an upgrade you have to find first, and one does not</b>
+<p>SUPER SHIELDS only reaches the wall-damage path through <code>BIT $65 / BMI</code>, and
+<code>$65</code> can only be set if <code>$DC</code> bit 7 is set &mdash; so it does nothing at
+all until the shield on planet 1 has been delivered. DOUBLE STRENGTH THRUSTERS is not gated the
+same way: <code>$86E8</code> sits on the <i>un</i>-boosted path, so it quadruples ordinary thrust
+whether or not you have the boosters, and doubles the boosted thrust on top if you do.</p></div>
+
+<h2>Mapping devices &mdash; items 13 and 14</h2>
+<p>Neither is equipped; both are flags other code tests directly. <b>Select</b> opens the map:
+<code>$921B</code>, in the in-game frame body, is <code>LDA $19 / AND #$20</code> &mdash; the
+<i>newly-pressed</i> byte &mdash; then <code>$3B &lt; 13</code>, so it works on a planet but not in a
+cave, then <code>LDA $060C / ORA $060D / BEQ</code>. The map's own loop at <code>$9263</code> leaves on
+<code>$19 &amp; $10</code>, which is Start. Select in, Start out.</p>
+<div class='note'><b>Which collides with the modifier, and this page does not resolve it</b>
+<p>Select <i>held</i> is what <code>$CF01</code> and bank 7 <code>$867B</code> test for the special
+weapon and the thrust boost. Both read <code>$18</code>; the map reads <code>$19</code>. Since
+<code>$19</code> is <code>(new EOR old) AND new</code>, the <i>first</i> frame of any Select press
+satisfies the map test as well &mdash; so on a planet, once you own a mapping device, reaching for
+Select+B appears to open the map before the boost can happen, and Select only works as a modifier
+while it is already down. That follows from the two instructions and has not been checked against the
+running game, so it is written down as a consequence rather than as a finding.</p></div>
+<p>The map screen draws in three passes over a phase byte at <code>$0C</code>, and the difference
+between the two devices is the middle one:</p>
+<table><tr><th>Pass</th><th><code>$0C</code></th><th>Draws</th><th>Gated on</th></tr>
+<tr><td>1</td><td class='n'>$00</td><td>the pod, one sprite from <code>$0200</code></td>
+<td>&mdash;</td></tr>
+<tr><td>2</td><td class='n'>$80</td><td>every persistent object on the planet, from
+<code>$0513</code>/<code>$052D</code>/<code>$0547</code></td>
+<td class='n'><b>$060D</b> &mdash; else Y = <code>$F8</code>, off-screen</td></tr>
+<tr><td>3</td><td class='n'>$40</td><td>the mothership marker, tiles
+<code>$AD</code>/<code>$AE</code></td><td>&mdash;</td></tr></table>
+<p>So the Mapping Device gives you terrain, your own position and the ship; the Super Mapping
+Device adds every item on the planet. That is the whole of the difference, in one
+<code>BNE</code> at <code>$E0C3</code>, and it is also the difference between $1,500 and
+$5,000.</p>
+
+<h2>The pods &mdash; items 15 and 16</h2>
+<p>The pod is bits 1&ndash;0 of <code>$DC</code>, and five separate routines read it that way.
+The one found last is the plainest statement that the upgrades are real:</p>
+<div class='scrollx'><table><thead><tr><th><code>$DC &amp; 3</code></th><th>Name</th><th></th>
+<th>Price</th><th>Auto-repeat, frames<br><code>$BE39</code></th></tr></thead>
+<tbody><tr><td class='n'>0</td><td><i>the one you start with, unnamed in the game</i></td><td></td><td class='n'>&mdash;</td><td class='n'>6</td></tr><tr><td class='n'>1</td><td>NIPPON SPORTS JETPOD</td><td><img alt='NIPPON SPORTS JETPOD' title='NIPPON SPORTS JETPOD' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAA7UlEQVR42uXYyw2DMAwGYObIEN2GLToTZ8ZglG7SVnCxcG3svPCfRj6hKPmQLcXJlNLjFO998O99YoIBHWPdXj+Dzvk/kITog4sKogman8s3vBT+fSwQZVlA/AdolODwQXSOHnkljwDSS9sCKil5BJCeOKmcdYS0DjLIkjg+8o4dTBAvXu9meSw0kPe4LQlMUP/ExQZFYCGDWhe4O2XhQO0Sd6xmurmGAPVh8aZlLJDUoHlBF+1HaFA7ltT4YoLqsmiaTC3sICA7i25PmzJ8UDmLp8Z0UQQDeVkVHqwgQXZW3tPnKCCdVfkl/17QB3403Ev3uj11AAAAAElFTkSuQmCC'></td><td class='n'>$10,000</td><td class='n'>4</td></tr><tr><td class='n'>2</td><td>ITALIAN RACING JETPOD</td><td><img alt='ITALIAN RACING JETPOD' title='ITALIAN RACING JETPOD' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABGUlEQVR42uXZyw3CQAwE0NSRIuiGLqiJM2VQCp2EA5dRRmPNfpDsTbQntIqf5F3bEdu+31KtrTzogOcaoIOemPJ6f07rGiAOw0Tew/tXB90fz9PCMIo+l5UPhOlACh5YpGAqcecsVlYQB1BQ3KPSvS6ILzlT1MHnN/ThsoK4RTgUTqJTPuqDWin+clhZQXgk/ePcl9aYlQ8UF7dZCL40dUBqkBhnYRhuNYpVBzTCUiMvtyZm5QP5g6nD4sasQOrDKx8oHuDVkN+aLJUg/j0ryClcfYnjwhiPvBVAHL5vwI0Rqr1UAPnj5txx5fe2CqA4ZaqgjeDw8tcBjeMcIn+21wSN4JzWZB3qMqBWXJxQ3rMWaBbxj/8GjYO+7lleYa3j6UgAAAAASUVORK5CYII='></td><td class='n'>$25,000</td><td class='n'>2</td></tr></tbody></table></div>
+<p><code>$BE73</code> reads that three-byte table with the pod type and puts the result in
+<code>$EF</code>; <code>$BE63</code> counts <code>$EF</code> down while A is held and then
+<b>sets the newly-pressed bit itself</b>. So holding fire gives a fresh shot every six frames in
+the starting pod, every four in the Nippon Sports and every two in the Italian Racing. The better
+the pod, the faster it fires.</p>
+<p>Buying one is gated at bank 1 <code>$94ED</code>. The stock number becomes 1 or 2, the 1 is
+rewritten to 3, and the result is <code>AND</code>ed with <code>$DC</code>: so the Nippon is
+refused if you own <i>either</i> upgraded pod and the Italian only if you already own the
+Italian. You may trade up and not down. The credit at <code>$DB7D</code> is
+<code>($DC &amp; $C0) | (stock &minus; 12)</code>, which replaces the pod bits and deliberately
+keeps the shield and booster ones.</p>
+
+<h2><code>$DC</code>, and how the password carries it</h2>
+<p>The byte and the password nibble do not use the same layout, and that has been got wrong here
+before. <code>$97F3</code> is three <code>ROL</code>s, a mask, a <code>ROR</code> and an
+<code>ORA</code>, and working it through gives the mapping exactly:</p>
+<pre><code>$DC        s b - - - - p p     s = shields, b = boosters, p = pod type
+nibble 10  0 0 0 0 p p s b</code></pre>
+<p>That is: <code>$DC</code> keeps the pod in its <i>low</i> two bits and the two found upgrades
+in its top two, while the password keeps the pod in bits 3&ndash;2 and shields and boosters in
+bits 1&ndash;0. <code>$98A1</code> runs the shuffle backwards on the way in. Pod value 3 is
+rejected by <code>$98AF</code>, which is why every three-entry pod table in the ROM can stop at
+three.</p>
+<p>One consequence worth noticing: the attract-mode demo at bank 0 <code>$8466</code> does
+<code>LDA #$C0 / STA $DC</code>. The pod in the demo has both of the upgrades you cannot buy and
+neither of the ones you can.</p>
+
+<h2>Every routine on this page</h2>
+<div class='scrollx'><table>
+<thead><tr><th>Group</th><th>Bank</th><th>Address</th><th>What</th><th></th></tr></thead>
+<tbody><tr><td>Shop</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_942F'>$94CC</a></td><td>Buy</td><td>Refuses at nine of a consumable, at one of a mapping device, and at a pod <code>$DC</code> already allows.</td></tr><tr><td>Shop</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_DB3E'>$DB3E</a></td><td>The till, and the credit</td><td>Counts the price out a decimal place at a time, then <code>INC $05FF,X</code> &mdash; or, for a pod, <code>$DC = ($DC &amp; $C0) | (stock &minus; 12)</code> at <code>$DB7D</code>, which is what keeps the shield and booster bits when the pod changes.</td></tr><tr><td>Shop</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_942F'>$945D</a></td><td>Equip</td><td><code>LDA $014A,Y / TAX / DEX</code> makes X the inventory index, then <code>CPX #$06</code> and <code>CPX #$08</code> split it three ways.</td></tr><tr><td>Shop</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_96CA'>$96CA</a></td><td>Unequip all three</td><td>Puts <code>$D3</code>, <code>$050E</code> and <code>$D1</code> back into <code>$0600</code> when the EQUIP screen opens. The clearest statement in the ROM of what each slot's encoding is.</td></tr><tr><td>Shop</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_8CA1'>$8CA1</a></td><td>Build the EQUIP shelf</td><td>Walks the first <b>twelve</b> inventory slots only, which is why nothing equips a mapping device or a pod.</td></tr><tr><td>Weapons</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_CEB2'>$CF01</a></td><td>May the special weapon fire?</td><td>Select held, <code>$D1</code> non-zero, and <code>$C8</code>/<code>$C9</code> non-zero. Returns the answer in the carry.</td></tr><tr><td>Weapons</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_CAF3'>$CC79</a></td><td>Fire</td><td>Finds a free object slot in 3&ndash;10, posts the sound, then splits on whether <code>$CF01</code> said yes.</td></tr><tr><td>Weapons</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_CAF3'>$CDA0</a></td><td>Spawn the special weapon</td><td><code>CPX #$07 / BCS</code> &mdash; slots 3 to 6 only &mdash; then type, sprite and launch velocity from the weapon code.</td></tr><tr><td>Weapons</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_CAF3'>$CE86</a></td><td>Charge the meter</td><td><code>LDA $C9 / SBC $CEA9,Y</code>, and zero the whole pair if it borrows.</td></tr><tr><td>Weapons</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_BE3C'>$BEC3</a></td><td>Anti gravity&#x27;s drain</td><td><code>$10</code> off <code>$C8</code> a frame while <code>$D2</code> bit 7 is set.</td></tr><tr><td>Weapons</td><td class='n'>2</td><td class='n'><a href='bank2.html#bank2.code_905D'>$905D</a></td><td>The status-bar weapon icon</td><td>Turns the code into a picture number through <code>$9055</code>, multiplies by <code>$90</code> and uploads nine tiles of the shop's own item sheet to CHR <code>$1C30</code>.</td></tr><tr><td>Weapons</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_98F1'>$999B</a></td><td>The other weapon icon</td><td>Six six-tile records at <code>$FB92</code>, to CHR <code>$0EF0</code>.</td></tr><tr><td>Bullets</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_CAF3'>$CD51</a></td><td>Make an ordinary bullet</td><td>Type <code>$08</code>, sprite <code>$37</code>, and health <code>$050E + 1</code>.</td></tr><tr><td>Bullets</td><td class='n'>7</td><td class='n'><a href='bank7.html#bank7.code_ACC6'>$AE4C</a></td><td>Redraw it</td><td>Sprite <code>$37</code> becomes <code>$62</code> with either pack and <code>$63</code> with the second.</td></tr><tr><td>Shields</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_C462'>$C810</a></td><td>Up and Down</td><td>Bit 3 of <code>$19</code> lowers them; bit 2 raises them, but only past <code>BIT $DC / BPL</code>.</td></tr><tr><td>Shields</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_C462'>$C9D4</a></td><td>What they cost</td><td>One unit of fuel a frame.</td></tr><tr><td>Shields</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_8272'>$83CC</a></td><td>Contact damage</td><td>Picks <code>$00</code>, <code>$08</code>, <code>$20</code>, <code>$40</code> or <i>all of it</i> from the shield state and the type's flag bits 5&ndash;4.</td></tr><tr><td>Shields</td><td class='n'>2</td><td class='n'><a href='bank2.html#bank2.code_8FEE'>$8FEE</a></td><td>Wall damage</td><td>Scales the pod's own speed by &frac14;, &frac12; or &times;4 and takes it off the fuel.</td></tr><tr><td>Shields</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_A14D'>$A385</a></td><td>No tow while shielded</td><td><code>BIT $65 / BMI</code> at the head of the pick-up test, and again at <code>$A448</code>.</td></tr><tr><td>Thrust</td><td class='n'>7</td><td class='n'><a href='bank7.html#bank7.code_84A9'>$866B</a></td><td>Thrust</td><td>Fuel cost, then the vector: <code>$61</code> and <code>$62</code> from the sixteen-way magnitude table at <code>$8856</code>, shifted by the two thruster upgrades.</td></tr><tr><td>Thrust</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_CAF3'>$CBEE</a></td><td>The flame, and its sound</td><td><code>BIT $DC / BVC</code> then <code>$18 &amp; $20</code>: boosting runs an eight-frame animation instead of a two-frame one.</td></tr><tr><td>Map</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_8E06'>$921B</a></td><td>Select opens the map</td><td>Only below screen 13, and only if either flag is set.</td></tr><tr><td>Map</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_DEE4'>$DFEB</a></td><td>Draw it</td><td>Three passes over <code>$0C</code>: the pod, then every persistent object, then the mothership marker. <code>$E0C0</code> parks the middle pass off-screen with Y <code>$F8</code> unless <code>$060D</code> is set.</td></tr><tr><td>Pods</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_942F'>$94ED</a></td><td>The purchase gate</td><td><code>AND $DC</code> against 3 for the Nippon and 2 for the Italian, so you may trade up but not down.</td></tr><tr><td>Pods</td><td class='n'>4</td><td class='n'><a href='bank4.html#bank4.code_952E'>$9535</a></td><td>Shop picture</td><td>One of three 23-tile blocks.</td></tr><tr><td>Pods</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_98F1'>$991A</a></td><td>In-game tiles</td><td>One of three 64-tile blocks, uploaded 64 at a time.</td></tr><tr><td>Pods</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_BE3C'>$BE73</a></td><td>Auto-repeat</td><td><code>$BE39</code> indexed by <code>$DC AND $03</code>.</td></tr><tr><td>Found</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_9A34'>$9A93</a></td><td>Store at the mothership</td><td>Mode 1. Bank 7 <code>$C526</code> sets the mode when a towed object reaches the ship.</td></tr><tr><td>Found</td><td class='n'>0</td><td class='n'><a href='bank0.html#bank0.code_9A34'>$9B62</a></td><td>The credit dispatch</td><td><code>CMP #$03</code>, <code>#$04</code>, <code>#$06</code> &mdash; the three permanent upgrades &mdash; before the cargo, crystal and points arms.</td></tr><tr><td>Password</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_97CF'>$97F3</a></td><td>Pack the equipment nibble</td><td>Three <code>ROL</code>s and a <code>ROR</code> turn <code>$DC</code>'s <code>s b - - - - p p</code> into the password's <code>p p s b</code>.</td></tr><tr><td>Password</td><td class='n'>1</td><td class='n'><a href='bank1.html#bank1.code_97CF'>$98A1</a></td><td>Unpack it</td><td>The same shuffle backwards, into <code>$98B5</code>.</td></tr></tbody></table></div>
+
+<h2>Two corrections to the RAM map</h2>
+<div class='note'><b><code>$C8</code>/<code>$C9</code> is weapon energy, not maximum fuel</b>
+<p>This project carried the pair as <code>maxFuel</code>, <q>the ceiling the meter is drawn
+against</q>, renamed from Data Crystal's <code>maxHealth</code> when <code>$C6</code> was renamed
+from <code>health</code>. TASvideos calls it weapon power remaining, and the old annotation
+dismissed that in one clause: <q>which does not match a maximum</q>. It does not match a maximum
+because it is not one.</p>
+<p>Nothing in the 256 KB compares it against <code>$C6</code>/<code>$C7</code>. What the sites
+that touch it do instead is spend it per shot (<code>$CE86</code>), spend it per frame
+(<code>$BEC3</code>), refuse to fire when it is empty (<code>$CF01</code>), refill it on a kill
+and clamp at <code>$E0</code> (<code>$A2A3</code>, bank 1 <code>$8512</code>), initialise it
+beside the fuel tank (<code>$F1F3</code>), and draw it as a bar (<code>$9913</code>). The mistake
+was not missing evidence &mdash; the contradicting source was quoted in the annotation and argued
+away.</p></div>
+<div class='note'><b><code>$05CE</code> is the fuel reading, not <q>health as displayed</q>
+&mdash; and it explains why there are two of them</b>
+<p>Data Crystal's <code>healthDisplayed</code> was transcribed and never read against the code.
+<code>$A68A</code> compares it with <code>$C7</code> and moves it <b>one or three steps</b> toward
+the real value each frame, which is a bar that slides rather than jumps. That is why the fuel
+meter reads <code>$05CE</code> and the weapon meter reads <code>$C9</code> straight: only one of
+the two is smoothed.</p></div>
+
+<h2>What is not settled</h2>
+<ul>
+<li><b>MOMENTUM KILLER's X register.</b> <code>$C848</code> is reached with X = 0 &mdash; the pod
+&mdash; when nothing is in tow, because <code>$BEEF</code> loads it there. With something in tow,
+<code>$C845</code>'s <code>JSR $C7B0</code> can leave X pointing at the <i>towed</i> object, in
+which case the braking is applied to the cargo. Which of the two is intended is not established
+here; the instructions are.</li>
+<li><b>Bank 1's weapon icon index folds two codes together.</b> <code>$999B</code> does
+<code>LDY $D1 / DEY / CPY #$04 / BCC / DEY / DEY</code> to reach the six records at
+<code>$FB92</code>. Codes 1, 2, 4, 5, 6 and 8 land on records 0, 1, <b>3</b>, 2, <b>3</b> and 5,
+so SMART BOMBS and MULTI WARHEAD MISSILES share a record and record 4 is reached only by code 7,
+which nothing produces. Bank 2's separate icon path at <code>$905D</code> has no such collision.
+Whether the fold is a bug or the records are drawn to suit it has not been checked against the
+pixels.</li>
+<li><b>What <code>$9B</code> is.</b> It gates raising the shields at <code>$C829</code> and taking
+wall damage at bank 2 <code>$8FF4</code>, and it is written from at least four banks. It is not in
+the RAM map and nothing is claimed about it here.</li>
+</ul>
+<footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

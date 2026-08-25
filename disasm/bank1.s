@@ -409,7 +409,7 @@ b1_L83C4:
     LDA #$15                            ; 83C8  A9 15
     STA soundRequest                    ; 83CA  85 F3
 b1_L83CC:
-    BIT $65                             ; 83CC  24 65
+    BIT shieldsUp                       ; 83CC  24 65
     BPL b1_L83E1                        ; 83CE  10 11
     TYA                                 ; 83D0  98
     AND #$30                            ; 83D1  29 30
@@ -579,10 +579,10 @@ b1_L84FA:
     BEQ b1_L8524                        ; 8500  F0 22
     PLP                                 ; 8502  28
     BEQ b1_L8512                        ; 8503  F0 0D
-    LDA $D2                             ; 8505  A5 D2
+    LDA antiGravityAndBonusAward        ; 8505  A5 D2
     AND #$80                            ; 8507  29 80
     ORA #$40                            ; 8509  09 40
-    STA $D2                             ; 850B  85 D2
+    STA antiGravityAndBonusAward        ; 850B  85 D2
     AND #$0F                            ; 850D  29 0F
     STA objectCustom,Y                  ; 850F  99 93 03
 b1_L8512:
@@ -599,10 +599,10 @@ b1_L851D:
 b1_L8524:
     PLP                                 ; 8524  28
     BEQ b1_L8534                        ; 8525  F0 0D
-    LDA $D2                             ; 8527  A5 D2
+    LDA antiGravityAndBonusAward        ; 8527  A5 D2
     AND #$80                            ; 8529  29 80
     ORA #$41                            ; 852B  09 41
-    STA $D2                             ; 852D  85 D2
+    STA antiGravityAndBonusAward        ; 852D  85 D2
     AND #$0F                            ; 852F  29 0F
     STA objectCustom,Y                  ; 8531  99 93 03
 b1_L8534:
@@ -1526,7 +1526,7 @@ b1_L8BF8:
 b1_L8C25:
     JMP b1_L8CFB                        ; 8C25  4C FB 8C
 b1_L8C28:
-    LDY $99                             ; 8C28  A4 99
+    LDY invulnFrames                    ; 8C28  A4 99
     BEQ b1_L8C40                        ; 8C2A  F0 14
     CPY #$2C                            ; 8C2C  C0 2C
     BCC b1_L8C38                        ; 8C2E  90 08
@@ -2640,27 +2640,27 @@ b1_UploadAnAwardGraphic_92AB:
     BEQ b1_L92C9                        ; 92AB  F0 1C
     LDX #$0B                            ; 92AD  A2 0B
     LDY #$C0                            ; 92AF  A0 C0
-    LDA $D2                             ; 92B1  A5 D2
+    LDA antiGravityAndBonusAward        ; 92B1  A5 D2
     ROR A                               ; 92B3  6A
     ROR A                               ; 92B4  6A
     ROR A                               ; 92B5  6A
     ROR A                               ; 92B6  6A
     AND #$E0                            ; 92B7  29 E0
     STA $10                             ; 92B9  85 10
-    LDA $D2                             ; 92BB  A5 D2
+    LDA antiGravityAndBonusAward        ; 92BB  A5 D2
     AND #$8F                            ; 92BD  29 8F
-    STA $D2                             ; 92BF  85 D2
+    STA antiGravityAndBonusAward        ; 92BF  85 D2
     LDA #$81                            ; 92C1  A9 81
     ADC #$00                            ; 92C3  69 00
     STA $11                             ; 92C5  85 11
     BNE b1_L92E5                        ; 92C7  D0 1C
 b1_L92C9:
-    LDA $D2                             ; 92C9  A5 D2
+    LDA antiGravityAndBonusAward        ; 92C9  A5 D2
     ORA #$20                            ; 92CB  09 20
-    STA $D2                             ; 92CD  85 D2
+    STA antiGravityAndBonusAward        ; 92CD  85 D2
     LDX #$0D                            ; 92CF  A2 0D
     LDY #$00                            ; 92D1  A0 00
-    LDA $D2                             ; 92D3  A5 D2
+    LDA antiGravityAndBonusAward        ; 92D3  A5 D2
     ROR A                               ; 92D5  6A
     ROR A                               ; 92D6  6A
     ROR A                               ; 92D7  6A
@@ -2743,7 +2743,7 @@ b1_L92E5:
 ; ----------------------------------------------------------------------------------------------
 b1_UploadTheTowLineTile_9351:
     LDA #$20                            ; 9351  A9 20
-    BIT $D2                             ; 9353  24 D2
+    BIT antiGravityAndBonusAward        ; 9353  24 D2
     BVC b1_L935A                        ; 9355  50 03
     JMP b1_UploadAnAwardGraphic_92AB    ; 9357  4C AB 92
 b1_L935A:

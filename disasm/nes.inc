@@ -179,6 +179,20 @@ rngAddends       = $005F
 ; $BD15 use it for something else while the game is running.
 shopScreenMode   = $0063
 
+; shieldsUp (this project) Shields raised, in bit 7. Bank 0 $C825 sets it to $80 when Down is
+; newly pressed, but only after BIT $DC / BPL - so the button does nothing until the shield
+; pickup on planet 1 has been delivered - and bank 0 $C735 clears it when Up is pressed. Four
+; things read it and together they are what shields do. Bank 0 $C9D4 spends one unit of fuel a
+; frame while it is set. Bank 1 $83CC picks the contact-damage amount from it: with shields up
+; a type whose flag bits 5-4 are clear does nothing at all and one with bit 4 costs $20 off
+; $C7, while with shields down the same clear-bits type costs $40 and any damaging type zeroes
+; the fuel outright. Bank 2 $8FFC scales wall-impact damage - up halves it, down multiplies it
+; by four and arms the invulnerability timer at $99. And bank 0 $A385 and $A448 refuse to pick
+; anything up while it is set, which is the ROM's statement of the manual's rule that the tow
+; beam works only with the shields down. $CA16 also writes $0C into object slot 2's type,
+; which is the bubble drawn around the pod; $C742 clears it again.
+shieldsUp        = $0065
+
 ; carriedObject (datacrystal) Carried object.
 carriedObject    = $0066
 
@@ -214,6 +228,14 @@ bankLatchShadow  = $0075
 ; is copied into this buffer rather than sent to the PPU directly, which is why palette tables
 ; are found by looking for writes to $0076-$0095.
 paletteBuffer    = $0076
+
+; invulnFrames (this project) Post-hit invulnerability, counted down once a frame by bank 0
+; $BF0E at the head of the player behaviour dispatch. Bank 2 $8FF8 returns without applying
+; wall damage while it is non-zero, and bank 2 $9002 is what sets it - $30, 48 frames - on an
+; unshielded impact. Bank 1 $8C28 turns it into the flash: below $2C it skips drawing the pod
+; on three frames in four, above it swaps between two sprite ids. Also written at bank 0
+; $80FD, $A3F8 and $BEED and bank 7 $8217.
+invulnFrames     = $0099
 
 ; shopLastIndex (this project) The highest valid index into the stock list at $014A - the
 ; count of items on the shelf minus one. Set at $8CDE for the equip screen and $8DA1 for the
@@ -260,13 +282,24 @@ irqSaveA         = $00B9
 ; section 11.
 fuel             = $00C6
 
-; maxFuel (both) Maximum fuel, sixteen bits - the ceiling the meter is drawn against. Renamed
-; from Data Crystal's maxHealth along with $C6; the argument is there. TASvideos' Solar Jetman
-; game resources page (https://tasvideos.org/GameResources/NES/SolarJetman) calls this pair
-; weapon power remaining in its address table, which does not match a maximum and is not what
-; this project reads it as; the low byte $C8 is described there as always zero, which that
-; page relies on to assemble a JMP through it.
-maxFuel          = $00C8
+; weaponEnergy (both) Special-weapon energy, sixteen bits, low byte first - the second of the
+; two meters on the status bar. CORRECTION: this project published the pair as maxFuel, "the
+; ceiling the meter is drawn against", renamed from Data Crystal's maxHealth when $C6 was
+; renamed from health. That was wrong, and the entry itself recorded the evidence against it
+; without acting on it: TASvideos' Solar Jetman game resources page
+; (https://tasvideos.org/GameResources/NES/SolarJetman) calls the pair weapon power remaining,
+; and the old description dismissed that with "which does not match a maximum". It is not a
+; maximum. Six sites say so and none of them compares it against $C6/$C7. Bank 0 $F1F3 sets
+; $C7 and $C9 to $E0 and then $F1FA sets $C6 and $C8 to zero, so fuel and this both start at
+; $E000. Bank 0 $CF01 - LDA $18 / AND #$20 / LDY $D1 / BEQ / LDA $C9 / ORA $C8 / BEQ - refuses
+; to fire the special weapon when the pair is zero. Bank 0 $CE86 subtracts a per-weapon cost
+; from $C9 out of the nine-entry table at $CEA9 each time one is fired. Bank 0 $BEC3 subtracts
+; $10 from $C8 every frame while ANTI GRAVITY is switched on, borrowing into $C9, and switches
+; the weapon off when it runs out. Bank 0 $A2A3 and bank 1 $8512 both add $1F to $C9 on a kill
+; and clamp at $E0. And bank 0 $9913 draws it as a fourteen-tile bar at PPU $20C2, next to the
+; fuel bar $9907 draws at $2082. A thing you spend per shot, refill on a kill, clamp at a
+; ceiling and draw as a bar is not the ceiling. See the Equipment page.
+weaponEnergy     = $00C8
 
 ; moneySign (this project) Sign of the six-digit money total at $CB-$D0, which is held as sign
 ; and magnitude rather than as an unsigned number. $DA6F does BIT $CA and branches on bit 7 to
@@ -288,6 +321,18 @@ money            = $00CB
 ; icon drawn on the status bar. Zero means none. See annotations/regions/34-bank1-shop.json
 ; for the one code all three tables define and nothing produces.
 equippedWeapon   = $00D1
+
+; antiGravityAndBonusAward (this project) Two unrelated things in one byte, and both writers
+; preserve the other's half. Bit 7 is ANTI GRAVITY, the one shop weapon that is a switch
+; rather than a projectile: bank 0 $CD93 does LDA $D2 / EOR #$80 / STA $D2 when the fire
+; button is pressed with weapon code 2 equipped, bank 0 $BEC3 drains $10 of weapon energy a
+; frame while it is set, and bank 0 $C89A and bank 7 $C80A both test BIT $D2 / BPL and then
+; CMP #$02 against $D1 before taking a different gravity path. Bits 6-0 are the bonus-run
+; award: bank 7 $B020 writes the run count with bit 6 as the flag that something is to be
+; shown, and bank 1 $92B1 reads the low bits as the index into the nine award graphics at
+; $8100. Bank 0 $A2B6 and bank 1 $8505 both write it as AND #$80 / ORA #$41, which is the two
+; halves being kept apart in one instruction pair.
+antiGravityAndBonusAward = $00D2
 
 ; equippedDevice (this project) Which of items 9 to 16 is selected, held as the raw inventory
 ; index rather than as an item number or a code. Bank 1 $9485 stores X here, having reached
@@ -496,8 +541,14 @@ persistYHi       = $057B
 ; way out of the zone. The restoring end has not been traced.
 savedPlayerState = $05A6
 
-; healthDisplayed (datacrystal) Health as displayed.
-healthDisplayed  = $05CE
+; fuelDisplayed (both) Fuel as the meter shows it: the high byte of $C6/$C7 eased toward its
+; real value a step at a time, so the bar slides rather than jumps. Bank 0 $A68A does LDA $C7
+; / SEC / SBC $05CE and then adds +1, +3 or -1 or -3 back into $05CE depending on the size and
+; sign of the gap, and bank 0 $9907 is the only reader - it draws the bar from here, while
+; $9913 draws the weapon bar from $C9 directly. Renamed from Data Crystal's healthDisplayed
+; along with $C6 and $C8; the argument is in those two entries. $F1FE clears it at the start
+; of a life.
+fuelDisplayed    = $05CE
 
 ; objectTileMap (this project) The screen's tile allocation, filled by bank 1's screen loader
 ; at $C88C and read by the metasprite renderer at $8D83. Four arrays: $05CF holds sprite-ID

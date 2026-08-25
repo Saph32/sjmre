@@ -15,6 +15,7 @@ The site is deliberately split by the question a reader arrives with:
     warpzones.html  the two hub rooms, and where each of their exits leads
     cyberzones.html the thirteen bonus rooms, which are one room recoloured
     sound.html      the sound engine, its songs and its effects
+    equipment.html  what each item does, and the byte in the engine that decides it
     password.html   the 12-letter password format
     ram.html        the RAM map, with attribution
 
@@ -55,6 +56,7 @@ NAV = [
     ("enemies.html", "Enemies"),
     ("planets.html", "Planets"),
     ("shop.html", "Trading post"),
+    ("equipment.html", "Equipment"),
     ("password.html", "Password"),
     ("ram.html", "RAM map"),
 ]
@@ -2059,6 +2061,644 @@ What <i>is</i> claimed is that the searches came back empty: every writer of <co
 <code>$8480</code> reads, which holds codes 1, 8 and 6.</p></div>""")
 
 
+# ------------------------------------------------------------------------ equipment
+
+# Bank 0's three parallel nine-entry arrays, all read with the weapon code in $D1 as the
+# index: $CDA4 stores the first into the new object's type, $CDAA the second into its sprite
+# id, and $CE89 subtracts the third from the weapon-energy high byte $C9. Nine entries is what
+# the gap holds and the three fill it exactly, $CE97 to $CEB2 where code resumes.
+WEAPON_TYPE, WEAPON_SPRITE, WEAPON_COST = 0xCE97, 0xCEA0, 0xCEA9
+ITEM_TO_CODE, CODE_TO_ITEM = 0x96B7, 0x96C1   # bank 1, 10 and 9 entries
+POD_REPEAT = 0xBE39                           # bank 0, 3 entries, indexed by $DC AND $03
+
+# What each weapon code actually does, read at the address named and nowhere else. The
+# projectile weapons all reach $CDA0, which refuses to spawn above object slot 6 - so at most
+# four of anything can be in the air - and then $CDFD gives the new object the pod's own
+# velocity plus a launch impulse.
+WEAPON_NOTES = {
+    1: ("Steers. Bank 7 <code>$C28D</code> picks a target slot into <code>$0393</code>, copies "
+        "its position into <code>$0C</code>&ndash;<code>$0F</code>, calls the angle routine at "
+        "<code>$C1FA</code> and turns toward the answer. <code>$CDB0</code> gives it a life of "
+        "<code>$C0</code>, ticked down two frames in four by <code>$C395</code>."),
+    2: ("A switch, not a projectile. <code>$CD93</code> does <code>LDA $D2 / EOR #$80 / "
+        "STA $D2</code>, and <code>$BEC3</code> then spends <code>$10</code> of weapon energy "
+        "every frame it stays on and turns it off when the meter empties. Bank 0 "
+        "<code>$C89A</code> and bank 7 <code>$C80A</code> both test that bit and take a "
+        "different gravity path. It is the only item in the shop whose cost is per second "
+        "rather than per shot, which is why its own <code>$CEA9</code> entry is never read."),
+    4: ("The only weapon that is not an object at all. <code>$CD7E</code> catches code 4 before "
+        "the spawn path and far-calls bank 1 entry <code>$36</code>, then hard-codes "
+        "<code>LDY #$03</code> for the cost &mdash; so a smart bomb is charged row&nbsp;3 of "
+        "<code>$CEA9</code>, <code>$80</code>, which is more than half a full meter."),
+    5: ("Dropped, not fired. <code>$CDED</code> zeroes all four velocity bytes before the launch "
+        "add, so it stays where it was let go. Bank 7 <code>$C3BC</code> steps its sprite up "
+        "from <code>$3D</code> every 32 frames and detonates at <code>$42</code> &mdash; five "
+        "steps, about two and a half seconds."),
+    6: ("Bank 7 hands types <code>$0F</code> and <code>$14</code> to the same handler, so a "
+        "multi warhead steers exactly like a homing missile. What differs is the fuse: "
+        "<code>$C389</code> tests <code>CMP #$14</code> and ticks its life down two frames in "
+        "sixteen instead of two in four, so it lasts four times as long &mdash; and it costs "
+        "four times as much energy."),
+    8: ("Splits. Bank 7 <code>$C402</code> looks for a free slot in 3&ndash;6 every frame and "
+        "copies itself into it, spending one of its <code>$18</code> lives each time. "
+        "<code>$CDC5</code> also gives it a shorter life than the missiles and shifts the "
+        "inherited velocity down two more places, so it is slower and sprays."),
+}
+
+# Items 9-12. The index is what $D3 holds - the inventory index, one less than the item number -
+# and every one of these is a bare CMP or CPY against that index somewhere in the engine.
+ENHANCERS = [
+    (9, 8, [
+        ("bank 2 <code>$9015</code>", "<code>CMP #$08</code>",
+         "halves the wall-impact damage a second time, so a shielded hit costs a quarter"),
+        ("bank 1 <code>$822A</code>", "<code>SBC #$08</code>",
+         "returns zero, and both callers <code>BEQ</code> past the knockback &mdash; a collision "
+         "no longer adds half the other object's velocity to yours"),
+        ("bank 0 <code>$CA09</code>", "<code>CPY #$08</code>",
+         "one more <code>LSR</code> on the frame counter, so the shell drawn around the pod "
+         "cycles at half speed"),
+    ]),
+    (10, 9, [
+        ("bank 0 <code>$C84A</code>", "<code>CMP #$09</code>",
+         "every frame the B button is <i>not</i> held, <code>$BA50</code> and <code>$BAC9</code> "
+         "take <code>$20</code> off the X and Y velocity magnitudes, floored at zero"),
+    ]),
+    (11, 10, [
+        ("bank 7 <code>$8673</code>", "<code>CMP #$0A</code>",
+         "thrust costs 1 unit of fuel a frame instead of 2, and 8 instead of 16 while boosting"),
+    ]),
+    (12, 11, [
+        ("bank 7 <code>$86E8</code>", "<code>CPY #$0B</code>",
+         "skips one of the two halvings the thrust vector otherwise takes"),
+        ("bank 7 <code>$86F3</code>", "<code>CPY #$0B</code>",
+         "and then doubles it &mdash; so thrust is &times;4 normally and &times;2 while boosting"),
+    ]),
+]
+
+# Every routine this page rests on, grouped the way the page is, so a reader can go from a
+# claim to the instructions behind it without searching the bank pages.
+EQUIP_CODE = [
+    ("Shop", 1, 0x94CC, "Buy", "Refuses at nine of a consumable, at one of a mapping device, "
+     "and at a pod <code>$DC</code> already allows."),
+    ("Shop", 0, 0xDB3E, "The till, and the credit",
+     "Counts the price out a decimal place at a time, then <code>INC $05FF,X</code> &mdash; or, "
+     "for a pod, <code>$DC = ($DC &amp; $C0) | (stock &minus; 12)</code> at <code>$DB7D</code>, "
+     "which is what keeps the shield and booster bits when the pod changes."),
+    ("Shop", 1, 0x945D, "Equip", "<code>LDA $014A,Y / TAX / DEX</code> makes X the inventory "
+     "index, then <code>CPX #$06</code> and <code>CPX #$08</code> split it three ways."),
+    ("Shop", 1, 0x96CA, "Unequip all three",
+     "Puts <code>$D3</code>, <code>$050E</code> and <code>$D1</code> back into "
+     "<code>$0600</code> when the EQUIP screen opens. The clearest statement in the ROM of what "
+     "each slot's encoding is."),
+    ("Shop", 0, 0x8CA1, "Build the EQUIP shelf",
+     "Walks the first <b>twelve</b> inventory slots only, which is why nothing equips a mapping "
+     "device or a pod."),
+    ("Weapons", 0, 0xCF01, "May the special weapon fire?",
+     "Select held, <code>$D1</code> non-zero, and <code>$C8</code>/<code>$C9</code> non-zero. "
+     "Returns the answer in the carry."),
+    ("Weapons", 0, 0xCC79, "Fire",
+     "Finds a free object slot in 3&ndash;10, posts the sound, then splits on whether "
+     "<code>$CF01</code> said yes."),
+    ("Weapons", 0, 0xCDA0, "Spawn the special weapon",
+     "<code>CPX #$07 / BCS</code> &mdash; slots 3 to 6 only &mdash; then type, sprite and launch "
+     "velocity from the weapon code."),
+    ("Weapons", 0, 0xCE86, "Charge the meter",
+     "<code>LDA $C9 / SBC $CEA9,Y</code>, and zero the whole pair if it borrows."),
+    ("Weapons", 0, 0xBEC3, "Anti gravity's drain", "<code>$10</code> off <code>$C8</code> a "
+     "frame while <code>$D2</code> bit 7 is set."),
+    ("Weapons", 2, 0x905D, "The status-bar weapon icon",
+     "Turns the code into a picture number through <code>$9055</code>, multiplies by "
+     "<code>$90</code> and uploads nine tiles of the shop's own item sheet to CHR "
+     "<code>$1C30</code>."),
+    ("Weapons", 1, 0x999B, "The other weapon icon",
+     "Six six-tile records at <code>$FB92</code>, to CHR <code>$0EF0</code>."),
+    ("Bullets", 0, 0xCD51, "Make an ordinary bullet",
+     "Type <code>$08</code>, sprite <code>$37</code>, and health <code>$050E + 1</code>."),
+    ("Bullets", 7, 0xAE4C, "Redraw it",
+     "Sprite <code>$37</code> becomes <code>$62</code> with either pack and <code>$63</code> "
+     "with the second."),
+    ("Shields", 0, 0xC810, "Up and Down",
+     "Bit 3 of <code>$19</code> lowers them; bit 2 raises them, but only past "
+     "<code>BIT $DC / BPL</code>."),
+    ("Shields", 0, 0xC9D4, "What they cost", "One unit of fuel a frame."),
+    ("Shields", 1, 0x83CC, "Contact damage",
+     "Picks <code>$00</code>, <code>$08</code>, <code>$20</code>, <code>$40</code> or <i>all of "
+     "it</i> from the shield state and the type's flag bits 5&ndash;4."),
+    ("Shields", 2, 0x8FEE, "Wall damage",
+     "Scales the pod's own speed by &frac14;, &frac12; or &times;4 and takes it off the fuel."),
+    ("Shields", 0, 0xA385, "No tow while shielded",
+     "<code>BIT $65 / BMI</code> at the head of the pick-up test, and again at "
+     "<code>$A448</code>."),
+    ("Thrust", 7, 0x866B, "Thrust",
+     "Fuel cost, then the vector: <code>$61</code> and <code>$62</code> from the sixteen-way "
+     "magnitude table at <code>$8856</code>, shifted by the two thruster upgrades."),
+    ("Thrust", 0, 0xCBEE, "The flame, and its sound",
+     "<code>BIT $DC / BVC</code> then <code>$18 &amp; $20</code>: boosting runs an eight-frame "
+     "animation instead of a two-frame one."),
+    ("Map", 0, 0x921B, "Select opens the map",
+     "Only below screen 13, and only if either flag is set."),
+    ("Map", 0, 0xDFEB, "Draw it",
+     "Three passes over <code>$0C</code>: the pod, then every persistent object, then the "
+     "mothership marker. <code>$E0C0</code> parks the middle pass off-screen with Y "
+     "<code>$F8</code> unless <code>$060D</code> is set."),
+    ("Pods", 1, 0x94ED, "The purchase gate",
+     "<code>AND $DC</code> against 3 for the Nippon and 2 for the Italian, so you may trade up "
+     "but not down."),
+    ("Pods", 4, 0x9535, "Shop picture", "One of three 23-tile blocks."),
+    ("Pods", 1, 0x991A, "In-game tiles", "One of three 64-tile blocks, uploaded 64 at a time."),
+    ("Pods", 0, 0xBE73, "Auto-repeat", "<code>$BE39</code> indexed by <code>$DC AND $03</code>."),
+    ("Found", 0, 0x9A93, "Store at the mothership",
+     "Mode 1. Bank 7 <code>$C526</code> sets the mode when a towed object reaches the ship."),
+    ("Found", 0, 0x9B62, "The credit dispatch",
+     "<code>CMP #$03</code>, <code>#$04</code>, <code>#$06</code> &mdash; the three permanent "
+     "upgrades &mdash; before the cargo, crystal and points arms."),
+    ("Password", 1, 0x97F3, "Pack the equipment nibble",
+     "Three <code>ROL</code>s and a <code>ROR</code> turn <code>$DC</code>'s "
+     "<code>s b - - - - p p</code> into the password's <code>p p s b</code>."),
+    ("Password", 1, 0x98A1, "Unpack it", "The same shuffle backwards, into <code>$98B5</code>."),
+]
+
+# Sprite id per found-on-a-planet item, from bank 2's preset table at $86B1.
+FOUND_ITEMS = {
+    0x03: ("SHIELDS", 7, "$DC bit 7"),
+    0x04: ("BOOSTERS", 8, "$DC bit 6"),
+    0x06: ("NAVIGATORS", 9, "$060C"),
+}
+
+
+def _equipment_rom(rm: RomMap) -> dict:
+    """Read the equipment tables out of the ROM. Nothing on the page is typed twice."""
+    def bank(n):
+        off = rm.meta["banks"][n]["offset"]
+        return rm.rom[off:off + 0x8000]
+
+    b0, b1, b2 = bank(0), bank(1), bank(2)
+
+    def rd(b, addr, n):
+        return b[addr - 0x8000:addr - 0x8000 + n]
+
+    shop = _shop_rom(rm)
+    return {
+        "names": shop["names"], "prices": shop["prices"], "picture": shop["picture"],
+        "to_code": list(rd(b1, ITEM_TO_CODE, 10)),
+        "to_item": list(rd(b1, CODE_TO_ITEM, 9)),
+        "wtype": list(rd(b0, WEAPON_TYPE, 9)),
+        "wsprite": list(rd(b0, WEAPON_SPRITE, 9)),
+        "wcost": list(rd(b0, WEAPON_COST, 9)),
+        "repeat": list(rd(b0, POD_REPEAT, 3)),
+        "preset": list(rd(b2, ITEM_PRESET_SPRITE, 28)),
+    }
+
+
+def _message(rm: RomMap, n: int) -> str:
+    """Message n, decoded. The number indexes the split table at bank 1 $9C72 directly."""
+    base = rm.meta["banks"][1]["offset"]
+    b1 = rm.rom[base:base + 0x8000]
+    addr = b1[0x9C72 - 0x8000 + n] | (b1[0x9CA6 - 0x8000 + n] << 8)
+    off = base + addr - 0x8000
+    end = off
+    while rm.rom[end] != 0xFF:
+        end += 1
+    return decode_text(rm.rom, off, end - off + 1)
+
+
+def build_equipment(rm: RomMap, pm) -> str:
+    """Everything the pod can carry, and the code that decides what carrying it means."""
+    d = _equipment_rom(rm)
+    names, prices = d["names"], d["prices"]
+    en = Enemies(rm)
+
+    def item_pic(n: int, scale: int = 3) -> str:
+        variant = "pod" if n >= 15 else "map"
+        return (f"<img alt='{h(names[n - 1])}' title='{h(names[n - 1])}' "
+                f"src='{png_data_uri(d['picture'](n, variant), 3, scale)}'>")
+
+    def sprite(sid: int, screen: int = 0, scale: int = 3) -> str:
+        uri = _foe_sprite(en, sid, en.sprite_palette(screen), scale)
+        return "" if uri is None else f"<img alt='sprite ${sid:02X}' src='{uri}'>"
+
+    # --- the three things you find rather than buy ----------------------------------
+    found = []
+    for screen in range(42):
+        for it in pm.items(screen):
+            if it["id"] in FOUND_ITEMS:
+                label, msg, credits = FOUND_ITEMS[it["id"]]
+                found.append(dict(it, screen=screen, planet=screen + 1, msg=msg,
+                                  label=label, credits=credits,
+                                  sid=d["preset"][it["id"]]))
+    found.sort(key=lambda f: (f["screen"], f["id"]))
+
+    found_rows = "".join(
+        "<tr><td class='n'>$%02X</td><td>%s</td><td class='n'>%d</td><td class='n'>$%04X</td>"
+        "<td class='n'>%d, %d</td><td class='n'>$%02X</td><td class='n'>%s</td>"
+        "<td class='n'>%d</td></tr>"
+        % (f["id"], h(ITEM_NAMES[f["id"]]), f["planet"], f["addr"], f["x"], f["y"],
+           f["sid"], h(f["credits"]), f["msg"]) for f in found)
+
+    found_cards = "".join(
+        "<figure>%s<figcaption>planet %d<br><b>%s</b><br>sprite $%02X</figcaption></figure>"
+        % (sprite(f["sid"], f["screen"], 3), f["planet"], h(f["label"]), f["sid"])
+        for f in found)
+
+    messages = "".join(
+        "<div class='strings'>%s</div>" % h(_message(rm, f["msg"])) for f in found)
+
+    # --- weapons --------------------------------------------------------------------
+    wrows = []
+    for item in range(1, 7):
+        code = d["to_code"][item - 1]
+        t, s, c = d["wtype"][code], d["wsprite"][code], d["wcost"][code]
+        shots = "%d" % (0xE0 // c) if c else "&mdash;"
+        if item == 3:              # smart bombs are charged through a hard-coded index 3
+            c = d["wcost"][3]
+            shots = "%d" % (0xE0 // c)
+        if item == 2:              # anti gravity is charged per frame, not per shot
+            c, shots = 0x10, "per frame"
+        wrows.append(
+            "<tr><td class='n'>%d</td><td>%s</td><td class='n'>%d</td>"
+            "<td class='n'>%s</td><td class='n'>%s</td><td class='n'>$%02X</td>"
+            "<td class='n'>%s</td><td class='n'>$%s</td></tr>"
+            % (item, h(names[item - 1]), code,
+               "&mdash;" if s == 0 else "$%02X" % t, "&mdash;" if s == 0 else "$%02X" % s,
+               c, shots, format(prices[item - 1], ",")))
+    wrows = "".join(wrows)
+
+    wnotes = "".join(
+        "<tr><td class='n'>%d</td><td>%s</td><td>%s</td></tr>"
+        % (i, h(names[i - 1]), WEAPON_NOTES[d["to_code"][i - 1]]) for i in range(1, 7))
+
+    proj = "".join(
+        "<figure>%s<figcaption>$%02X</figcaption></figure>" % (sprite(sid, 0, 3), sid)
+        for sid in (0x27, 0x3D))
+    bullets = "".join(
+        "<figure>%s<figcaption>$%02X<br>%s</figcaption></figure>" % (sprite(sid, 0, 3), sid, lbl)
+        for sid, lbl in ((0x37, "none"), (0x62, "either pack"), (0x63, "MILITARY")))
+    # The four shield frames are symmetric about the metasprite origin, so they must be laid
+    # out centre-aligned. Bottom-aligning them - which is what .foeart does by default - hides
+    # the one thing they show, which is that the two halves separate as the frame advances.
+    bubble = "".join(
+        "<figure>%s<figcaption>$%02X<br>&plusmn;%d</figcaption></figure>"
+        % (sprite(sid, 0, 3), sid, off)
+        for sid, off in ((0x69, 3), (0x6A, 4), (0x6B, 5), (0x6C, 6)))
+
+    # --- pod enhancers ---------------------------------------------------------------
+    ench = "".join(
+        "<tr><td class='n'>%d</td><td>%s<div style='margin-top:.4rem'>%s</div></td>"
+        "<td class='n'>%d</td><td>%s</td></tr>"
+        % (item, h(names[item - 1]), item_pic(item, 2), idx,
+           "".join("<div style='margin-bottom:.35rem'>%s &mdash; %s<br>%s</div>"
+                   % (where, test, what) for where, test, what in tests))
+        for item, idx, tests in ENHANCERS)
+
+    pods = "".join(
+        "<tr><td class='n'>%d</td><td>%s</td><td>%s</td><td class='n'>%s</td>"
+        "<td class='n'>%d</td></tr>"
+        % (n, ("<i>the one you start with, unnamed in the game</i>" if n == 0
+               else h(names[n + 13])),
+           "" if n == 0 else item_pic(n + 14, 2),
+           "&mdash;" if n == 0 else "$" + format(prices[n + 13], ","), d["repeat"][n])
+        for n in range(3))
+
+    code_rows = "".join(
+        "<tr><td>%s</td><td class='n'>%d</td><td class='n'>%s</td><td>%s</td><td>%s</td></tr>"
+        % (h(group), bnk, _region_link(rm, bnk, addr), h(what), note)
+        for group, bnk, addr, what, note in EQUIP_CODE)
+
+    body = f"""
+<h1>Equipment</h1>
+<p class='lede'>Sixteen things to buy, two more that exist only as objects lying on a planet, and
+one byte of permanent upgrades that survives a password. This page is about what each of them
+<i>does</i> &mdash; the comparison, in which bank, that turns an inventory slot into a change in
+how the pod flies. <a href='shop.html'>The trading post</a> covers where you buy them.</p>
+
+<div class='stats'>
+  <div><b>16</b><span>buyable</span></div>
+  <div><b>3</b><span>found on a planet</span></div>
+  <div><b>3</b><span>equipped slots</span></div>
+  <div><b>6</b><span>weapon codes reachable</span></div>
+  <div><b>2</b><span>meters on the bar</span></div>
+</div>
+
+<h2>Where equipment lives</h2>
+<p>Owning something and having it in use are different bytes. <code>$0600</code> is a sixteen-byte
+inventory, one count per item, and equipping <i>moves</i> a count out of it into one of three
+slots &mdash; which is why the YOU OWN figure in the shop drops by one when you select something.
+The three slots encode the item three different ways, and the two upgrades you cannot buy are not
+in the inventory at all.</p>
+<div class='scrollx'><table>
+<thead><tr><th>Address</th><th>Holds</th><th>Encoding</th><th>Written by</th><th>Read by</th></tr>
+</thead><tbody>
+<tr><td class='n'>$0600</td><td>how many of each of the sixteen you own</td>
+<td>one byte per item, indexed by item number &minus; 1</td>
+<td class='n'>$DB87, $9BB4</td><td class='n'>$8CC7, $9464, $8D5A</td></tr>
+<tr><td class='n'>$D1</td><td>the equipped weapon, items 1&ndash;6</td>
+<td>a <b>code</b> 1&ndash;8 from the table at <code>$96B7</code>, not an item number</td>
+<td class='n'>$94C7</td><td class='n'>$CF01, $CD8E, $C89E, b2 $905D, b1 $999B, b7 $C80E</td></tr>
+<tr><td class='n'>$050E</td><td>the equipped bullet pack, items 7&ndash;8</td>
+<td>the inventory index less five, so 0, 1 or 2</td>
+<td class='n'>$94A5</td><td class='n'>$CD5B, b7 $AE4C</td></tr>
+<tr><td class='n'>$D3</td><td>the equipped pod enhancer, items 9&ndash;12</td>
+<td>the raw inventory index, 8&ndash;11</td>
+<td class='n'>$9485</td><td class='n'>$C848, $CA07, b1 $8227, b2 $9013, b7 $8671, b7 $86D8</td></tr>
+<tr><td class='n'>$060C / $060D</td><td>the two mapping devices</td>
+<td>flags. They are also inventory slots 13 and 14, which is why buying item 13 sets one</td>
+<td class='n'>$DB87, $9BB4, b1 $98C0/$98C7</td><td class='n'>$8D5A, $9227, $E0C0, b1 $97D2</td></tr>
+<tr><td class='n'>$DC</td><td>shields, boosters and which pod</td>
+<td>bit 7 shields, bit 6 boosters, bits 1&ndash;0 the pod</td>
+<td class='n'>$9B75, $9B8C, $DB83, b1 $98B5</td>
+<td class='n'>$C825, $CBEE, b7 $8677, b1 $8BA4, b4 $9535, $BE73</td></tr>
+<tr><td class='n'>$65</td><td>shields raised <i>right now</i></td><td>bit 7</td>
+<td class='n'>$C82F up, $C73A down</td><td class='n'>$C9D4, b1 $83CC, b2 $8FFC, $A385, $A448</td></tr>
+<tr><td class='n'>$C8/$C9</td><td>special-weapon energy</td>
+<td>sixteen bits, ceiling <code>$E000</code></td>
+<td class='n'>$CE86, $BEC3, $A2A3, b1 $8512</td><td class='n'>$CF01, $9913</td></tr>
+<tr><td class='n'>$D2</td><td>ANTI GRAVITY switched on</td>
+<td>bit 7 only; the rest of the byte is the bonus-run award</td>
+<td class='n'>$CD93</td><td class='n'>$BEBF, $C89A, b7 $C80A</td></tr>
+</tbody></table></div>
+<p>Two of those rows are corrections this page makes to the <a href='ram.html'>RAM map</a>; both
+are set out at the bottom.</p>
+
+<h2>The three roads in</h2>
+<p>Equipment reaches the player three ways, and only one of them is the shop.</p>
+<table><tr><th>How</th><th>What it can deliver</th><th>Where</th></tr>
+<tr><td>Bought</td><td>all sixteen items, subject to the shelf</td>
+<td>bank 1 <code>$94CC</code> accepts, bank 0 <code>$DB3E</code> credits</td></tr>
+<tr><td>Towed to the mothership</td><td>shields, boosters, the navigator</td>
+<td>bank 0 <code>$9B62</code>, from mode 1</td></tr>
+<tr><td>Typed in</td><td>the pod, shields, boosters and which mapping device &mdash; nothing
+else</td><td>bank 1 <code>$98B5</code>, <code>$98C0</code>, <code>$98C7</code></td></tr></table>
+<p>Nothing else survives a password. The missiles, the bombs, the bullet packs and the four pod
+enhancers all live in <code>$0600</code>, and <code>$0600</code> has no representation in twelve
+letters.</p>
+
+<h2>Found on a planet, not bought</h2>
+<p>Three of the twenty-eight object ids are equipment lying on the ground, and each occurs
+<b>exactly once in the whole ROM</b> &mdash; three placements out of 451.</p>
+<div class='foeart' style='margin-bottom:1.25rem'>{found_cards}</div>
+<div class='scrollx'><table>
+<thead><tr><th>Id</th><th>Item</th><th>Planet</th><th>Record</th><th>At</th><th>Sprite</th>
+<th>Credits</th><th>Message</th></tr></thead><tbody>{found_rows}</tbody></table></div>
+<p>Picking one up is not enough. The credit happens in <b>mode 1</b>, bank 0 <code>$9A93</code>,
+which bank 7 <code>$C526</code> enters when a towed object reaches the mothership &mdash; and
+bank 7 <code>$C517</code> excludes ids <code>$01</code>, <code>$0B</code> and <code>$11</code>
+from that, so an extra life, a fuel tank and a warp are consumed some other way. Everything else
+goes through the dispatch at <code>$9B62</code>, and its first three arms are these:</p>
+<pre><code>$9B6F  CMP #$03 / BNE      $9B86  CMP #$04 / BNE      $9BAE  CMP #$06 / BNE
+       LDA #$80                   LDA #$40                   LDA #$01
+       ORA $DC                    ORA $DC                    STA $060C
+       STA $DC                    STA $DC                    JSR $D85B
+       JSR $D85B                  JSR $D85B                  LDA #$09
+       LDA #$07                   LDA #$08                   JSR $9A34
+       JSR $9A34                  JSR $9A34</code></pre>
+<p>Three near-identical arms, and the difference between them is the whole finding: the first two
+set a bit in <code>$DC</code> and the third writes an inventory slot. The messages they then show
+are numbers 7, 8 and 9, and the text is what the game calls each one:</p>
+{messages}
+<div class='note'><b>The navigator is the mapping device</b>
+<p><code>$9BB4</code> writes <code>$060C</code>, which is the flag buying stock number 13 sets
+&mdash; the shop reaches the inventory as <code>$05FF,X</code> with X the item number, so
+<code>INC $05FF,X</code> with X = 13 lands on the same byte. The thing on planet 2 and MAPPING
+DEVICE on the shelf are one upgrade reached two ways, and the shelf filter at <code>$8D5A</code>
+knows it: number 13 disappears from the shop once either flag is set. It is the <i>Super</i>
+Mapping Device at <code>$060D</code> that has no ground copy anywhere in the 42 screens.</p></div>
+
+<h2>Shields</h2>
+<p>Shields are a held state, and the tow beam is what they displace. Bank 0 <code>$C810</code>
+reads the newly-pressed byte <code>$19</code>: bit 3 (Up) calls <code>$C735</code>, which clears
+<code>$65</code> and blanks object slot 2; bit 2 (Down) writes <code>$80</code> into
+<code>$65</code>, but only past <code>BIT $DC / BPL</code> &mdash; before the planet 1 shield has
+been delivered the button does nothing at all.</p>
+<p>Raising them also creates an object. <code>$C9EC</code> copies the pod's four position bytes
+into <b>slot 2</b> every frame, <code>$CA16</code> gives that slot type <code>$0C</code>, and
+<code>$CA07</code> steps its sprite through <code>$69</code>&ndash;<code>$6C</code> &mdash; at half
+rate if SUPER SHIELDS is equipped. <code>$C742</code> clears the type again when they come
+down.</p>
+<p>Those four metasprites say what the effect is without anyone having to name it. Each is
+<b>symmetric about the origin</b>: two tiles above the pod's centre and two below, at
+&plusmn;3 in the first frame and opening to &plusmn;6 by the fourth, with a fifth tile appearing
+from frame two to fill the widening middle. It is a shell that expands away from the pod. Four
+records, five tiles, and the block the screen loader keys for this range holds exactly five.</p>
+<div class='foeart' style='margin-bottom:1.25rem;align-items:center'>{bubble}</div>
+<p class='cap'>Centre-aligned, because the records are. The first attempt at this drawing
+bottom-aligned the four frames, which turned an expanding shell into a growing pillar and read
+as evidence that the tile sheet was wrong. The sheet was right and the layout was not.</p>
+<p>Shields cost one unit of fuel a frame (<code>$C9D8</code>), and they change three
+things.</p>
+
+<h3>1. Contact with an enemy &mdash; bank 1 <code>$83CC</code></h3>
+<p>The amount comes off <code>$C7</code>, the <i>high</i> byte of the fuel pair, so one unit here
+is 256 and a full tank is <code>$E0</code>. Y holds the colliding type's behaviour-flag byte from
+<code>$87F8</code>/<code>$881D</code>, and the branch reads out loud as: with shields up, no
+damage bit means no damage; with shields down, any damage bit means all of it.</p>
+<table><tr><th>Flag bits 5&ndash;4</th><th>Shields up</th><th>Shields down</th></tr>
+<tr><td class='n'>neither set</td><td class='n'>nothing</td>
+<td class='n'>$40 &mdash; 29% of a tank</td></tr>
+<tr><td class='n'>bit 4 set</td><td class='n'>$20</td><td class='n'><b>fuel to zero</b></td></tr>
+<tr><td class='n'>bit 5 only</td><td class='n'>$08</td><td class='n'><b>fuel to zero</b></td></tr>
+</table>
+
+<h3>2. Hitting the terrain &mdash; bank 2 <code>$8FEE</code></h3>
+<p>Here the damage is the pod's own speed: all three callers form the sum of the two velocity
+magnitudes, shift it up and hand it over in <code>$04</code>/<code>$05</code>. What the shield
+does is scale it.</p>
+<table><tr><th>State</th><th>Multiplier</th><th>Then</th></tr>
+<tr><td>shields down</td><td class='n'>&times;4</td>
+<td>48 frames of invulnerability at <code>$99</code>, and the pod flashes</td></tr>
+<tr><td>shields up</td><td class='n'>&divide;2</td><td>no invulnerability window at all</td></tr>
+<tr><td>shields up, SUPER SHIELDS equipped</td><td class='n'>&divide;4</td><td></td></tr></table>
+<p>Between the worst case and the best that is a factor of sixteen.</p>
+
+<h3>3. You cannot pick anything up</h3>
+<p><code>$A385</code> and <code>$A441</code> both open with <code>BIT $65 / BMI</code> and give
+up. The manual's rule that lowering the shields is how you grab things is one instruction, in two
+places.</p>
+
+<h2>Weapons &mdash; items 1 to 6</h2>
+<p>The weapon is not stored as an item number. <code>$94C4</code> looks it up in the ten-entry
+table at bank 1 <code>$96B7</code> and stores a <b>code</b> in <code>$D1</code>;
+<code>$96C1</code> is the inverse. The code is then the index into three parallel nine-entry
+arrays in bank 0 that sit end to end in one 27-byte block:</p>
+<div class='scrollx'><table>
+<thead><tr><th>#</th><th>Item</th><th>Code</th><th>Object type<br><code>$CE97</code></th>
+<th>Sprite<br><code>$CEA0</code></th><th>Energy<br><code>$CEA9</code></th>
+<th>Shots on a full meter</th><th>Price</th></tr></thead><tbody>{wrows}</tbody></table></div>
+<p>Firing one is <code>$CF01</code>: <b>Select held</b>, a weapon in <code>$D1</code>, and the
+energy pair <code>$C8</code>/<code>$C9</code> not empty. Without Select the same button makes an
+ordinary bullet. The projectile weapons then go through <code>$CDA0</code>, which refuses above
+object slot 6 &mdash; four in the air at once, at most &mdash; and <code>$CDFD</code>, which adds
+the pod's own velocity to the launch impulse, so a missile fired while running away is slower.</p>
+<div class='foeart' style='margin-bottom:1.25rem'>{proj}</div>
+<div class='scrollx'><table><thead><tr><th>#</th><th>Item</th><th>What the handler does</th></tr>
+</thead><tbody>{wnotes}</tbody></table></div>
+<div class='note'><b>Row 3 of those arrays is used after all</b>
+<p>The <a href='shop.html'>trading post</a> page records that <code>$96B7[9]</code>,
+<code>$96C1[3]</code> and bank 2's <code>$9057</code> all define weapon code 3 as MOMENTUM KILLER
+and that nothing can produce it. That still stands for <code>$D1</code>. But row 3 of
+<code>$CEA9</code> is not dead: SMART BOMBS takes its cost through a hard-coded
+<code>LDY #$03</code> at <code>$CD89</code> rather than through its own code 4, so
+<code>$CEA9[3] = $80</code> is the smart bomb's price in energy and <code>$CEA9[4] = $10</code> is
+what is never read. The two facts do not resolve each other; they are recorded together because a
+reader who finds one will go looking for the other.</p></div>
+
+<h3>The energy meter</h3>
+<p><code>$C8</code>/<code>$C9</code> is the second bar on the status bar. <code>$F1F3</code>
+starts it at <code>$E000</code>, the same as the fuel tank; <code>$CE86</code> charges a weapon
+against it; bank 0 <code>$A2A3</code> and bank 1 <code>$8512</code> both add <code>$1F</code> to
+the high byte on a kill and clamp at <code>$E0</code>; and <code>$9913</code> draws it at PPU
+<code>$20C2</code> from <code>$C9</code> directly, four rows below where <code>$9907</code> draws
+the fuel bar from the eased copy at <code>$05CE</code>.</p>
+<p>Both bars are the same routine. <code>$991C</code> walks fourteen tiles subtracting
+<code>$10</code> a time, and <code>$9947</code>/<code>$994E</code> handle the partial one by
+<b>rewriting the tile itself</b> &mdash; it takes one of the eight bytes at <code>$9973</code>
+(<code>00 80 C0 E0 E0 E8 EC EE</code>) and pushes it to CHR <code>$1FA0</code> or
+<code>$1FB0</code>, eight rows of it, every frame. Which is why a savestate's pattern table
+differs from the ROM's in exactly two tiles, and this project once had to explain those two
+tiles away.</p>
+
+<h2>Bullet packs &mdash; items 7 and 8</h2>
+<p>The ordinary shot: the button without Select. <code>$050E</code> is the only equipment slot
+whose value is used as a number rather than as a selector. <code>$CD5B</code> is
+<code>LDA $050E / CLC / ADC #$01 / STA $0441,X</code>, so the pack sets how many hits the bullet
+survives before it is spent.</p>
+<table><tr><th>Item</th><th><code>$050E</code></th><th>Bullet health</th><th>Sprite</th>
+<th>Price</th></tr>
+<tr><td><i>none</i></td><td class='n'>0</td><td class='n'>1</td><td class='n'>$37</td>
+<td class='n'>&mdash;</td></tr>
+<tr><td>7 {h(names[6])}</td><td class='n'>1</td><td class='n'>2</td><td class='n'>$62</td>
+<td class='n'>${prices[6]:,}</td></tr>
+<tr><td>8 {h(names[7])}</td><td class='n'>2</td><td class='n'>3</td><td class='n'>$63</td>
+<td class='n'>${prices[7]:,}</td></tr></table>
+<p>Bank 7 <code>$AE4C</code> does the redraw, and it is worth reading because it is the one place
+the two packs are told apart by eye: sprite <code>$37</code> becomes <code>$62</code> for either
+pack, and only <code>$62</code> becomes <code>$63</code> when <code>$050E</code> is 2.</p>
+<div class='foeart' style='margin-bottom:1.25rem'>{bullets}</div>
+
+<h2>Pod enhancers &mdash; items 9 to 12</h2>
+<p>These four share one slot, so <b>only one can be equipped at a time</b>, and each is a single
+comparison against the raw inventory index in <code>$D3</code>. There is no table: the index is
+compared against a literal wherever the effect belongs.</p>
+<div class='scrollx'><table><thead><tr><th>#</th><th>Item</th><th><code>$D3</code></th>
+<th>Where it is tested, and what it does there</th></tr></thead><tbody>{ench}</tbody></table>
+</div>
+<div class='note'><b>One of them needs an upgrade you have to find first, and one does not</b>
+<p>SUPER SHIELDS only reaches the wall-damage path through <code>BIT $65 / BMI</code>, and
+<code>$65</code> can only be set if <code>$DC</code> bit 7 is set &mdash; so it does nothing at
+all until the shield on planet 1 has been delivered. DOUBLE STRENGTH THRUSTERS is not gated the
+same way: <code>$86E8</code> sits on the <i>un</i>-boosted path, so it quadruples ordinary thrust
+whether or not you have the boosters, and doubles the boosted thrust on top if you do.</p></div>
+
+<h2>Mapping devices &mdash; items 13 and 14</h2>
+<p>Neither is equipped; both are flags other code tests directly. <b>Select</b> opens the map:
+<code>$921B</code>, in the in-game frame body, is <code>LDA $19 / AND #$20</code> &mdash; the
+<i>newly-pressed</i> byte &mdash; then <code>$3B &lt; 13</code>, so it works on a planet but not in a
+cave, then <code>LDA $060C / ORA $060D / BEQ</code>. The map's own loop at <code>$9263</code> leaves on
+<code>$19 &amp; $10</code>, which is Start. Select in, Start out.</p>
+<div class='note'><b>Which collides with the modifier, and this page does not resolve it</b>
+<p>Select <i>held</i> is what <code>$CF01</code> and bank 7 <code>$867B</code> test for the special
+weapon and the thrust boost. Both read <code>$18</code>; the map reads <code>$19</code>. Since
+<code>$19</code> is <code>(new EOR old) AND new</code>, the <i>first</i> frame of any Select press
+satisfies the map test as well &mdash; so on a planet, once you own a mapping device, reaching for
+Select+B appears to open the map before the boost can happen, and Select only works as a modifier
+while it is already down. That follows from the two instructions and has not been checked against the
+running game, so it is written down as a consequence rather than as a finding.</p></div>
+<p>The map screen draws in three passes over a phase byte at <code>$0C</code>, and the difference
+between the two devices is the middle one:</p>
+<table><tr><th>Pass</th><th><code>$0C</code></th><th>Draws</th><th>Gated on</th></tr>
+<tr><td>1</td><td class='n'>$00</td><td>the pod, one sprite from <code>$0200</code></td>
+<td>&mdash;</td></tr>
+<tr><td>2</td><td class='n'>$80</td><td>every persistent object on the planet, from
+<code>$0513</code>/<code>$052D</code>/<code>$0547</code></td>
+<td class='n'><b>$060D</b> &mdash; else Y = <code>$F8</code>, off-screen</td></tr>
+<tr><td>3</td><td class='n'>$40</td><td>the mothership marker, tiles
+<code>$AD</code>/<code>$AE</code></td><td>&mdash;</td></tr></table>
+<p>So the Mapping Device gives you terrain, your own position and the ship; the Super Mapping
+Device adds every item on the planet. That is the whole of the difference, in one
+<code>BNE</code> at <code>$E0C3</code>, and it is also the difference between $1,500 and
+$5,000.</p>
+
+<h2>The pods &mdash; items 15 and 16</h2>
+<p>The pod is bits 1&ndash;0 of <code>$DC</code>, and five separate routines read it that way.
+The one found last is the plainest statement that the upgrades are real:</p>
+<div class='scrollx'><table><thead><tr><th><code>$DC &amp; 3</code></th><th>Name</th><th></th>
+<th>Price</th><th>Auto-repeat, frames<br><code>$BE39</code></th></tr></thead>
+<tbody>{pods}</tbody></table></div>
+<p><code>$BE73</code> reads that three-byte table with the pod type and puts the result in
+<code>$EF</code>; <code>$BE63</code> counts <code>$EF</code> down while A is held and then
+<b>sets the newly-pressed bit itself</b>. So holding fire gives a fresh shot every six frames in
+the starting pod, every four in the Nippon Sports and every two in the Italian Racing. The better
+the pod, the faster it fires.</p>
+<p>Buying one is gated at bank 1 <code>$94ED</code>. The stock number becomes 1 or 2, the 1 is
+rewritten to 3, and the result is <code>AND</code>ed with <code>$DC</code>: so the Nippon is
+refused if you own <i>either</i> upgraded pod and the Italian only if you already own the
+Italian. You may trade up and not down. The credit at <code>$DB7D</code> is
+<code>($DC &amp; $C0) | (stock &minus; 12)</code>, which replaces the pod bits and deliberately
+keeps the shield and booster ones.</p>
+
+<h2><code>$DC</code>, and how the password carries it</h2>
+<p>The byte and the password nibble do not use the same layout, and that has been got wrong here
+before. <code>$97F3</code> is three <code>ROL</code>s, a mask, a <code>ROR</code> and an
+<code>ORA</code>, and working it through gives the mapping exactly:</p>
+<pre><code>$DC        s b - - - - p p     s = shields, b = boosters, p = pod type
+nibble 10  0 0 0 0 p p s b</code></pre>
+<p>That is: <code>$DC</code> keeps the pod in its <i>low</i> two bits and the two found upgrades
+in its top two, while the password keeps the pod in bits 3&ndash;2 and shields and boosters in
+bits 1&ndash;0. <code>$98A1</code> runs the shuffle backwards on the way in. Pod value 3 is
+rejected by <code>$98AF</code>, which is why every three-entry pod table in the ROM can stop at
+three.</p>
+<p>One consequence worth noticing: the attract-mode demo at bank 0 <code>$8466</code> does
+<code>LDA #$C0 / STA $DC</code>. The pod in the demo has both of the upgrades you cannot buy and
+neither of the ones you can.</p>
+
+<h2>Every routine on this page</h2>
+<div class='scrollx'><table>
+<thead><tr><th>Group</th><th>Bank</th><th>Address</th><th>What</th><th></th></tr></thead>
+<tbody>{code_rows}</tbody></table></div>
+
+<h2>Two corrections to the RAM map</h2>
+<div class='note'><b><code>$C8</code>/<code>$C9</code> is weapon energy, not maximum fuel</b>
+<p>This project carried the pair as <code>maxFuel</code>, <q>the ceiling the meter is drawn
+against</q>, renamed from Data Crystal's <code>maxHealth</code> when <code>$C6</code> was renamed
+from <code>health</code>. TASvideos calls it weapon power remaining, and the old annotation
+dismissed that in one clause: <q>which does not match a maximum</q>. It does not match a maximum
+because it is not one.</p>
+<p>Nothing in the 256 KB compares it against <code>$C6</code>/<code>$C7</code>. What the sites
+that touch it do instead is spend it per shot (<code>$CE86</code>), spend it per frame
+(<code>$BEC3</code>), refuse to fire when it is empty (<code>$CF01</code>), refill it on a kill
+and clamp at <code>$E0</code> (<code>$A2A3</code>, bank 1 <code>$8512</code>), initialise it
+beside the fuel tank (<code>$F1F3</code>), and draw it as a bar (<code>$9913</code>). The mistake
+was not missing evidence &mdash; the contradicting source was quoted in the annotation and argued
+away.</p></div>
+<div class='note'><b><code>$05CE</code> is the fuel reading, not <q>health as displayed</q>
+&mdash; and it explains why there are two of them</b>
+<p>Data Crystal's <code>healthDisplayed</code> was transcribed and never read against the code.
+<code>$A68A</code> compares it with <code>$C7</code> and moves it <b>one or three steps</b> toward
+the real value each frame, which is a bar that slides rather than jumps. That is why the fuel
+meter reads <code>$05CE</code> and the weapon meter reads <code>$C9</code> straight: only one of
+the two is smoothed.</p></div>
+
+<h2>What is not settled</h2>
+<ul>
+<li><b>MOMENTUM KILLER's X register.</b> <code>$C848</code> is reached with X = 0 &mdash; the pod
+&mdash; when nothing is in tow, because <code>$BEEF</code> loads it there. With something in tow,
+<code>$C845</code>'s <code>JSR $C7B0</code> can leave X pointing at the <i>towed</i> object, in
+which case the braking is applied to the cargo. Which of the two is intended is not established
+here; the instructions are.</li>
+<li><b>Bank 1's weapon icon index folds two codes together.</b> <code>$999B</code> does
+<code>LDY $D1 / DEY / CPY #$04 / BCC / DEY / DEY</code> to reach the six records at
+<code>$FB92</code>. Codes 1, 2, 4, 5, 6 and 8 land on records 0, 1, <b>3</b>, 2, <b>3</b> and 5,
+so SMART BOMBS and MULTI WARHEAD MISSILES share a record and record 4 is reached only by code 7,
+which nothing produces. Bank 2's separate icon path at <code>$905D</code> has no such collision.
+Whether the fold is a bug or the records are drawn to suit it has not been checked against the
+pixels.</li>
+<li><b>What <code>$9B</code> is.</b> It gates raising the shields at <code>$C829</code> and taking
+wall damage at bank 2 <code>$8FF4</code>, and it is written from at least four banks. It is not in
+the RAM map and nothing is claimed about it here.</li>
+</ul>
+"""
+    return page("Equipment - Solar Jetman ROM map", "equipment.html", body)
+
+
 # ------------------------------------------------------------------------ password
 
 def build_password(rm: RomMap) -> str:
@@ -3714,6 +4354,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("objects.html", build_objects(rm, pm, approach))
     emit("enemies.html", build_enemies(rm, pm))
     emit("shop.html", build_shop(rm))
+    emit("equipment.html", build_equipment(rm, pm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))
     for meta in rm.meta["banks"]:

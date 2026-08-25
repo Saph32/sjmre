@@ -439,10 +439,16 @@ so that **nine stored tiles cover all sixteen directions**.
 ### The speed table
 
 The upgraded pods are faster, so **there should be a per-pod speed or acceleration table**.
-*Status: **Lead**.* Nothing of the sort has been found yet.
+*Status: **Lead**, and narrowed.* No velocity or acceleration table indexed by the pod has been found.
 
-What to look for: a **three-entry table indexed by `$DC AND $03`**. That indexing pattern is the
-signature, and only two sites currently use it — the tile-set loader and the branch at `$991A`.
+What was found instead is a **three-entry table of exactly the predicted shape**: bank 0 `$BE39`,
+`06 04 02`, read at `$BE78` as `LDA $BE39,Y` with `Y` from `LDA $DC / AND #$03`. It is not a speed.
+The value goes to `$EF`, and `$BE63` counts `$EF` down while A is held and then **sets the
+newly-pressed bit in `$19` itself** — so it is the fire button's auto-repeat period, six frames in the
+starting pod, four in the Nippon Sports and two in the Italian Racing. The better pod shoots faster,
+which is a real per-pod upgrade and is not the one this entry is looking for. There are now **four**
+sites indexed by `$DC AND $03`: the two tile-set loaders (bank 4 `$9535`, bank 1 `$991A`), the password
+encoder at `$97F3`, and this. See the Equipment page.
 
 > **Checked, not it.** Bank 2 `$81DA` is a three-entry table of preset velocities, copied straight into
 > the object velocity arrays, which looks exactly like what a pod speed table would be. It is indexed by
@@ -510,6 +516,116 @@ nonsense the other; and the map screen at `$E0C0` tests `$060D` alone and hides 
 clear, so `$060D` is the one that draws more. The price table agrees too: 13 is $1,500 and 14 is $5,000.
 `PASSWORD.md`'s map-type table is corrected by the same evidence — value 1 is the Super Mapping Device
 and value 2 the Mapping Device.
+
+
+### What each item does, and where that is decided
+
+*Status: **Confirmed** — every row below is one comparison against one byte, read at the address
+given.* There is a page for this on the site. What matters structurally is that **equipping moves a
+count out of `$0600` into one of three slots**, and each of the three is then compared against a
+literal wherever the effect belongs. There is no per-item effect table anywhere in the ROM.
+
+**The six weapons, `$D1`.** The code in `$D1` — not the item number — indexes three parallel
+nine-entry arrays that sit end to end in bank 0 at `$CE97`, `$CEA0` and `$CEA9`: the new object's
+type, its sprite, and what it costs off the weapon-energy high byte `$C9`.
+
+| # | Item | Code | Type | Sprite | Energy | What the handler does |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | HOMING MISSILES | 1 | `$0F` | `$27` | `$04` | bank 7 `$C28D` picks a target, calls the angle routine at `$C1FA`, steers |
+| 2 | ANTI GRAVITY | 2 | — | — | `$10`/frame | a switch: `$CD93` toggles `$D2` bit 7, `$BEC3` drains while it is on |
+| 3 | SMART BOMBS | 4 | — | — | `$80` | `$CD7E` catches it before the spawn path and far-calls bank 1 entry `$36` |
+| 4 | TIME BOMBS | 5 | `$10` | `$3D` | `$20` | `$CDED` zeroes its velocity so it stays put; bank 7 `$C3BC` detonates it after five sprite steps |
+| 5 | STAR BULLETS | 8 | `$12` | `$27` | `$20` | bank 7 `$C402` copies itself into a free slot every frame |
+| 6 | MULTI WARHEAD MISSILES | 6 | `$14` | `$27` | `$10` | the same handler as 1; `$C389` gives type `$14` a fuse four times longer |
+
+`$CF01` decides whether a press fires a weapon or an ordinary bullet: **Select held**, `$D1` non-zero
+and `$C8`/`$C9` non-empty. `$CDA0` then refuses above object slot 6, so at most four are ever in the
+air.
+
+> **Row 3 of those three arrays is used after all.** The note further up records that
+> `$96B7[9]`, `$96C1[3]` and bank 2's `$9057` all say weapon code 3 is MOMENTUM KILLER and that
+> nothing can produce it. That still holds for `$D1`. But SMART BOMBS charges itself through a
+> hard-coded `LDY #$03` at `$CD89`, so `$CEA9[3]` = `$80` is the smart bomb's price and `$CEA9[4]`
+> is the entry nothing reads.
+
+**The two bullet packs, `$050E`.** The only equipment byte used as a *number*: `$CD5B` is
+`LDA $050E / CLC / ADC #$01 / STA $0441,X`, so a bullet survives 1, 2 or 3 hits. Bank 7 `$AE4C`
+redraws it — sprite `$37` becomes `$62` with either pack and `$63` only with the second.
+
+**The four pod enhancers, `$D3`,** held as the raw inventory index, so one less than the item number.
+They share a slot: only one can be equipped at a time.
+
+| # | Item | `$D3` | Tested at | Effect |
+| --- | --- | --- | --- | --- |
+| 9 | SUPER SHIELDS | 8 | bank 2 `$9015` | halves shielded wall damage again, so a quarter |
+| | | | bank 1 `$822A` | cancels collision knockback |
+| | | | bank 0 `$CA09` | the shield effect animates at half speed |
+| 10 | MOMENTUM KILLER | 9 | bank 0 `$C84A` | `$20` off both velocity magnitudes each frame B is not held |
+| 11 | EFFICIENT ENGINES | 10 | bank 7 `$8673` | thrust costs 1 fuel a frame instead of 2, 8 instead of 16 boosting |
+| 12 | DOUBLE STRENGTH THRUSTERS | 11 | bank 7 `$86E8`/`$86F3` | thrust ×4 normally and ×2 while boosting |
+
+**The two mapping devices, `$060C`/`$060D`,** are not equipped at all. `$921B`, in the in-game frame
+body, opens the map on **Select newly pressed**, on a planet only (`$3B` < 13) and only if either flag
+is set; the map's own loop at `$9263` leaves on Start. The map draws in three passes over `$0C`: the
+pod at `$00`, every persistent object at `$80`, the mothership marker at `$40`. `$E0C0` tests `$060D`
+alone and parks the middle pass off-screen with Y `$F8` when it is clear. **That one `BNE` is the
+whole difference between the two devices** — the plain one shows terrain, your pod and the ship; the
+Super one adds every item on the planet.
+
+> **A collision this does not resolve.** Select *held* (`$18`) is the special-weapon and boost
+> modifier; the map reads Select *newly pressed* (`$19`). `$19` is `(new EOR old) AND new`, so the
+> first frame of any Select press also satisfies the map test — which suggests that on a planet, once
+> a mapping device is owned, reaching for Select+B opens the map first and Select only acts as a
+> modifier while already down. That follows from the two instructions; it has not been checked against
+> the running game and is not claimed.
+
+
+**The pods, `$DC` bits 1–0.** `$94ED` gates the purchase: the stock number becomes 1 or 2, the 1 is
+rewritten to 3, and the result is `AND`ed with `$DC` — so the Nippon is refused if you own *either*
+upgraded pod and the Italian only if you own the Italian. You may trade up, not down. `$DB7D` credits
+it as `($DC & $C0) | (stock − 12)`, keeping the shield and booster bits.
+
+### The three upgrades you cannot buy
+
+*Status: **Confirmed**.* Item ids `$03`, `$04` and `$06` are equipment lying on a planet, and each
+occurs **exactly once in the 451 placements**:
+
+| Id | Screen | Planet | Record | At | Sprite | Credits | Message |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `$03` shield | 0 | 1 | `$9A40` | 249, 850 | `$59` | `$DC` bit 7 | 7 — YOUR PROBES ARE NOW EQUIPPED WITH SHIELDS |
+| `$04` booster | 1 | 2 | `$9E3C` | 592, 333 | `$5A` | `$DC` bit 6 | 8 — YOU HAVE EQUIPPED YOUR PROBES WITH BOOSTERS |
+| `$06` map | 1 | 2 | `$9E41` | 540, 2800 | `$57` | `$060C` | 9 — YOU HAVE EQUIPPED YOUR PROBES WITH NAVIGATORS |
+
+Picking one up is not enough: the credit happens in **mode 1**, bank 0 `$9A93`, which bank 7 `$C526`
+enters when a *towed* object reaches the mothership. The dispatch at `$9B62` splits on the id, and its
+first three arms are the three above — two of them `ORA $DC / STA $DC`, the third `STA $060C`.
+
+**The navigator is the Mapping Device.** `$9BB4` writes `$060C`, which is exactly the byte buying
+stock number 13 sets, because the shop reaches the inventory as `$05FF,X` with X the item number. Two
+routes to one upgrade, and the shelf filter at `$8D5A` knows it — number 13 leaves the shop once
+either flag is set. The **Super** Mapping Device has no ground copy on any of the 42 screens.
+
+### What shields actually do
+
+*Status: **Confirmed**.* `$65` bit 7 is the live state. `$C825` sets it on Down but only past
+`BIT $DC / BPL`, so the button does nothing before planet 1's shield has been delivered; `$C735`
+clears it on Up. Holding them up costs **one unit of fuel a frame** (`$C9D8`). Three consequences:
+
+- **Contact with an enemy**, bank 1 `$83CC`. The amount comes off `$C7`, the *high* byte of the fuel
+  pair, so one unit is 256 and a full tank is `$E0`. Y holds the colliding type's behaviour-flag byte.
+  With shields **up**: flag bits 5–4 clear costs nothing, bit 4 set costs `$20`, bit 5 alone costs
+  `$08`. With shields **down**: bits clear costs `$40`, and **any damage bit zeroes the fuel
+  outright**.
+- **Hitting the terrain**, bank 2 `$8FEE`. The damage is the pod's own speed, scaled: ×4 with shields
+  down (plus 48 frames of invulnerability at `$99`), ÷2 with them up, ÷4 with SUPER SHIELDS as well.
+- **No towing.** `$A385` and `$A441` both open `BIT $65 / BMI` and give up, which is the ROM's
+  statement of the manual's rule in section *Controls*.
+
+Raising them also puts an object in **slot 2**: `$C9EC` glues it to the pod's position, `$CA16` gives
+it type `$0C`, and `$CA07` cycles its sprite `$69`–`$6C`. Those four metasprites are symmetric about
+the origin — two tiles above the centre and two below, at ±3 opening to ±6, with a fifth tile
+appearing from the second frame to fill the middle. It is a shell that expands away from the pod, and
+that reading comes from the records rather than from looking at it.
 
 
 ## 3. Cargo and treasure
@@ -1062,8 +1178,15 @@ subtraction at `$9776`. That is the number-to-digits half. *Status: **Confirmed*
 The score is stored as digits already (`$CB`-`$D0`), so this converter exists for the quantities that
 are computed in binary — a bonus, a total, a fuel reading — before they can be drawn.
 
-**Still expected:** the code that turns a fuel or weapon level into a run of meter tiles, which is a
-different problem from digits.
+**The other half is found too, and there are two meters.** Bank 0 `$997B` draws both.
+`$9907` takes the fuel reading from `$05CE` and `$9913` takes the weapon-energy high byte from
+`$C9`; both then fall into `$991C`, which walks **fourteen tiles** at PPU `$2082` and `$20C2`
+subtracting `$10` a tile. The partial tile at the end of the bar is not chosen from a set of tiles at
+all — `$9947`/`$994E` **rewrite the tile itself**, taking one of the eight bytes at `$9973`
+(`00 80 C0 E0 E0 E8 EC EE`) and pushing eight rows of it to CHR `$1FA0` or `$1FB0` every frame. That is
+the answer to the loose end in *Verifying, in order of strength* item 6: planet 2's pattern table came
+back from a savestate differing from the ROM in exactly **three** bytes, and the two meter tiles are
+where they come from. *Status: **Confirmed**.*
 
 A related find: bank 7 `$904E` is a four-stage palette where one colour replaces black a step at a
 time — `$27 $0F $0F`, then `$27 $27 $0F`, then `$27 $27 $27`. That is a bar filling up by palette
@@ -1780,6 +1903,28 @@ health and max health, so the page contradicts itself and cannot settle it. The 
 `$E000` is 57,344, which is a fuel-tank sort of number and not a hit-point sort of number. This is
 recorded as fuel with the disagreement stated, not silently renamed. `$DA18`'s annotation said "NO ENTRY
 HAS BEEN FOUND for it" and that still stands — what it *does* is now established, not who calls it.
+
+**And `$C8`/`$C9` is not the maximum. It is the weapon-energy meter, which TASvideos had right.**
+*Status: **Correction to `annotations/ram.json`**, and a worse mistake than the first one, because the
+evidence against it was quoted in the annotation and argued away.* The pair was published here as
+`maxFuel`, "the ceiling the meter is drawn against", and the entry dismissed TASvideos' "weapon power
+remaining" in one clause: *which does not match a maximum*. It does not match a maximum because it is
+not one, and **nothing in the 256 KB compares it against `$C6`/`$C7`**. What the sites that touch it do
+instead:
+
+| Where | What |
+| --- | --- |
+| `$F1F3` | initialises it to `$E000`, in the same six instructions that initialise the fuel tank |
+| `$CF01` | refuses to fire the special weapon when the pair is zero |
+| `$CE86` | subtracts a per-weapon cost from `$C9` out of the nine-entry table at `$CEA9` |
+| `$BEC3` | subtracts `$10` from `$C8` **every frame** while ANTI GRAVITY is switched on |
+| `$A2A3`, bank 1 `$8512` | add `$1F` to `$C9` on a kill and clamp at `$E0` |
+| `$9913` | draws it as a bar at PPU `$20C2`, beside the fuel bar `$9907` draws at `$2082` |
+
+A thing you spend per shot, spend per frame, refill on a kill, clamp at a ceiling and draw as a bar is
+not the ceiling. **`$05CE` is corrected with it**: Data Crystal's `healthDisplayed` is the *fuel*
+reading, and `$A68A` eases it toward `$C7` one or three steps a frame, which is why the fuel bar slides
+and the weapon bar — read from `$C9` directly — does not.
 
 ### Enemy health is `$0441`
 

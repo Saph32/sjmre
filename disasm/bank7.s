@@ -305,7 +305,7 @@ b7_L8211:
     CMP #$02                            ; 8211  C9 02
     BNE b7_L8220                        ; 8213  D0 0B
     LDA #$10                            ; 8215  A9 10
-    STA $99                             ; 8217  85 99
+    STA invulnFrames                    ; 8217  85 99
     LDA #$03                            ; 8219  A9 03
     STA objectXVelHi                    ; 821B  8D BA 02
     BNE b7_L8239                        ; 821E  D0 19
@@ -3355,19 +3355,19 @@ b7_LABC5:
     LDA objectSpriteId,X                ; ABCD  BD 74 03
     CMP #$FF                            ; ABD0  C9 FF
     BEQ b7_LABDB                        ; ABD2  F0 07
-    BIT $D2                             ; ABD4  24 D2
+    BIT antiGravityAndBonusAward        ; ABD4  24 D2
     BVC b7_LABE7                        ; ABD6  50 0F
 b7_LABD8:
     JMP b7_LB818                        ; ABD8  4C 18 B8
 b7_LABDB:
-    LDA $D2                             ; ABDB  A5 D2
+    LDA antiGravityAndBonusAward        ; ABDB  A5 D2
     AND #$60                            ; ABDD  29 60
     BNE b7_LABE7                        ; ABDF  D0 06
     LDA #$A0                            ; ABE1  A9 A0
     STA objectSpriteId,X                ; ABE3  9D 74 03
     RTS                                 ; ABE6  60
 b7_LABE7:
-    LDA $D2                             ; ABE7  A5 D2
+    LDA antiGravityAndBonusAward        ; ABE7  A5 D2
     AND #$0F                            ; ABE9  29 0F
     CMP objectCustom,X                  ; ABEB  DD 93 03
     BNE b7_LABD8                        ; ABEE  D0 E8
@@ -3967,11 +3967,11 @@ b7_LB000:
     LDA $0C                             ; B019  A5 0C
     AND #$0F                            ; B01B  29 0F
     STA objectCustom,X                  ; B01D  9D 93 03
-    LDA $D2                             ; B020  A5 D2
+    LDA antiGravityAndBonusAward        ; B020  A5 D2
     AND #$80                            ; B022  29 80
     ORA #$40                            ; B024  09 40
     ORA objectCustom,X                  ; B026  1D 93 03
-    STA $D2                             ; B029  85 D2
+    STA antiGravityAndBonusAward        ; B029  85 D2
     LDX $13                             ; B02B  A6 13
     LDA #$02                            ; B02D  A9 02
     LDY #$3F                            ; B02F  A0 3F
@@ -7713,7 +7713,7 @@ b7_Bank7CodeAtC7D5_C7D5:
     LDA #$00                            ; C806  A9 00
     STA $0C                             ; C808  85 0C
 b7_LC80A:
-    BIT $D2                             ; C80A  24 D2
+    BIT antiGravityAndBonusAward        ; C80A  24 D2
     BPL b7_LC814                        ; C80C  10 06
     LDA equippedWeapon                  ; C80E  A5 D1
     CMP #$02                            ; C810  C9 02

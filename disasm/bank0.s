@@ -152,7 +152,7 @@ b0_L80C8:
     STA objectType                      ; 80F5  8D 17 03
     STA objectXLo                       ; 80F8  8D 00 02
     STA $98                             ; 80FB  85 98
-    STA $99                             ; 80FD  85 99
+    STA invulnFrames                    ; 80FD  85 99
     LDA #$F8                            ; 80FF  A9 F8
     STA oamBuffer                       ; 8101  8D 00 07
     LDY #$20                            ; 8104  A0 20
@@ -2436,7 +2436,7 @@ b0_L9003:
     LDY #$1B                            ; 9020  A0 1B
     JSR b0_FarCallTrampolineBank0_FFAC  ; 9022  20 AC FF
     LDA #$00                            ; 9025  A9 00
-    STA $65                             ; 9027  85 65
+    STA shieldsUp                       ; 9027  85 65
 b0_L9029:
     LDA #$00                            ; 9029  A9 00
     STA $53                             ; 902B  85 53
@@ -3858,7 +3858,7 @@ b0_L98FB:
 b0_L9907:
     JSR b0_L9947                        ; 9907  20 47 99
     LDX #$FA                            ; 990A  A2 FA
-    LDA healthDisplayed                 ; 990C  AD CE 05
+    LDA fuelDisplayed                   ; 990C  AD CE 05
     LDY #$82                            ; 990F  A0 82
     BNE b0_L991C                        ; 9911  D0 09
 b0_L9913:
@@ -3894,7 +3894,7 @@ b0_L9940:
     BNE b0_L992B                        ; 9944  D0 E5
     RTS                                 ; 9946  60
 b0_L9947:
-    LDA healthDisplayed                 ; 9947  AD CE 05
+    LDA fuelDisplayed                   ; 9947  AD CE 05
     LDY #$A0                            ; 994A  A0 A0
     BNE b0_L9952                        ; 994C  D0 04
 b0_L994E:
@@ -5272,10 +5272,10 @@ b0_LA282:
     BNE b0_LA2B3                        ; A28A  D0 27
     PLP                                 ; A28C  28
     BEQ b0_LA29C                        ; A28D  F0 0D
-    LDA $D2                             ; A28F  A5 D2
+    LDA antiGravityAndBonusAward        ; A28F  A5 D2
     AND #$80                            ; A291  29 80
     ORA #$40                            ; A293  09 40
-    STA $D2                             ; A295  85 D2
+    STA antiGravityAndBonusAward        ; A295  85 D2
     AND #$0F                            ; A297  29 0F
     STA objectCustom,X                  ; A299  9D 93 03
 b0_LA29C:
@@ -5294,10 +5294,10 @@ b0_LA2AE:
 b0_LA2B3:
     PLP                                 ; A2B3  28
     BEQ b0_LA2C3                        ; A2B4  F0 0D
-    LDA $D2                             ; A2B6  A5 D2
+    LDA antiGravityAndBonusAward        ; A2B6  A5 D2
     AND #$80                            ; A2B8  29 80
     ORA #$41                            ; A2BA  09 41
-    STA $D2                             ; A2BC  85 D2
+    STA antiGravityAndBonusAward        ; A2BC  85 D2
     AND #$0F                            ; A2BE  29 0F
     STA objectCustom,X                  ; A2C0  9D 93 03
 b0_LA2C3:
@@ -5398,7 +5398,7 @@ b0_LA37A:
     STA $3F                             ; A382  85 3F
     RTS                                 ; A384  60
 b0_LA385:
-    BIT $65                             ; A385  24 65
+    BIT shieldsUp                       ; A385  24 65
     BMI b0_LA35E                        ; A387  30 D5
     STY $14                             ; A389  84 14
     LDY carriedObject                   ; A38B  A4 66
@@ -5457,7 +5457,7 @@ b0_LA3E4:
     LDA #$08                            ; A3F1  A9 08
     STA objectCustom,Y                  ; A3F3  99 93 03
     LDA #$01                            ; A3F6  A9 01
-    STA $99                             ; A3F8  85 99
+    STA invulnFrames                    ; A3F8  85 99
     LDA #$44                            ; A3FA  A9 44
     STA $F4                             ; A3FC  85 F4
     STA $F6                             ; A3FE  85 F6
@@ -5497,7 +5497,7 @@ b0_LA441:
     LDA objectType                      ; A441  AD 17 03
     CMP #$01                            ; A444  C9 01
     BNE b0_LA453                        ; A446  D0 0B
-    BIT $65                             ; A448  24 65
+    BIT shieldsUp                       ; A448  24 65
     BMI b0_LA45F                        ; A44A  30 13
     LDA carriedObject                   ; A44C  A5 66
     BNE b0_LA45F                        ; A44E  D0 0F
@@ -5855,7 +5855,7 @@ b0_LA677:
 b0_LA68A:
     LDA $C7                             ; A68A  A5 C7
     SEC                                 ; A68C  38
-    SBC healthDisplayed                 ; A68D  ED CE 05
+    SBC fuelDisplayed                   ; A68D  ED CE 05
     BCC b0_LA69F                        ; A690  90 0D
     BEQ b0_LA6B0                        ; A692  F0 1C
     ROL A                               ; A694  2A
@@ -5874,8 +5874,8 @@ b0_LA6A7:
     LDA #$FF                            ; A6A7  A9 FF
 b0_LA6A9:
     CLC                                 ; A6A9  18
-    ADC healthDisplayed                 ; A6AA  6D CE 05
-    STA healthDisplayed                 ; A6AD  8D CE 05
+    ADC fuelDisplayed                   ; A6AA  6D CE 05
+    STA fuelDisplayed                   ; A6AD  8D CE 05
 b0_LA6B0:
     LDA $41                             ; A6B0  A5 41
     BEQ b0_LA6B6                        ; A6B2  F0 02
@@ -5885,10 +5885,10 @@ b0_LA6B6:
     AND #$FC                            ; A6B8  29 FC
     TAY                                 ; A6BA  A8
     STY $04                             ; A6BB  84 04
-    LDA $99                             ; A6BD  A5 99
+    LDA invulnFrames                    ; A6BD  A5 99
     BEQ b0_LA6D1                        ; A6BF  F0 10
     LDY #$00                            ; A6C1  A0 00
-    DEC $99                             ; A6C3  C6 99
+    DEC invulnFrames                    ; A6C3  C6 99
     BEQ b0_LA6CC                        ; A6C5  F0 05
     CMP #$20                            ; A6C7  C9 20
     BCC b0_LA6CC                        ; A6C9  90 01
@@ -9890,16 +9890,16 @@ b0_LBE7D:
     LDA #$20                            ; BEBA  A9 20
     STA objectYVelLo                    ; BEBC  8D D9 02
 b0_LBEBF:
-    BIT $D2                             ; BEBF  24 D2
+    BIT antiGravityAndBonusAward        ; BEBF  24 D2
     BPL b0_PlayerBehaviourDispatch_BEE0 ; BEC1  10 1D
-    LDA maxFuel                         ; BEC3  A5 C8
+    LDA weaponEnergy                    ; BEC3  A5 C8
     SEC                                 ; BEC5  38
     SBC #$10                            ; BEC6  E9 10
-    STA maxFuel                         ; BEC8  85 C8
+    STA weaponEnergy                    ; BEC8  85 C8
     BCS b0_PlayerBehaviourDispatch_BEE0 ; BECA  B0 14
     LDA $C9                             ; BECC  A5 C9
     BNE b0_LBEDE                        ; BECE  D0 0E
-    STA maxFuel                         ; BED0  85 C8
+    STA weaponEnergy                    ; BED0  85 C8
     JSR b0_LD7EE                        ; BED2  20 EE D7
     LDA #$FC                            ; BED5  A9 FC
     AND $98                             ; BED7  25 98
@@ -9928,7 +9928,7 @@ b0_PlayerBehaviourDispatch_BEE0:
     AND #$07                            ; BEE8  29 07
     CLC                                 ; BEEA  18
     ADC #$01                            ; BEEB  69 01
-    STA $99                             ; BEED  85 99
+    STA invulnFrames                    ; BEED  85 99
 b0_LBEEF:
     LDX #$00                            ; BEEF  A2 00
     LDY objectType,X                    ; BEF1  BC 17 03
@@ -9946,9 +9946,9 @@ b0_LBF0A:
 b0_LBF0B:
     JMP ($0010)                         ; BF0B  6C 10 00
 b0_LBF0E:
-    LDA $99                             ; BF0E  A5 99
+    LDA invulnFrames                    ; BF0E  A5 99
     BEQ b0_LBF14                        ; BF10  F0 02
-    DEC $99                             ; BF12  C6 99
+    DEC invulnFrames                    ; BF12  C6 99
 b0_LBF14:
     LDA #$00                            ; BF14  A9 00
     STA $98                             ; BF16  85 98
@@ -11017,7 +11017,7 @@ b0_LC734:
 b0_LC735:
     JSR b0_LF26C                        ; C735  20 6C F2
     LDA #$00                            ; C738  A9 00
-    STA $65                             ; C73A  85 65
+    STA shieldsUp                       ; C73A  85 65
     LDY carriedObject                   ; C73C  A4 66
     BEQ b0_LC742                        ; C73E  F0 02
     LDA #$00                            ; C740  A9 00
@@ -11132,7 +11132,7 @@ b0_LC810:
     LDA $19                             ; C810  A5 19
     AND #$08                            ; C812  29 08
     BEQ b0_LC81F                        ; C814  F0 09
-    BIT $65                             ; C816  24 65
+    BIT shieldsUp                       ; C816  24 65
     BPL b0_LC81F                        ; C818  10 05
     JSR b0_LC735                        ; C81A  20 35 C7
     BEQ b0_LC848                        ; C81D  F0 29
@@ -11145,10 +11145,10 @@ b0_LC81F:
     BIT $9B                             ; C829  24 9B
     BMI b0_LC83F                        ; C82B  30 12
     LDA #$80                            ; C82D  A9 80
-    STA $65                             ; C82F  85 65
+    STA shieldsUp                       ; C82F  85 65
     BNE b0_LC837                        ; C831  D0 04
 b0_LC833:
-    LDA $65                             ; C833  A5 65
+    LDA shieldsUp                       ; C833  A5 65
     BEQ b0_LC848                        ; C835  F0 11
 b0_LC837:
     LDA #$00                            ; C837  A9 00
@@ -11203,7 +11203,7 @@ b0_LC87D:
     ASL A                               ; C897  0A
     STA $0C                             ; C898  85 0C
 b0_LC89A:
-    BIT $D2                             ; C89A  24 D2
+    BIT antiGravityAndBonusAward        ; C89A  24 D2
     BPL b0_LC8B9                        ; C89C  10 1B
     LDY equippedWeapon                  ; C89E  A4 D1
     CPY #$02                            ; C8A0  C0 02
@@ -11369,7 +11369,7 @@ b0_LC9CC:
 b0_LC9CF:
     LDX $13                             ; C9CF  A6 13
     JSR b0_LCBBC                        ; C9D1  20 BC CB
-    BIT $65                             ; C9D4  24 65
+    BIT shieldsUp                       ; C9D4  24 65
     BPL b0_LCA49                        ; C9D6  10 71
     LDA fuel                            ; C9D8  A5 C6
     ORA $C7                             ; C9DA  05 C7
@@ -11892,9 +11892,9 @@ b0_LCD7B:
 b0_LCD8E:
     LDA b0_NineFlagsSignTested_CE97,Y   ; CD8E  B9 97 CE
     BPL b0_LCDA0                        ; CD91  10 0D
-    LDA $D2                             ; CD93  A5 D2
+    LDA antiGravityAndBonusAward        ; CD93  A5 D2
     EOR #$80                            ; CD95  49 80
-    STA $D2                             ; CD97  85 D2
+    STA antiGravityAndBonusAward        ; CD97  85 D2
     LDA $98                             ; CD99  A5 98
     AND #$FC                            ; CD9B  29 FC
     STA $98                             ; CD9D  85 98
@@ -12016,7 +12016,7 @@ b0_LCE86:
     BNE b0_LCE94                        ; CE8E  D0 04
 b0_LCE90:
     LDA #$00                            ; CE90  A9 00
-    STA maxFuel                         ; CE92  85 C8
+    STA weaponEnergy                    ; CE92  85 C8
 b0_LCE94:
     STA $C9                             ; CE94  85 C9
     RTS                                 ; CE96  60
@@ -12113,7 +12113,7 @@ b0_LCF01:
     LDY equippedWeapon                  ; CF08  A4 D1
     BEQ b0_LCF13                        ; CF0A  F0 07
     LDA $C9                             ; CF0C  A5 C9
-    ORA maxFuel                         ; CF0E  05 C8
+    ORA weaponEnergy                    ; CF0E  05 C8
     BEQ b0_LCF13                        ; CF10  F0 01
     SEC                                 ; CF12  38
 b0_LCF13:
@@ -12167,7 +12167,7 @@ b0_EnterTheBonusZone_CF20:
     STA $01                             ; CF4E  85 01
     STA PPUMASK                         ; CF50  8D 01 20
     STA carriedObject                   ; CF53  85 66
-    STA $D2                             ; CF55  85 D2
+    STA antiGravityAndBonusAward        ; CF55  85 D2
     STA objectYVelLo                    ; CF57  8D D9 02
     STA objectYVelHi                    ; CF5A  8D F8 02
     STA objectYVelNeg                   ; CF5D  8D 55 03
@@ -13403,9 +13403,9 @@ b0_LD7D7:
     STA PPUCTRL                         ; D7EA  8D 00 20
     RTS                                 ; D7ED  60
 b0_LD7EE:
-    LDA $D2                             ; D7EE  A5 D2
+    LDA antiGravityAndBonusAward        ; D7EE  A5 D2
     AND #$7F                            ; D7F0  29 7F
-    STA $D2                             ; D7F2  85 D2
+    STA antiGravityAndBonusAward        ; D7F2  85 D2
     RTS                                 ; D7F4  60
 b0_LD7F5:
     LDA #$10                            ; D7F5  A9 10
@@ -16488,8 +16488,8 @@ b0_Bank0CodeAtF1E9_F1E9:
     STA $C9                             ; F1F5  85 C9
     JSR b0_L9A5C                        ; F1F7  20 5C 9A
     STA fuel                            ; F1FA  85 C6
-    STA maxFuel                         ; F1FC  85 C8
-    STA healthDisplayed                 ; F1FE  8D CE 05
+    STA weaponEnergy                    ; F1FC  85 C8
+    STA fuelDisplayed                   ; F1FE  8D CE 05
     STA $0595                           ; F201  8D 95 05
     LDA #$40                            ; F204  A9 40
     STA $4A                             ; F206  85 4A

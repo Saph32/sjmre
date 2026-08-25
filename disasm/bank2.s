@@ -218,7 +218,7 @@ b2_L812F:
     STA $F6                             ; 813D  85 F6
     LDA #$18                            ; 813F  A9 18
     STA $F5                             ; 8141  85 F5
-    LDA $99                             ; 8143  A5 99
+    LDA invulnFrames                    ; 8143  A5 99
     BEQ b2_L814A                        ; 8145  F0 03
     JMP b2_L81D4                        ; 8147  4C D4 81
 b2_L814A:
@@ -748,7 +748,7 @@ b2_L84B7:
     LDX #$00                            ; 84C2  A2 00
     STX $98                             ; 84C4  86 98
     STX $97                             ; 84C6  86 97
-    STX $99                             ; 84C8  86 99
+    STX invulnFrames                    ; 84C8  86 99
     LDX #$80                            ; 84CA  A2 80
 b2_L84CC:
     STX $9B                             ; 84CC  86 9B
@@ -2462,12 +2462,12 @@ b2_Bank2CodeAt8FEE_8FEE:
     BEQ b2_L9032                        ; 8FF2  F0 3E
     BIT $9B                             ; 8FF4  24 9B
     BMI b2_L9032                        ; 8FF6  30 3A
-    LDA $99                             ; 8FF8  A5 99
+    LDA invulnFrames                    ; 8FF8  A5 99
     BNE b2_L9032                        ; 8FFA  D0 36
-    BIT $65                             ; 8FFC  24 65
+    BIT shieldsUp                       ; 8FFC  24 65
     BMI b2_L900F                        ; 8FFE  30 0F
     LDA #$30                            ; 9000  A9 30
-    STA $99                             ; 9002  85 99
+    STA invulnFrames                    ; 9002  85 99
     ASL $04                             ; 9004  06 04
     ROL $05                             ; 9006  26 05
     ASL $04                             ; 9008  06 04
