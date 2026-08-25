@@ -5493,13 +5493,21 @@ b1_MetaspriteRecords_ABCF:
 ; Load a screen’s tile blocks
 ;
 ; Uploads every tile block the current screen needs. Points $04/$05 at the per-screen lists at
-; $C980 and skips forward $3B records, each record being two length-prefixed runs. Then for each
-; entry in that screen's list it takes a key and searches the five-byte records at $CAB4, and if
-; the first table runs out, at $CB13 - each record holding two key bytes, a source pointer and a
-; tile count. The pointer goes to $10/$11 and the count to X for the uploader at $C966, which
-; copies 16 bytes per tile. Which table matched decides whether the result is filed at $05CF or
-; $05EF. The region runs to $C97F: it is the contiguous traced run beginning at this routine, so
-; bytes later in it may belong to routines that follow and are not yet named.
+; $C980 and skips forward $3B records, each record being two length-prefixed runs - and the two
+; runs are the whole point. The FIRST run's keys are looked up in the five-byte records at $CAB4
+; and the SECOND run's in the ten at $CB13: $C94D finishes a run, compares the table pointer's
+; high byte with $B4 and, if it is still the first table, writes $CB13 into $06/$07 and restarts
+; at $C8F2 with the next length byte. CORRECTION: this entry used to say the loader searched
+; $CAB4 "and if the first table runs out, at $CB13", which reads as a fallback. It is not one -
+; $C8FD has no not-found path at all - and the difference matters downstream, because which
+; table a key came from decides where the base tile is filed ($C90D compares the same $B4) and
+; $8D83 then picks between $05CF/$05DF and $05EF/$05F7 on the OBJECT SLOT, `CPY #$0F`, not on
+; the sprite id. Nineteen sprite ids appear in both tables with different sources, so treating
+; them as one table hands low-slot objects an enemy's tiles. Each record holds two key bytes, a
+; source pointer and a tile count; the pointer goes to $10/$11 and the count to X for the
+; uploader at $C966, which copies 16 bytes per tile. The region runs to $C97F: it is the
+; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
+; that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
 b1_LoadAScreenSTileBlocks_C88C:
     LDX #$33                            ; C88C  A2 33
@@ -5724,16 +5732,23 @@ b1_KeyedTileBlockTableNineteenRecords_CAB4:
 ;
 ; Ten more five-byte records in the same shape as $CAB4. The loader switches to this table at
 ; $C94D: having finished with the first one it compares the high byte of its pointer against $B4
-; and, if it matches, writes $CB13 into $06/$07 and starts again. So the two tables are searched
-; in sequence, and which one a key was found in also decides where the answer is filed - $C90B
-; branches on the same comparison to store into $05CF or $05EF. Fifty bytes is ten records
-; exactly, and the block ends at $CB44, immediately before the eight tiles at $CB45 that were
-; already annotated. The two key bytes are the ends of a sprite-ID range: they chain, one
-; record's second byte being the next record's first, and the ranges are what the renderer
-; searches at $8D83. So a record reads: sprite IDs from b0 up to b1 are drawn from this block.
-; That is the answer to a question GAME.md section 7 carried for a long time - the metasprite
-; tile numbers are relative to the block, base zero, and the loader files the base per range
-; into $05DF or $05F7.
+; and, if it matches, writes $CB13 into $06/$07 and starts again. CORRECTION: this entry used to
+; call that "the two tables searched in sequence", which reads as a fallback for a key the first
+; table lacks. It is not one. $C8FD has no not-found path, and the switch happens between the
+; screen record's TWO length-prefixed runs, not between two attempts at one key: $C95D reads the
+; next length byte and restarts at $C8F2. So the first run's keys come from $CAB4 and the second
+; run's from here. Which table a key came from also decides where the answer is filed - $C90B
+; branches on the same comparison to store into $05CF or $05EF - and $8D83 chooses between those
+; two array pairs on `CPY #$0F` against the OBJECT SLOT. Nineteen sprite ids appear in both
+; tables with different sources, so this one is the low-slot table and $CAB4 is the high-slot
+; one; merging them draws items with an enemy's tiles, which is what this project published on
+; the Equipment page. Fifty bytes is ten records exactly, and the block ends at $CB44,
+; immediately before the eight tiles at $CB45 that were already annotated. The two key bytes are
+; the ends of a sprite-ID range: they chain, one record's second byte being the next record's
+; first, and the ranges are what the renderer searches at $8D83. So a record reads: sprite IDs
+; from b0 up to b1 are drawn from this block. That is the answer to a question GAME.md section 7
+; carried for a long time - the metasprite tile numbers are relative to the block, base zero,
+; and the loader files the base per range into $05DF or $05F7.
 ; ----------------------------------------------------------------------------------------------
 b1_KeyedTileBlockTableSecondSet_CB13:
     .byte $53,$54,$D5,$E0,$06,$57,$58,$75,$E3,$04,$58,$59,$05,$E5,$02,$59               ; CB13  ST...WXu..XY...Y
@@ -6228,10 +6243,14 @@ b1_SixteenTilesUploadedToPPU0DE0_DF45:
 ; Graphics block $E045 (bank 1)
 ;
 ; 7 uncompressed tiles at $E045, uploaded by the record at $CB04 - keys $9E $A3. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE045Bank1_E045:
     .byte $07,$18,$21,$4B,$33,$F7,$FF,$8B,$07,$1F,$3E,$7C,$7C,$F8,$FF,$F4               ; E045  ..!K3.....>||...
@@ -6262,10 +6281,14 @@ b1_TwoTilesUploadedAfterPPU0BD0_E0B5:
 ; Graphics block $E0D5 (bank 1)
 ;
 ; 6 uncompressed tiles at $E0D5, uploaded by the record at $CB13 - keys $53 $54. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE0D5Bank1_E0D5:
     .byte $00,$00,$00,$01,$02,$05,$0A,$17,$00,$00,$00,$00,$01,$03,$07,$0E               ; E0D5  ................
@@ -6281,10 +6304,14 @@ b1_GraphicsBlockE0D5Bank1_E0D5:
 ; Graphics block $E135 (bank 1)
 ;
 ; 14 uncompressed tiles at $E135, uploaded by the record at $CB09 - keys $A3 $AF. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE135Bank1_E135:
     .byte $00,$34,$10,$72,$30,$F1,$70,$00,$18,$2C,$2C,$4E,$4E,$8F,$8F,$00               ; E135  .4.r0.p..,,NN...
@@ -6308,10 +6335,14 @@ b1_GraphicsBlockE135Bank1_E135:
 ; Graphics block $E215 (bank 1)
 ;
 ; 4 uncompressed tiles at $E215, uploaded by the record at $CB0E - keys $BF $C1. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE215Bank1_E215:
     .byte $08,$2F,$7F,$FF,$00,$1F,$01,$0F,$0F,$30,$40,$80,$FF,$1F,$0E,$0F               ; E215  ./.......0@.....
@@ -6368,10 +6399,14 @@ b1_ThirteenTilesUploadedToPPU0D10_E2A5:
 ; Graphics block $E375 (bank 1)
 ;
 ; 4 uncompressed tiles at $E375, uploaded by the record at $CB18 - keys $57 $58. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE375Bank1_E375:
     .byte $18,$42,$18,$81,$3C,$81,$3C,$99,$00,$7E,$18,$FF,$3C,$FF,$3C,$FF               ; E375  .B..<.<..~..<.<.
@@ -6385,10 +6420,14 @@ b1_GraphicsBlockE375Bank1_E375:
 ; Graphics block $E3B5 (bank 1)
 ;
 ; 4 uncompressed tiles at $E3B5, uploaded by the record at $CB22 - keys $59 $5A. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE3B5Bank1_E3B5:
     .byte $18,$3C,$24,$42,$5A,$7E,$3C,$00,$00,$00,$18,$24,$3C,$99,$C3,$7E               ; E3B5  .<$BZ~<....$<..~
@@ -6402,10 +6441,14 @@ b1_GraphicsBlockE3B5Bank1_E3B5:
 ; Graphics block $E3F5 (bank 1)
 ;
 ; 4 uncompressed tiles at $E3F5, uploaded by the record at $CB27 - keys $5A $5B. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE3F5Bank1_E3F5:
     .byte $02,$01,$04,$07,$0D,$1B,$35,$23,$03,$01,$07,$07,$0D,$1B,$37,$23               ; E3F5  ......5#......7#
@@ -6419,10 +6462,14 @@ b1_GraphicsBlockE3F5Bank1_E3F5:
 ; Graphics block $E435 (bank 1)
 ;
 ; 4 uncompressed tiles at $E435, uploaded by the record at $CB2C - keys $5B $5C. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE435Bank1_E435:
     .byte $70,$88,$50,$88,$50,$88,$50,$88,$50,$F8,$70,$F8,$70,$F8,$70,$F8               ; E435  p.P.P.P.P.p.p.p.
@@ -6436,10 +6483,14 @@ b1_GraphicsBlockE435Bank1_E435:
 ; Graphics block $E475 (bank 1)
 ;
 ; 1 uncompressed tiles at $E475, uploaded by the record at $CB3B - keys $8A $8E. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE475Bank1_E475:
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF               ; E475  ................
@@ -6450,10 +6501,14 @@ b1_GraphicsBlockE475Bank1_E475:
 ; Graphics block $E485 (bank 1)
 ;
 ; 4 uncompressed tiles at $E485, uploaded by the record at $CB31 - keys $5C $5D. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE485Bank1_E485:
     .byte $00,$07,$0F,$1C,$38,$28,$28,$28,$07,$08,$10,$23,$47,$57,$57,$57               ; E485  ....8(((...#GWWW
@@ -6494,10 +6549,14 @@ b1_FourTilesASecondFUELLabel_E4C5:
 ; Graphics block $E505 (bank 1)
 ;
 ; 2 uncompressed tiles at $E505, uploaded by the record at $CB1D - keys $58 $59. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE505Bank1_E505:
     .byte $03,$05,$09,$15,$25,$4D,$8D,$1D,$03,$07,$0F,$1B,$3B,$73,$F3,$E3               ; E505  ....%M......;s..
@@ -6509,11 +6568,15 @@ b1_GraphicsBlockE505Bank1_E505:
 ; Graphics block $E525 (bank 1)
 ;
 ; 38 uncompressed tiles at $E525, uploaded by the record at $CAB4 - keys $18 $34. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data. A second upload reads part of this
-; same block: $E525+16. That range is not annotated separately - it is these bytes, read again.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data. A second upload reads part of this same
+; block: $E525+16. That range is not annotated separately - it is these bytes, read again.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE525Bank1_E525:
     .byte $00,$00,$18,$34,$2C,$18,$10,$00,$00,$00,$00,$2C,$3C,$18,$10,$00               ; E525  ...4,......,<...
@@ -6561,10 +6624,14 @@ b1_GraphicsBlockE525Bank1_E525:
 ; Graphics block $E785 (bank 1)
 ;
 ; 26 uncompressed tiles at $E785, uploaded by the record at $CABE - keys $34 $47. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE785Bank1_E785:
     .byte $00,$00,$00,$01,$02,$05,$0B,$16,$00,$00,$00,$01,$03,$06,$0C,$19               ; E785  ................
@@ -6600,10 +6667,14 @@ b1_GraphicsBlockE785Bank1_E785:
 ; Graphics block $E925 (bank 1)
 ;
 ; 12 uncompressed tiles at $E925, uploaded by the record at $CAC3 - keys $47 $51. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE925Bank1_E925:
     .byte $30,$F0,$60,$0E,$1B,$11,$1B,$0E,$4C,$0C,$90,$60,$04,$0E,$04,$00               ; E925  0.`.....L..`....
@@ -6625,10 +6696,14 @@ b1_GraphicsBlockE925Bank1_E925:
 ; Graphics block $E9E5 (bank 1)
 ;
 ; 30 uncompressed tiles at $E9E5, uploaded by the record at $CACD - keys $55 $5D. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockE9E5Bank1_E9E5:
     .byte $00,$00,$7F,$80,$FF,$FF,$80,$80,$00,$00,$FF,$7F,$00,$00,$7F,$7F               ; E9E5  ................
@@ -6668,10 +6743,14 @@ b1_GraphicsBlockE9E5Bank1_E9E5:
 ; Graphics block $EBC5 (bank 1)
 ;
 ; 6 uncompressed tiles at $EBC5, uploaded by the record at $CAC8 - keys $51 $55. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockEBC5Bank1_EBC5:
     .byte $01,$02,$02,$0A,$0C,$0C,$1C,$39,$02,$03,$13,$13,$11,$32,$23,$27               ; EBC5  .......9.....2#'
@@ -6687,10 +6766,14 @@ b1_GraphicsBlockEBC5Bank1_EBC5:
 ; Graphics block $EC25 (bank 1)
 ;
 ; 10 uncompressed tiles at $EC25, uploaded by the record at $CAD2 - keys $5D $60. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockEC25Bank1_EC25:
     .byte $00,$3F,$3F,$01,$02,$03,$01,$00,$00,$3F,$3F,$0E,$09,$04,$02,$01               ; EC25  .??......??.....
@@ -6710,10 +6793,14 @@ b1_GraphicsBlockEC25Bank1_EC25:
 ; Graphics block $ECC5 (bank 1)
 ;
 ; 5 uncompressed tiles at $ECC5, uploaded by the record at $CAE1 - keys $68 $7E. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockECC5Bank1_ECC5:
     .byte $FF,$BF,$BF,$FF,$06,$0B,$0B,$07,$FF,$C0,$C0,$FF,$09,$0C,$0C,$07               ; ECC5  ................
@@ -6728,10 +6815,14 @@ b1_GraphicsBlockECC5Bank1_ECC5:
 ; Graphics block $ED15 (bank 1)
 ;
 ; 4 uncompressed tiles at $ED15, uploaded by the record at $CAD7 - keys $60 $64. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockED15Bank1_ED15:
     .byte $10,$00,$20,$10,$10,$20,$00,$10,$10,$10,$30,$20,$20,$30,$10,$10               ; ED15  .. .. ....0  0..
@@ -6745,10 +6836,14 @@ b1_GraphicsBlockED15Bank1_ED15:
 ; Graphics block $ED55 (bank 1)
 ;
 ; 4 uncompressed tiles at $ED55, uploaded by the record at $CADC - keys $64 $68. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockED55Bank1_ED55:
     .byte $00,$00,$00,$00,$99,$24,$00,$00,$00,$00,$00,$00,$E7,$3C,$00,$00               ; ED55  .....$.......<..
@@ -6762,10 +6857,14 @@ b1_GraphicsBlockED55Bank1_ED55:
 ; Graphics block $ED95 (bank 1)
 ;
 ; 18 uncompressed tiles at $ED95, uploaded by the record at $CAE6 - keys $7E $83. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockED95Bank1_ED95:
     .byte $1C,$7B,$66,$CC,$9C,$BC,$F8,$20,$1C,$7D,$78,$F0,$E0,$C0,$80,$40               ; ED95  .{f.... .}x....@
@@ -6793,10 +6892,14 @@ b1_GraphicsBlockED95Bank1_ED95:
 ; Graphics block $EEB5 (bank 1)
 ;
 ; 21 uncompressed tiles at $EEB5, uploaded by the record at $CAEB - keys $83 $85. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockEEB5Bank1_EEB5:
     .byte $00,$00,$7E,$81,$BD,$BD,$81,$7E,$00,$00,$7E,$FF,$C3,$C3,$FF,$7E               ; EEB5  ..~....~..~....~
@@ -6827,10 +6930,14 @@ b1_GraphicsBlockEEB5Bank1_EEB5:
 ; Graphics block $F005 (bank 1)
 ;
 ; 24 uncompressed tiles at $F005, uploaded by the record at $CAF0 - keys $85 $89. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockF005Bank1_F005:
     .byte $01,$04,$03,$0C,$19,$34,$68,$D4,$01,$07,$0C,$13,$26,$4B,$97,$2B               ; F005  .....4h.....&K.+
@@ -6908,10 +7015,14 @@ b1_JetmanAnimationTiles_F185:
 ; Graphics block $F2A5 (bank 1)
 ;
 ; 12 uncompressed tiles at $F2A5, uploaded by the record at $CAF5 - keys $8D $96. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockF2A5Bank1_F2A5:
     .byte $00,$38,$7C,$7C,$7C,$38,$00,$00,$38,$44,$82,$82,$82,$44,$38,$00               ; F2A5  .8|||8..8D...D8.
@@ -6933,10 +7044,14 @@ b1_GraphicsBlockF2A5Bank1_F2A5:
 ; Graphics block $F365 (bank 1)
 ;
 ; 14 uncompressed tiles at $F365, uploaded by the record at $CAFA - keys $96 $9A. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockF365Bank1_F365:
     .byte $00,$01,$07,$0F,$1F,$3F,$3F,$16,$00,$01,$06,$08,$10,$20,$29,$16               ; F365  .....??...... ).
@@ -6960,10 +7075,14 @@ b1_GraphicsBlockF365Bank1_F365:
 ; Graphics block $F445 (bank 1)
 ;
 ; 8 uncompressed tiles at $F445, uploaded by the record at $CAFF - keys $9A $9E. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CAB4, so its base tile is filed at $05CF/$05DF
+; and it is drawn for objects in slots $0F and up - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $A899/$A95A, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockF445Bank1_F445:
     .byte $0B,$0F,$1F,$5F,$3F,$BF,$BF,$9F,$0C,$10,$20,$60,$40,$C0,$C0,$E0               ; F445  ..._?..... `@...
@@ -7161,10 +7280,14 @@ b1_ThirteenTilesAfterTheGAMEOVERFrames_F84E:
 ; Graphics block $F91E (bank 1)
 ;
 ; 6 uncompressed tiles at $F91E, uploaded by the record at $CB40 - keys $AF $B3. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockF91EBank1_F91E:
     .byte $00,$00,$00,$00,$50,$A8,$F8,$FF,$00,$00,$00,$00,$70,$F8,$FC,$FF               ; F91E  ....P.......p...
@@ -7180,10 +7303,14 @@ b1_GraphicsBlockF91EBank1_F91E:
 ; Graphics block $F97E (bank 1)
 ;
 ; 15 uncompressed tiles at $F97E, uploaded by the record at $CB36 - keys $73 $7E. One of 29 tile
-; blocks named by the keyed tables at $CAB4 and $CB13, which bank 1's screen loader at $C88C
-; searches by key. Each record is five bytes - two key bytes, a pointer and a tile count - and
-; the count is what bounds the block: $C942 hands it to the uploader at $C966, which copies 16
-; bytes per tile. Nothing here was guessed at from the data.
+; blocks named by bank 1's screen loader at $C88C, which reads TWO length-prefixed runs from the
+; current screen's record and looks the first run's keys up in the table at $CAB4 and the second
+; run's in the one at $CB13. This record is in $CB13, so its base tile is filed at $05EF/$05F7
+; and it is drawn for objects in slots below $0F - $8D83 picks the pair with `CPY #$0F` on the
+; object slot, and $8E73 picks the matching metasprite pointer table, $AA1B/$AAF5, on the same
+; test. Each record is five bytes - two key bytes, a pointer and a tile count - and the count is
+; what bounds the block: $C942 hands it to the uploader at $C966, which copies 16 bytes per
+; tile. Nothing here was guessed at from the data.
 ; ----------------------------------------------------------------------------------------------
 b1_GraphicsBlockF97EBank1_F97E:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$7C,$FE,$C6,$C6,$C6,$C6,$C6,$C6               ; F97E  ........|.......

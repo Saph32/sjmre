@@ -846,5 +846,20 @@ Good next targets:
   **A section that states a mechanism and then glosses it differently has published two claims, and
   nothing in this project compares them.** When a survey needs excuses for a third of its cases, the
   excuses are the finding: 21 of 29 with three explanations was the model being wrong, not the data.
+- **Then swept for the same wrong model and found it in four more places, three of them prose.** The
+  fix to one module was not the end of it, because the model had been written down repeatedly. The
+  Graphics page merged the two keyed tables exactly as `enemies.py` did *and* drew every low-slot
+  record against a fixed sheet, on the assumption that low-slot tiles are always absolute — they are
+  absolute only where no keyed range covers the id, which is why the shield, booster and navigator
+  were on that page all along and were not themselves. `routines.json`'s `$C88C` entry said the
+  loader searches `$CAB4` "and if the first table runs out, at `$CB13`"; `39-bank1-screenload.json`
+  said "the two tables are searched in sequence". Both read as a fallback and neither is one —
+  `$C8FD` has no not-found path at all, and the switch happens between the screen record's *two*
+  length-prefixed runs. And the 29 generated block descriptions said only that the loader "searches
+  by key", which is true and hides the distinction that matters; they now name their own table, the
+  array pair it files into and the slot class it serves. **The lesson is about the sweep, not the
+  bug: when a wrong model is found in code, grep the prose for it before closing the ticket.** One
+  bad sentence had been copied, paraphrased and templated into four files, and every copy read as
+  independent confirmation of the others.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

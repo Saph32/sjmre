@@ -966,48 +966,61 @@ def build_graphics(rm: RomMap, root) -> str:
                         grid[dy - y0 + y][dx - x0 + x] = px[y][x]
         return grid
 
-    # The enemy records do not index any fixed sheet: their tile numbers are
-    # relative to the block that object's graphics were uploaded to, and $8F80 adds a base
-    # the screen loader recorded. So each sprite ID is drawn against its own block, loaded
-    # at tile 0 - which is what the base makes it. See GAME.md section 7.
-    object_blocks = []
-    for tbl_lo, tbl_hi in ((0xCAB4, 0xCB13), (0xCB13, 0xCB45)):
+    # A record's tile numbers are relative to the block that object's graphics were uploaded
+    # to, and $8F80 adds the base the screen loader recorded - so each sprite ID is drawn
+    # against its own block laid at tile 0, which is what the base makes it.
+    #
+    # THE TWO KEYED TABLES ARE NOT ONE TABLE. The loader reads two length-prefixed runs per
+    # screen and looks the first up in $CAB4 and the second in $CB13 ($C953 swaps them), then
+    # files a $CAB4 hit into $05CF/$05DF and anything else into $05EF/$05F7 ($C90D). At draw
+    # time $8D83 picks the array pair on `CPY #$0F` against the OBJECT SLOT, and $8E73 picks
+    # the metasprite pointer table on the same test. So $CAB4 pairs with $A899 and $CB13 pairs
+    # with $AA1B, and nineteen sprite IDs appear in both with different sources. Merging them -
+    # which this page did - hands low-slot records an enemy's tiles.
+    def keyed(tbl_lo, tbl_hi):
+        blocks, sheet = [], {}
         for a in range(tbl_lo, tbl_hi, 5):
             r = b1[a - 0x8000 : a - 0x8000 + 5]
-            object_blocks.append((r[0], r[1], r[2] | (r[3] << 8), r[4]))
+            blocks.append((r[0], r[1], r[2] | (r[3] << 8), r[4]))
+        for first, last, src, count in blocks:
+            table = bytearray(0x1000)
+            table[: count * 16] = b1[src - 0x8000 : src - 0x8000 + count * 16]
+            for sid in range(first, last):
+                sheet.setdefault(sid, bytes(table))
+        return blocks, sheet
 
-    object_sheet = {}
-    object_source = {}
-    for first, last, src, count in object_blocks:
-        table = bytearray(0x1000)
-        table[: count * 16] = b1[src - 0x8000 : src - 0x8000 + count * 16]
-        for sid in range(first, last):
-            object_sheet.setdefault(sid, bytes(table))
-            object_source.setdefault(sid, (first, last, src, count))
+    high_blocks, high_sheet = keyed(0xCAB4, 0xCB13)
+    low_blocks, low_sheet = keyed(0xCB13, 0xCB45)
+    object_blocks = high_blocks + low_blocks
 
     def ms_split(lo, hi, n):
         return [b1[lo - 0x8000 + i] | (b1[hi - 0x8000 + i] << 8) for i in range(n)]
 
     ms_groups = []
-    for label, note, ptrs, sheet in [
+    for label, note, ptrs, sheet_for in [
         ("Enemies", "the table at $A899, read for object slots $0F and up, each record "
-         "drawn against the tile block its own sprite ID maps to. These records hold tile "
-         "numbers relative to that block, not indices into any fixed sheet, which is why "
-         "every attempt to match them against one failed. See GAME.md section 7",
-         ms_split(0xA899, 0xA95A, 0xC1), object_sheet),
-        ("The pod's own slots", "the table at $AA1B, read for slots below $0F, drawn against "
-         "the pattern table bank 1's own loader builds. The early records are the pod "
-         "breaking up - hull fragments flung outwards, which is why they read as scattered "
-         "arcs rather than as a craft. Identified by the project owner",
-         ms_split(0xAA1B, 0xAAF5, 0xDA), player_chr),
+         "drawn against the tile block its own sprite ID maps to in the keyed table at "
+         "$CAB4. These records hold tile numbers relative to that block, not indices into "
+         "any fixed sheet, which is why every attempt to match them against one failed. "
+         "See GAME.md section 7",
+         ms_split(0xA899, 0xA95A, 0xC1), lambda sid: high_sheet.get(sid)),
+        ("The pod's own slots", "the table at $AA1B, read for slots below $0F. A record here "
+         "is drawn against its block in the keyed table at $CB13 when one covers its sprite "
+         "ID - which is how the shield, the booster and the navigator come out as themselves "
+         "- and against the pattern table bank 1's own loader builds when none does, because "
+         "then $B9 stays zero and the tile numbers are absolute. The early records are the "
+         "pod breaking up - hull fragments flung outwards, which is why they read as "
+         "scattered arcs rather than as a craft. Identified by the project owner",
+         ms_split(0xAA1B, 0xAAF5, 0xDA), lambda sid: low_sheet.get(sid, player_chr)),
         ("The reversed set", "the table at $A859, indexed backwards from $20, drawn against "
-         "the planet sprite set", ms_split(0xA859, 0xA879, 32), planet_chr),
+         "the planet sprite set", ms_split(0xA859, 0xA879, 32), lambda sid: planet_chr),
     ]:
         figs, blank = [], 0
         for sid, ptr in enumerate(ptrs):
-            if isinstance(sheet, dict) and sid not in sheet:
+            sheet = sheet_for(sid)
+            if sheet is None:
                 continue  # no block covers this ID, so there is nothing honest to draw it from
-            grid = metasprite(ptr, sheet[sid] if isinstance(sheet, dict) else sheet)
+            grid = metasprite(ptr, sheet)
             if grid is None:
                 continue
             # A record whose tiles are all outside what this sheet loads composes to
@@ -1023,29 +1036,72 @@ def build_graphics(rm: RomMap, root) -> str:
             f"{blank} more records reference only tiles this sheet does not load, and are "
             f"skipped rather than drawn empty.</p><div class='msgrid'>{''.join(figs)}</div>")
 
-    # Which block each sprite-ID range draws from, straight out of the loader's own tables.
-    seen_ids = sorted(object_sheet)
-    distinct_records = len({b1[0xA899 - 0x8000 + s] | (b1[0xA95A - 0x8000 + s] << 8)
-                            for s in seen_ids})
-    range_rows = "".join(
-        f"<tr><td class='n'>${first:02X}&ndash;${last - 1:02X}</td><td class='n'>{last - first}</td>"
-        f"<td class='n'><a href='bank1.html#bank1.gfx_{src:04X}'>${src:04X}</a></td>"
-        f"<td class='n'>{count}</td></tr>"
-        for first, last, src, count in sorted(object_blocks))
+    # Which block each sprite-ID range draws from, one table at a time - because they ARE two
+    # tables. Each is checked against its own metasprite pointer table: a range whose records
+    # name exactly as many distinct tiles as its block holds, numbered from zero, is a range
+    # read the right way round. Under the merged model that came out 21 of 29; keeping the
+    # pairs together gives 28, and the one exception is the $B9 = 0 absolute-tile case.
+    def range_section(title, blocks, ms_base, ms_hi, note):
+        exact, rows = 0, []
+        for first, last, src, count in sorted(blocks):
+            used = set()
+            for sid in range(first, last):
+                ptr = b1[ms_base - 0x8000 + sid] | (b1[ms_hi - 0x8000 + sid] << 8)
+                n = b1[ptr - 0x8000] if 0xA000 <= ptr < 0xC88C else None
+                if n is None:
+                    continue
+                if n == 0:
+                    used.add(b1[ptr - 0x8000 + 1])
+                else:
+                    used.update(b1[ptr - 0x8000 + 3 + 4 * i] for i in range(n))
+            fit = bool(used) and max(used) < count and len(used) == count
+            exact += fit
+            rows.append(
+                f"<tr class='{'hit' if fit else ''}'>"
+                f"<td class='n'>${first:02X}&ndash;${last - 1:02X}</td>"
+                f"<td class='n'>{last - first}</td>"
+                f"<td class='n'><a href='bank1.html#bank1.gfx_{src:04X}'>${src:04X}</a></td>"
+                f"<td class='n'>{count}</td><td class='n'>{len(used)}</td>"
+                f"<td class='n'>{'yes' if fit else '&mdash;'}</td></tr>")
+        return (f"<h4>{h(title)}</h4><p class='cap'>{note} "
+                f"<b>{exact} of {len(rows)}</b> ranges name exactly as many distinct tiles as "
+                f"their block holds, numbered from zero.</p>"
+                "<table><tr><th>Sprite IDs</th><th>IDs</th><th>Block</th><th>Tiles</th>"
+                f"<th>Distinct used</th><th>Exact</th></tr>{''.join(rows)}</table>"), exact
+
+    hi_html, hi_exact = range_section(
+        "$CAB4 — filed into $05CF/$05DF, for object slots $0F and up", high_blocks,
+        0xA899, 0xA95A, "Checked against the metasprite pointer table at $A899.")
+    lo_html, lo_exact = range_section(
+        "$CB13 — filed into $05EF/$05F7, for object slots below $0F", low_blocks,
+        0xAA1B, 0xAAF5, "Checked against the metasprite pointer table at $AA1B.")
     range_table = (
         "<h3>Which block each sprite ID draws from</h3>"
-        "<p class='cap'>The 29 records of the keyed tables at $CAB4 and $CB13, as the screen loader "
-        "reads them. The two key bytes are the ends of a sprite-ID range and they chain, one record's "
-        "second byte being the next record's first.</p>"
-        f"<table><tr><th>Sprite IDs</th><th>IDs</th><th>Block</th><th>Tiles</th></tr>{range_rows}</table>"
-        f"<div class='note'><b>One record each, no sharing</b>"
-        f"<p>The {len(seen_ids)} sprite IDs these ranges cover have {distinct_records} distinct "
-        f"metasprite records between them &mdash; every ID has its own shape, and none is reused for a "
-        f"second object. What <em>is</em> shared is the tile block: those {len(seen_ids)} IDs draw from "
-        f"{len(object_blocks)} blocks, so the five ball-enemy variants at $7E&ndash;$82, for instance, "
-        f"are five separate records reading one 18-tile block at $ED95. The other kind of reuse is the "
-        f"horizontal flip, which the renderer does arithmetically by negating the X offsets &mdash; so a "
-        f"shape that faces both ways is still stored once.</p></div>")
+        "<p class='cap'>The 29 keyed records the screen loader reads, split the way it reads "
+        "them. The two key bytes of a record are the ends of a sprite-ID range and they chain, "
+        "one record's second byte being the next record's first.</p>"
+        + hi_html + lo_html
+        + "<div class='note'><b>Correction: these are two tables, not two halves of one</b>"
+        "<p>This page used to merge them and check every range against $A899. Nothing searches "
+        "one table and then the other: the loader reads <b>two</b> length-prefixed runs per "
+        "screen, looks the first up in $CAB4 and the second in $CB13 (it swaps them at $C953), "
+        "and files a $CAB4 hit into $05CF/$05DF and anything else into $05EF/$05F7 at $C90D. At "
+        "draw time $8D83 chooses the array pair with <code>CPY #$0F</code> on the "
+        "<b>object slot</b>, and $8E73 chooses the metasprite pointer table with the same test. "
+        "Nineteen sprite IDs appear in both keyed tables with different sources, so the merge "
+        "quietly gave low-slot objects an enemy's tiles &mdash; which is what the shield item "
+        f"on the <a href='equipment.html'>Equipment page</a> was. Read as pairs, {hi_exact + lo_exact} "
+        "of the 29 ranges account for their block exactly; merged, it was 21, and the eight "
+        "failures were explained away.</p></div>"
+        "<div class='note'><b>One record each, no sharing</b>"
+        f"<p>The {len(high_sheet)} sprite IDs the $CAB4 ranges cover have "
+        f"{len({b1[0xA899 - 0x8000 + s] | (b1[0xA95A - 0x8000 + s] << 8) for s in high_sheet})} "
+        "distinct metasprite records between them &mdash; every ID has its own shape, and none is "
+        "reused for a second object. What <em>is</em> shared is the tile block: those IDs draw from "
+        f"{len(high_blocks)} blocks, so the five ball-enemy variants at $7E&ndash;$82, for instance, "
+        "are five separate records reading one 18-tile block at $ED95. The other kind of reuse is the "
+        "horizontal flip, which the renderer does arithmetically by negating the X offsets &mdash; so a "
+        "shape that faces both ways is still stored once.</p></div>")
 
     metasprites = (
         "<h2>Metasprites</h2>"
