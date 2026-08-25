@@ -316,6 +316,25 @@ Knowing these saves hours:
   writes all four bytes from a table at `$F2AC`, which is why a survey of immediates missed it. The
   same routine builds the tile the hit needs — `$80` and fifteen zeros to PPU `$0FF0` — so **the hit
   tile is one opaque pixel and looks like nothing at all in a tile viewer.**
+- **A handler that presets one byte and falls into its neighbour is the mirrored variant.** Bank 7
+  `$C6F0` is `LDA #$01 / STA $0336,X` and then `$C6F5`; `$CF0C` does the same before `$CF11`; `$CB5A`
+  writes `#$81` to `$0355,X` before reaching `$CB01`'s body; `$CB95` falls into `$CB9A`. Bank 1's
+  renderer at `$8E55` reads bit 0 of `$0336,X` for the horizontal flip and bit 7 of `$0355,X` for the
+  vertical one. **Two dispatch entries three bytes apart are one routine, not two**, and the pair is
+  usually one creature mounted two ways — sixteen enemy types in this ROM share nine sprites for exactly
+  that reason. A dispatch table with adjacent near-identical targets is worth reading as pairs before
+  counting it as distinct behaviours.
+- **An animation is often the sprite id being stepped, not a frame table.** Bank 7 `$C5D2` does
+  `INC $0374,X` and `$C612` does `DEC $0374,X`, so the two metasprite records after a fixed gun's base
+  record are its opening frames — established by the code, not by their sitting next to each other.
+  Before writing up adjacent records as separate objects, grep the bank for `INC $0374` and `DEC $0374`.
+- **A stream with no length can still be exactly bounded, if a second pointer names its end.** Bank 4's
+  per-screen record holds a placement stream and then an enemy id list, reached by *two different* split
+  pointers from *two different* arrays. The stream's format was recorded as undecoded for the life of
+  the file; decoding it took reading `$81EB` and nothing else, and the check was free — walking exactly
+  as many entries as the screen has ids lands on the byte the other pointer names, on all 42 screens.
+  **When a record is reached by two pointers, the second one is a boundary you did not have to argue
+  for.**
 - **An unnamed routine is often named by the RAM it writes, and by whatever fills the bytes it compares
   against.** Bank 6 `$8938` sat as "what it does is not established yet" while `annotations/ram.json`
   already carried `$4C` as `scrollX` and `$4E` as `scrollY` from Data Crystal — the routine writes both,
@@ -373,7 +392,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.990% documented, 1,023 regions. **Six of the eight banks are complete** — 1, 2, 3, 4, 5 and 7. What
+99.990% documented, 1,028 regions. **Six of the eight banks are complete** — 1, 2, 3, 4, 5 and 7. What
 is left is **26 bytes in two banks**: bank 0 **16** at 99.951% and bank 6 **ten** at 99.969%. **Neither
 may be written up as finished**, and the two gaps left are the only ones in the ROM — bank 0
 `$ABE2`-`$ABF1` and bank 6 `$892E`-`$8937`.
@@ -766,5 +785,22 @@ Good next targets:
   enough that it was cited as the state of play while `docs/rom.json` in the same commit said 99.990%,
   1,018 regions and 26 bytes. Prose numbers are not regenerated and nothing compares them to the ones
   that are.
+
+- Read `$BD1F`'s clamp backwards and wrote it up as "raises the value to the ceiling if it is below". The
+  sequence is `LDA $0441,X / CMP $AB29,Y / BCC (out) / LDA $AB29,Y / STA $0441,X`, and `BCC` is taken
+  when health is *below* the ceiling — so below the ceiling is the case that does nothing. **The
+  description was still useful and still wrong**: it named the right table, the right index and the right
+  masking, and the one word that was inverted is the one that says what the table is *for*. It reads as
+  a ceiling either way; what makes `$AB07`/`$AB29` starting hit points is `$B7AD`, a routine nobody had
+  named, which writes the same entry once when the object is created. **A branch is worth reading out
+  loud in the annotation** — "BCC is taken when X is below Y" — because prose about a comparison is the
+  easiest thing here to get exactly backwards and the hardest to notice.
+- Gave bank 4's type array as "a clean run of $86 to $A9" when it runs to `$BA`, and said it "holds $FF
+  in fifteen places, which is what an unused slot looks like here". There are **eleven** `$FF`s, all in
+  the *sprite* half, none in the type half — and not one is an unused slot: every one is a live spawn id,
+  six of them invisible spawners that are never drawn on purpose and five belonging to a type whose
+  handler computes its own sprite id at runtime. Both errors are the same error: **a claim about a
+  194-byte region made by looking at the start of it.** `$A9` is where the first sixteen ids' types stop.
+  Nothing checks a count in prose, so count it in code and paste the number.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

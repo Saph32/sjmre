@@ -613,11 +613,32 @@ b4_L8406:
 ; like the order the planets are visited in. It is not. Tested against the six screen-to-planet
 ; pairs GAME.md section 9 has confirmed from item-list labels, it disagrees with five of the six
 ; - it would make screen 3 planet 2 where the label says planet 5. Recorded as checked and
-; rejected so the same inference is not drawn again. Each record contains, somewhere inside
-; itself, the sub-block the $8171 pointer names and the $8147 array gives the length of -
-; between 1 and 85 bytes, copied to the item list at $0460. The rest of the record is read as a
-; stream of byte pairs through $81F3. Neither the byte format of the pairs nor that of the item
-; list is decoded here, and no attempt is made to guess at them.
+; rejected so the same inference is not drawn again.
+; 
+; A RECORD IS TWO THINGS AND NOTHING ELSE: the placement stream first, then the enemy id list.
+; This entry previously said neither was decoded and that no attempt would be made to guess;
+; both are decoded now, and neither needed a guess. The id list is the run of $8147,Y bytes the
+; $8171/$819B pointer names, copied to $0460 at $8045. The placement stream is what $81EB walks
+; through $BE/$BF:
+;     X lo, X hi, Y lo, Y hi, count, dx1, dy1, dx2, dy2, ... dxN, dyN
+; One id is consumed per object, so a group with a count of N covers N+1 consecutive ids sharing
+; one base position - the first at the position itself and the rest at signed offsets from it.
+; The count byte is not always present: $C0 starts at 1 and holds the last count read, and the
+; moment a count of zero appears $822C's BEQ stops reading counts altogether, so every later
+; entry is four plain bytes. The arithmetic that returns to the base for each group member is
+; $8218's TXA / ASL A / ADC #$05, subtracted from Y.
+; 
+; WHAT MAKES THAT A DECODING RATHER THAN A READING. Nothing states where a stream ends. Walking
+; exactly as many entries as the screen has ids finishes, on ALL 42 SCREENS, on the byte that
+; the other pointer - $8171/$819B - independently names as the start of that screen's id list.
+; The two pointers are set from different arrays by different instructions and neither was used
+; to derive the format. Stream and list together then account for every byte of all thirty
+; records, which is what the tiling above had already shown from the outside. The positions that
+; come out are in range for their screens: screen 26, the 7,168 x 1,536 end-game level, has
+; objects out to X = 6,850 and Y = 1,229, and the thirteen cyberzones' single entry sits at X =
+; 32,768, Y = 32,768 - far outside a 1,024-pixel room, which is why a cyberzone has an enemy in
+; its table and never on its screen. tools/sjm/enemies.py holds the walk and docs/enemies.html
+; shows what it produces.
 ; ----------------------------------------------------------------------------------------------
 b4_ThirtyPerScreenRecords_8417:
     .byte $72,$03,$AF,$01,$00,$22,$01,$A7,$01,$AF,$00,$A5,$02,$3F,$01,$F0               ; 8417  r....".......?..
@@ -1340,12 +1361,25 @@ b4_LaunchScreenNametable_9F1F:
 ; and $A2BE, which are 97 apart, and the unclaimed stretch is 194 bytes - two arrays of 97 with
 ; nothing over. The bases sit one byte below the region because the index starts at 1, not 0:
 ; $A25D is the last byte of the graphics block before this, whose 831-byte extent comes from a
-; table length and decodes to exactly 960, so it is not in doubt. The type array is worth more
-; than its own extent. It holds a clean run of $86 to $A9 with $96 missing, and those are
-; negative object types - the values that index bank 7's dispatch at $AA9D. That table was
-; recorded as unresolvable until the set of types in use was known, and this array is where the
-; set came from; it needed no screen data decoded at all. The array also holds $FF in fifteen
-; places, which is what an unused slot looks like here.
+; table length and decodes to exactly 960, so it is not in doubt. The index is the enemy id from
+; the screen's list at $0460, and $8369 files it into $03B2,X before reading either array.
+; 
+; The type array is worth more than its own extent. It holds a clean run of $86 to $BA with $96
+; missing, and those are negative object types - the values that index bank 7's dispatch at
+; $AA9D. That table was recorded as unresolvable until the set of types in use was known, and
+; this array is where the set came from; it needed no screen data decoded at all. CORRECTION:
+; this entry gave the run as '$86 to $A9', which is where the first sixteen ids' types stop and
+; not where the array does. It is $86 to $BA - 53 values, one per dispatch entry, of which 52
+; occur. Every byte of the type half is a live type; there is no $FF in it at all.
+; 
+; CORRECTION, second: this entry said the array 'holds $FF in fifteen places, which is what an
+; unused slot looks like here'. There are ELEVEN, all in the sprite half, at ids $48, $49, $4B,
+; $4C, $4D, $4E and $59-$5D - and none of them is an unused slot. All eleven are placed on
+; screens, and every one carries a real type: $AD, $AE and $B0-$B3 are the three pairs of
+; invisible spawners in bank 7 at $B6B6-$B706, which are never drawn because bank 1 $8C21 and
+; $8E70 skip a record whose sprite ID is $FF, and $59-$5D belong to type $B6, whose handler
+; $BFC0 computes its own sprite ID at runtime as the $0460 entry plus $56. $FF here means 'the
+; table does not supply one', not 'nothing uses this'.
 ; ----------------------------------------------------------------------------------------------
 b4_Two97EntryArraysSpriteIDAndObjectTyp_A25E:
     .byte $1B,$1E,$21,$21,$24,$24,$27,$27,$2A,$2A,$2D,$2D,$30,$30,$18,$18               ; A25E  ..!!$$''**--00..
@@ -3335,8 +3369,9 @@ b4_TrackAE67Song4Noise_AE67:
 ; Identified from a debugger breakpoint the project owner supplied: after resetting the game,
 ; the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and
 ; $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1.
-; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image:
-; the track format is not decoded, so nothing in the bytes could have said which tune it is.
+; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image -
+; which the format being decoded does not change, because a parse says which notes play and
+; never what the tune is called.
 ; ----------------------------------------------------------------------------------------------
 b4_TrackAED0Song1Square1_AED0:
     .byte $04,$01,$20,$B1,$04,$02,$C9,$B0,$04,$01,$20,$B1,$04,$02,$E8,$AF               ; AED0  .. ....... .....
@@ -3396,8 +3431,9 @@ b4_TrackAED0Song1Square1_AED0:
 ; Identified from a debugger breakpoint the project owner supplied: after resetting the game,
 ; the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and
 ; $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1.
-; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image:
-; the track format is not decoded, so nothing in the bytes could have said which tune it is.
+; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image -
+; which the format being decoded does not change, because a parse says which notes play and
+; never what the tune is called.
 ; ----------------------------------------------------------------------------------------------
 b4_TrackB189Song1Square2_B189:
     .byte $04,$01,$31,$B4,$04,$02,$B8,$B3,$04,$01,$31,$B4,$04,$02,$D7,$B2               ; B189  ..1.......1.....
@@ -3462,8 +3498,9 @@ b4_TrackB189Song1Square2_B189:
 ; Identified from a debugger breakpoint the project owner supplied: after resetting the game,
 ; the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and
 ; $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1.
-; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image:
-; the track format is not decoded, so nothing in the bytes could have said which tune it is.
+; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image -
+; which the format being decoded does not change, because a parse says which notes play and
+; never what the tune is called.
 ; ----------------------------------------------------------------------------------------------
 b4_TrackB492Song1Triangle_B492:
     .byte $13,$0C,$08,$01,$01,$01,$04,$01,$1A,$B6,$04,$02,$E9,$B5,$04,$01               ; B492  ................
@@ -3505,8 +3542,9 @@ b4_TrackB492Song1Triangle_B492:
 ; Identified from a debugger breakpoint the project owner supplied: after resetting the game,
 ; the sound tick at bank 4 $A3C1 was reading $B120 through the track pointer in $FB/$FC, and
 ; $B120 is 592 bytes into $AED0, which is the square 1 track the song table gives for song 1.
-; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image:
-; the track format is not decoded, so nothing in the bytes could have said which tune it is.
+; This is the first song in the ROM matched to a tune, and it comes from outside the ROM image -
+; which the format being decoded does not change, because a parse says which notes play and
+; never what the tune is called.
 ; ----------------------------------------------------------------------------------------------
 b4_TrackB62FSong1Noise_B62F:
     .byte $04,$10,$4E,$B7,$04,$03,$19,$B7,$03,$37,$0A,$28,$C9,$04,$80,$04               ; B62F  ..N......7.(....

@@ -101,7 +101,7 @@ b0_L806C:
     JSR b0_LF2D4                        ; 8075  20 D4 F2
     JSR b0_LD87E                        ; 8078  20 7E D8
     LDA #$18                            ; 807B  A9 18
-    JSR b0_L9A34                        ; 807D  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 807D  20 34 9A
     LDA #$00                            ; 8080  A9 00
     JSR b0_LoadAPaletteSet_F790         ; 8082  20 90 F7
     JSR b0_UploadTheBackgroundPalettes_B94D; 8085  20 4D B9
@@ -981,7 +981,7 @@ b0_L867D:
     JSR b0_LoadAPaletteSet_F790         ; 869D  20 90 F7
     JSR b0_LD87E                        ; 86A0  20 7E D8
     LDA #$04                            ; 86A3  A9 04
-    JSR b0_L9A34                        ; 86A5  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 86A5  20 34 9A
     LDA #$64                            ; 86A8  A9 64
     STA $0704                           ; 86AA  8D 04 07
     LDA #$5C                            ; 86AD  A9 5C
@@ -1280,7 +1280,7 @@ b0_L887A:
     LDY #$09                            ; 8884  A0 09
     JSR b0_FarCallTrampolineBank0_FFAC  ; 8886  20 AC FF
     LDA #$31                            ; 8889  A9 31
-    JSR b0_L9A34                        ; 888B  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 888B  20 34 9A
     LDA #$02                            ; 888E  A9 02
     LDY #$33                            ; 8890  A0 33
     JSR b0_FarCallTrampolineBank0_FFAC  ; 8892  20 AC FF
@@ -2126,10 +2126,10 @@ b0_L8DD8:
     BIT shopScreenMode                  ; 8DDE  24 63
     BPL b0_L8DE7                        ; 8DE0  10 05
     LDA #$03                            ; 8DE2  A9 03
-    JSR b0_L9A34                        ; 8DE4  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 8DE4  20 34 9A
 b0_L8DE7:
     LDA #$02                            ; 8DE7  A9 02
-    JSR b0_L9A34                        ; 8DE9  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 8DE9  20 34 9A
     JSR b0_LF331                        ; 8DEC  20 31 F3
     LDA #$04                            ; 8DEF  A9 04
     JSR b0_LoadAPaletteSet_F790         ; 8DF1  20 90 F7
@@ -2877,7 +2877,7 @@ b0_L9362:
     BCS b0_L9385                        ; 936E  B0 15
     LDX carriedObject                   ; 9370  A6 66
     BEQ b0_L9385                        ; 9372  F0 11
-    JSR b0_LD607                        ; 9374  20 07 D6
+    JSR b0_CashInTheTowedObject_D607    ; 9374  20 07 D6
     LDX carriedObject                   ; 9377  A6 66
     LDA #$00                            ; 9379  A9 00
     STA carriedObject                   ; 937B  85 66
@@ -3045,7 +3045,7 @@ b0_L949B:
     LDA #$0B                            ; 94A9  A9 0B
     JSR b0_LoadAPaletteSet_F790         ; 94AB  20 90 F7
     LDA #$05                            ; 94AE  A9 05
-    JSR b0_L9A34                        ; 94B0  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 94B0  20 34 9A
     LDX #$21                            ; 94B3  A2 21
     LDY #$8A                            ; 94B5  A0 8A
     JSR b0_LF452                        ; 94B7  20 52 F4
@@ -3933,14 +3933,14 @@ b0_EightStepBarFill_9973:
     .byte $00,$80,$C0,$E0,$E0,$E8,$EC,$EE                                               ; 9973  ........
 
 ; ----------------------------------------------------------------------------------------------
-; $997B-$9DB9  1087 bytes  code  [bank0.code_997B]
+; $997B-$9A33  185 bytes  code  [bank0.code_997B]
 ; file 0x00198B
 ; Draw the two counters
 ;
 ; Up to four icons each, from a shared tail at $9993 that writes one tile repeatedly with the
 ; count in X: $3D at $2090 and $20B0 with tiles $F4 and $F5, which is one icon two tiles tall,
 ; and $3E - lives - at $20D0 with tile $F6. What $3D counts is not established; $3E is the byte
-; the password carries. The region runs to $9DB9: it is the contiguous traced run beginning at
+; the password carries. The region runs to $9A33: it is the contiguous traced run beginning at
 ; this routine, so bytes later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
 b0_DrawTheTwoCounters_997B:
@@ -4049,7 +4049,20 @@ b0_L9A2F:
     STA $3F                             ; 9A31  85 3F
 b0_L9A33:
     RTS                                 ; 9A33  60
-b0_L9A34:
+
+; ----------------------------------------------------------------------------------------------
+; $9A34-$9BC7  404 bytes  code  [bank0.code_9A34]
+; file 0x001A44
+; Show a message by number
+;
+; STA $04 / LDA #$01 / LDY #$18 / JMP $FFAC - stores the message number where bank 1 expects it
+; and far-calls bank 1's entry $18, which indexes the split pointer table at $9C72/$9CA6 and
+; renders. It is a JMP rather than a JSR, which is why a byte search for the far-call sequence
+; preceded by LDA #$01 finds only one caller in the whole ROM and misses every message the game
+; shows in play. The region runs to $9BC7: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_ShowAMessageByNumber_9A34:
     STA $04                             ; 9A34  85 04
     LDA #$01                            ; 9A36  A9 01
     LDY #$18                            ; 9A38  A0 18
@@ -4210,7 +4223,7 @@ b0_L9B62:
     STA permanentUpgrades               ; 9B77  85 DC
     JSR b0_LD85B                        ; 9B79  20 5B D8
     LDA #$07                            ; 9B7C  A9 07
-    JSR b0_L9A34                        ; 9B7E  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9B7E  20 34 9A
     LDA #$01                            ; 9B81  A9 01
     JMP b0_L9D0C                        ; 9B83  4C 0C 9D
 b0_L9B86:
@@ -4221,7 +4234,7 @@ b0_L9B86:
     STA permanentUpgrades               ; 9B8E  85 DC
     JSR b0_LD85B                        ; 9B90  20 5B D8
     LDA #$08                            ; 9B93  A9 08
-    JSR b0_L9A34                        ; 9B95  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9B95  20 34 9A
     LDA #$01                            ; 9B98  A9 01
     JMP b0_L9D0C                        ; 9B9A  4C 0C 9D
 b0_L9B9D:
@@ -4229,7 +4242,7 @@ b0_L9B9D:
     BNE b0_L9BAE                        ; 9B9F  D0 0D
     JSR b0_ScreenSetupStubs_D850        ; 9BA1  20 50 D8
     LDA #$2D                            ; 9BA4  A9 2D
-    JSR b0_L9A34                        ; 9BA6  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9BA6  20 34 9A
     LDA #$01                            ; 9BA9  A9 01
     JMP b0_L9D0C                        ; 9BAB  4C 0C 9D
 b0_L9BAE:
@@ -4239,13 +4252,29 @@ b0_L9BAE:
     STA hasMap                          ; 9BB4  8D 0C 06
     JSR b0_LD85B                        ; 9BB7  20 5B D8
     LDA #$09                            ; 9BBA  A9 09
-    JSR b0_L9A34                        ; 9BBC  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9BBC  20 34 9A
     LDA #$01                            ; 9BBF  A9 01
     JMP b0_L9D0C                        ; 9BC1  4C 0C 9D
 b0_L9BC4:
     CMP #$08                            ; 9BC4  C9 08
-    BNE b0_L9BC8                        ; 9BC6  D0 00
-b0_L9BC8:
+    BNE b0_StoreCargoTheANALYSISScreen_9BC8; 9BC6  D0 00
+
+; ----------------------------------------------------------------------------------------------
+; $9BC8-$9C71  170 bytes  code  [bank0.code_9BC8]
+; file 0x001BD8
+; Store cargo: the ANALYSIS screen
+;
+; The points-item arm of the store-at-the-mothership dispatch, CMP #$09. It calls $D5BB to work
+; the cargo number out into $68, loads palette set $1A, far-calls bank 6 entry $0F and then
+; entry 0 with $68 in $04 - which uploads that cargo's eighteen-tile picture from $AF76 + n *
+; 288 - shows message $1B, ANALYSIS, and then message $1C + n, which is that cargo's list of
+; elements. $9BF9 finishes with a two-colour palette from $D599 + n * 2. This is the only path
+; to the ANALYSIS screen: a search for a request of message $1B finds exactly one site in the
+; ROM, $9BE8, and it is here. The region runs to $9C71: it is the contiguous traced run
+; beginning at this routine, so bytes later in it may belong to routines that follow and are not
+; yet named.
+; ----------------------------------------------------------------------------------------------
+b0_StoreCargoTheANALYSISScreen_9BC8:
     CMP #$09                            ; 9BC8  C9 09
     BNE b0_L9C0C                        ; 9BCA  D0 40
     LDX carriedObject                   ; 9BCC  A6 66
@@ -4261,11 +4290,11 @@ b0_L9BC8:
     LDY #$00                            ; 9BE3  A0 00
     JSR b0_FarCallTrampolineBank0_FFAC  ; 9BE5  20 AC FF
     LDA #$1B                            ; 9BE8  A9 1B
-    JSR b0_L9A34                        ; 9BEA  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9BEA  20 34 9A
     LDA $68                             ; 9BED  A5 68
     CLC                                 ; 9BEF  18
     ADC #$1C                            ; 9BF0  69 1C
-    JSR b0_L9A34                        ; 9BF2  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9BF2  20 34 9A
     LDA $68                             ; 9BF5  A5 68
     ASL A                               ; 9BF7  0A
     TAY                                 ; 9BF8  A8
@@ -4279,7 +4308,7 @@ b0_L9BC8:
     JMP b0_L9D0C                        ; 9C09  4C 0C 9D
 b0_L9C0C:
     CMP #$0A                            ; 9C0C  C9 0A
-    BNE b0_L9C72                        ; 9C0E  D0 62
+    BNE b0_StoreACrystalAtTheMothership_9C72; 9C0E  D0 62
     LDA #$28                            ; 9C10  A9 28
     STA $05                             ; 9C12  85 05
     LDA #$F8                            ; 9C14  A9 F8
@@ -4331,10 +4360,27 @@ b0_L9C45:
     STA objectSpriteId,X                ; 9C66  9D 74 03
     PLA                                 ; 9C69  68
 b0_L9C6A:
-    JSR b0_L9A34                        ; 9C6A  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9C6A  20 34 9A
     LDA #$01                            ; 9C6D  A9 01
     JMP b0_L9D0C                        ; 9C6F  4C 0C 9D
-b0_L9C72:
+
+; ----------------------------------------------------------------------------------------------
+; $9C72-$9DB9  328 bytes  code  [bank0.code_9C72]
+; file 0x001C82
+; Store a crystal at the mothership
+;
+; The crystal arm of the store-at-the-mothership dispatch: CMP #$0F / BEQ, CMP #$10 / BNE, so
+; both crystals take the same path and neither ever reaches the per-item money table at $D52D -
+; which is why that table gives both of them zero. $E0 is the stored-crystal counter. Below six,
+; $9CAA increments it, adds 500 with LDA #$00 / LDX #$05 / TAY / JSR $DA6F - packed BCD 00 05
+; 00, an immediate and not a table entry - and shows message $19, whose text reads STORING
+; CRYSTAL / VALUE 500 / MORE CRYSTALS NEEDED FOR / A BONUS LIFE. At six, $9C90 resets the
+; counter to zero, increments $3E and $3D, shows message $32, YOU HAVE ENOUGH CRYSTALS, and adds
+; 2,000 the same way with LDX #$20. The CMP #$06 is what the message's second line is talking
+; about. The region runs to $9DB9: it is the contiguous traced run beginning at this routine, so
+; bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_StoreACrystalAtTheMothership_9C72:
     CMP #$0F                            ; 9C72  C9 0F
     BEQ b0_L9C7A                        ; 9C74  F0 04
     CMP #$10                            ; 9C76  C9 10
@@ -4356,7 +4402,7 @@ b0_L9C7A:
     INC lives                           ; 9C94  E6 3E
     INC $3D                             ; 9C96  E6 3D
     LDA #$32                            ; 9C98  A9 32
-    JSR b0_L9A34                        ; 9C9A  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9C9A  20 34 9A
     LDA #$00                            ; 9C9D  A9 00
     LDX #$20                            ; 9C9F  A2 20
     TAY                                 ; 9CA1  A8
@@ -4370,7 +4416,7 @@ b0_L9CAA:
     TAY                                 ; 9CB0  A8
     JSR b0_LDA6F                        ; 9CB1  20 6F DA
     LDA #$19                            ; 9CB4  A9 19
-    JSR b0_L9A34                        ; 9CB6  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9CB6  20 34 9A
     LDA #$02                            ; 9CB9  A9 02
     JMP b0_L9D0C                        ; 9CBB  4C 0C 9D
 b0_L9CBE:
@@ -4378,7 +4424,7 @@ b0_L9CBE:
     BNE b0_L9CCE                        ; 9CC0  D0 0C
     JSR b0_ScreenSetupStubs_D850        ; 9CC2  20 50 D8
     LDA #$2E                            ; 9CC5  A9 2E
-    JSR b0_L9A34                        ; 9CC7  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9CC7  20 34 9A
     LDA #$04                            ; 9CCA  A9 04
     BNE b0_L9D0C                        ; 9CCC  D0 3E
 b0_L9CCE:
@@ -4399,7 +4445,7 @@ b0_L9CCE:
 b0_L9CEF:
     LDA #$2F                            ; 9CEF  A9 2F
 b0_L9CF1:
-    JSR b0_L9A34                        ; 9CF1  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9CF1  20 34 9A
     LDA #$06                            ; 9CF4  A9 06
     JSR b0_LoadAPaletteSet_F790         ; 9CF6  20 90 F7
     LDA #$05                            ; 9CF9  A9 05
@@ -4407,11 +4453,11 @@ b0_L9CF1:
 b0_L9CFD:
     PHA                                 ; 9CFD  48
     LDA #$06                            ; 9CFE  A9 06
-    JSR b0_L9A34                        ; 9D00  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9D00  20 34 9A
     PLA                                 ; 9D03  68
     CLC                                 ; 9D04  18
     ADC #$06                            ; 9D05  69 06
-    JSR b0_L9A34                        ; 9D07  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; 9D07  20 34 9A
     LDA #$01                            ; 9D0A  A9 01
 b0_L9D0C:
     STA $DB                             ; 9D0C  85 DB
@@ -5581,15 +5627,31 @@ b0_LA534:
 ; ----------------------------------------------------------------------------------------------
 ; $A535-$A547  19 bytes  data  [bank0.tbl_A535]
 ; file 0x002545
-; Nineteen small values
+; Tow weight per item id
 ;
 ; 02 00 01 01 01 02 02 00 01 00 01 01 00 00 00 00 02 00 02 - nineteen bytes, every one 0, 1 or
-; 2. Not code: decoded linearly it takes four illegal opcodes in fifteen. Nothing reads it - no
-; absolute-indexed load in the ROM is based here - so the entry count is the gap and not a
-; structure, which is worth saying plainly. Three-valued arrays elsewhere in this bank index
-; something with three variants; that is a pattern, not evidence about these bytes.
+; 2. Not code: decoded linearly it takes four illegal opcodes in fifteen.
+; 
+; CORRECTED. This entry said "nothing reads it - no absolute-indexed load in the ROM is based
+; here - so the entry count is the gap and not a structure". Every clause of that is wrong
+; except the first. The reader is $A4EE, LDA $A534,Y, based ONE BYTE BELOW the table because the
+; index is a 1-based item id - which is the exact idiom CLAUDE.md records under "find-readers.py
+; cannot see a table addressed from one byte below itself", listed there with four other
+; examples. The byte below is the RTS at $A534. Nineteen entries is not the gap either: it is
+; ids $01 to $13, and $13 is the warpship piece, the last id that can be towed. Everything above
+; it - the motherships, the hub exit, the warps - is not towable and has no entry.
+; 
+; WHAT IT IS: the towed object's weight. $A4DE stores the towed slot in $66 and $A4EE puts this
+; byte in $67. Bank 7 spends it in the tow physics, $8576 for the X axis and $8602 for the Y:
+; each computes a force into $06/$07 through the table of squares at $8BF5, then shifts it left
+; once if $67 is 1 and twice if it is 2. So the three classes pull the pod by a factor of 1, 2
+; and 4. The values fit what the game does - both crystals and plain fuel are in the lightest
+; class, the warpship piece and the extra life in the heaviest.
+; 
+; Whether a larger value means heavier or merely more responsive is a reading rather than a
+; finding: what the code establishes is the factor, not its sign.
 ; ----------------------------------------------------------------------------------------------
-b0_NineteenSmallValues_A535:
+b0_TowWeightPerItemId_A535:
     .byte $02,$00,$01,$01,$01,$02,$02,$00,$01,$00,$01,$01,$00,$00,$00,$00               ; A535  ................
     .byte $02,$00,$02                                                                   ; A545  ...
 
@@ -6993,7 +7055,7 @@ b0_BossDefeatedRunTheCreditsSetup_AC14:
     JSR b0_LoadAPaletteSet_F790         ; AC33  20 90 F7
     JSR b0_LF306                        ; AC36  20 06 F3
     LDA #$17                            ; AC39  A9 17
-    JSR b0_L9A34                        ; AC3B  20 34 9A
+    JSR b0_ShowAMessageByNumber_9A34    ; AC3B  20 34 9A
     LDA #$20                            ; AC3E  A9 20
     JSR b0_StartASongIfItIsNotAlreadyPlaying_D480; AC40  20 80 D4
     LDA #$07                            ; AC43  A9 07
@@ -13007,11 +13069,11 @@ b0_SeventeenBytePairsIndexedBy68_D599:
     .byte $35,$15                                                                       ; D5B9  5.
 
 ; ----------------------------------------------------------------------------------------------
-; $D5BB-$D786  460 bytes  code  [bank0.code_D5BB]
+; $D5BB-$D606  76 bytes  code  [bank0.code_D5BB]
 ; file 0x0055CB
 ; Bank 0 code at $D5BB
 ;
-; 460 bytes of instructions, reached by following control flow from bank 0's documented entry
+; 76 bytes of instructions, reached by following control flow from bank 0's documented entry
 ; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
@@ -13067,7 +13129,22 @@ b0_LD602:
     TYA                                 ; D602  98
     LDA b0_SingleBitMasks_A112,Y        ; D603  B9 12 A1
     RTS                                 ; D606  60
-b0_LD607:
+
+; ----------------------------------------------------------------------------------------------
+; $D607-$D786  384 bytes  code  [bank0.code_D607]
+; file 0x005617
+; Cash in the towed object
+;
+; Reads the carried object's item id from $03B2, multiplies it by three and pulls a three-byte
+; packed-BCD amount from the 36 records at $D52D - addressed as $D52A,X, three below the table,
+; because the id is 1-based - then hands it to $DA6F. Two ids divert first: $13, the warpship
+; piece, goes through $D5D5, which ORs a screen-derived bit into $DE instead of paying; and $09,
+; the points item, goes through $D5CC, which turns the value $D5BB left in $68 into record 20 +
+; n, one of the seventeen cargoes. The region runs to $D786: it is the contiguous traced run
+; beginning at this routine, so bytes later in it may belong to routines that follow and are not
+; yet named.
+; ----------------------------------------------------------------------------------------------
+b0_CashInTheTowedObject_D607:
     TXA                                 ; D607  8A
     PHA                                 ; D608  48
     TYA                                 ; D609  98
@@ -15846,7 +15923,15 @@ b0_LowNibbleFills_E5F1:
 ; Screen data $E5F5
 ;
 ; 160 bytes for screen 3, reached through the table at $E1D5. Bounded by the next block at
-; $E695; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $E695; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 40 columns
+; by 15 cell rows needs 160 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataE5F5_E5F5:
     .byte $FF,$FF,$A2,$A2,$A2,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA               ; E5F5  ................
@@ -15866,7 +15951,15 @@ b0_ScreenDataE5F5_E5F5:
 ; Screen data $E695
 ;
 ; 288 bytes for screen 6, reached through the table at $E1D5. Bounded by the next block at
-; $E7B5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $E7B5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 36 columns
+; by 32 cell rows needs 288 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataE695_E695:
     .byte $AA,$AA,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0               ; E695  ................
@@ -15894,7 +15987,15 @@ b0_ScreenDataE695_E695:
 ; Screen data $E7B5
 ;
 ; 210 bytes for screen 4, reached through the table at $E1D5. Bounded by the next block at
-; $E887; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $E887; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 30 columns
+; by 26 cell rows needs 210 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataE7B5_E7B5:
     .byte $FF,$FF,$F0,$F0,$F0,$F0,$F0,$F0,$E0,$A0,$A0,$A0,$A0,$F0,$F0,$F0               ; E7B5  ................
@@ -15918,7 +16019,15 @@ b0_ScreenDataE7B5_E7B5:
 ; Screen data $E887
 ;
 ; 384 bytes for screen 5, reached through the table at $E1D5. Bounded by the next block at
-; $EA07; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EA07; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 48 columns
+; by 29 cell rows needs 384 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataE887_E887:
     .byte $FF,$FF,$FF,$F0,$F0,$00,$00,$AA,$AA,$AA,$AA,$00,$00,$00,$00,$00               ; E887  ................
@@ -15952,7 +16061,17 @@ b0_ScreenDataE887_E887:
 ; Screen data $EA07
 ;
 ; 192 bytes for screen 1, reached through the table at $E1D5. Bounded by the next block at
-; $EAC7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EAC7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 32 columns
+; by 26 cell rows would need 224 bytes and 192 are here, so the bottom 2 cell row(s) are not
+; covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out
+; exact.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEA07_EA07:
     .byte $AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0               ; EA07  ................
@@ -15974,7 +16093,17 @@ b0_ScreenDataEA07_EA07:
 ; Screen data $EAC7
 ;
 ; 170 bytes for screen 9, reached through the table at $E1D5. Bounded by the next block at
-; $EB71; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EB71; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 34 columns
+; by 22 cell rows would need 204 bytes and 170 are here, so the bottom 2 cell row(s) are not
+; covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out
+; exact.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEAC7_EAC7:
     .byte $FF,$FF,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC,$FC               ; EAC7  ................
@@ -15995,7 +16124,15 @@ b0_ScreenDataEAC7_EAC7:
 ; Screen data $EB71
 ;
 ; 266 bytes for screen 8, reached through the table at $E1D5. Bounded by the next block at
-; $EC7B; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EC7B; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 38 columns
+; by 26 cell rows needs 266 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEB71_EB71:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF               ; EB71  ................
@@ -16022,7 +16159,15 @@ b0_ScreenDataEB71_EB71:
 ; Screen data $EC7B
 ;
 ; 120 bytes for screen 2, reached through the table at $E1D5. Bounded by the next block at
-; $ECF3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $ECF3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 24 columns
+; by 20 cell rows needs 120 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEC7B_EC7B:
     .byte $AA,$A2,$A2,$A2,$A2,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA               ; EC7B  ................
@@ -16040,7 +16185,17 @@ b0_ScreenDataEC7B_EC7B:
 ; Screen data $ECF3
 ;
 ; 188 bytes for screen 7, reached through the table at $E1D5. Bounded by the next block at
-; $EDAF; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EDAF; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 30 columns
+; by 28 cell rows would need 210 bytes and 188 are here, so the bottom 4 cell row(s) are not
+; covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out
+; exact.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataECF3_ECF3:
     .byte $FF,$FF,$FF,$FF,$F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0,$F0               ; ECF3  ................
@@ -16062,7 +16217,15 @@ b0_ScreenDataECF3_ECF3:
 ; Screen data $EDAF
 ;
 ; 240 bytes for screen 10, reached through the table at $E1D5. Bounded by the next block at
-; $EE9F; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EE9F; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 40 columns
+; by 22 cell rows needs 240 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEDAF_EDAF:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF               ; EDAF  ................
@@ -16087,7 +16250,17 @@ b0_ScreenDataEDAF_EDAF:
 ; Screen data $EE9F
 ;
 ; 322 bytes for screen 11, reached through the table at $E1D5. Bounded by the next block at
-; $EFE1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $EFE1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 46 columns
+; by 49 cell rows would need 598 bytes and 322 are here, so the bottom 21 cell row(s) are not
+; covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out
+; exact.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEE9F_EE9F:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$AA,$AA,$AA,$AA,$AA,$AA,$AA,$AA               ; EE9F  ................
@@ -16118,7 +16291,17 @@ b0_ScreenDataEE9F_EE9F:
 ; Screen data $EFE1
 ;
 ; 276 bytes for screen 26, reached through the table at $E1D5. Bounded by the next block at
-; $F0F5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F0F5; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 56 columns
+; by 12 cell rows would need 168 bytes and 276 are here, so the bottom -4 cell row(s) are not
+; covered. NOT EXPLAINED, and the same shape as the three layout blocks that do not come out
+; exact.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataEFE1_EFE1:
     .res 276, $AA                                                                       ; EFE1-F0F4
@@ -16129,7 +16312,15 @@ b0_ScreenDataEFE1_EFE1:
 ; Screen data $F0F5
 ;
 ; 160 bytes for screen 12, reached through the table at $E1D5. Bounded by the next block at
-; $F195; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F195; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 32 columns
+; by 20 cell rows needs 160 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF0F5_F0F5:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF               ; F0F5  ................
@@ -16149,7 +16340,15 @@ b0_ScreenDataF0F5_F0F5:
 ; Screen data $F195
 ;
 ; 16 bytes for screen 0, reached through the table at $E1D5. Bounded by the next block at $F1A5;
-; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per
+; 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell
+; rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank
+; 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the
+; field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a
+; PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell
+; rows come out palette 2 and the cavern below palette 3, which is the orange surface band and
+; the green cave, and a savestate's live palette RAM confirms both colours. 8 columns by 8 cell
+; rows needs 16 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF195_F195:
     .byte $AA,$AA,$AA,$F3,$F3,$F3,$FF,$BF,$AA,$AA,$AA,$AB,$AB,$AB,$AA,$AA               ; F195  ................
@@ -16160,7 +16359,15 @@ b0_ScreenDataF195_F195:
 ; Screen data $F1A5
 ;
 ; 12 bytes for screen 15, reached through the table at $E1D5. Bounded by the next block at
-; $F1B1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F1B1; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 6 columns
+; by 6 cell rows needs 12 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF1A5_F1A5:
     .byte $FF,$AB,$AB,$AB,$BF,$FF,$FF,$FF,$FE,$FE,$FE,$FF                               ; F1A5  ............
@@ -16171,7 +16378,15 @@ b0_ScreenDataF1A5_F1A5:
 ; Screen data $F1B1
 ;
 ; 12 bytes for screen 20, reached through the table at $E1D5. Bounded by the next block at
-; $F1BD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F1BD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 6 columns
+; by 6 cell rows needs 12 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF1B1_F1B1:
     .byte $FF,$AF,$AF,$AA,$AA,$AA,$FB,$FE,$FE,$FE,$FF,$FF                               ; F1B1  ............
@@ -16182,7 +16397,15 @@ b0_ScreenDataF1B1_F1B1:
 ; Screen data $F1BD
 ;
 ; 10 bytes for screen 23, reached through the table at $E1D5. Bounded by the next block at
-; $F1C7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F1C7; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 10 columns
+; by 2 cell rows needs 10 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF1BD_F1BD:
     .byte $FB,$FE,$FE,$FE,$FE,$FE,$FE,$FA,$FA,$FB                                       ; F1BD  ..........
@@ -16193,7 +16416,15 @@ b0_ScreenDataF1BD_F1BD:
 ; Screen data $F1C7
 ;
 ; 12 bytes for screen 22, reached through the table at $E1D5. Bounded by the next block at
-; $F1D3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F1D3; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 6 columns
+; by 8 cell rows needs 12 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF1C7_F1C7:
     .byte $FF,$FF,$AB,$AB,$AB,$FF,$FF,$AA,$AA,$AA,$AA,$FF                               ; F1C7  ............
@@ -16204,7 +16435,15 @@ b0_ScreenDataF1C7_F1C7:
 ; Screen data $F1D3
 ;
 ; 10 bytes for screen 24, reached through the table at $E1D5. Bounded by the next block at
-; $F1DD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded.
+; $F1DD; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two
+; bits per 128 x 128-pixel cell saying which of the four background palettes that cell uses,
+; four cell rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly
+; like bank 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7
+; masks the field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA
+; FF into a PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top
+; five cell rows come out palette 2 and the cavern below palette 3, which is the orange surface
+; band and the green cave, and a savestate's live palette RAM confirms both colours. 10 columns
+; by 4 cell rows needs 10 bytes, which is exactly its length.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF1D3_F1D3:
     .byte $FF,$AB,$AB,$AB,$AF,$AF,$AF,$AB,$AB,$FF                                       ; F1D3  ..........
@@ -16216,8 +16455,17 @@ b0_ScreenDataF1D3_F1D3:
 ;
 ; 12 bytes for screens 13, 14, 16, 17, 18, 19, 21, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
 ; 37, 38, 39, 40, 41, reached through the table at $E1D5. Bounded by the next block at $F1E9;
-; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. Format not decoded. Shared by 23 of the
-; 42 entries.
+; the 20 distinct blocks tile $E5F5-$F1E8 with no gaps. This is the ATTRIBUTE MAP: two bits per
+; 128 x 128-pixel cell saying which of the four background palettes that cell uses, four cell
+; rows packed per byte and a row-group stride of mapWidth+1 - so it is indexed exactly like bank
+; 3's layout, and by the same $04D8/$03D1 row tables. Bank 0 $E2BC reads a byte, $E2B7 masks the
+; field with one of $E5E9's 03 0C 30 C0, and $E32B expands it through $E5ED's 00 55 AA FF into a
+; PPU attribute byte. Decoded that way it agrees with the map: on screen 1 the top five cell
+; rows come out palette 2 and the cavern below palette 3, which is the orange surface band and
+; the green cave, and a savestate's live palette RAM confirms both colours. 2 columns by 3 cell
+; rows would need 2 bytes and 12 are here, so the bottom -21 cell row(s) are not covered. NOT
+; EXPLAINED, and the same shape as the three layout blocks that do not come out exact. Shared by
+; 23 of the 42 entries.
 ; ----------------------------------------------------------------------------------------------
 b0_ScreenDataF1DD_F1DD:
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF                               ; F1DD  ............

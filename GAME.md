@@ -1072,13 +1072,78 @@ that the data is a four-stage ramp; which meter uses it is not established.
 
 ## 7. Enemies
 
-*Status: **Lead**.* The manual names: Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
-Piston Pumpers, Crystal Snappers, and Mega-Gravity Planets. Guides add that some enemies generate local
-gravity fields.
+*Status: **Confirmed** for the roster and the tables behind it; **Lead** for the manual's names, which
+still match nothing in the ROM.* The whole roster is on `docs/enemies.html`, drawn; what follows is the
+mechanism.
 
-No per-enemy score values were found in any source. **Expect** a score table indexed by object type — and
-note the ROM already has a **42-way object behaviour dispatch** at bank 0 `$A81A` (*Confirmed*), indexed by
-the object type in `$3B`. If a per-type score table exists, 42 entries is a good length to look for.
+**There are 52 of them**, and the chain that produces that number runs from a screen to a handler:
+
+1. Bank 4 `$8147`/`$8171`/`$819B` — a length and a split pointer per screen. The pointer names the
+   screen's **enemy list**, a run of one-byte ids copied to `$0460` at `$8045`. `annotations/ram.json`
+   already called that array `persistEnemyIds`; it is the same one bank 2 `$A21E` compresses one bit per
+   enemy into `$0633` onward, which is why a killed enemy stays killed.
+2. Bank 4 `$80F3`/`$811D` — a second split pointer, into the same record, holding the **placement
+   stream**. Format below.
+3. Bank 4 `$A25E`/`$A2BF` — two 97-entry arrays read with the id at `$836D` and `$8373`, giving the
+   object's **sprite id** and its **object type**. The type run is `$86`–`$BA` with `$96` missing.
+4. Bank 7 `$AA17`/`$AA4C` — the per-type **handler**, indexed by the whole type byte and entered through
+   `JMP ($0010)` at `$BD7E` once a frame.
+5. Bank 7 `$AB29` — **starting hit points**, indexed by the type masked with `$7F`. `$B7AD` writes it
+   into `$0441,X` at creation; `$BD1F` reads the same table but only clamps downward.
+
+### The placement stream
+
+*Status: **Confirmed**.* Bank 4 `$81EB` walks it:
+
+    X lo, X hi, Y lo, Y hi, count, dx1, dy1, dx2, dy2, ... dxN, dyN
+
+One id is consumed per object, so a group with a count of *N* covers **N + 1 consecutive ids** sharing
+one base position, the rest at signed offsets from it. The count byte is not always there: `$C0` starts
+at 1 and holds the last count read, and the moment a count of zero appears `$822C`'s `BEQ` stops reading
+counts, so every later entry is four plain bytes.
+
+**Nothing states where a stream ends, and it does not need to.** Walking exactly as many entries as the
+screen has ids finishes, on **all 42 screens**, on the byte that the *other* pointer independently names
+as the start of that screen's id list. The thirty distinct records then tile `$8417` to `$94C7` with no
+gap and no overlap, ending where bank 4's RLE decompressor begins. Neither fact was used to derive the
+format.
+
+### Two idioms that account for most of the roster
+
+- **A handler that presets a flag and falls into its neighbour is the mirrored variant.** `$C6F0` is
+  `LDA #$01 / STA $0336,X` and then `$C6F5`; `$CF0C` does the same before `$CF11`; `$CB5A` writes `#$81`
+  to `$0355,X` before reaching `$CB01`'s body. Bank 1's renderer at `$8E55` reads bit 0 of `$0336,X` for
+  the horizontal flip and bit 7 of `$0355,X` for the vertical one. That is why sixteen types share nine
+  sprites.
+- **The animation frames are the sprite id, stepped by the code.** The fixed guns' state machine —
+  `$C6F5` dispatching on `$0422,X` through the five entries at `$C5AF`/`$C5B4` — opens with
+  `INC $0374,X` twice at `$C5D2` and closes with `DEC $0374,X` twice at `$C612`. The two records after
+  the base sprite are the opening frames because the code says so, not because they look adjacent.
+
+### Sixteen ids, sixteen directions
+
+*Status: **Confirmed**, and it closes an open question in `annotations/regions/46-bank7-launch.json`.*
+That file recorded of the five 16-entry arrays at `$C634`–`$C674`: "Whether the byte here is an item ID
+or a direction is not settled by anything above." It is the **spawn id**. Bank 4 `$8369` does
+`STA $03B2,X` with the id it is placing, and ids `$01`–`$10` are exactly the sixteen whose types are
+`$86`–`$95`. The table then checks itself three ways: the two entries with zero X velocity are ids `$01`
+and `$02`, whose sprites are the floor and ceiling mountings, and their Y signs are opposite; the two
+with zero Y velocity are `$0F` and `$10`, the two wall mountings; and `$C6D4` special-cases exactly those
+first two ids to an X sign of zero instead of taking it from `$0336,X`.
+
+### What is still open
+
+- **The manual's five names** — Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
+  Piston Pumpers, Crystal Snappers, Mega-Gravity Planets. **Not one is tied to a type byte.** The names
+  on `docs/enemies.html` are this project's own, coined from the pixels, and each says which pixels.
+  Where a shape plausibly matches a manual name the entry says so and stops there.
+- **No per-enemy score value has been found.** This section previously expected a 42-entry score table
+  indexed by object type, on the strength of bank 0 `$A81A`'s 42-way dispatch. That dispatch is
+  *per-screen*, not per-type — see the Mistakes list in `CLAUDE.md` — so 42 was the wrong length to look
+  for and there is no reason to expect that shape. The type space is 53 wide and the spawn-id space 97.
+- **Screen 26's sprite graphics.** The four boss types draw sprite ids `$AF`–`$B4`, which bank 1's keyed
+  ranges either do not cover or cover with a block whose tiles the records index past the end of.
+  Something else uploads the end-game level's sprites and it has not been found.
 
 ### What tile sheet the world-object sprites are drawn from
 

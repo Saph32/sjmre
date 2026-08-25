@@ -30,7 +30,7 @@ b7_L800C:
 b7_L800F:
     JMP b7_ApplyPerTypeLimit_BD1F       ; 800F  4C 1F BD
 b7_L8012:
-    JMP b7_LB7AD                        ; 8012  4C AD B7
+    JMP b7_SetAnObjectSStartingHitPoints_B7AD; 8012  4C AD B7
 b7_L8015:
     JMP b7_LBCA6                        ; 8015  4C A6 BC
 b7_L8018:
@@ -4468,7 +4468,7 @@ b7_LB345:
     STA objectType,X                    ; B355  9D 17 03
     LDA #$60                            ; B358  A9 60
     STA objectSpriteId,X                ; B35A  9D 74 03
-    JSR b7_LB7AD                        ; B35D  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; B35D  20 AD B7
     LDX $13                             ; B360  A6 13
     RTS                                 ; B362  60
 b7_LB363:
@@ -4480,7 +4480,7 @@ b7_LB363:
     STA objectSpriteId,X                ; B36C  9D 74 03
     LDA #$16                            ; B36F  A9 16
     STA objectType,X                    ; B371  9D 17 03
-    JSR b7_LB7AD                        ; B374  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; B374  20 AD B7
     LDX $13                             ; B377  A6 13
     RTS                                 ; B379  60
 b7_LB37A:
@@ -4608,11 +4608,11 @@ b7_TenValuesAPalindrome_B46B:
     .byte $00,$07,$09,$0B,$0E,$0E,$0B,$09,$07,$00                                       ; B46B  ..........
 
 ; ----------------------------------------------------------------------------------------------
-; $B475-$B81D  937 bytes  code  [bank7.code_B475]
+; $B475-$B7AC  824 bytes  code  [bank7.code_B475]
 ; file 0x03B485
 ; Bank 7 code at $B475
 ;
-; 937 bytes of instructions, reached by following control flow from bank 7's documented entry
+; 824 bytes of instructions, reached by following control flow from bank 7's documented entry
 ; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
@@ -4942,7 +4942,7 @@ b7_LB6B9:
     STA objectType,X                    ; B6CD  9D 17 03
     LDA #$9A                            ; B6D0  A9 9A
     STA objectSpriteId,X                ; B6D2  9D 74 03
-    JSR b7_LB7AD                        ; B6D5  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; B6D5  20 AD B7
 b7_LB6D8:
     LDX $13                             ; B6D8  A6 13
     RTS                                 ; B6DA  60
@@ -4961,7 +4961,7 @@ b7_LB6DE:
     LDA #$A3                            ; B6F5  A9 A3
     STA objectSpriteId,X                ; B6F7  9D 74 03
     STA $0422,X                         ; B6FA  9D 22 04
-    JSR b7_LB7AD                        ; B6FD  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; B6FD  20 AD B7
 b7_LB700:
     LDX $13                             ; B700  A6 13
     RTS                                 ; B702  60
@@ -5057,7 +5057,28 @@ b7_LB7A9:
     INC $0422,X                         ; B7A9  FE 22 04
 b7_LB7AC:
     RTS                                 ; B7AC  60
-b7_LB7AD:
+
+; ----------------------------------------------------------------------------------------------
+; $B7AD-$B81D  113 bytes  code  [bank7.code_B7AD]
+; file 0x03B7BD
+; Set an object's starting hit points
+;
+; Bank 7 entry 6, at $8012. Saves Y, reads the object type from $0317,X, and stores that type's
+; entry - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - into
+; $0441,X. The caller that matters most is outside the bank: bank 4 $8369 runs it immediately
+; after filling a new object's sprite ID and type from the arrays at $A25E/$A2BF, so this is
+; where every enemy the screen spawner places gets its hit points. Seven more sites in bank 7 do
+; the same for objects it creates itself - $B35D, $B374, $B6D5, $B6FD, $CA7F, $CC79 and $CDA0,
+; the last three of them inside handlers that hatch one object from another. This is what makes
+; $AB07 and $AB29 STARTING hit points and not merely ceilings: $BD1F reads the same two tables
+; but only ever clamps downward, so if nothing wrote them once at creation an object would begin
+; at whatever the slot last held. Twelve instructions in the ROM store to $0441; the two here
+; and the two at $BD3D/$BD4F are the only ones that take the value from these tables, and bank 1
+; $8902 - the damage step at $88F3 - subtracts. The region runs to $B81D: it is the contiguous
+; traced run beginning at this routine, so bytes later in it may belong to routines that follow
+; and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b7_SetAnObjectSStartingHitPoints_B7AD:
     TYA                                 ; B7AD  98
     PHA                                 ; B7AE  48
     LDY objectType,X                    ; B7AF  BC 17 03
@@ -5864,10 +5885,15 @@ b7_LBD1A:
 ;
 ; Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the
 ; object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type,
-; $AB29,Y for a negative one masked with $7F - and raises the value to the ceiling if it is
-; below. Falls straight into the dispatch loop at $BD55. The region runs to $BD54: it is the
-; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
-; that follow and are not yet named.
+; $AB29,Y for a negative one masked with $7F - and CLAMPS THE VALUE DOWN to the ceiling if it is
+; at or above it. Falls straight into the dispatch loop at $BD55. CORRECTION: this said 'raises
+; the value to the ceiling if it is below', which is the branch read backwards. The sequence is
+; LDA $0441,X / CMP $AB29,Y / BCC (to the dispatch loop) / LDA $AB29,Y / STA $0441,X, and BCC is
+; taken when health is BELOW the ceiling - so below the ceiling is the case that does nothing.
+; The table is a maximum, not a floor, and the reason it reads as starting hit points is $B7AD,
+; which writes the same entry into $0441,X once when the object is created. The region runs to
+; $BD54: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
 b7_ApplyPerTypeLimit_BD1F:
     LDA frameCounter                    ; BD1F  A5 5D
@@ -7350,7 +7376,10 @@ b7_LC633:
 ; -5, $F8 is -8, $F6 is -10 and $FA is -6. The values come in plus/minus pairs on consecutive
 ; entries, which is what an offset does either side of a centre line. What $04/$05 are used for
 ; after $C6C7 is not established here, so this is named for how it is loaded rather than for
-; what it does.
+; what it does. What the INDEX is has since been settled - it is the spawn id, see $C674 - and
+; it makes the plus/minus pairs read straight: entries 3 and 4 are ids $03 and $04, the same
+; corner-mounted shell and its mirrored type, and their offsets are +5 and -5 on the same row.
+; The offset mirrors because the gun does.
 ; ----------------------------------------------------------------------------------------------
 b7_LaunchOffsetFirstByte_C634:
     .byte $00,$00,$05,$FB,$05,$FB,$08,$F8,$08,$F8,$0A,$F6,$0A,$F6,$06,$FA               ; C634  ................
@@ -7409,10 +7438,22 @@ b7_YVelocityPerDirection_C664:
 ; and the sign distinguishes them. THE INDEX is Y = $03B2,X minus one, taken at $C690: LDA
 ; $03B2,X / SEC / SBC #$01 / TAY. annotations/regions already record $03B2 as holding the item
 ; ID for objects placed from a screen's item list, and this project once declared it 'not a type
-; tag' after surveying immediates. Whether the byte here is an item ID or a direction is not
-; settled by anything above: what is settled is that the arrays have sixteen entries and are
+; tag' after surveying immediates. Whether the byte here was an item ID or a direction was not
+; settled by anything above; what was settled is that the arrays have sixteen entries and are
 ; read with that index minus one, so slot 0 belongs to $03B2 = 1. The five arrays partition the
 ; 80-byte gap exactly, with the last ending where the next claimed region begins.
+; 
+; ANSWERED. The byte is the spawn id and the arrays are a direction table, and neither half of
+; that needed a new tool. $03B2,X is filled by bank 4 $8369 - STA $03B2,X with the id it is
+; placing, taken from that screen's list at $0460 - and ids $01 to $10 are exactly the sixteen
+; whose types are $86 to $95, the family of shell-shaped fixed guns that $C684 fires for.
+; Sixteen ids, sixteen types, sixteen entries. The table then checks itself three ways: the two
+; entries with zero X velocity are ids $01 and $02, whose sprites $1B and $1E are the floor and
+; ceiling mountings, and their Y signs are opposite; the two with zero Y velocity are $0F and
+; $10, the two wall mountings; and $C6D4 special-cases exactly those first two ids to an X sign
+; of zero rather than taking it from $0336,X, which is what a gun firing straight up or down
+; needs and no other id does. Nothing in the derivation used the shapes, and the shapes agree
+; with it. See docs/enemies.html.
 ; ----------------------------------------------------------------------------------------------
 b7_YVelocitySignPerDirection_C674:
     .byte $00,$01,$00,$00,$01,$01,$00,$00,$01,$01,$00,$00,$01,$01,$00,$00               ; C674  ................
@@ -8099,7 +8140,7 @@ b7_LCA62:
     STA $0422,Y                         ; CA7A  99 22 04
     TYA                                 ; CA7D  98
     TAX                                 ; CA7E  AA
-    JSR b7_LB7AD                        ; CA7F  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; CA7F  20 AD B7
     PLA                                 ; CA82  68
     TAX                                 ; CA83  AA
 b7_LCA84:
@@ -8373,7 +8414,7 @@ b7_LCC5C:
     STA $0422,Y                         ; CC74  99 22 04
     TYA                                 ; CC77  98
     TAX                                 ; CC78  AA
-    JSR b7_LB7AD                        ; CC79  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; CC79  20 AD B7
     PLA                                 ; CC7C  68
     TAX                                 ; CC7D  AA
 b7_LCC7E:
@@ -8534,7 +8575,7 @@ b7_LCD80:
     STA objectSpriteId,X                ; CD98  9D 74 03
     LDA #$10                            ; CD9B  A9 10
     STA objectCustom,X                  ; CD9D  9D 93 03
-    JSR b7_LB7AD                        ; CDA0  20 AD B7
+    JSR b7_SetAnObjectSStartingHitPoints_B7AD; CDA0  20 AD B7
     LDA #$18                            ; CDA3  A9 18
     STA $F4                             ; CDA5  85 F4
     LDA #$18                            ; CDA7  A9 18

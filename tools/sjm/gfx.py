@@ -142,6 +142,33 @@ def rgb_rows_to_png(rows: list[list[tuple[int, int, int]]], scale: int = 2) -> b
             + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
 
 
+def rgba_png_uri(rows: list[list], scale: int = 2) -> str:
+    """A grid of ``(r, g, b)`` triples and ``None`` as a transparent PNG, as a data: URI.
+
+    Sprites need this rather than ``rgb_png_uri``: colour 0 of a sprite tile is not a colour
+    at all, it is the pixel the PPU does not draw. Filling it with the backdrop would be a
+    claim about what is behind the enemy, and there is nothing behind it here.
+    """
+    height, width = len(rows), len(rows[0])
+
+    raw = bytearray()
+    for row in rows:
+        for _ in range(scale):
+            raw.append(0)  # PNG filter type 0
+            for cell in row:
+                px = b"\x00\x00\x00\x00" if cell is None else bytes(cell) + b"\xff"
+                raw.extend(px * scale)
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        return (struct.pack(">I", len(payload)) + kind + payload
+                + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
+
+    header = struct.pack(">IIBBBBB", width * scale, height * scale, 8, 6, 0, 0, 0)
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+           + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+    return "data:image/png;base64," + base64.b64encode(png).decode()
+
+
 def indexed_png(rows: list[bytearray], palette: list[tuple[int, int, int]]) -> bytes:
     """Encode a grid of palette indices as a 4-bit indexed PNG.
 

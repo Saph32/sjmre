@@ -867,9 +867,15 @@
     },
     {
       "bank": 7,
+      "addr": 47021,
+      "name": "Set an object's starting hit points",
+      "description": "Bank 7 entry 6, at $8012. Saves Y, reads the object type from $0317,X, and stores that type's entry - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - into $0441,X. The caller that matters most is outside the bank: bank 4 $8369 runs it immediately after filling a new object's sprite ID and type from the arrays at $A25E/$A2BF, so this is where every enemy the screen spawner places gets its hit points. Seven more sites in bank 7 do the same for objects it creates itself - $B35D, $B374, $B6D5, $B6FD, $CA7F, $CC79 and $CDA0, the last three of them inside handlers that hatch one object from another. This is what makes $AB07 and $AB29 STARTING hit points and not merely ceilings: $BD1F reads the same two tables but only ever clamps downward, so if nothing wrote them once at creation an object would begin at whatever the slot last held. Twelve instructions in the ROM store to $0441; the two here and the two at $BD3D/$BD4F are the only ones that take the value from these tables, and bank 1 $8902 - the damage step at $88F3 - subtracts."
+    },
+    {
+      "bank": 7,
       "addr": 48415,
       "name": "Apply per-type limit",
-      "description": "Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - and raises the value to the ceiling if it is below. Falls straight into the dispatch loop at $BD55."
+      "description": "Takes the frame counter halved as a phase in $15, gives up if it is $1F or more, then for the object in X compares $0441,X against that type's ceiling - $AB07,Y for a positive type, $AB29,Y for a negative one masked with $7F - and CLAMPS THE VALUE DOWN to the ceiling if it is at or above it. Falls straight into the dispatch loop at $BD55. CORRECTION: this said 'raises the value to the ceiling if it is below', which is the branch read backwards. The sequence is LDA $0441,X / CMP $AB29,Y / BCC (to the dispatch loop) / LDA $AB29,Y / STA $0441,X, and BCC is taken when health is BELOW the ceiling - so below the ceiling is the case that does nothing. The table is a maximum, not a floor, and the reason it reads as starting hit points is $B7AD, which writes the same entry into $0441,X once when the object is created."
     },
     {
       "bank": 7,

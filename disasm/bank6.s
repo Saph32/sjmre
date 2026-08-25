@@ -2671,7 +2671,7 @@ b6_EighteenTilesEveryScreenGets_AE56:
 ; ----------------------------------------------------------------------------------------------
 ; $AF76-$C295  4896 bytes  data  [bank6.tbl_AF76]
 ; file 0x032F86
-; Seventeen sets of eighteen tiles
+; Seventeen cargo pictures
 ;
 ; Seventeen records of 288 bytes - eighteen uncompressed tiles each - read by bank 6 entry 0 at
 ; $84C4. The routine takes an index in $04, saves it, uploads the fixed eighteen tiles at $AE56,
@@ -2685,8 +2685,17 @@ b6_EighteenTilesEveryScreenGets_AE56:
 ; later, at $9BF9, reads a table of byte pairs at $D599 with the same $68 doubled. That table
 ; runs to the end of its gap at $D5BB, which is 34 bytes - seventeen pairs. Neither count was
 ; derived from the other.
+; 
+; WHAT THEY ARE: the seventeen cargoes, one picture each, drawn on the ANALYSIS screen. The
+; index in $04 is $68, the cargo number bank 0 $D5BB computes as (the object's index in its
+; screen's item list + the screen number) mod 17, and bank 0 $9BDD hands it here. Five
+; structures in this ROM are indexed by that one byte and all five are seventeen long: the cargo
+; name through the offsets at bank 0 $9F22 ($A041), the money at record 20 + n of $D52D ($D5CC),
+; the element list at message 28 + n ($9BF0), the two-colour palette at $D599 ($9BF9), and this
+; picture. That is what pairs the seventeen names with the seventeen values - not their order,
+; but the same index reaching both in the same routine.
 ; ----------------------------------------------------------------------------------------------
-b6_SeventeenSetsOfEighteenTiles_AF76:
+b6_SeventeenCargoPictures_AF76:
     .byte $C0,$95,$0A,$05,$02,$01,$00,$10,$C0,$95,$0A,$65,$7A,$19,$40,$24               ; AF76  ...........ez.@$
     .byte $02,$55,$AA,$55,$A0,$40,$80,$00,$02,$55,$AA,$55,$A0,$4A,$BB,$37               ; AF86  .U.U.@...U.U.J.7
     .byte $AA,$55,$A0,$40,$80,$00,$00,$00,$AA,$55,$A0,$4E,$BF,$31,$6E,$6F               ; AF96  .U.@.....U.N.1no

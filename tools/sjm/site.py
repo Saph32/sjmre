@@ -9,6 +9,7 @@ The site is deliberately split by the question a reader arrives with:
     text.html       the strings, and the encoding they use
     graphics.html   the tile data, decompressed and drawn
     objects.html    every object id and type, and the tables that say what each does
+    enemies.html    the things that shoot back: the roster, drawn and named
     planets.html    the thirteen planets, and the screen that introduces each one
     mapN.html       one planet's whole surface and its warpship-piece cave
     warpzones.html  the two hub rooms, and where each of their exits leads
@@ -27,8 +28,9 @@ import json
 
 from .approach import Approach
 from .disasm import Bank
+from .enemies import Enemies, FAMILIES, UNPLACED, screen_kind, screen_label
 from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
-                  rgb_png_uri)
+                  rgb_png_uri, rgba_png_uri)
 from .maps import ITEM_NAMES, PlanetMap
 from .model import KINDS, RomMap
 from .text import decode as decode_text
@@ -50,6 +52,7 @@ NAV = [
     ("graphics.html", "Graphics"),
     ("sound.html", "Sound"),
     ("objects.html", "Objects"),
+    ("enemies.html", "Enemies"),
     ("planets.html", "Planets"),
     ("shop.html", "Trading post"),
     ("password.html", "Password"),
@@ -241,6 +244,45 @@ table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--
 .pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
 .pal i{width:22px;height:22px;border-radius:3px;display:block}
 .pal b{width:10px;display:block}
+/* One enemy. The art column is fixed so that a 17x8 dome and a 40x62 spider sit in the same
+   grid without either being scaled - these are the ROM's own pixels and stretching them to a
+   column width would be inventing sub-pixels the PPU never drew. */
+.foe{background:var(--panel);border:1px solid var(--line);border-radius:11px;
+     padding:1.1rem 1.25rem;margin:0 0 1.1rem;scroll-margin-top:4rem}
+.foe > h3{margin:0 0 .1rem;font-size:1.15rem}
+.foe .coined{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);
+             border:1px solid color-mix(in srgb,var(--warm) 40%,var(--line));border-radius:4px;
+             padding:.05rem .4rem;margin-left:.5rem;vertical-align:.18em;font-weight:600}
+.foe .split{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:.8rem}
+@media(min-width:760px){.foe .split{grid-template-columns:270px minmax(0,1fr)}}
+.foeart{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;align-content:flex-start}
+.foeart figure{margin:0;text-align:center}
+.foeart img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:6px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.foeart figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.foeart .nodraw{color:var(--dim);font-size:.82rem;line-height:1.5}
+.foe dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:0 0 .9rem;
+        font-size:.86rem}
+.foe dt{color:var(--dim);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;
+        padding-top:.22rem}
+.foe dd{margin:0;font-family:ui-monospace,Consolas,monospace}
+.foe dd.plain{font-family:inherit}
+.foe p{font-size:.92rem}
+.foe p:last-child{margin-bottom:0}
+.hp{display:inline-flex;align-items:center;gap:.45rem}
+.hp i{display:block;height:8px;border-radius:4px;background:var(--good);min-width:3px}
+.where{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 0}
+.where span{font-size:.78rem;border:1px solid var(--line);border-radius:5px;padding:.05rem .45rem;
+            color:var(--dim);white-space:nowrap}
+.where span.planet{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.where span.cave{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.where span.warp,.where span.cyberzone{border-color:color-mix(in srgb,var(--warm) 45%,var(--line))}
+.where span.off{opacity:.6;text-decoration:line-through;text-decoration-thickness:1px}
+.where b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+/* A wide table scrolls inside its own box rather than pushing the page sideways. The enemy
+   tables run to eight columns and a phone is 375 pixels. */
+.scrollx{overflow-x:auto;margin:0 0 1rem}
+.scrollx > table{margin:0}
 footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
        font-size:.83rem}
 """
@@ -319,6 +361,9 @@ def build_index(rm: RomMap) -> str:
              "The RLE codec, and every tile block decompressed and drawn."),
             ("sound.html", "Sound",
              "34 songs, 35 effects, and the engine that plays them."),
+            ("enemies.html", "Enemies",
+             "Fifty-two object types, drawn in their own colours and named here, because the "
+             "ROM names none of them."),
             ("planets.html", "Planets",
              "Thirteen worlds, the screen that introduces each one, and a full map of every surface."),
             ("password.html", "Password",
@@ -3267,6 +3312,385 @@ routine. The ordering argument above is no longer what the pairing rests on.</di
     return page("Objects - Solar Jetman ROM map", "objects.html", body)
 
 
+# --------------------------------------------------------------------------- enemies
+
+def _region_link(rm: RomMap, bank: int, addr: int, label: str | None = None) -> str:
+    """A code address as a link into the bank page, if a region claims it."""
+    text = label or "$%04X" % addr
+    for r in rm.regions:
+        if r["bank"] == bank and r["cpu_addr"] is not None \
+                and r["cpu_addr"] <= addr < r["cpu_addr"] + r["size"]:
+            return f"<a href='bank{bank}.html#{h(r['id'])}'>{text}</a>"
+    return text
+
+
+def _foe_sprite(en: Enemies, sid: int, palette: list[int], scale: int = 3) -> str | None:
+    """One metasprite drawn in the colours the PPU would give it, or None if it cannot be."""
+    cells = en.sprite_cells(sid)
+    if cells is None:
+        return None
+    w, hh, rows = cells
+    rgb = [None if c == 0 else
+           tuple(int(NES_RGB[palette[c] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+           for c in range(16)]
+    return rgba_png_uri([[rgb[c] for c in row] for row in rows], scale)
+
+
+def build_enemies(rm: RomMap, pm) -> str:
+    """The enemy roster: what the ROM stores, drawn, and named by this project."""
+    en = Enemies(rm)
+
+    # A screen's own size, so a placement can be checked against the map it is on. Bank 3's
+    # layout fetch has no bound on the column index, so a position past the edge is a real
+    # position and not a mistake in the table - but it is not one the camera can reach.
+    extent = {s: (pm.info(s)["width"], pm.info(s)["height"]) for s in range(42)}
+
+    def offmap(s: int, p: dict) -> bool:
+        w, hgt = extent[s]
+        return p["x"] >= w or p["y"] >= hgt
+
+    closes = sum(1 for s in range(42) if en.stream_closes(s))
+    extents = en.record_extents()
+    tiles = all(extents[i][0] == extents[i - 1][1] for i in range(1, len(extents)))
+    placed_total = sum(len(en.placements(s)) for s in range(42))
+
+    # --- one card per family --------------------------------------------------------
+    cards = []
+    for fam in FAMILIES:
+        types = fam["types"]
+        head = types[0]
+        ids = [i for t in types for i in en.ids_of_type(t)]
+        sids = list(dict.fromkeys(en.sprite_id(i) for i in ids if en.sprite_id(i) != 0xFF))
+        where: dict[int, int] = {}
+        off: dict[int, int] = {}
+        for s in range(42):
+            for p in en.placements(s):
+                if en.type_of(p["id"]) not in types:
+                    continue
+                where[s] = where.get(s, 0) + 1
+                if offmap(s, p):
+                    off[s] = off.get(s, 0) + 1
+        total = sum(where.values())
+        off_total = sum(off.values())
+
+        # Colour the shapes with a screen the family actually appears on, and say which:
+        # sprite palettes 2 and 3 are per screen, so there is no such thing as *the* colours.
+        pal_screen = min(where) if where else 0
+        palette = en.sprite_palette(pal_screen)
+
+        figs, missing = [], []
+        for sid in sids:
+            uri = _foe_sprite(en, sid, palette)
+            if uri is None:
+                missing.append(sid)
+                continue
+            blk = en.block_of(sid)
+            title = ("metasprite $%04X, block $%04X, %d tiles"
+                     % (en.metasprite_ptr(sid), blk[0], blk[1])) if blk else ""
+            figs.append(f"<figure><img alt='sprite ${sid:02X}' src='{uri}' title='{h(title)}'>"
+                        f"<figcaption>${sid:02X}</figcaption></figure>")
+        # Two different reasons a shape cannot be drawn, and they are worth telling apart:
+        # no keyed range covers the id at all, or one does and the record indexes past the
+        # end of the block it names. Saying which is the difference between "not found" and
+        # "found and it does not fit".
+        for reason, group in (
+                ("no keyed range covers %s",
+                 [s for s in missing if en.block_of(s) is None]),
+                ("a range covers %s, but every tile the record names lies past the end of "
+                 "the block it points at",
+                 [s for s in missing if en.block_of(s) is not None])):
+            if not group:
+                continue
+            figs.append(
+                "<p class='nodraw'><b>Not drawn:</b> %s &mdash; %s.</p>"
+                % (", ".join("$%02X" % s for s in group),
+                   reason % ("it" if len(group) == 1 else "them")))
+        if not sids:
+            figs = ["<p class='nodraw'><b>No shape.</b> Every id here has <code>$FF</code> "
+                    "for its sprite, and the metasprite table has 193 entries.</p>"]
+
+        # Records the family reaches at runtime but that no spawn id names - animation frames
+        # the handler steps into, and the things a vent produces. Each family says why its own
+        # are here rather than the page asserting a general rule.
+        for sid in fam.get("extra", []):
+            uri = _foe_sprite(en, sid, palette)
+            if uri is None:
+                continue
+            figs.append(f"<figure><img alt='sprite ${sid:02X}' src='{uri}' "
+                        f"style='opacity:.92'><figcaption>${sid:02X}&#8202;*</figcaption>"
+                        f"</figure>")
+        if fam.get("extra"):
+            figs.append("<p class='nodraw'><b>*</b> %s</p>" % fam["extra_note"])
+
+        hp = en.health(head)
+        hps = {en.health(t) for t in types}
+        hp_text = ("&ndash;".join("%d" % v for v in (min(hps), max(hps)))
+                   if len(hps) > 1 else "%d" % hp)
+        bar = "".join("<i style='width:%dpx'></i>" % max(3, min(96, v)) for v in (max(hps),))
+
+        handlers = list(dict.fromkeys(en.handler(t) for t in types))
+        hlinks = ", ".join(_region_link(rm, 7, a) for a in handlers)
+        seen_flags: dict[int, str] = {}
+        for t in types:
+            seen_flags.setdefault(en.flags(t), ", ".join(en.flag_words(t)))
+        flagwords = " &middot; ".join("$%02X %s" % (b, w) for b, w in sorted(seen_flags.items()))
+        hit = list(dict.fromkeys(x for t in types if (x := en.hit_handler(t))))
+        pal_used = sorted({p for s in sids for p in en.palettes_used(s)})
+
+        chips = "".join(
+            "<span class='%s%s'%s>%s <b>&times;%d</b></span>"
+            % (screen_kind(s), " off" if off.get(s) == n else "",
+               " title='every placement here is past the edge of that map'"
+               if off.get(s) == n else "",
+               h(screen_label(s)), n)
+            for s, n in sorted(where.items()))
+        if off_total:
+            chips += ("<span class='off' style='border-style:dashed'>%d of those sit past the "
+                      "edge of their own map</span>" % off_total)
+
+        rows = "".join(
+            "<tr><td class='n'>$%02X</td><td class='n'>%s</td><td class='n'>%s</td>"
+            "<td class='n'>%d</td><td class='n'>%s</td><td>%s</td></tr>"
+            % (t,
+               ", ".join("$%02X" % i for i in en.ids_of_type(t)),
+               ", ".join("$%02X" % s for s in
+                         dict.fromkeys(en.sprite_id(j) for j in en.ids_of_type(t))),
+               en.health(t), "$%02X" % en.flags(t),
+               _region_link(rm, 7, en.handler(t)))
+            for t in types)
+
+        anchor = fam["name"].lower().replace(" ", "-")
+        manual = ("<p class='cap' style='margin:.6rem 0 0'>The manual names five kinds of enemy "
+                  "and this project has matched none of them to a type byte: %s.</p>"
+                  % fam["manual"]) if fam.get("manual") else ""
+
+        cards.append(f"""
+<article class='foe' id='{h(anchor)}'>
+<h3>{h(fam['name'])}<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'>{''.join(figs)}</div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>{hp_text}<i style='width:{max(3, min(96, max(hps)))}px'></i></span></dd>
+<dt>Object types</dt><dd>{', '.join('$%02X' % t for t in types)}</dd>
+<dt>Spawn ids</dt><dd>{len(ids)} &mdash; {', '.join('$%02X' % i for i in ids[:10])}{'&hellip;' if len(ids) > 10 else ''}</dd>
+<dt>Handler</dt><dd>bank 7 {hlinks}</dd>
+<dt>On being hit</dt><dd class='plain'>{flagwords}{(' &mdash; bank 1 ' + ', '.join(_region_link(rm, 1, a) for a in hit)) if hit else ''}</dd>
+<dt>Placed</dt><dd>{total} on {len(where)} screen{'' if len(where) == 1 else 's'}</dd>
+</dl>
+<p><b>Why the name.</b> {fam['look']}</p>
+<p><b>What the code does.</b> {fam['note']}</p>
+{manual}
+</div></div>
+<div class='where'>{chips}</div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen {pal_screen}'s sprite palettes
+&mdash; {'palette ' if len(pal_used) == 1 else 'palettes '}{', '.join(str(p) for p in pal_used) or '&mdash;'}
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>""")
+
+    # --- the per-screen table --------------------------------------------------------
+    screen_rows = []
+    for s in range(42):
+        pl = en.placements(s)
+        counts: dict[str, int] = {}
+        for p in pl:
+            fam = next((f["name"] for f in FAMILIES if en.type_of(p["id"]) in f["types"]), "?")
+            counts[fam] = counts.get(fam, 0) + 1
+        listing = ", ".join(
+            "<a href='#%s'>%s</a>&nbsp;&times;%d" % (n.lower().replace(" ", "-"), h(n), c)
+            for n, c in sorted(counts.items(), key=lambda kv: -kv[1]))
+        screen_rows.append(
+            "<tr><td class='n'>%d</td><td>%s</td><td class='n'>%d</td>"
+            "<td class='n'>$%04X</td><td class='n'>$%04X</td><td style='font-size:13px'>%s</td></tr>"
+            % (s, h(screen_label(s)), len(pl), en.record_addr(s), en.list_addr(s), listing))
+
+    # --- the record-tiling table -----------------------------------------------------
+    ext_rows = "".join(
+        "<tr><td class='n'>$%04X&ndash;$%04X</td><td class='n'>%d</td><td>%s</td>"
+        "<td class='n'>%s</td></tr>"
+        % (a, b - 1, b - a, h(screen_label(s)),
+           "&mdash;" if i == 0 or extents[i - 1][1] == a else "GAP")
+        for i, (a, b, s) in enumerate(extents))
+
+    biggest = max(range(42), key=lambda s: len(en.placements(s)))
+    unplaced_handler = _region_link(rm, 7, en.handler(UNPLACED))
+    placed_ids = {p["id"] for s in range(42) for p in en.placements(s)}
+    unplaced_ids = [i for i in range(1, 98) if i not in placed_ids]
+    unplaced_list = ", ".join("<code>$%02X</code>" % i for i in unplaced_ids)
+
+    # The Scallop Gun's five launch arrays, read with the spawn id. Names for the nine shells
+    # come from where each one sits, which is what the zero entries in the two velocity arrays
+    # establish for four of them and the mirror flag for the rest.
+    b7 = rm.rom[rm.meta["banks"][7]["offset"]:][:0x8000]
+    SHELL = {0x1B: "floor", 0x1E: "ceiling", 0x18: "wall",
+             0x21: "corner", 0x24: "corner", 0x27: "corner",
+             0x2A: "corner", 0x2D: "corner", 0x30: "corner"}
+    dir_rows = "".join(
+        "<tr><td class='n'>$%02X</td><td class='n'>$%02X</td><td class='n'>$%02X</td>"
+        "<td>%s%s</td><td class='n'>$%02X</td><td class='n'>$%02X</td><td class='n'>%d</td>"
+        "<td class='n'>%+d, %+d</td></tr>"
+        % (i, en.type_of(i), en.sprite_id(i),
+           SHELL.get(en.sprite_id(i), "?"),
+           ", mirrored" if en.handler(en.type_of(i)) == 0xC6F0 else "",
+           b7[0xC654 - 0x8000 + i - 1], b7[0xC664 - 0x8000 + i - 1],
+           b7[0xC674 - 0x8000 + i - 1],
+           b7[0xC634 - 0x8000 + i - 1] - (256 if b7[0xC634 - 0x8000 + i - 1] > 127 else 0),
+           b7[0xC644 - 0x8000 + i - 1] - (256 if b7[0xC644 - 0x8000 + i - 1] > 127 else 0))
+        for i in range(1, 17))
+
+    body = f"""
+<h1>Enemies</h1>
+<p class='lede'>The ROM has no word for these. What it has is a list of one-byte ids per screen,
+a stream of positions to go with them, two arrays turning an id into a sprite and an object
+type, and &mdash; keyed on that type &mdash; a handler address, a starting hit-point count and a
+byte of damage flags. Follow that chain and {placed_total} placed objects fall out across the
+42 screens, in <b>{len(en.types())} types</b>. This page is those, drawn in the colours the game
+gives them, with names invented here because the ROM supplies none.</p>
+
+<div class='callout'><b>Every name on this page was made up by this project.</b>
+The ROM stores no enemy names, and neither does any table in it. What the ROM fixes is the
+grouping: types that share a handler, a tile block and a hit-point value are one creature here
+because that is what the code treats as one creature. Each entry says which pixels its name was
+taken from, so the naming can be disagreed with on the evidence. The game's manual does name five
+kinds &mdash; Limpet Cannons, Saucer Forcers, Double-Barrelled Piston Pumpers, Crystal Snappers
+and Mega-Gravity Planets &mdash; and <b>not one of them has been matched to a type byte</b>;
+where a shape looks like one of them the entry says so and stops there.</div>
+
+<h2>How an enemy gets on screen</h2>
+<p>Bank 0 <code>$90F7</code> sets the play screen up: it loads palette sets <code>$0A</code> and
+<code>$0B</code>, uploads the sprite palettes at <code>$B903</code>, and then far-calls
+<b>bank 4 entry 0</b>. That entry, {_region_link(rm, 4, 0x8024, "$8024")}, reads five parallel
+42-byte arrays at {_region_link(rm, 4, 0x80F3, "$80F3")} with <code>LDY $3B</code> &mdash; the
+screen selector &mdash; and copies this screen's id list into <code>$0460</code>, the array
+<code>annotations/ram.json</code> already called <code>persistEnemyIds</code>.</p>
+<p>From then on {_region_link(rm, 4, 0x81E7, "$81E7")} runs eight entries a frame, cycling
+through the list forever. For each id it reads a position, checks it against the camera, and if
+the object is near enough and its list entry is not zero it takes a free object slot from
+<code>$17</code> to <code>$1E</code> and fills it in at {_region_link(rm, 4, 0x8369, "$8369")}:
+sprite id from <code>$A25E</code>, object type from <code>$A2BF</code>, then a far call to
+<b>bank 7 entry <code>$12</code></b> &mdash; {_region_link(rm, 7, 0xB7AD, "$B7AD")} &mdash;
+which is the only place an enemy's hit points are ever set.</p>
+<pre><code>$B7AD: LDY $0317,X        ; the object type
+       BPL +              ; positive types use $AB07
+       TYA / AND #$7F / TAY
+       LDA $AB29,Y        ; the per-type starting hit points
+       STA $0441,X</code></pre>
+<p>A list entry of zero is skipped at <code>$8242</code>, and that is how a killed enemy stays
+killed: bank 2 <code>$A21E</code> compresses the same <code>$0460</code> array one bit per enemy
+into <code>$0633</code> onward, so the kill survives leaving the screen. Bank 7
+{_region_link(rm, 7, 0xBD55, "$BD55")} then walks slots 1 to <code>$1E</code> once a frame and
+enters each type's handler through <code>JMP ($0010)</code>.</p>
+
+<h2>The placement stream, decoded</h2>
+<p>The second of bank 4's split pointers hands {_region_link(rm, 4, 0x81EB, "$81EB")} a stream
+of positions, and its format was recorded here as undecoded. It is:</p>
+<pre><code>X lo, X hi, Y lo, Y hi, count,  dx1, dy1,  dx2, dy2,  ...  dx<i>n</i>, dy<i>n</i></code></pre>
+<p>One id is consumed per object, so a group with a count of <i>n</i> covers <b>n + 1
+consecutive ids</b> sharing one base position: the first at the position itself and the rest at
+signed offsets from it. The count byte is not always present. <code>$C0</code> starts at 1 and
+holds the last count read; the moment a count of zero appears, <code>$822C</code>'s
+<code>BEQ</code> stops reading counts altogether and every later entry is four plain bytes. The
+arithmetic that returns to the base position for each group member is
+<code>$8218</code>: <code>TXA / ASL A / ADC #$05</code>, subtracted from <code>Y</code>.</p>
+<div class='callout' style='border-left-color:var(--good)'><b>The evidence is that it closes,
+and it closes everywhere.</b> Nothing in the ROM records where a screen's stream ends. Walking
+exactly as many entries as the screen has ids finishes, for <b>{closes} of 42 screens</b>, on the
+byte that the <em>other</em> pointer &mdash; <code>$8171</code>/<code>$819B</code> &mdash;
+independently names as the start of that screen's id list. The thirty distinct records then
+{'tile <code>$8417</code> to <code>$94C7</code> with no gap and no overlap' if tiles else 'do not tile'},
+ending exactly where bank 4's copy of the RLE decompressor begins. Neither fact was used to
+derive the format; both are what happens when the format is right.</div>
+<div class='scrollx'><table><thead><tr><th>Record</th><th>Bytes</th><th>Screen</th><th>Joins</th></tr></thead>
+<tbody>{ext_rows}</tbody></table></div>
+
+<h2>The roster</h2>
+<p class='cap'>Each shape is composed from its own metasprite record and drawn against the tile
+block its sprite id maps to &mdash; the numbers in these records are relative to that block, not
+indices into any sheet, which is what defeated every earlier attempt to identify them. See
+GAME.md section 7. Colours are the real ones: sprite palettes 0 and 1 come from palette set
+<code>$0A</code> at bank 0 <code>$F5C5</code>, palettes 2 and 3 from bytes <code>$12</code>&ndash;
+<code>$17</code> of that screen's own 27-byte record in bank 2, and the metasprite's attribute
+byte picks which of the four. Colour 0 is not drawn, because on a sprite it is not a colour.</p>
+{''.join(cards)}
+
+<h2>Sixteen ids, sixteen directions</h2>
+<p>The Scallop Gun's firing routine {_region_link(rm, 7, 0xC684, "$C684")} takes a free slot and
+then reads five parallel 16-entry arrays at
+{_region_link(rm, 7, 0xC634, "$C634")}, <code>$C644</code>, <code>$C654</code>,
+<code>$C664</code> and <code>$C674</code> &mdash; launch offset X and Y, velocity X and Y, and
+the Y sign. The index is <code>$03B2,X</code> minus one.</p>
+<div class='callout' style='border-left-color:var(--good)'><b>That index is the spawn id, and
+this settles a question the annotation left open.</b> <code>annotations/regions/46-bank7-launch.json</code>
+says of those arrays: <q>Whether the byte here is an item ID or a direction is not settled by
+anything above.</q> It is the spawn id &mdash; bank 4 {_region_link(rm, 4, 0x8369, "$8369")}
+opens <code>STA $03B2,X</code> with the id it is placing &mdash; and the sixteen Scallop Gun ids
+are <code>$01</code>&ndash;<code>$10</code>, which is why the arrays are sixteen long.
+<b>The table then checks itself three ways.</b> The two entries with zero X velocity are ids
+<code>$01</code> and <code>$02</code>, the floor and ceiling shells, and their Y signs are
+opposite. The two with zero Y velocity are <code>$0F</code> and <code>$10</code>, the two wall
+shells. And every id whose type is the mirrored one takes its X sign from
+<code>$0336,X</code> at <code>$C6E0</code> &mdash; except ids 1 and 2, which
+<code>$C6D4</code> forces to zero, because a gun firing straight up has no sideways component to
+mirror.</div>
+<div class='scrollx'><table><thead><tr><th>Id</th><th>Type</th><th>Sprite</th><th>Shell</th><th>X vel</th>
+<th>Y vel</th><th>Y sign</th><th>Launch offset</th></tr></thead><tbody>{dir_rows}</tbody></table></div>
+
+<h2>What is in the tables and not in the game</h2>
+<p>Bank 7's dispatch covers <code>$86</code> to <code>$BA</code>, 53 entries. Bank 4's array
+holds 52 of them: <b><code>$96</code> is missing</b>, and it is a clean hole in an otherwise
+unbroken run. Its handler is {unplaced_handler} and it decodes like any other. Nothing here
+claims it is unreachable &mdash; this project has published that eight times and been wrong eight
+times. What is claimed is narrower: <b>no entry in the 97-entry array at <code>$A2BF</code>
+holds <code>$96</code></b>, so the screen spawner is not what creates one.</p>
+<p>The other direction has a bigger hole. <b>{len(unplaced_ids)} of the 97 spawn ids appear in no
+screen's list</b> &mdash; {unplaced_list}. Every one has a real sprite and a real type, and they
+are not scattered: ten are Petal Mines and eight are Stalked Petals &mdash; the two families
+with sixteen ids each, of which only six and eight are used &mdash; and the remaining two,
+<code>$4F</code> and <code>$57</code>, are Boss launcher ids on a screen that uses thirteen of
+its fifteen. Every family with a full set of facings has some it never needs. This is a statement about the 42
+lists in bank 4 and nothing else &mdash; bank 7 creates objects of its own all through the
+roster, and an id that no list names can still be reached that way.</p>
+
+<h2>Which screen holds what</h2>
+<p class='cap'>Screen {biggest} is the fullest at {len(en.placements(biggest))} objects. The
+thirteen cyberzones and the two warp zones each hold exactly one entry, and the cyberzones' is at
+X = 32,768, Y = 32,768 &mdash; far outside a room that is 1,024 pixels across. A cyberzone has an
+enemy in its table and never on its screen.</p>
+<div class='scrollx'><table><thead><tr><th>#</th><th>Screen</th><th>Objects</th><th>Stream</th><th>Ids</th>
+<th>What</th></tr></thead><tbody>{''.join(screen_rows)}</tbody></table></div>
+
+<h2>What this page does not answer</h2>
+<ul>
+<li><b>Screen 26's sprites.</b> The four boss types draw sprite ids <code>$AF</code>&ndash;
+<code>$B4</code>, and the keyed ranges bank 1's screen loader uses either do not cover them or
+cover them with a block whose tiles the records index past the end of. Something else uploads the
+end-game level's sprite graphics and this page has not found it, so those four are the roster's
+only undrawn entries.</li>
+<li><b>What the handlers mean.</b> Every handler address here is read from the dispatch table and
+every routine decodes, but only the boss eye at {_region_link(rm, 7, 0xC063, "$C063")} has been
+read end to end. The descriptions above quote the opening instructions and the constants; they
+are not claims about how each enemy behaves in play.</li>
+<li><b>The manual's five names.</b> None is tied to a type byte. Matching them would need
+either a source that cites addresses or a debugger session that names the type of a creature on
+screen &mdash; the same two things that settled every other identification in this project.</li>
+<li><b>The rest of the record.</b> The placement stream and the id list account for every byte
+of all thirty records, so there is no third field hiding in them &mdash; but nothing here says
+what the base positions mean for an object that moves, and several types overwrite their own
+position from their velocity arrays on the first frame.</li>
+</ul>
+
+<p style='margin-top:2rem'><a href='objects.html'>&larr; Objects</a> &middot;
+<a href='planets.html'>The planets &rarr;</a></p>
+"""
+    return page("Enemies - Solar Jetman ROM map", "enemies.html", body)
+
+
 def build_site(rm: RomMap, root, out_dir) -> list:
     out_dir.mkdir(exist_ok=True)
     written = []
@@ -3288,6 +3712,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("warpzones.html", build_warpzones(rm, pm, approach))
     emit("cyberzones.html", build_cyberzones(rm, pm, approach))
     emit("objects.html", build_objects(rm, pm, approach))
+    emit("enemies.html", build_enemies(rm, pm))
     emit("shop.html", build_shop(rm))
     emit("password.html", build_password(rm))
     emit("ram.html", build_ram(rm, root))

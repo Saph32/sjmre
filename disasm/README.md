@@ -30,7 +30,7 @@ substitute for running cc65; if you have cc65, run `make` and both paths agree.
 | Instructions | 27,635 |
 | Data bytes | 204,311 |
 | Labels | 4,350 |
-| Regions carrying an annotation's prose | 1,024 |
+| Regions carrying an annotation's prose | 1,029 |
 | Bytes claimed by no annotation | 26 |
 
 Every region's comment block is the hand-written description from `annotations/`, so the

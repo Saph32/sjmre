@@ -1,0 +1,916 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Enemies - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note > b:first-child{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.trkpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.trkpair > table{margin:0}
+table.trk td{font-size:13px}
+table.trk tr.cmd{color:var(--warm)}
+.cmdd{color:var(--dim);font-size:12px;font-weight:400;line-height:1.5;margin-top:.15rem;max-width:60ch}
+table.cmds td{vertical-align:top}
+table.cmds td.n{white-space:nowrap}
+.never{color:var(--dim);font-style:italic}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Sprite scenes are drawn at a fixed 2x and must stay there. The .tiles img rule stretches an
+   image to its column, which on a full-width column blew a 128px logo up to the page width. */
+.scenes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.scenes img{width:auto;max-width:100%}
+.msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
+.msgrid figure{margin:0;text-align:center}
+.msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
+            border:1px solid var(--line);border-radius:4px}
+.msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
+/* The planet information screens. A frame is 256x240 and must stay at a whole-number scale
+   or the starfield turns to mush, so the grid sizes to the image rather than the other way. */
+.frames{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.frames figure{margin:0;text-align:center}
+.frames img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:8px;width:256px;height:240px}
+.frames figcaption{color:var(--dim);font-size:11px;line-height:1.4;margin-top:.4rem}
+.frames figcaption b{color:var(--fg);font-weight:600}
+.bigframe{margin:0 0 1.5rem}
+.bigframe img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+              border-radius:8px;width:100%;max-width:512px}
+.bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
+/* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
+table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
+/* Thumbnails are averaged down at build time, so let the browser smooth them rather
+   than point-sample the way a 1:1 map wants. */
+img.thumb{image-rendering:auto;border-radius:7px;width:192px;max-width:100%}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
+.pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
+.pal i{width:22px;height:22px;border-radius:3px;display:block}
+.pal b{width:10px;display:block}
+/* One enemy. The art column is fixed so that a 17x8 dome and a 40x62 spider sit in the same
+   grid without either being scaled - these are the ROM's own pixels and stretching them to a
+   column width would be inventing sub-pixels the PPU never drew. */
+.foe{background:var(--panel);border:1px solid var(--line);border-radius:11px;
+     padding:1.1rem 1.25rem;margin:0 0 1.1rem;scroll-margin-top:4rem}
+.foe > h3{margin:0 0 .1rem;font-size:1.15rem}
+.foe .coined{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);
+             border:1px solid color-mix(in srgb,var(--warm) 40%,var(--line));border-radius:4px;
+             padding:.05rem .4rem;margin-left:.5rem;vertical-align:.18em;font-weight:600}
+.foe .split{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:.8rem}
+@media(min-width:760px){.foe .split{grid-template-columns:270px minmax(0,1fr)}}
+.foeart{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;align-content:flex-start}
+.foeart figure{margin:0;text-align:center}
+.foeart img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:6px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.foeart figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.foeart .nodraw{color:var(--dim);font-size:.82rem;line-height:1.5}
+.foe dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:0 0 .9rem;
+        font-size:.86rem}
+.foe dt{color:var(--dim);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;
+        padding-top:.22rem}
+.foe dd{margin:0;font-family:ui-monospace,Consolas,monospace}
+.foe dd.plain{font-family:inherit}
+.foe p{font-size:.92rem}
+.foe p:last-child{margin-bottom:0}
+.hp{display:inline-flex;align-items:center;gap:.45rem}
+.hp i{display:block;height:8px;border-radius:4px;background:var(--good);min-width:3px}
+.where{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 0}
+.where span{font-size:.78rem;border:1px solid var(--line);border-radius:5px;padding:.05rem .45rem;
+            color:var(--dim);white-space:nowrap}
+.where span.planet{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.where span.cave{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.where span.warp,.where span.cyberzone{border-color:color-mix(in srgb,var(--warm) 45%,var(--line))}
+.where span.off{opacity:.6;text-decoration:line-through;text-decoration-thickness:1px}
+.where b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+/* A wide table scrolls inside its own box rather than pushing the page sideways. The enemy
+   tables run to eight columns and a phone is 375 pixels. */
+.scrollx{overflow-x:auto;margin:0 0 1rem}
+.scrollx > table{margin:0}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class=''>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='objects.html' class=''>Objects</a><a href='enemies.html' class='on'>Enemies</a><a href='planets.html' class=''>Planets</a><a href='shop.html' class=''>Trading post</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'>
+<h1>Enemies</h1>
+<p class='lede'>The ROM has no word for these. What it has is a list of one-byte ids per screen,
+a stream of positions to go with them, two arrays turning an id into a sprite and an object
+type, and &mdash; keyed on that type &mdash; a handler address, a starting hit-point count and a
+byte of damage flags. Follow that chain and 963 placed objects fall out across the
+42 screens, in <b>52 types</b>. This page is those, drawn in the colours the game
+gives them, with names invented here because the ROM supplies none.</p>
+
+<div class='callout'><b>Every name on this page was made up by this project.</b>
+The ROM stores no enemy names, and neither does any table in it. What the ROM fixes is the
+grouping: types that share a handler, a tile block and a hit-point value are one creature here
+because that is what the code treats as one creature. Each entry says which pixels its name was
+taken from, so the naming can be disagreed with on the evidence. The game's manual does name five
+kinds &mdash; Limpet Cannons, Saucer Forcers, Double-Barrelled Piston Pumpers, Crystal Snappers
+and Mega-Gravity Planets &mdash; and <b>not one of them has been matched to a type byte</b>;
+where a shape looks like one of them the entry says so and stops there.</div>
+
+<h2>How an enemy gets on screen</h2>
+<p>Bank 0 <code>$90F7</code> sets the play screen up: it loads palette sets <code>$0A</code> and
+<code>$0B</code>, uploads the sprite palettes at <code>$B903</code>, and then far-calls
+<b>bank 4 entry 0</b>. That entry, <a href='bank4.html#bank4.code_8024'>$8024</a>, reads five parallel
+42-byte arrays at <a href='bank4.html#bank4.tbl_80F3'>$80F3</a> with <code>LDY $3B</code> &mdash; the
+screen selector &mdash; and copies this screen's id list into <code>$0460</code>, the array
+<code>annotations/ram.json</code> already called <code>persistEnemyIds</code>.</p>
+<p>From then on <a href='bank4.html#bank4.code_81C5'>$81E7</a> runs eight entries a frame, cycling
+through the list forever. For each id it reads a position, checks it against the camera, and if
+the object is near enough and its list entry is not zero it takes a free object slot from
+<code>$17</code> to <code>$1E</code> and fills it in at <a href='bank4.html#bank4.code_81C5'>$8369</a>:
+sprite id from <code>$A25E</code>, object type from <code>$A2BF</code>, then a far call to
+<b>bank 7 entry <code>$12</code></b> &mdash; <a href='bank7.html#bank7.code_B7AD'>$B7AD</a> &mdash;
+which is the only place an enemy's hit points are ever set.</p>
+<pre><code>$B7AD: LDY $0317,X        ; the object type
+       BPL +              ; positive types use $AB07
+       TYA / AND #$7F / TAY
+       LDA $AB29,Y        ; the per-type starting hit points
+       STA $0441,X</code></pre>
+<p>A list entry of zero is skipped at <code>$8242</code>, and that is how a killed enemy stays
+killed: bank 2 <code>$A21E</code> compresses the same <code>$0460</code> array one bit per enemy
+into <code>$0633</code> onward, so the kill survives leaving the screen. Bank 7
+<a href='bank7.html#bank7.code_BD55'>$BD55</a> then walks slots 1 to <code>$1E</code> once a frame and
+enters each type's handler through <code>JMP ($0010)</code>.</p>
+
+<h2>The placement stream, decoded</h2>
+<p>The second of bank 4's split pointers hands <a href='bank4.html#bank4.code_81C5'>$81EB</a> a stream
+of positions, and its format was recorded here as undecoded. It is:</p>
+<pre><code>X lo, X hi, Y lo, Y hi, count,  dx1, dy1,  dx2, dy2,  ...  dx<i>n</i>, dy<i>n</i></code></pre>
+<p>One id is consumed per object, so a group with a count of <i>n</i> covers <b>n + 1
+consecutive ids</b> sharing one base position: the first at the position itself and the rest at
+signed offsets from it. The count byte is not always present. <code>$C0</code> starts at 1 and
+holds the last count read; the moment a count of zero appears, <code>$822C</code>'s
+<code>BEQ</code> stops reading counts altogether and every later entry is four plain bytes. The
+arithmetic that returns to the base position for each group member is
+<code>$8218</code>: <code>TXA / ASL A / ADC #$05</code>, subtracted from <code>Y</code>.</p>
+<div class='callout' style='border-left-color:var(--good)'><b>The evidence is that it closes,
+and it closes everywhere.</b> Nothing in the ROM records where a screen's stream ends. Walking
+exactly as many entries as the screen has ids finishes, for <b>42 of 42 screens</b>, on the
+byte that the <em>other</em> pointer &mdash; <code>$8171</code>/<code>$819B</code> &mdash;
+independently names as the start of that screen's id list. The thirty distinct records then
+tile <code>$8417</code> to <code>$94C7</code> with no gap and no overlap,
+ending exactly where bank 4's copy of the RLE decompressor begins. Neither fact was used to
+derive the format; both are what happens when the format is right.</div>
+<div class='scrollx'><table><thead><tr><th>Record</th><th>Bytes</th><th>Screen</th><th>Joins</th></tr></thead>
+<tbody><tr><td class='n'>$8417&ndash;$8444</td><td class='n'>46</td><td>planet 1</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8445&ndash;$844F</td><td class='n'>11</td><td>planet 1&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8450&ndash;$857E</td><td class='n'>303</td><td>planet 4</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$857F&ndash;$86EB</td><td class='n'>365</td><td>planet 7</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$86EC&ndash;$87A4</td><td class='n'>185</td><td>planet 5</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$87A5&ndash;$8914</td><td class='n'>368</td><td>planet 6</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8915&ndash;$8A79</td><td class='n'>357</td><td>planet 2</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8A7A&ndash;$8BE3</td><td class='n'>362</td><td>planet 9</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8BE4&ndash;$8C5B</td><td class='n'>120</td><td>planet 3</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8C5C&ndash;$8CFC</td><td class='n'>161</td><td>planet 8</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8CFD&ndash;$8DD6</td><td class='n'>218</td><td>planet 10</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8DD7&ndash;$8F48</td><td class='n'>370</td><td>planet 11</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$8F49&ndash;$90D9</td><td class='n'>401</td><td>planet 12</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$90DA&ndash;$9211</td><td class='n'>312</td><td>planet 13</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$9212&ndash;$9238</td><td class='n'>39</td><td>planet 4&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$9239&ndash;$924A</td><td class='n'>18</td><td>planet 7&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$924B&ndash;$9250</td><td class='n'>6</td><td>planet 5&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$9251&ndash;$926B</td><td class='n'>27</td><td>planet 6&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$926C&ndash;$929B</td><td class='n'>48</td><td>planet 2&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$929C&ndash;$92AF</td><td class='n'>20</td><td>planet 9&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$92B0&ndash;$92D2</td><td class='n'>35</td><td>planet 3&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$92D3&ndash;$9329</td><td class='n'>87</td><td>planet 8&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$932A&ndash;$9373</td><td class='n'>74</td><td>planet 10&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$9374&ndash;$9388</td><td class='n'>21</td><td>planet 11&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$9389&ndash;$93BA</td><td class='n'>50</td><td>planet 12&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$93BB&ndash;$93EF</td><td class='n'>53</td><td>planet 13&#x27;s cave</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$93F0&ndash;$94B4</td><td class='n'>197</td><td>the end-game level</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$94B5&ndash;$94BA</td><td class='n'>6</td><td>warp zone 1</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$94BB&ndash;$94C0</td><td class='n'>6</td><td>warp zone 2</td><td class='n'>&mdash;</td></tr><tr><td class='n'>$94C1&ndash;$94C6</td><td class='n'>6</td><td>planet 1&#x27;s cyberzone</td><td class='n'>&mdash;</td></tr></tbody></table></div>
+
+<h2>The roster</h2>
+<p class='cap'>Each shape is composed from its own metasprite record and drawn against the tile
+block its sprite id maps to &mdash; the numbers in these records are relative to that block, not
+indices into any sheet, which is what defeated every earlier attempt to identify them. See
+GAME.md section 7. Colours are the real ones: sprite palettes 0 and 1 come from palette set
+<code>$0A</code> at bank 0 <code>$F5C5</code>, palettes 2 and 3 from bytes <code>$12</code>&ndash;
+<code>$17</code> of that screen's own 27-byte record in bank 2, and the metasprite's attribute
+byte picks which of the four. Colour 0 is not drawn, because on a sprite it is not a colour.</p>
+
+<article class='foe' id='scallop-gun'>
+<h3>Scallop Gun<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $1B' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAYCAYAAABXysXfAAAAb0lEQVR42u3WMQ6AMAiF4R7To/Zobrrq0PQRoLb1J2Ej8L6NUjx1nFe3PfNDC8zXmMbhWvv9XCPNpyPBzIQxho7CSEgwS2OCABkYOwzMJpiMDwDMnhhhkRQ66tE0It+3wCyGcQESMFJOMGDA/BdzAzHTDt+29U48AAAAAElFTkSuQmCC' title='metasprite $BFDF, block $E525, 38 tiles'><figcaption>$1B</figcaption></figure><figure><img alt='sprite $1E' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAYCAYAAABXysXfAAAAd0lEQVR42u3WMQrAMAiF4RyzR83RurVTqVAEH1HShF9wCYn6LZLWjvN6svc37flQ2kiq6c4JBgwYMJ9LabAkTGg2ML/FOM28xzJSxMh93QCzCSbU2ERaTTBLYwpgWRgdAGYFTGClVmBCKx7MlhgROfTRnBZg6jA3RiEO3wi97lQAAAAASUVORK5CYII=' title='metasprite $C002, block $E525, 38 tiles'><figcaption>$1E</figcaption></figure><figure><img alt='sprite $21' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAmElEQVR42u3YQQ6AIAxEUY7pUTmaO13qwknalKYgf5LuJPYZC8bWIjnO66t6f0pd06YIgIJG381FSj4IAL8BJDStAHJmACwHMDQtt0XL2si9AEwL8J6gkRLvvWlmJAZANcD5oRZp2jszANYGjII51+ZjAFQDLLBBswRgL0DydgxgX8AgGAAAWf9bAQAInvQAABBCCCGElOUGjEGKfJft+oMAAAAASUVORK5CYII=' title='metasprite $C025, block $E525, 38 tiles'><figcaption>$21</figcaption></figure><figure><img alt='sprite $24' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAlklEQVR42u3YMQ6AIAyFYY7pUTmam27i0qRNCy36v6Qj0s8EJW2NEEIIIYTUz3FeTwEAoGz0Vb2Pqo0BkNwoAADORgH8FyA9NKhpAN8BWBsxrpWaBrAfIOjzZ72oxb11AKsAmr/dBIymaQB7ABQYK0xc69nLenABpACMG3hKOg9xN00A2YDJmLVzTwDZgKg5ZrmhLAB/bplyinzk/tdCAAAAAElFTkSuQmCC' title='metasprite $C04C, block $E525, 38 tiles'><figcaption>$24</figcaption></figure><figure><img alt='sprite $27' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAqCAYAAADFw8lbAAAAjklEQVR42u3YQQrAMAhE0RyzR83Rumu33QQURzTpH8j+GYxCxrDkuh/XKQtQMWhO38kvBqgCGgDJCgBaAv3E22ch9OptAK2AhraRoQD3pQAtgYrQK5xphAEth3rRgc0HtC/UslFEWy3ndoFmtgHQX0ET0ED3g4pGFdC9oc6/rdb/rEAV6deXQKt7t3VOgr4g3X52L+XCtgAAAABJRU5ErkJggg==' title='metasprite $C073, block $E525, 38 tiles'><figcaption>$27</figcaption></figure><figure><img alt='sprite $2A' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAqCAYAAADFw8lbAAAAlUlEQVR42u3YwQrAIAiA4R5zj9qjdWu3sUOCkqXFL3hr68NcDEvJEE/rX6YOoA5Ra+ujTIcG6t6LvwR6J1TASdA4NNBNOKD3QJ1wQM+ASi8CeiVU04PC+rgqAl153Ao00DOgEzgRIaBVvQ50JVT1sPG60aDNVQTqAnXa2Hz1zHw0QF2gxtnQFGj1nxHQ6IFCurkm0EG8SYR+di62zIIAAAAASUVORK5CYII=' title='metasprite $C09A, block $E525, 38 tiles'><figcaption>$2A</figcaption></figure><figure><img alt='sprite $2D' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAhUlEQVR42u3XsQ0AIQxDUcZkVEa77piAAoKIDd8SfZ6UCLmUSOr3Lz+JAEgeurX1lwcDkA2YvIEQDAAAdQwA1gnAu4ARRvpXBiCLGcTnHgCcAmzqGADuB5zsDwCuB2z6oW16AgCH1gYAQBTg0hMAZGD09h6AMUBvaACisRwagOw9WOZlQAe/NIp8Exbh7QAAAABJRU5ErkJggg==' title='metasprite $C0C1, block $E525, 38 tiles'><figcaption>$2D</figcaption></figure><figure><img alt='sprite $30' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAmklEQVR42u3ZQQ6AIAxEUY7pUTkaO1xp3JDQgHYm/ibduZhHqDaxFIU6Wr/bsgAkV62tX22JAZB+7x/tgwFgANDGABAKHcYAALAISJsHABmAYGgAABYxo9Aar1QAXwFGASeenwr9+gwAUAUEYQD+Bdj0xbXZNAGo7vo2gwuAUwdgAtALDUDo2kTDDYNmnTqAFMCmBU76NxGAQJ0hHIp8g/2KNgAAAABJRU5ErkJggg==' title='metasprite $C0E8, block $E525, 38 tiles'><figcaption>$30</figcaption></figure><figure><img alt='sprite $18' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAzCAYAAACNHMgNAAAAVklEQVR42u3YsQ0AIAhEUcZ0VEajw8rSEAUL4r+E0rzGgkNkmIeTSntA1TyaFNwf2D0+hv8D6jAAgDwGAAAgpGbx4psCALwH2IsA7gA6Gk0/3/S5F61MphoO349ircQAAAAASUVORK5CYII=' title='metasprite $BFBC, block $E525, 38 tiles'><figcaption>$18</figcaption></figure><figure><img alt='sprite $1C' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAbCAYAAADRXrdxAAAAcklEQVR42u3WQQqAMAxE0R6zR/FoPVp3dWVRMDAhgqb+gVkmzdu1FEIIIYQEU/uYDaRvdRx97x4wX8KcBlq7rxdgVdlj3iDBwCTGKLAIRnoXTDqME6AsdWMeuwHMIpjLsFXlByDsAfMrjAQQYJE9YDJjdopg3AZurJpjAAAAAElFTkSuQmCC' style='opacity:.92'><figcaption>$1C&#8202;*</figcaption></figure><figure><img alt='sprite $1D' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAbCAYAAAA6aQxyAAAAV0lEQVR42u3XOQoAIAxEUY/pUTxajpYuVgELBRfEhT8wXdC8MiEQcnc0RfMCADCxdKsAAAAAAAAAAAAAAPwAiGpekXrLme33wPA+AB4AdD200KV/ARwGZL7YEfSX8HNHAAAAAElFTkSuQmCC' style='opacity:.92'><figcaption>$1D&#8202;*</figcaption></figure><figure><img alt='sprite $33' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAPElEQVR42mNgGAWjgC7gz58//7HhkW5BxI//MIxsaEYHAiOrGeEW4DR0hFuAwzLqGTp8LaAJGPoWjGgAAL2uRW+u6R6AAAAAAElFTkSuQmCC' style='opacity:.92'><figcaption>$33&#8202;*</figcaption></figure><p class='nodraw'><b>*</b> The two records after $1B, and the bolt. $C5D2 reaches them with <code>INC $0374,X</code> and $C612 comes back with <code>DEC</code>, so the opening is the code stepping the sprite id rather than a separate animation table.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>3<i style='width:3px'></i></span></dd>
+<dt>Object types</dt><dd>$86, $87, $88, $89, $8A, $8B, $8C, $8D, $8E, $8F, $90, $91, $92, $93, $94, $95</dd>
+<dt>Spawn ids</dt><dd>16 &mdash; $01, $02, $03, $04, $05, $06, $07, $08, $09, $0A&hellip;</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_C684'>$C6F5</a>, <a href='bank7.html#bank7.code_C684'>$C6F0</a></dd>
+<dt>On being hit</dt><dd class='plain'>$80 custom hit handler 0 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$89EE</a></dd>
+<dt>Placed</dt><dd>370 on 14 screens</dd>
+</dl>
+<p><b>Why the name.</b> a blue segmented shell, split down the middle and rimmed in pale blue, clamped flat to the terrain. Sixteen types share nine shells: one on the floor, one on the ceiling, one on a wall and six corner mountings - and each asymmetric shell has a mirrored type beside it.</p>
+<p><b>What the code does.</b> $C6F0 is nothing but <code>LDA #$01 / STA $0336,X</code> falling into $C6F5, and bit 0 of $0336 is what bank 1's renderer at $8E55 reads for the horizontal flip, so the odd types are the even ones facing the other way. $C6F5 dispatches on $0422,X through the five-entry split table at $C5AF/$C5B4, and the five states read as one cycle: wait, <b>open</b> (<code>INC $0374,X</code> twice, eight frames apart), hold, <b>fire</b> ($C684), <b>close</b> (<code>DEC $0374,X</code> twice). The delays either side are masked RNG bytes from $5A and $5B, so no two shells on a screen stay in step.</p>
+<p class='cap' style='margin:.6rem 0 0'>The manual names five kinds of enemy and this project has matched none of them to a type byte: the manual's <q>Limpet Cannons (fixed firing robots)</q> is the obvious candidate - the shape, the mounting and the firing cycle all fit - but nothing in the ROM says the word.</p>
+</div></div>
+<div class='where'><span class='planet'>planet 1 <b>&times;7</b></span><span class='planet'>planet 2 <b>&times;37</b></span><span class='planet'>planet 4 <b>&times;52</b></span><span class='planet'>planet 6 <b>&times;36</b></span><span class='planet'>planet 7 <b>&times;39</b></span><span class='planet'>planet 9 <b>&times;31</b></span><span class='planet'>planet 11 <b>&times;40</b></span><span class='planet'>planet 12 <b>&times;30</b></span><span class='planet'>planet 13 <b>&times;47</b></span><span class='cave'>planet 1&#x27;s cave <b>&times;2</b></span><span class='cave'>planet 2&#x27;s cave <b>&times;12</b></span><span class='cave'>planet 4&#x27;s cave <b>&times;5</b></span><span class='cave'>planet 8&#x27;s cave <b>&times;20</b></span><span class='cave'>planet 10&#x27;s cave <b>&times;12</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$86</td><td class='n'>$01</td><td class='n'>$1B</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$87</td><td class='n'>$02</td><td class='n'>$1E</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$88</td><td class='n'>$03</td><td class='n'>$21</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$89</td><td class='n'>$04</td><td class='n'>$21</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr><tr><td class='n'>$8A</td><td class='n'>$05</td><td class='n'>$24</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$8B</td><td class='n'>$06</td><td class='n'>$24</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr><tr><td class='n'>$8C</td><td class='n'>$07</td><td class='n'>$27</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$8D</td><td class='n'>$08</td><td class='n'>$27</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr><tr><td class='n'>$8E</td><td class='n'>$09</td><td class='n'>$2A</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$8F</td><td class='n'>$0A</td><td class='n'>$2A</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr><tr><td class='n'>$90</td><td class='n'>$0B</td><td class='n'>$2D</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$91</td><td class='n'>$0C</td><td class='n'>$2D</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr><tr><td class='n'>$92</td><td class='n'>$0D</td><td class='n'>$30</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$93</td><td class='n'>$0E</td><td class='n'>$30</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr><tr><td class='n'>$94</td><td class='n'>$0F</td><td class='n'>$18</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F5</a></td></tr><tr><td class='n'>$95</td><td class='n'>$10</td><td class='n'>$18</td><td class='n'>3</td><td class='n'>$80</td><td><a href='bank7.html#bank7.code_C684'>$C6F0</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 0's sprite palettes
+&mdash; palette 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='bellows-crab'>
+<h3>Bellows Crab<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $34' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABgCAYAAADW4bYkAAACy0lEQVR42u3dQVLDMAyF4RyB43AADsVxWLLkKCw5BksWzMCOulAxTyPJiZzfM94woXX0paPKid1ta9Ke77avW/3j/tKz3mt8Tet9NxrANIDPDTkG2gr659PDT88aw/ia3vEgCDDAAC+Ap6C+v77c7FfHvz1eupGPr44ZupV3x2PG97LGo2Cf4iIAGGCAO+dRpdSxgqgAj7lzfM3x78oxXmAFW4kJwAADDPBkVOXkFWDzf438akEqqBZwaJzOmAAMMMAAT0DNOnkFuDoHW+OpvogBBhhggCegKmARYG9+NfN0AFg5/tDYAAMMcDfgClQlV0mzQgawNwcrwN5xeuOwGzbAAAPcGdh7M8CLWgFckYND4wwAW7EFGGCAAf79OItzNkc5ee9906Pl4Mh5eWMIMMAAA7zZa4GyJt8rgKtvNlQAZ30wAAYY4OWBvV/rIyVBFvZej+xk5d2KeAIMMMBLAmfNWGXN/ijBVZC8XVk+GkGNfKcJzXABDDDA3YC9a2+q4b25zSyBAqgWcFppF4D0rt0CGGCATwVcUQJlBctC8vbqi7L6njHAAAO8JPBMvJlBifSO5wswwAAvA1zx+E6XYHW8KMsXnwEMMMCdgSPlh3crw465UDnHSAwBBhhggP/Lwc6Je2/+iOSqvXKktyzxPjZk7ZALMMAAAyyWSRHUvXYWOMJKeyWGh6iDAQYY4A7A3pXz1RvBVDzyMvPnc/aKJ8AAA9waWFn9rmxistfWilk3RaaWnUr5lJWbAQYY4G7A0os6HxzfJrasmayZY3Y/uC982AAGGOD1gYVcdQTUik3Jp84cKdhOC4ABBnhJ4C4tMnsVWdq60QCmAUyrLIE6llIAAwwwwAdHrfjdiKzNYpACmAYw5VD6IzhZu8ciBTANYMqhFh1BgAEGmNKodG0SJRPAAANMKy2Nsn5ynpIJYIABplEmAQwwwAD/ad+RMAc1yw7IfQAAAABJRU5ErkJggg==' title='metasprite $C112, block $E785, 26 tiles'><figcaption>$34</figcaption></figure><figure><img alt='sprite $3F' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAwCAYAAADab77TAAABuElEQVR42u3bsW0DMQyFYY2QcTJAhso4KVNmlJQeI2WKAEkX04YJPIKkbOn+A9gY8p3E7wxa0t0YixzvT+P3Vnw/n6PqWvac3nUHB8AcAB8b0ibaS/rP28t/VPXBnjPaHwQBBhjgDfAU1K/Pj5tx0f70eg6nHl+0MeHVXdvGXsvrj4J9iJsAYIABXrmOKlMdL4kKsK2d9pz2c6VNFFjBVnICMMAAAzwZVRm8Aux+16mvHqSC6gGn+hnMCcAAAwzwBNSqwSvA3TXY60/3TQwwwAADPAFVAcsAR+urW6cTwEr7h8YGGGCAVwPuQFVqlbQq5ABHa7ACHO1nNA93wwYYYIBXBo5uBkRRO4A7anCqnwlgL7cAAwwwwNePswRXc5TBR/dNH60GZ8YVzSHAAAMM8PDfBapafO8A7t5s6ACu+mEADDDA2wNH/9ZnpgRV2Pd6ZKeq7nbkE2CAAd4SuGrFqmr1R0mughQN5fXRDGrmP01qhQtggAFeDTj67k03fLS2uVOgBKoHXDa1S0BG390CGGCADwXcMQWqSpaHFI3um7J7zxhggAHeEngm3sykZGLF8QIMMMC7AP8B71+vxl3MI3EAAAAASUVORK5CYII=' title='metasprite $C1F1, block $E785, 26 tiles'><figcaption>$3F</figcaption></figure><figure><img alt='sprite $42' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAABJ0lEQVR42u3bsQ3CQAyFYY/AOIxMySiMQkkXKqQ0kc7y82Hf/ZbcQRCfxD07EWbOetzs6NyWXQABFKvP3Y5fv19PSZ+vOdJelPN7AQKoONDVB2dARLCuXgMQQI2AiHmAAGoR+e2jHSCA1or8ctEOEEC2XfxbtQIIoBrxHzl3rEsBBNBcLG+0t0cBCKDao4CtWgABpFtoVcsqQABtAjQCkf0sv802DxBAObdcVWfQyPVb3pMGCKBYbKsm6dJjAUAAjX15L0q1pxperCFEgADSAe3cAAEkBPL+hlUL57/ae4YCBFASEA0QQHKgjHs01c4a93ILEEA6IC9W92hPmYMAAoiYZw4CaCJQxl+1VXE7M9qvGiCAgkCRSXqlmE9ZNQACiJhnDgIot7/gbWNNzPZbagAAAABJRU5ErkJggg==' title='metasprite $C264, block $E785, 26 tiles'><figcaption>$42</figcaption></figure><figure><img alt='sprite $43' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAAB4CAYAAABRl7TqAAABmUlEQVR42u3dO24DIRQFUJaQ5WTJKb2ULCVlOqey5GYkCI+Z95iDROePfCRz+QzQ2mD5+mjPyrWtLoAAzZXfz/Z81Z/vR0h9/8yeOory/l5AgJIDHX3xCogZrKPXAAJUCEjMAwJUIvLLRzsgQHtFfrpoBwSo3S7+W7YCCFCO+J9pd1qVAgjQuVij0V4eBRCg3F2BtmsBBChuQBs1WAUE6CZAPRCr1/LLjOYBAVoz5RrVBvV8fsk5aUCA5mI7qiedulsACFDfjx9FybaqMYrVhQgIUBzQnSsgQIFAo//hqAHnVXW0DQUEaBGQCghQONCKOZpsbc3w4BYQoDigUazq0b6kHwQIkJjXDwJ0ItCKrdpRcXtmtB9VQIAmgWZ60jvF/JKhBiBAYl4/CFCCNTIrq4AAhQN5/AUQoHAgD3F6yhVQqk0utiIAAmRDnR2HgPYAsi0cECCHmwACtB+QI7oAAboExUmcgABdEuHOkwYE6N9Trm5FAATotDh3tw8gQCXi3A11gDYGco0oIEBpo91t4YAAiXlAgKaB/gB3cLyJNxcbHwAAAABJRU5ErkJggg==' title='metasprite $C285, block $E785, 26 tiles'><figcaption>$43</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>10&ndash;48<i style='width:48px'></i></span></dd>
+<dt>Object types</dt><dd>$97, $A4, $A2, $A3, $9F, $A0, $A1</dd>
+<dt>Spawn ids</dt><dd>7 &mdash; $11, $1E, $1C, $1D, $19, $1A, $1B</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B134'>$B1FC</a>, <a href='bank7.html#bank7.code_CA30'>$CBDF</a>, <a href='bank7.html#bank7.code_CA30'>$CBBD</a>, <a href='bank7.html#bank7.code_CA30'>$CB9A</a>, <a href='bank7.html#bank7.code_CA30'>$CB95</a>, <a href='bank7.html#bank7.code_CA30'>$CB6D</a></dd>
+<dt>On being hit</dt><dd class='plain'>$00 no bit set &middot; $20 contact damage (high)</dd>
+<dt>Placed</dt><dd>80 on 23 screens</dd>
+</dl>
+<p><b>Why the name.</b> a red crested carapace with two orange tusks, riding a ribbed red concertina. The four shapes nest: $3F is the carapace alone, $34 is the carapace with one section of concertina under it, and $42 and $43 are concertina with no head at all - one bellows and two. All four come out of the same 26-tile block at $E785.</p>
+<p><b>What the code does.</b> Head and bellows are separate objects with separate hit points - 48 for the head-and-bellows types, 24 for the head alone, 10 and 14 for the sections - which is what a jack made of independently destructible parts looks like from the table. $CB9A and $CB6D both drive $CD69, and $CB95 falls into $CB9A: the preset-and-fall-through idiom again.</p>
+<p class='cap' style='margin:.6rem 0 0'>The manual names five kinds of enemy and this project has matched none of them to a type byte: the manual's <q>Double-Barrelled Piston Pumpers</q> could be this or could be the Piston Pump below; the ROM does not choose.</p>
+</div></div>
+<div class='where'><span class='planet'>planet 5 <b>&times;13</b></span><span class='planet'>planet 7 <b>&times;15</b></span><span class='planet'>planet 8 <b>&times;17</b></span><span class='planet'>planet 11 <b>&times;8</b></span><span class='cave'>planet 5&#x27;s cave <b>&times;1</b></span><span class='cave'>planet 7&#x27;s cave <b>&times;4</b></span><span class='cave'>planet 9&#x27;s cave <b>&times;4</b></span><span class='cave'>planet 12&#x27;s cave <b>&times;3</b></span><span class='warp'>warp zone 1 <b>&times;1</b></span><span class='warp'>warp zone 2 <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 1&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 2&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 3&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 4&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 5&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 6&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 7&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 8&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 9&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 10&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 11&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 12&#x27;s cyberzone <b>&times;1</b></span><span class='cyberzone off' title='every placement here is past the edge of that map'>planet 13&#x27;s cyberzone <b>&times;1</b></span><span class='off' style='border-style:dashed'>13 of those sit past the edge of their own map</span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$97</td><td class='n'>$11</td><td class='n'>$34</td><td class='n'>48</td><td class='n'>$20</td><td><a href='bank7.html#bank7.code_B134'>$B1FC</a></td></tr><tr><td class='n'>$A4</td><td class='n'>$1E</td><td class='n'>$34</td><td class='n'>48</td><td class='n'>$20</td><td><a href='bank7.html#bank7.code_B134'>$B1FC</a></td></tr><tr><td class='n'>$A2</td><td class='n'>$1C</td><td class='n'>$3F</td><td class='n'>24</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_CA30'>$CBDF</a></td></tr><tr><td class='n'>$A3</td><td class='n'>$1D</td><td class='n'>$3F</td><td class='n'>24</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_CA30'>$CBBD</a></td></tr><tr><td class='n'>$9F</td><td class='n'>$19</td><td class='n'>$42</td><td class='n'>10</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_CA30'>$CB9A</a></td></tr><tr><td class='n'>$A0</td><td class='n'>$1A</td><td class='n'>$42</td><td class='n'>10</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_CA30'>$CB95</a></td></tr><tr><td class='n'>$A1</td><td class='n'>$1B</td><td class='n'>$43</td><td class='n'>14</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_CA30'>$CB6D</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 4's sprite palettes
+&mdash; palettes 1, 2
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='thorn-post'>
+<h3>Thorn Post<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $51' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAw0lEQVR42u3YwQ2FIAyAYYZzGEdgFEdwBEfzYKLvYoIHYivFPvAn6U2lX6KlNQSrNYf9jGVdHkf6nEtUXwC8AfG3yRkCTDbRmAkATQMk7yIAAPoSCQCA4Smrvh5A94DMBqKEJN8PgC8BzPp4SaIAugEkN7uVQgDNAWqUwmSNw7Zrwm5wAeAAkDRq2qSnuN5GGQbAnwJEY2RB0nYYAB4Aq74fAIDCpg0AgDoAq5MYQD8A5R8E7QxQp30A0Brg1ZESgC/gADXVVhX4cu4aAAAAAElFTkSuQmCC' title='metasprite $B50E, block $EBC5, 6 tiles'><figcaption>$51</figcaption></figure><figure><img alt='sprite $52' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAPklEQVR42mNgwAF+WDD8JwUzkAqGpgXIGv4scCEJE2XZ0LQAl6E/blSQhHFaNmrBqAWjFoxaMGrBqAX0sAAAox/DYn7Lm2UAAAAASUVORK5CYII=' style='opacity:.92'><figcaption>$52&#8202;*</figcaption></figure><figure><img alt='sprite $53' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAwCAYAAAALiLqjAAAATUlEQVR42u3NsQkAIAxE0RvLARzKcRzLUVII2toEvEYQ/sEvkycli6LlJHd/AufB7NXqCvsTyJ7GaFYpBgAAAAAAAAAAAAAAAAAA8A7YFFpLi3uZu40AAAAASUVORK5CYII=' style='opacity:.92'><figcaption>$53&#8202;*</figcaption></figure><p class='nodraw'><b>*</b> The other two records in the same six-tile block: one and two segments of an orange bar. Nothing in the spawn array uses them, so they are what this post produces rather than enemies of their own.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>0&ndash;8<i style='width:8px'></i></span></dd>
+<dt>Object types</dt><dd>$98, $9D, $9E, $AC</dd>
+<dt>Spawn ids</dt><dd>4 &mdash; $12, $17, $18, $47</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_CD69'>$CF11</a>, <a href='bank7.html#bank7.code_CA30'>$CB01</a>, <a href='bank7.html#bank7.code_CA30'>$CB5A</a>, <a href='bank7.html#bank7.code_CD69'>$CF0C</a></dd>
+<dt>On being hit</dt><dd class='plain'>$81 custom hit handler 1 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$89FC</a></dd>
+<dt>Placed</dt><dd>62 on 7 screens</dd>
+</dl>
+<p><b>Why the name.</b> a cluster of green blades with a violet bead set into it. Small - four hardware sprites - and its whole block is six tiles.</p>
+<p><b>What the code does.</b> $CF0C is <code>LDA #$01 / STA $0336,X</code> into $CF11; $CB5A writes <code>#$81</code> to $0355,X before reaching $CB01's body, and bit 7 of $0355 is the <em>vertical</em> flip. So the four types are one post in four orientations. $CF11 counts $0403,X down and acts one frame in 32, taking a free slot and setting the new object's direction from its own mirror bit. Type $AC starts with <b>zero</b> hit points, the only entry in the table that does.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 6 <b>&times;17</b></span><span class='planet'>planet 9 <b>&times;14</b></span><span class='planet'>planet 10 <b>&times;7</b></span><span class='planet'>planet 12 <b>&times;10</b></span><span class='cave'>planet 3&#x27;s cave <b>&times;6</b></span><span class='cave'>planet 4&#x27;s cave <b>&times;4</b></span><span class='cave'>planet 13&#x27;s cave <b>&times;4</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$98</td><td class='n'>$12</td><td class='n'>$51</td><td class='n'>8</td><td class='n'>$81</td><td><a href='bank7.html#bank7.code_CD69'>$CF11</a></td></tr><tr><td class='n'>$9D</td><td class='n'>$17</td><td class='n'>$51</td><td class='n'>8</td><td class='n'>$81</td><td><a href='bank7.html#bank7.code_CA30'>$CB01</a></td></tr><tr><td class='n'>$9E</td><td class='n'>$18</td><td class='n'>$51</td><td class='n'>8</td><td class='n'>$81</td><td><a href='bank7.html#bank7.code_CA30'>$CB5A</a></td></tr><tr><td class='n'>$AC</td><td class='n'>$47</td><td class='n'>$51</td><td class='n'>0</td><td class='n'>$81</td><td><a href='bank7.html#bank7.code_CD69'>$CF0C</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 5's sprite palettes
+&mdash; palettes 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='scissor-jack'>
+<h3>Scissor Jack<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $5D' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAABaCAYAAABKZyO0AAABh0lEQVR42u3dwW3DIBgGUIbrMB3Bo3SEjpBROooPldxTIyIF9acOyMD7JC6RwcCTgmM7dkoiIvKK7F/bcaVCBAwYMGDAgAEjed7fvo+/yse2Py2RumYYDBgwnWHyzyMA+TaRNgUMGDCdkUrrSmS9MZNgwIDpkc90/JbbfruXtKV7qT1czus+tJnty8SDAQOmFUZhm8jZgUhdSGDAgOmNka0T1fvK60ICAwbMQBiQwIABMxkGJDBgwJSvhUTqXg7jVUiBNL8mBAYMmP9iRO5QCQ34Chi1SIU+n7kZEQwYME1hIo2W/sawwl0ptfNQmk8wYMCAAQMGDJiGh8srXFzKxjjO7xgwYJaDqT6JWbruMhNS5RivcXYZDBgwnQYwE4bBGAuYOb+iRxzYCuslGDBgphzwchhgwICZZSJggAEDZtAJggEGDJi+SC2eHv7QJgwwYMC0SYuXInjRAhgwYE6m9lG8kTJiH8CAATM0RulmwTOf1/anRR+GRAIDBoyIiIiIiIiIiMjk+QHT2R64R7Rr1wAAAABJRU5ErkJggg==' title='metasprite $B493, block $EC25, 10 tiles'><figcaption>$5D</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>255<i style='width:96px'></i></span></dd>
+<dt>Object types</dt><dd>$99, $9A</dd>
+<dt>Spawn ids</dt><dd>2 &mdash; $13, $14</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_CA30'>$CC2A</a></dd>
+<dt>On being hit</dt><dd class='plain'>$01 cannot be damaged</dd>
+<dt>Placed</dt><dd>15 on 2 screens</dd>
+</dl>
+<p><b>Why the name.</b> a green lazy-tongs linkage with violet pins at every joint, a tan bar across the top and two violet feet. $5E is the same linkage with its feet further apart and the diamond flatter, so the two records are the jack extending.</p>
+<p><b>What the code does.</b> Flag byte $01 - <b>cannot be damaged at all</b>, the bit tested at bank 1 $83B1 and $88CA - and 255 starting hit points to go with it. Both types run $CC2A, which scans the object array upward from its own slot before doing anything else.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 6 <b>&times;13</b></span><span class='cave'>planet 11&#x27;s cave <b>&times;2</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$99</td><td class='n'>$13</td><td class='n'>$5D</td><td class='n'>255</td><td class='n'>$01</td><td><a href='bank7.html#bank7.code_CA30'>$CC2A</a></td></tr><tr><td class='n'>$9A</td><td class='n'>$14</td><td class='n'>$5D</td><td class='n'>255</td><td class='n'>$01</td><td><a href='bank7.html#bank7.code_CA30'>$CC2A</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 5's sprite palettes
+&mdash; palettes 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='magenta-press'>
+<h3>Magenta Press<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $68' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAkCAYAAADPRbkKAAAAk0lEQVR42u3VzQmAMAyG4YzdkRzBIRzAo2P0IOhNezCQ2gipfQvfteSB/Mgqy9FzBEAkQE75zuwU7c/0HK0eAAAAjADgDgB4AdBe2X/7Nl0xzYmhd7VosyG1D0AkgGXNeWEA/AagYVoAFoxb0QCiAsqV6nVNP+l7AD0AtJiuuCEAAAAYDVBbaEtakAC6AEQOgEiAE/yhYNSuv1UdAAAAAElFTkSuQmCC' title='metasprite $B632, block $ECC5, 5 tiles'><figcaption>$68</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>255<i style='width:96px'></i></span></dd>
+<dt>Object types</dt><dd>$9B, $9C</dd>
+<dt>Spawn ids</dt><dd>2 &mdash; $15, $16</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_CA30'>$CA30</a></dd>
+<dt>On being hit</dt><dd class='plain'>$01 cannot be damaged</dd>
+<dt>Placed</dt><dd>7 on 2 screens</dd>
+</dl>
+<p><b>Why the name.</b> a squat magenta block with a heavy flange top and bottom, standing on a body of vertical bars. $69 draws the bars longer, which reads as the press extending.</p>
+<p><b>What the code does.</b> Indestructible on the same two counts as the Scissor Jack: flag byte $01 and 255 hit points. $CA30 opens exactly as $CC2A does - walk the slots above this one - and the two handlers sit 500 bytes apart doing recognisably the same job to different shapes.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 2 <b>&times;5</b></span><span class='cave'>planet 11&#x27;s cave <b>&times;2</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$9B</td><td class='n'>$15</td><td class='n'>$68</td><td class='n'>255</td><td class='n'>$01</td><td><a href='bank7.html#bank7.code_CA30'>$CA30</a></td></tr><tr><td class='n'>$9C</td><td class='n'>$16</td><td class='n'>$68</td><td class='n'>255</td><td class='n'>$01</td><td><a href='bank7.html#bank7.code_CA30'>$CA30</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 1's sprite palettes
+&mdash; palettes 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='cobalt-ball'>
+<h3>Cobalt Ball<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $7E' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAkUlEQVR42u3YMQrAIAyFYY/ZI/QoPbJDoZ1a7CBESTBJ/wdZHCQfiK0phRBCcmSr11P7cb7Vrn8KwG8BnUZFTUsKQEqAoGk1gAkGwGKAddPdfQCEBhif++E9AWQHaGH0rlQAwQBqX18AAAAAmPqZC/8eAODpSelvQgEg8IxoGOZhMgdg9dTaxxAXQDQAIYTM5Ab4evL4FL7v0AAAAABJRU5ErkJggg==' title='metasprite $C2F7, block $ED95, 18 tiles'><figcaption>$7E</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>4<i style='width:4px'></i></span></dd>
+<dt>Object types</dt><dd>$A5</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $1F</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_C684'>$C78C</a></dd>
+<dt>On being hit</dt><dd class='plain'>$04 extra path at $8906</dd>
+<dt>Placed</dt><dd>97 on 11 screens</dd>
+</dl>
+<p><b>Why the name.</b> a smooth blue sphere with a highlight at the upper left. One of the five records in the 18-tile block at $ED95 - the block whose recognition by the project owner is what broke GAME.md section 7 open.</p>
+<p><b>What the code does.</b> $C78C opens <code>JSR $BCA6</code>, compares the result against $BF and folds the difference into $0422,X, so where the pod is steers it. Four hit points, and flag bit 2, whose further path at bank 1 $8906 is not established.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 2 <b>&times;15</b></span><span class='planet'>planet 4 <b>&times;4</b></span><span class='planet'>planet 6 <b>&times;11</b></span><span class='planet'>planet 7 <b>&times;11</b></span><span class='planet'>planet 10 <b>&times;9</b></span><span class='planet'>planet 11 <b>&times;10</b></span><span class='planet'>planet 12 <b>&times;11</b></span><span class='planet'>planet 13 <b>&times;6</b></span><span class='cave'>planet 6&#x27;s cave <b>&times;8</b></span><span class='cave'>planet 10&#x27;s cave <b>&times;7</b></span><span class='cave'>planet 12&#x27;s cave <b>&times;5</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$A5</td><td class='n'>$1F</td><td class='n'>$7E</td><td class='n'>4</td><td class='n'>$04</td><td><a href='bank7.html#bank7.code_C684'>$C78C</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 1's sprite palettes
+&mdash; palette 0
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='magma-ball'>
+<h3>Magma Ball<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $80' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAxUlEQVR42u3aQQqDQAyF4TlWD9BDeZweq0fpQtCdzKKhCUmchP6B7Bx8HzhK1DEc9XmMI6LHqgJwF0A68f56Xm0NrVkLoDVAPNl7+9oejAYGoAXAGjoD4MIA6AbICA2gHUBakB0uDAOgKqBCaAAtAJWvewAAAvcVgL8FeJ70muMBlAVk7wdPAygFyJ4HpNFUFXQeYVeNlAB+Aeby7AdVCGObX6sAWA2wYqKChoUGUAkgYTKCpoQGUAlg/WbsuR2X+O0AgKFOzPOzRKtnJQ0AAAAASUVORK5CYII=' title='metasprite $C2D5, block $ED95, 18 tiles'><figcaption>$80</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>8<i style='width:8px'></i></span></dd>
+<dt>Object types</dt><dd>$A6</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $20</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_C7D5'>$C7D5</a></dd>
+<dt>On being hit</dt><dd class='plain'>$04 extra path at $8906</dd>
+<dt>Placed</dt><dd>43 on 9 screens</dd>
+</dl>
+<p><b>Why the name.</b> a bigger sphere than the Cobalt Ball, orange over red, with a crescent bitten out of the lower right and a pale swirl across the face. Same block, next record along; $82 is a two-tone chip of both.</p>
+<p><b>What the code does.</b> $C7D5 is $C78C's twin - the same $BCA6 call, the same $BF comparison, the same arithmetic into $0422,X - with eight hit points instead of four and a scratch byte at $09 rather than $04.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 2 <b>&times;9</b></span><span class='planet'>planet 4 <b>&times;1</b></span><span class='planet'>planet 6 <b>&times;5</b></span><span class='planet'>planet 7 <b>&times;3</b></span><span class='planet'>planet 10 <b>&times;5</b></span><span class='planet'>planet 11 <b>&times;6</b></span><span class='planet'>planet 12 <b>&times;4</b></span><span class='planet'>planet 13 <b>&times;7</b></span><span class='cave'>planet 12&#x27;s cave <b>&times;3</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$A6</td><td class='n'>$20</td><td class='n'>$80</td><td class='n'>8</td><td class='n'>$04</td><td><a href='bank7.html#bank7.code_C7D5'>$C7D5</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 1's sprite palettes
+&mdash; palette 1
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='violet-bloom'>
+<h3>Violet Bloom<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $83' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAC6CAYAAABlRIltAAAEwUlEQVR42u3d0W3bMBAG4IzRgTpMR+gIHSmjdJQ8GEhfWiQtSpjnu5NE+vsBvhiNLPJTcZZEUS8vIiIiIiIiIiJy8by+vIeaABbAcjq2ABbAskQ9FsACWGpye/9f+/b1o1UB/73NURPAAhje7/b2+na3VQHPfJeDADBgwBsninc14PhBABgwYMDbQs5spxu4oy+AAQMGvEF9XbEGb4sNGDDg1YAzqKO/jX5e1ZeOfVseGzBgwKsBz3SmaoCip0mvb1/e/7Sfb9//2z7/m8xpUkdfLoENGDDg1YCrUEct8++HZ0mfIEeoMzW4Y58vhw0YMODVgDtQo4MSBa6qwVX7dmlswIABrwd8f3Zj5vNom9mf7ho82ocq+OjnyRmcgAEDXhe4A6m7VdXgK/exrB4DBgx4PeCaulsHdr/mnXUlq6oeV9XpyXoMGDDgdYHPQooO1swT/lU1uGrfjjw4AAMGvCXwkacKPQNXU4OP3OdDUQEDBrwLcBR7XBcfr0kzn/csejKzJtdx/W1BBQwY8C7AHbW5DvWjjU6Hom3muzrATkMFDBjwLsAzNyc68KKoo1OjUctgdxwEF1kSETBgwNcHnqsH9R2b6fDw5kHwzWcj7Cv08bTzYMCAAV8VeGYqyXi6TH2tvRpwR22OrjLQcjcJMGDAqwHnlhSMdnIf4OgNkkPX1QIMGPBqwB3rXnXUsNVr8Mwk+5Yn/wEDBrw7cOY5pbrBWhE4dgqasQAMGPCWwNEn/OuwH8/4Pu4528lcGcw9PtqwhANgwICvCnzkgiwdE9yjU3a6J8RfYmUdwIAB7wicqSVVqDP3UGdmSc7MvMzc285gH/nbBTBgwEsAZyaLn4X9uUVR49g1E9wzY5WZxA8YMOBtgDODcuRjopm6W1WPux8rreoXYMCAnxZ4vCzgrbldFzjTqvoCGDDgLYGjP8frLuI/nugT+9H+nrX/mQYYMGDADwxKfAL3/YW/OwZrZv9n3m8RvY8LGDBgwP8AXw115orYzPSdut8K969YRVdDOPRgBQwY8MrA3dN6Ms81DQf3x0f763sHn0/t89Q272Of+Mr24wIYMODVgI9EHbURTMffPh02YMCAdwHOnfbEam0GrGqb0ak8F3w3A2DAgPcGjp6KZDAyMN1/m+nL8gEMGDDguatOmZb5LsCAAQNWgx/+ru7tAwYMGLAafMrNBsCAAQN+EuCzDoKz8AADBgz4SQ6I7to2M4n8yEdMAQMGDPjojF5xk6hht9vt/V6bWrhkAr6qX4ABAwZc6TLxVPlwIIJvI4ue3nyGjPZrBDz3DG6sX6Ptx9ftAgwYMOBh58P1LDEQUeCqGjw10Il+Rfen461sgAEDXg44WmvLsBNXuLprcNXpX3SZxZbaDBgw4NWAM7U2ehB0/NrvvpJV9Tum4z/M1P4DBgx4NeCOWhtdEbXqSk1HDc78dsmMSVltBgwY8MrAR9ba7tVRr1CDo33srs2AAQPeBjiDPfX+gOhF/BVnIiVQM7U5dd4GGDDg1YAzV2SOrLsrYmfqcftOAwYMeGXg6HXsZ8OuQr3EmAAGDHhl4EzHnq0GL3+gAwYMeJdS9cynRk8xJoABA95lTCxWsvmYAAYMWERERERERERE7ucXiZWB66Hl47cAAAAASUVORK5CYII=' title='metasprite $B898, block $EEB5, 21 tiles'><figcaption>$83</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>16<i style='width:16px'></i></span></dd>
+<dt>Object types</dt><dd>$A7</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $21</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_D032'>$D0EB</a></dd>
+<dt>On being hit</dt><dd class='plain'>$A2 custom hit handler 2 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$8A0B</a></dd>
+<dt>Placed</dt><dd>11 on 4 screens</dd>
+</dl>
+<p><b>Why the name.</b> the largest single shape in the roster at 40 by 62 pixels: three tiers of lavender lobes opening around a green segmented spine, a green rod above and two lime fronds below flanking a white ladder. Thirty-five hardware sprites in one record, out of the 21-tile block at $EEB5.</p>
+<p><b>What the code does.</b> Flag byte $A2 - bit 7 set, so a shot goes to <b>custom hit handler 2</b> at bank 1 $8A0B instead of down the ordinary damage path. $D0EB works on $02D9,X, the Y velocity low byte, through $BC72, and shares its <code>JSR $D032</code> opening with the Crimson Maw.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 3 <b>&times;2</b></span><span class='planet'>planet 4 <b>&times;3</b></span><span class='planet'>planet 9 <b>&times;4</b></span><span class='cave'>planet 3&#x27;s cave <b>&times;2</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$A7</td><td class='n'>$21</td><td class='n'>$83</td><td class='n'>16</td><td class='n'>$A2</td><td><a href='bank7.html#bank7.code_D032'>$D0EB</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 2's sprite palettes
+&mdash; palettes 0, 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='crimson-maw'>
+<h3>Crimson Maw<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $85' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB+CAYAAADvPdXPAAADO0lEQVR42u3dvY3bMBQAYI+QMqNkgAyRETLCjZAxUqZMeWOkvDFSujDgpDGiwgoej3z8kT4CrxFk4aCP9jvykdLlktx+fLjcH3H99C9+//pZFNvPbmN7/YvWvwEGDPjoeBmhEwDWAJ8ccg+19JzI8YxoBb98ZwIMGPBqwBHUyDml0Qq79LPb80tRlxzOAQYMeDXg7R+xh9fqeKvcnJGz97BLO2gEHjBgwIDfgdoqWuXsnp0gghrBK4UHDBgw4IbY2bk5e4hVk2tbzehN/W0GDBjwUX6uR+XvSE06MkTJnq1r1fkAAwYM+CQtO/fDBgwYcA/gL9f7I75+uz2N7Tl7n73dbu+OyPV3/7ZGde5RM3F7s2yAAQMG/B/s0pu7PR5BjVwn0sl6zqZlFCSGfZsBAwa8HHBNng5gZ6BmzJSNKkiMGx8DBgx4NeBGQ5e962Tn2tlq2zXLjHIW1gMGDHg14Aq80pmvVrm2pg6dHa0W8QMGDPi8wDXFhgjeTt6NXLNmOJSRa7MLEjlDJsCAAR8QODK8yQDenjPbKs+ei+Pb5WPAgAGfCLh4CFSRg2fYZzVDDgYMGPB5gSdor9eP95LImO1qtZO/51N3AQMGfF7g17+/8a0jgPp2fXkaEeyMdvv++f6IY+3eAgwY8MqoCcdLUWuwI7v9Q8ffXu6PWB8bMGDAgEPApagR7L3cucUrPb4F3gZgwIABAwYMGDBgwIZJhkmAAQNWbFBsAAwYMODF+pIlO9ZkAQYM+Gmz8N3OBsCAAR8F2PZR+4MBAwY8HNhDWDxlBzBgwOOBS7EbDbE8ytCzKgEDBtwEu1Un2MvHHggOGDBgwN1ys9fqeG8SYMCA2wN7OaW3jwIGDHgqYK94P/gr3gEDBrwy8EHbDLm2dJkONcAa4KQ6a8/F6JGbHsEeVUhI/9YCBgx4NeCeAD0n8Utv4qhCwnTfWsCAAY8GXn0/T6sZor3ZouxCwvL/TAEGDLjXLNWoXNsTr2YpTCvIYVOPgAEDXhm4Vd10hr062SsUS/PxdO/0BQwY8MrApdilMzg9c2r2fp5lIAEDBnxE4FL4nk9TjeTUQ910wIABa/N1giWHH4ABAwZc1f4AzFNl8j1mfIIAAAAASUVORK5CYII=' title='metasprite $B928, block $F005, 24 tiles'><figcaption>$85</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>16<i style='width:16px'></i></span></dd>
+<dt>Object types</dt><dd>$A8</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $22</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_D032'>$D1F3</a></dd>
+<dt>On being hit</dt><dd class='plain'>$A3 custom hit handler 3 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$8A6C</a></dd>
+<dt>Placed</dt><dd>6 on 3 screens</dd>
+</dl>
+<p><b>Why the name.</b> mirror-symmetric top to bottom: two stippled red lips on the left and a third crescent on the right, closing on a lime hexagon with a green grille and an orange coil behind it. $86 is the same creature with the jaws further open. Twenty-three hardware sprites.</p>
+<p><b>What the code does.</b> <b>Custom hit handler 3</b>, at bank 1 $8A6C. $D1F3 and the Violet Bloom's $D0EB both open with <code>JSR $D032</code>, so the two biggest shapes in the game share their setup.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 5 <b>&times;2</b></span><span class='planet'>planet 8 <b>&times;1</b></span><span class='planet'>planet 13 <b>&times;3</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$A8</td><td class='n'>$22</td><td class='n'>$85</td><td class='n'>16</td><td class='n'>$A3</td><td><a href='bank7.html#bank7.code_D032'>$D1F3</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 4's sprite palettes
+&mdash; palettes 0, 1, 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='petal-mine'>
+<h3>Petal Mine<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $8D' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAzCAYAAAA6oTAqAAAA/UlEQVR42u3aUQrDIAwG4BxjB9phdoQdrUfZUXwYdE8bUvpj0hg14w/kpRT1E7RKKuKIx/29f1MEJQrr+8FBzGxMPeiylV/WzzHMhsFtEvOHGARA6cEgAG6fmMQYKyACY++LmMQYD0y3Kq9jVH0RsxbG9iVGHdctbuW2t7J+37M+D+uHmFwYXZ4DXuXZTA1MM6GH8RCzKuZ6WAFWmGdyiSFGjRkYxMRixm3HxBDT8XA5djsGxxliVsJEXJU99xn74ZKYBJhe11frga/jVbl/B8REYmaVMXyTSEwyzMiibEgZg5hsGE2pw/OLSXiFmZhsmH5/JrXLJzIviAnDfABjDNqSF/zktQAAAABJRU5ErkJggg==' title='metasprite $BA62, block $F2A5, 12 tiles'><figcaption>$8D</figcaption></figure><figure><img alt='sprite $8E' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAzCAYAAAA6oTAqAAAA9ElEQVR42u3awQ3DIAxAUcboQB2mI3S0jNJROFRKT1U51MIGu5jqW/ItCrwoIMCUMhG36/N8Zz3q12yfKUXKBAFmPebTsAYABswkxgprn5FhYMCoMPZperzdyQ8BJivGBot4f0xbYNJi+nHUy9lL62pDGpPhMDA+GJ/pr+3oo967KcGs032bYLbDyAvEcYAVpgGA2QIjdVr6X1dhNP0EkxYzMMh+htFtuZsEszMmYprWLTqNW2gwWTGafYL18G5uPxNQYwGzGiPBog/gwksdYLJivAB+pY6AA3Iw6zH+Rdy/uisAZufyug4GBozbXYGSI8C4Yl5PLg2Mx+xYBAAAAABJRU5ErkJggg==' title='metasprite $BA77, block $F2A5, 12 tiles'><figcaption>$8E</figcaption></figure><figure><img alt='sprite $8F' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAAzCAYAAAA6oTAqAAAA8UlEQVR42u3awQ2DMAwF0IzRgTpMR+hojNJRcqhETxXpIdgmNvmmP5IvCAVehHFIKMWtvddvPO5b1KWK0Z7f9lPmNWL+CTMNRgw+RgNrj0PnDDH+GK+ObJigPCEGCbPX2dELRJ9PTDJM7xU58kwv9bZKEVIdiEHFaCZ/vzAZ8KpPMewwRT4Tkw3TixGADibfdHegicmG0eRMDEYuG92BJgYVY6/6W0RjzPlMDCrG6xsmYgZgzhlicDH+bex7xlb1NZNgYpJjzly18Vo5IiYF5vjWRcRa9rR9GGLOwmgqNODmKzHX2BYH/62EGP69RMwVMR+jWBJV2fV1igAAAABJRU5ErkJggg==' title='metasprite $BA8C, block $F2A5, 12 tiles'><figcaption>$8F</figcaption></figure><figure><img alt='sprite $90' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAA2CAYAAABqbKGZAAAA70lEQVR42u3awQ3DIAxAUY/RgTpMR+hoGaWjcKiUHksqHGwBqUm+Jd8QykOAAEekW7zXUj7u30xLKmbeRmIEmPNhdFieYMCIBvCvGS3BnAaz15m9Uy8AzKUwtk77LMrhix5MJIw2v21zuhxLuq21HLKewUTFeA9/2t0j/9BXelbTAnNv32BmxuTZAvDCLAO6QYKJirE0ioAxDTSYqBjLq0qv7diC8V65wUyN8d4r+p0AfK88PwMNJiqmf7TdZ+qDe2gJBExUzOgyyR8f1MEchbnAPAYTFTBRvR/MvJi2ChkYMDLm9xEwYJrqoWDAbOMD3GINjPlYGkcAAAAASUVORK5CYII=' title='metasprite $BAA1, block $F2A5, 12 tiles'><figcaption>$90</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>8<i style='width:8px'></i></span></dd>
+<dt>Object types</dt><dd>$A9</dd>
+<dt>Spawn ids</dt><dd>16 &mdash; $23, $24, $25, $26, $27, $28, $29, $2A, $2B, $2C&hellip;</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B475'>$B4F5</a></dd>
+<dt>On being hit</dt><dd class='plain'>$10 contact damage (low)</dd>
+<dt>Placed</dt><dd>6 on 1 screen</dd>
+</dl>
+<p><b>Why the name.</b> a lime-green centre ringed by four violet-and-blue petals, in four arrangements. Sixteen of the 97 spawn ids are Petal Mines - more than any other type - and all sixteen carry this one type byte.</p>
+<p><b>What the code does.</b> $B4F5 loads the constant $23A9 into $0C/$0D and copies the object's whole position into the velocity arrays before doing anything else. Flag byte $10 puts it in the low contact-damage class at bank 1 $83D5, so a touch costs 32 rather than 64. <b>Only six of the sixteen ids are ever placed</b>, all six on one screen - the other ten sit in the array with a real sprite and a real type and no screen list naming them.</p>
+<p class='cap' style='margin:.6rem 0 0'>The manual names five kinds of enemy and this project has matched none of them to a type byte: the manual's <q>Crystal Snappers</q> is a candidate for something this numerous, and the ROM does not say.</p>
+</div></div>
+<div class='where'><span class='planet'>planet 8 <b>&times;6</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$A9</td><td class='n'>$23, $24, $25, $26, $27, $28, $29, $2A, $2B, $2C, $2D, $2E, $2F, $30, $31, $32</td><td class='n'>$8D, $8E, $8F, $90</td><td class='n'>8</td><td class='n'>$10</td><td><a href='bank7.html#bank7.code_B475'>$B4F5</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 7's sprite palettes
+&mdash; palettes 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='stalked-petal'>
+<h3>Stalked Petal<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $91' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAA/CAYAAABNY/BRAAAA60lEQVR42u3azQ2DMAyG4YzBQB2mI3Q0RukoOVSiJ9qAsLBj0sbwfpIvKEp4kBL+kpIj99trmislqaRY2zcOmH9jypPOY/5UeVyG2TByn2BOiJEAUnkwEkDuH0xgjBXQAmMfC0xgjAemm5X1GNVYYPrC2O7E0sBlj2Mepr0q23vm52r+gImF0dU24Jkfu6WBaS7o6nzA9IqpjxVghXkuLhgwaswPAwYMmAtjWjwBgAFTAdO8z4ABQ0iEdPAnGcw5MV/A8kNhSBiY/tNkYwIYMCwAYJgzYFjNwIBR57gtKWDAqJbjwzaNggmMeQPSHC2N39Jc2AAAAABJRU5ErkJggg==' title='metasprite $BAB6, block $F2A5, 12 tiles'><figcaption>$91</figcaption></figure><figure><img alt='sprite $92' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA5CAYAAAB9E9gIAAAA3klEQVR42u3ZwQ2DMAyF4YzRgTpMR+hojNJRcqhETxU+YMWGxMTif5JvKOFDigmhlE55Pb/rv+pSd0teU4pWkwXYvLDtJiwYYMACYF6kvEZHAgPWDeZv/cfn7fhQgGWD+ZAjxh8zF7DUsHaW+lhb5d3laGs4FAksA0ze9Ke+m6Uhva8QWcBuC/NivEgLBhiwYJi29oa0e2DAbK1/+LcZsGywETuPSY4JgGWDbYPK1nzue2yKAMsFm/AsHtidYPvrquQPMNYVMGDGhJ68AgNmwwADdmFbv+zXKDBghETkB/i4smGw+GBWAAAAAElFTkSuQmCC' title='metasprite $BAC7, block $F2A5, 12 tiles'><figcaption>$92</figcaption></figure><figure><img alt='sprite $93' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADkAAAA5CAYAAACMGIOFAAAA4ElEQVR42u3ZwQ3CMAyF4YzBQAzDCIzWURglh0rhhBIkTGKVBNv9n+RLFbX6Dm6dNKXp2curbtdaecvdate390n2AhKkjDQHBhkPOQJur7vsSZC+kbr+dNSHIM+DnLMeJMifZcuX0qvkPSA9I1vAI9+7pQd/+9Qs6meQnpFa2Bi4j5GHe5AgFyNrJIx0jAIS5B+RIyd9IEEamXhM9CRI38g6eUgPOLaf1E05kyYekDGQa/9b7EVXIE+L7Peen8NrkGGQnzFO//6CjI00sU8DCVI/wbzD3L9sQMZDEkIIOZAnhJYftSMyKl4AAAAASUVORK5CYII=' title='metasprite $BAD8, block $F2A5, 12 tiles'><figcaption>$93</figcaption></figure><figure><img alt='sprite $94' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADkAAAA2CAYAAAB9TjFQAAAAz0lEQVR42u3ZwQ2EIBCFYcrYgizGErY0S7EUDibucecAYSYywpD/JXMzkU9DGCAl91x3qfbtX/nIxZLPpLkDEmQdLAskSBekHKh9TtYKJEiXWGEgQU6eZWEgoyGP/Llb1aujGvZRQEZGSsCZv83SgKdbZkBGRlphVrCmQ3I/OgEJ0o7UFEiQLyOtRycgQSobZfmCfh2P7dTPaQkBGQ1ZxmjuKp7tJ9v7xo5/D+T8yGf3E+OvA1XjAbkKcliL9GZAroKszcm0UkASQgghhETNDw8VsmHBjk/JAAAAAElFTkSuQmCC' title='metasprite $BAE9, block $F2A5, 12 tiles'><figcaption>$94</figcaption></figure><figure><img alt='sprite $95' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAD8AAAAzCAYAAAAgndCkAAAA1UlEQVR42u3azQmEMBCG4ZRhQVvMlmBpKWVLyUHQ25IFP3SWBJOZd+C7iJdnQCY/pjRNbft5QhR48HXer/OAB+8Mr8All2+cNQI8eAVWcdAI8OCt+DrgwQ9SuSz7Ver3reChV4HgI+Fr2Kesl7nTCIX8BQ9wFgD+abwaG7pD1uf/g62N0EddIuCj4q2j4s5z1Yj+eGOBj4r39c2DBz90tVrhmcebp+Ut+Nnwrfbz9p0cePDTTAdX53bgwfe/qAAPPgieO3nwzvD8gQU+CF41Ivkt8N3wB1YLLY3MIkHgAAAAAElFTkSuQmCC' title='metasprite $BAFA, block $F2A5, 12 tiles'><figcaption>$95</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>6<i style='width:6px'></i></span></dd>
+<dt>Object types</dt><dd>$AA</dd>
+<dt>Spawn ids</dt><dd>16 &mdash; $33, $34, $35, $36, $37, $38, $39, $3A, $3B, $3C&hellip;</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B475'>$B475</a></dd>
+<dt>On being hit</dt><dd class='plain'>$20 contact damage (high)</dd>
+<dt>Placed</dt><dd>8 on 1 screen</dd>
+</dl>
+<p><b>Why the name.</b> the Petal Mine's head with a beaded stalk trailing away from it, in five records covering the directions the stalk can run. Sixteen ids again, and the two families share the twelve-tile block at $F2A5.</p>
+<p><b>What the code does.</b> $B475 counts down in $023E,X - the <em>sub-pixel</em> byte of the Y position, used here as a timer - and reloads it from the RNG at $5A, then reads two tables at $B3DA and $B3DF indexed by the sprite id. Six hit points, and flag $20 is the high contact-damage class. Eight of its sixteen ids are placed, again all on one screen.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 3 <b>&times;8</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$AA</td><td class='n'>$33, $34, $35, $36, $37, $38, $39, $3A, $3B, $3C, $3D, $3E, $3F, $40, $41, $42</td><td class='n'>$91, $92, $93, $94, $95</td><td class='n'>6</td><td class='n'>$20</td><td><a href='bank7.html#bank7.code_B475'>$B475</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 2's sprite palettes
+&mdash; palettes 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='piston-pump'>
+<h3>Piston Pump<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $96' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAAtCAYAAABoOd/RAAABMklEQVR42u3c0anCMBQG4IzhKA5wh3Icx3AUR8nDhdwnxYLB1Pb0ps134LyEgOD3Q5s2TUovdcunsnanyQ+k8rHV9gUePPhR4e/58rZrcxZh1+APG4jfMq/BgwcPvotrfAj27u8D3kPmW57V4YEADx78SPDrJSgAezfw3wMvCwR48ODBV6u2bFvSq4UDdlwIwIMHPyp8xPhs4Ap2dek4MPaiEIAHDx78P8I3vDRqCUE+p/LoiPEafEsgoueABw8e/NbwwXsCJhTXn/LofL88e63xSSCa/uiWlysRc3pYzoEHD34keNd4N3fgwYMH78mdJ3fgwYPfEN77eBsxwIMHf0j4kLLL1vZq8ODB9wrv27m4EPhoEjx48B3COxFj+0A4CgU8ePCdn4HjnLsdF3jw4A9ef8uRvdh9M9BAAAAAAElFTkSuQmCC' title='metasprite $BB0B, block $F365, 14 tiles'><figcaption>$96</figcaption></figure><figure><img alt='sprite $98' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC0AAAB+CAYAAACwAJjDAAABWUlEQVR42u3a0Q2CMBDGccZwFAdwKMZxDEZhlD6YVF8UTdpwpf24Iv9L7sWA/TU5DloYBoIgCId4xHSWHgP6b9DLwGEKySw9BvTB0TUItwmAVqLXB6upadEEQIMG7YRWDCafAOj+0a1qGjRo0GdD06dPgOYpDzRo0HvvgbDDdGI0+9Ogm70oyuM6frsFmiCcIlyH+Ml5XPLrd9CnRf80wvstvvM4n66ApqZBU9OgqWnQdA/QdA/QdA8uRNAEkY4pXOJagv4f9PS6g6UyA53DuJrZCRjGAu2Pzp1cMYFiaPEEQO+FFkxADwXtUcetBlOcC9odXYOQHw+6J3Rxzam7E+i90Ir6U6Crbt2gt44rX7e1X9qBdkFbNlYsq+7SLN0AAu2CtqyiLYNZIvc/Jg9oD7SlvtU1bfKA9kBzIYJuiFbXNOiu0KUtT13Tkj4NWvnmd8/n6WYBeiP6CXtIvdjPGkniAAAAAElFTkSuQmCC' title='metasprite $BB55, block $F365, 14 tiles'><figcaption>$98</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>2<i style='width:3px'></i></span></dd>
+<dt>Object types</dt><dd>$AB</dd>
+<dt>Spawn ids</dt><dd>4 &mdash; $43, $44, $45, $46</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_C0C8'>$C0C8</a></dd>
+<dt>On being hit</dt><dd class='plain'>$24 contact damage (high), extra path at $8906</dd>
+<dt>Placed</dt><dd>24 on 3 screens</dd>
+</dl>
+<p><b>Why the name.</b> a green ribbed cylinder with a white grille, an orange coil rod, and a lavender banded bulb on the end of it. $96 lies along the horizontal, $98 stands upright; both come out of the 14-tile block at $F365.</p>
+<p><b>What the code does.</b> Two hit points, the lowest of anything the spawner places. $C0C8 reads $03B2,X - the spawn id - subtracts $43 and indexes the two four-entry tables at $C0BC and $C0C0 for the two velocity sign flags, so its four ids are four fixed directions.</p>
+<p class='cap' style='margin:.6rem 0 0'>The manual names five kinds of enemy and this project has matched none of them to a type byte: the manual's <q>Double-Barrelled Piston Pumpers</q> describes a cylinder, a rod and a bulb very exactly - and so does the Bellows Crab's concertina.</p>
+</div></div>
+<div class='where'><span class='planet'>planet 3 <b>&times;8</b></span><span class='planet'>planet 8 <b>&times;9</b></span><span class='cave'>planet 13&#x27;s cave <b>&times;7</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$AB</td><td class='n'>$43, $44, $45, $46</td><td class='n'>$96, $98</td><td class='n'>2</td><td class='n'>$24</td><td><a href='bank7.html#bank7.code_C0C8'>$C0C8</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 2's sprite palettes
+&mdash; palettes 1, 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='domecap'>
+<h3>Domecap<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $9A' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAwUlEQVR42u3ZQQ6EIAyFYY4xR/VoHmWO4k5XGjeTtGkfpZOfpEvlfUZAYQxv28d51358nvoem6ve177vOeQNQAEgEjQEA9AZMDO0BAOgBJA0RUoApqkWQDFghdCh8QCgBLDYe+8fDwAAAPhPwGorMYAWgBUwptAAOgAsmKyNLXdoAN0AXkykvHkA1AN+/J2pYZG+TNsqAKoBaZ0lPRQAPQAGjAJm++5POo0EMA1gmF7lq6/icBtACUCwcs8NCkAHuAAxEI0MRcTyIAAAAABJRU5ErkJggg==' title='metasprite $BB9F, block $F445, 8 tiles'><figcaption>$9A</figcaption></figure></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>1<i style='width:3px'></i></span></dd>
+<dt>Object types</dt><dd>$B8</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $5F</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B134'>$B37A</a></dd>
+<dt>On being hit</dt><dd class='plain'>$86 custom hit handler 6 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$89CA</a></dd>
+<dt>Placed</dt><dd>2 on 2 screens</dd>
+</dl>
+<p><b>Why the name.</b> a lime dome on a darker green base, lit from above. Four hardware sprites out of the eight-tile block at $F445.</p>
+<p><b>What the code does.</b> One hit point. $B37A counts $0422,X up and, once its high nibble reaches 4, calls $B818 and then <b>writes zero into its own entry in the enemy list at $0460</b> - the array bank 2 $A21E compresses one bit per enemy into $0633 onward, so a Domecap that leaves this way is gone for the rest of the visit.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 1 <b>&times;1</b></span><span class='planet'>planet 4 <b>&times;1</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$B8</td><td class='n'>$5F</td><td class='n'>$9A</td><td class='n'>1</td><td class='n'>$86</td><td><a href='bank7.html#bank7.code_B134'>$B37A</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 0's sprite palettes
+&mdash; palette 2
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='husk-pod'>
+<h3>Husk Pod<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $9E' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAApUlEQVR42u3awQ2AMAhAUYb04IiO0FEcxZsuIAkEpNT8JtxM4CW2xVaRyDjkTolpA0AVQEm8n1tKfA8DMAMQKHRc4zVCMABLAAxFa89oRVsw3rwA2gIsS5v3vffOB0teAL0AzsYrUrR3PtgaQQCLAdoFgE4Ab6OWtYx6Gz4AAAD8FcA+AEBo5gDUA/gmBpAH4GQOgNSeVHM/AIBbSgBFAP6VAKCOB18W+AH4LurVAAAAAElFTkSuQmCC' title='metasprite $BBE3, block $E045, 7 tiles'><figcaption>$9E</figcaption></figure><figure><img alt='sprite $9F' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA8ElEQVR42u3aQQ6DIBAFUA7ZhUfoUXqUHsGj9CguSNqdwcUv8wMDQ/tJZmOM/kdQEU2ppT3Tu1rbUa9pTYBRABBue92qdX/kavnDBJgBIIOWtR/7WTnns8ZiBJgBMIRG+5ShEQBhyqCX7R69LoAnAAW1wFhAv14XYDbAMiEjxz0ClKHRdgF+HkCXITTqlMtxBFgBwE7U2Nsoevqyt2YB/gqAynJMy4RSgFCAJUuA1QAt495yPQiwHsD5ldISmj3v0HdiARiAx8IWO+5tT18BogIcltfZiVpbaAEiATp95KODdgstQCSA96JY6H8lBPjePn/f0i3Z4tuGAAAAAElFTkSuQmCC' style='opacity:.92'><figcaption>$9F&#8202;*</figcaption></figure><figure><img alt='sprite $A0' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA5klEQVR42u3ZwQ2DMAwF0AzZAyN0FEbpCIzCKBwi0VPBOfxiywac9lv6FyTAT2qAuKWwWBfUq6yHIYAA3PQwP7bA4wQQgJtGgGmZtuRYDwTcDECNatZDgxH1HOv6SRmWPQT8DEDzlrUC5DmiaYmJgxHQGUCTBiObA5GYWvfoYAQkAqC3r4xsDh33ABCmgRHwTwAUzTU1H5QEpAJ0GQJ6A3h+95r1QEB/AMeWMuoxat7KRu2JCYgGWAdbUQDrfQnIC3B8Zmsw1uv45q0E3A1QTC6sDVkfnafPTwm4DHD2UCz1H+AEfK835wuXDu+kEJMAAAAASUVORK5CYII=' style='opacity:.92'><figcaption>$A0&#8202;*</figcaption></figure><p class='nodraw'><b>*</b> The next two records in the same seven-tile block: the husk splitting, with something blue coming out of it. Neither is in the spawn array.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>3<i style='width:3px'></i></span></dd>
+<dt>Object types</dt><dd>$AF</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $4A</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B475'>$B724</a></dd>
+<dt>On being hit</dt><dd class='plain'>$04 extra path at $8906</dd>
+<dt>Placed</dt><dd>61 on 4 screens</dd>
+</dl>
+<p><b>Why the name.</b> a green melon banded with pale stripes. The two records after it show the same melon cracked open, so the three are an opening sequence rather than three creatures.</p>
+<p><b>What the code does.</b> $B724 advances $0422,X and masks it with $3F, acting one frame in 64, then branches on the sprite id having reached $A1 - one past the third record, so the code and the pictures agree about where the sequence ends. Three hit points.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 9 <b>&times;18</b></span><span class='planet'>planet 10 <b>&times;16</b></span><span class='planet'>planet 11 <b>&times;11</b></span><span class='planet'>planet 12 <b>&times;16</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$AF</td><td class='n'>$4A</td><td class='n'>$9E</td><td class='n'>3</td><td class='n'>$04</td><td><a href='bank7.html#bank7.code_B475'>$B724</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 8's sprite palettes
+&mdash; palette 2
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='ringed-spindle'>
+<h3>Ringed Spindle<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><figure><img alt='sprite $BF' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABdCAYAAABafGNLAAABiElEQVR42u3dwa3CMAwA0I7BaH8ERmAERvqjMEoPlcrpSxyISJSk+NfPkm+lEn5SXJeULku0+Fn3v7zetyH5es5FAAAgyoXetrkJBgCAvAAvX3h2oVszBwYAAPkAAhc9BwYAAKkBRk2z30oAAACkGtAOTQEAgGjvGTU32nKv6QAAAIjaDwQAAKKvH7T2AJUEAECYhAEAABCz6DV7Olt7QOv5AQAAkLboMwrac34AAAAcFr/rZf+UszG6tpV3bHOfXfSq2gIAkBvgsd72d1nz4WF4FRitU+6ooo+qQ6nOAAAA+AhQOqZ0/Fkn4Z6aAAAAYCpAz33/mvW65ymX5r5SEQAAABgCMOoyK1sPGFYrAAByA8y4DM0wCYeeAwAA+D8Afg/wgwwAAF8EsCvCthQAAGxTtDcUAAAAETA8IQMAAIAg4TlhAAAAnK0fCAAARPu67z/jAAAAYBIGAADA+dZ07w8AAADAAeu7tygBAAAAhpd5AgCQFKCA4Y3aAAAACA7TNc0qNAAAQQGepZVzoVh5EgYAAAAASUVORK5CYII=' title='metasprite $ADC8, block $E215, 4 tiles'><figcaption>$BF</figcaption></figure><p class='nodraw'><b>Not drawn:</b> $BE &mdash; no keyed range covers it.</p><figure><img alt='sprite $C0' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAP0lEQVR42mNgIBH8sGD4D8N/FrhgxQyUgKFjATEG/bhRgRUTZdnQsYASg4jBw8CC0VREtgWjZdEoGAWjgI4AAAcGoe3hEGpWAAAAAElFTkSuQmCC' style='opacity:.92'><figcaption>$C0&#8202;*</figcaption></figure><p class='nodraw'><b>*</b> The other record in its four-tile block: a small orange dart.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>4&ndash;16<i style='width:16px'></i></span></dd>
+<dt>Object types</dt><dd>$B9, $BA</dd>
+<dt>Spawn ids</dt><dd>2 &mdash; $60, $61</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_AB64'>$ABF1</a>, <a href='bank7.html#bank7.code_ACC6'>$ACC6</a></dd>
+<dt>On being hit</dt><dd class='plain'>$20 contact damage (high)</dd>
+<dt>Placed</dt><dd>4 on 2 screens</dd>
+</dl>
+<p><b>Why the name.</b> an hourglass of blue and white rings around a chequered core, with a lime clamp out to either side. Thirty-two by thirty-one pixels, twelve hardware sprites. Its partner type draws sprite $BE, which no keyed range covers, so that half cannot be drawn here.</p>
+<p><b>What the code does.</b> $ABF1 primes two things through $BB39 and $BADA, then gates on <code>LDA $5A / AND #$3E / CMP #$16</code> - one RNG value in 32 - before looking for a free slot. Sixteen hit points; the partner has four and the longer handler at $ACC6, which far-calls out through bank 7's own $8BA8.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 8 <b>&times;2</b></span><span class='planet'>planet 11 <b>&times;2</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$B9</td><td class='n'>$60</td><td class='n'>$BF</td><td class='n'>16</td><td class='n'>$20</td><td><a href='bank7.html#bank7.code_AB64'>$ABF1</a></td></tr><tr><td class='n'>$BA</td><td class='n'>$61</td><td class='n'>$BE</td><td class='n'>4</td><td class='n'>$20</td><td><a href='bank7.html#bank7.code_ACC6'>$ACC6</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 7's sprite palettes
+&mdash; palettes 0, 2, 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='domecap-vent'>
+<h3>Domecap Vent<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><p class='nodraw'><b>No shape.</b> Every id here has <code>$FF</code> for its sprite, and the metasprite table has 193 entries.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>255<i style='width:96px'></i></span></dd>
+<dt>Object types</dt><dd>$AD, $AE</dd>
+<dt>Spawn ids</dt><dd>2 &mdash; $48, $49</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B475'>$B6B9</a>, <a href='bank7.html#bank7.code_B475'>$B6B6</a></dd>
+<dt>On being hit</dt><dd class='plain'>$00 no bit set</dd>
+<dt>Placed</dt><dd>48 on 7 screens</dd>
+</dl>
+<p><b>Why the name.</b> <b>nothing at all.</b> The sprite-id array holds $FF for both, and bank 1 $8D42 tests the sprite id against $FF and, on a match, skips the tile-base lookup at $8D83 and goes down a path of its own. This page draws nothing for such an id because there is nothing honest to draw: $FF reads one entry past the end of both halves of the metasprite pointer table. What you see in play is what these produce.</p>
+<p><b>What the code does.</b> $B6B9 rolls the RNG at $B6A2 - advancing $5A by $61 and proceeding only when <code>(rng &amp; $3F) == $1F</code> and bit 0 of $5E is clear - then takes a free slot from $1B upward and fills it with <b>type $1E, sprite $9A</b>, which is the Domecap above. $B6B6 is the same routine behind a <code>$0422,X AND #$07</code> gate at $B695, so it can only fire on one frame in eight. Both carry 255 hit points and a flag byte of zero - no damage bit set at all - though whether anything can collide with a thing that is not drawn has not been established here.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 1 <b>&times;1</b></span><span class='planet'>planet 5 <b>&times;13</b></span><span class='planet'>planet 6 <b>&times;3</b></span><span class='planet'>planet 10 <b>&times;3</b></span><span class='planet'>planet 11 <b>&times;7</b></span><span class='planet'>planet 12 <b>&times;14</b></span><span class='planet'>planet 13 <b>&times;7</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$AD</td><td class='n'>$48</td><td class='n'>$FF</td><td class='n'>255</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_B475'>$B6B9</a></td></tr><tr><td class='n'>$AE</td><td class='n'>$49</td><td class='n'>$FF</td><td class='n'>255</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_B475'>$B6B6</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 0's sprite palettes
+&mdash; palettes &mdash;
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='dart-vent'>
+<h3>Dart Vent<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><p class='nodraw'><b>No shape.</b> Every id here has <code>$FF</code> for its sprite, and the metasprite table has 193 entries.</p><figure><img alt='sprite $A3' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAAAYCAYAAABUfcv3AAAAwklEQVR42u3Y0QmAIBAGYMdqgIZynMZoiAZwFB8C66XQ8IeTUxH7hf8luMv7ghCNtz48ceZ4YwRLU9uiT9dFOMJ1htvvDeciGEZT26IPWue2hlwIR7gZ4ATDaGpjiFp9EJZ3NhsVIuEINzjcyIk/KsCSwIlACUe4znD288JJgv5xyfPFvCk+vhCOcP+AS44jlfokc0UoKBIsCE04wo0HBzenqG3RpxQCoSDcapsmHOF0cLNenUuOFzGW5IKAcITrC3cB/vUdQ/S2vkgAAAAASUVORK5CYII=' style='opacity:.92'><figcaption>$A3&#8202;*</figcaption></figure><p class='nodraw'><b>*</b> What it emits: sprite $A3, a finned dart with a swept tail, from the 14-tile block at $E135.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>255<i style='width:96px'></i></span></dd>
+<dt>Object types</dt><dd>$B2, $B3</dd>
+<dt>Spawn ids</dt><dd>2 &mdash; $4D, $4E</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B475'>$B6DE</a>, <a href='bank7.html#bank7.code_B475'>$B6DB</a></dd>
+<dt>On being hit</dt><dd class='plain'>$00 no bit set</dd>
+<dt>Placed</dt><dd>43 on 4 screens</dd>
+</dl>
+<p><b>Why the name.</b> invisible, the same way and for the same reason.</p>
+<p><b>What the code does.</b> $B6DE is $B6B9's neighbour and its twin: same RNG gate, same free-slot search, but it writes <b>type $1F, sprite $A3</b> and seeds $0422,X with $A3 as well. $B6DB adds the one-frame-in-eight gate.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 2 <b>&times;13</b></span><span class='planet'>planet 4 <b>&times;10</b></span><span class='planet'>planet 9 <b>&times;11</b></span><span class='planet'>planet 10 <b>&times;9</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$B2</td><td class='n'>$4D</td><td class='n'>$FF</td><td class='n'>255</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_B475'>$B6DE</a></td></tr><tr><td class='n'>$B3</td><td class='n'>$4E</td><td class='n'>$FF</td><td class='n'>255</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_B475'>$B6DB</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 1's sprite palettes
+&mdash; palettes &mdash;
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='bolt-vent'>
+<h3>Bolt Vent<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><p class='nodraw'><b>No shape.</b> Every id here has <code>$FF</code> for its sprite, and the metasprite table has 193 entries.</p><figure><img alt='sprite $4D' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAqCAYAAAD1T9h6AAAAoUlEQVR42u3WwQmAMBBE0S3DgizGEiwtpVhKDkI8BVdwIR5CJvIH5hZDHmRVM5eUl1J75P21fo2vKQTAiEQHBQCg0703tQBQxUSHbpkTv35bz1JrFhXATwBfX7Ut8+P3ySmXWg/rjgSgBIjmJMJEgJZGSL8GgCzAPzDlDAAYAWi5Z9JfYgBjAPdGEeB5CLkAmAsg8X8PAAAAAAAAAABAiEQutq6A7HQ742YAAAAASUVORK5CYII=' style='opacity:.92'><figcaption>$4D&#8202;*</figcaption></figure><p class='nodraw'><b>*</b> What it emits: sprite $4D, a small clustered head with a stub tail, from the 12-tile block at $E925.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>255<i style='width:96px'></i></span></dd>
+<dt>Object types</dt><dd>$B0, $B1</dd>
+<dt>Spawn ids</dt><dd>2 &mdash; $4B, $4C</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_B475'>$B706</a>, <a href='bank7.html#bank7.code_B475'>$B703</a></dd>
+<dt>On being hit</dt><dd class='plain'>$00 no bit set</dd>
+<dt>Placed</dt><dd>29 on 3 screens</dd>
+</dl>
+<p><b>Why the name.</b> invisible, the same way again. The three vent families sit within 80 bytes of each other in bank 7 and differ only in what they make.</p>
+<p><b>What the code does.</b> $B706 searches slots $1A to $1E rather than $1B upward, then jumps to $CD80, which sets the new object to <b>type $19, sprite $4D</b> with $0393,X = $10. Type $19's own flag byte is $40 - it pops the instant the pod touches it, with no health check. $B703 adds the eight-frame gate.</p>
+
+</div></div>
+<div class='where'><span class='planet'>planet 3 <b>&times;9</b></span><span class='planet'>planet 5 <b>&times;10</b></span><span class='planet'>planet 7 <b>&times;10</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$B0</td><td class='n'>$4B</td><td class='n'>$FF</td><td class='n'>255</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_B475'>$B706</a></td></tr><tr><td class='n'>$B1</td><td class='n'>$4C</td><td class='n'>$FF</td><td class='n'>255</td><td class='n'>$00</td><td><a href='bank7.html#bank7.code_B475'>$B703</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 2's sprite palettes
+&mdash; palettes &mdash;
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='boss-eye'>
+<h3>Boss eye<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><p class='nodraw'><b>Not drawn:</b> $B4 &mdash; no keyed range covers it.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>10<i style='width:10px'></i></span></dd>
+<dt>Object types</dt><dd>$B7</dd>
+<dt>Spawn ids</dt><dd>1 &mdash; $5E</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_C063'>$C063</a></dd>
+<dt>On being hit</dt><dd class='plain'>$85 custom hit handler 5 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$8A7E</a></dd>
+<dt>Placed</dt><dd>5 on 1 screen</dd>
+</dl>
+<p><b>Why the name.</b> not drawable here. Sprite $B4 falls outside every keyed range bank 1's screen loader holds, so screen 26's sprite graphics arrive by a route this page does not follow.</p>
+<p><b>What the code does.</b> The final boss's eye, and the best-corroborated entry in the roster. $C063 clamps $0441,X at $0A, ticks $0403,X and tests <code>AND #$1F</code>, then reloads that timer from $5A or $5B according to slot parity and steps $0422,X through the eight sprite ids at $C0B4. The five eyes are object slots $17-$1B, which three separate arrays agree on - see GAME.md section 11.</p>
+
+</div></div>
+<div class='where'><span class='endgame'>the end-game level <b>&times;5</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$B7</td><td class='n'>$5E</td><td class='n'>$B4</td><td class='n'>10</td><td class='n'>$85</td><td><a href='bank7.html#bank7.code_C063'>$C063</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 26's sprite palettes
+&mdash; palette 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+<article class='foe' id='boss-launcher'>
+<h3>Boss launcher<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'><p class='nodraw'><b>Not drawn:</b> $B3 &mdash; no keyed range covers it.</p><p class='nodraw'><b>Not drawn:</b> $AF, $B0, $B1, $B2 &mdash; a range covers them, but every tile the record names lies past the end of the block it points at.</p></div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>1<i style='width:3px'></i></span></dd>
+<dt>Object types</dt><dd>$B4, $B5, $B6</dd>
+<dt>Spawn ids</dt><dd>15 &mdash; $4F, $50, $51, $52, $53, $54, $55, $56, $57, $58&hellip;</dd>
+<dt>Handler</dt><dd>bank 7 <a href='bank7.html#bank7.code_BFC0'>$C032</a>, <a href='bank7.html#bank7.code_BFC0'>$BFF6</a>, <a href='bank7.html#bank7.code_BFC0'>$BFC0</a></dd>
+<dt>On being hit</dt><dd class='plain'>$84 custom hit handler 4 &mdash; bank 1 <a href='bank1.html#bank1.code_89CA'>$8A92</a></dd>
+<dt>Placed</dt><dd>42 on 1 screen</dd>
+</dl>
+<p><b>Why the name.</b> five sprite ids each, $AF to $B3. Four are covered by a keyed range and compose to nothing - every tile their records name lies past the six that block holds - and the fifth is covered by no range at all. No shape is drawn rather than a wrong one.</p>
+<p><b>What the code does.</b> All three gate on <code>$4D</code>, the scroll X high byte, at $C011: below $16 they do nothing and above $18 they bail out to $B818, so they act only while the view is in one band of the level. $BFC0 computes its own sprite id as <b>the enemy list entry plus $56</b>, which is why the sprite array holds $FF for its five ids and the number is still right at runtime. One hit point each.</p>
+
+</div></div>
+<div class='where'><span class='endgame'>the end-game level <b>&times;42</b></span></div>
+<details style='margin-top:.9rem'><summary style='cursor:pointer;color:var(--dim);font-size:.85rem'>
+The types, one row each</summary>
+<div class='scrollx' style='margin-top:.6rem'><table><thead><tr><th>Type</th><th>Ids</th><th>Sprite</th><th>HP</th>
+<th>Flags</th><th>Handler</th></tr></thead><tbody><tr><td class='n'>$B4</td><td class='n'>$4F, $50, $51, $52, $53</td><td class='n'>$AF, $B0, $B1, $B2, $B3</td><td class='n'>1</td><td class='n'>$84</td><td><a href='bank7.html#bank7.code_BFC0'>$C032</a></td></tr><tr><td class='n'>$B5</td><td class='n'>$54, $55, $56, $57, $58</td><td class='n'>$AF, $B0, $B1, $B2, $B3</td><td class='n'>1</td><td class='n'>$84</td><td><a href='bank7.html#bank7.code_BFC0'>$BFF6</a></td></tr><tr><td class='n'>$B6</td><td class='n'>$59, $5A, $5B, $5C, $5D</td><td class='n'>$FF</td><td class='n'>1</td><td class='n'>$84</td><td><a href='bank7.html#bank7.code_BFC0'>$BFC0</a></td></tr></tbody></table></div>
+<p class='cap' style='margin:.5rem 0 0'>Drawn with screen 26's sprite palettes
+&mdash; palette 3
+of the four. Palettes 2 and 3 differ per screen, so these are one set of colours the ROM gives
+this shape and not the only one.</p>
+</details>
+</article>
+
+<h2>Sixteen ids, sixteen directions</h2>
+<p>The Scallop Gun's firing routine <a href='bank7.html#bank7.code_C684'>$C684</a> takes a free slot and
+then reads five parallel 16-entry arrays at
+<a href='bank7.html#bank7.tbl_C634'>$C634</a>, <code>$C644</code>, <code>$C654</code>,
+<code>$C664</code> and <code>$C674</code> &mdash; launch offset X and Y, velocity X and Y, and
+the Y sign. The index is <code>$03B2,X</code> minus one.</p>
+<div class='callout' style='border-left-color:var(--good)'><b>That index is the spawn id, and
+this settles a question the annotation left open.</b> <code>annotations/regions/46-bank7-launch.json</code>
+says of those arrays: <q>Whether the byte here is an item ID or a direction is not settled by
+anything above.</q> It is the spawn id &mdash; bank 4 <a href='bank4.html#bank4.code_81C5'>$8369</a>
+opens <code>STA $03B2,X</code> with the id it is placing &mdash; and the sixteen Scallop Gun ids
+are <code>$01</code>&ndash;<code>$10</code>, which is why the arrays are sixteen long.
+<b>The table then checks itself three ways.</b> The two entries with zero X velocity are ids
+<code>$01</code> and <code>$02</code>, the floor and ceiling shells, and their Y signs are
+opposite. The two with zero Y velocity are <code>$0F</code> and <code>$10</code>, the two wall
+shells. And every id whose type is the mirrored one takes its X sign from
+<code>$0336,X</code> at <code>$C6E0</code> &mdash; except ids 1 and 2, which
+<code>$C6D4</code> forces to zero, because a gun firing straight up has no sideways component to
+mirror.</div>
+<div class='scrollx'><table><thead><tr><th>Id</th><th>Type</th><th>Sprite</th><th>Shell</th><th>X vel</th>
+<th>Y vel</th><th>Y sign</th><th>Launch offset</th></tr></thead><tbody><tr><td class='n'>$01</td><td class='n'>$86</td><td class='n'>$1B</td><td>floor</td><td class='n'>$00</td><td class='n'>$80</td><td class='n'>0</td><td class='n'>+0, -6</td></tr><tr><td class='n'>$02</td><td class='n'>$87</td><td class='n'>$1E</td><td>ceiling</td><td class='n'>$00</td><td class='n'>$80</td><td class='n'>1</td><td class='n'>+0, +7</td></tr><tr><td class='n'>$03</td><td class='n'>$88</td><td class='n'>$21</td><td>corner</td><td class='n'>$20</td><td class='n'>$60</td><td class='n'>0</td><td class='n'>+5, -8</td></tr><tr><td class='n'>$04</td><td class='n'>$89</td><td class='n'>$21</td><td>corner, mirrored</td><td class='n'>$20</td><td class='n'>$60</td><td class='n'>0</td><td class='n'>-5, -8</td></tr><tr><td class='n'>$05</td><td class='n'>$8A</td><td class='n'>$24</td><td>corner</td><td class='n'>$20</td><td class='n'>$60</td><td class='n'>1</td><td class='n'>+5, +8</td></tr><tr><td class='n'>$06</td><td class='n'>$8B</td><td class='n'>$24</td><td>corner, mirrored</td><td class='n'>$20</td><td class='n'>$60</td><td class='n'>1</td><td class='n'>-5, +8</td></tr><tr><td class='n'>$07</td><td class='n'>$8C</td><td class='n'>$27</td><td>corner</td><td class='n'>$50</td><td class='n'>$50</td><td class='n'>0</td><td class='n'>+8, -6</td></tr><tr><td class='n'>$08</td><td class='n'>$8D</td><td class='n'>$27</td><td>corner, mirrored</td><td class='n'>$50</td><td class='n'>$50</td><td class='n'>0</td><td class='n'>-8, -6</td></tr><tr><td class='n'>$09</td><td class='n'>$8E</td><td class='n'>$2A</td><td>corner</td><td class='n'>$50</td><td class='n'>$50</td><td class='n'>1</td><td class='n'>+8, +6</td></tr><tr><td class='n'>$0A</td><td class='n'>$8F</td><td class='n'>$2A</td><td>corner, mirrored</td><td class='n'>$50</td><td class='n'>$50</td><td class='n'>1</td><td class='n'>-8, +6</td></tr><tr><td class='n'>$0B</td><td class='n'>$90</td><td class='n'>$2D</td><td>corner</td><td class='n'>$60</td><td class='n'>$20</td><td class='n'>0</td><td class='n'>+10, -4</td></tr><tr><td class='n'>$0C</td><td class='n'>$91</td><td class='n'>$2D</td><td>corner, mirrored</td><td class='n'>$60</td><td class='n'>$20</td><td class='n'>0</td><td class='n'>-10, -4</td></tr><tr><td class='n'>$0D</td><td class='n'>$92</td><td class='n'>$30</td><td>corner</td><td class='n'>$60</td><td class='n'>$20</td><td class='n'>1</td><td class='n'>+10, +4</td></tr><tr><td class='n'>$0E</td><td class='n'>$93</td><td class='n'>$30</td><td>corner, mirrored</td><td class='n'>$60</td><td class='n'>$20</td><td class='n'>1</td><td class='n'>-10, +4</td></tr><tr><td class='n'>$0F</td><td class='n'>$94</td><td class='n'>$18</td><td>wall</td><td class='n'>$80</td><td class='n'>$00</td><td class='n'>0</td><td class='n'>+6, +1</td></tr><tr><td class='n'>$10</td><td class='n'>$95</td><td class='n'>$18</td><td>wall, mirrored</td><td class='n'>$80</td><td class='n'>$00</td><td class='n'>0</td><td class='n'>-6, +1</td></tr></tbody></table></div>
+
+<h2>What is in the tables and not in the game</h2>
+<p>Bank 7's dispatch covers <code>$86</code> to <code>$BA</code>, 53 entries. Bank 4's array
+holds 52 of them: <b><code>$96</code> is missing</b>, and it is a clean hole in an otherwise
+unbroken run. Its handler is <a href='bank7.html#bank7.code_B047'>$B09E</a> and it decodes like any other. Nothing here
+claims it is unreachable &mdash; this project has published that eight times and been wrong eight
+times. What is claimed is narrower: <b>no entry in the 97-entry array at <code>$A2BF</code>
+holds <code>$96</code></b>, so the screen spawner is not what creates one.</p>
+<p>The other direction has a bigger hole. <b>20 of the 97 spawn ids appear in no
+screen's list</b> &mdash; <code>$24</code>, <code>$26</code>, <code>$28</code>, <code>$2A</code>, <code>$2C</code>, <code>$2E</code>, <code>$2F</code>, <code>$30</code>, <code>$31</code>, <code>$32</code>, <code>$35</code>, <code>$36</code>, <code>$39</code>, <code>$3A</code>, <code>$3D</code>, <code>$3E</code>, <code>$41</code>, <code>$42</code>, <code>$4F</code>, <code>$57</code>. Every one has a real sprite and a real type, and they
+are not scattered: ten are Petal Mines and eight are Stalked Petals &mdash; the two families
+with sixteen ids each, of which only six and eight are used &mdash; and the remaining two,
+<code>$4F</code> and <code>$57</code>, are Boss launcher ids on a screen that uses thirteen of
+its fifteen. Every family with a full set of facings has some it never needs. This is a statement about the 42
+lists in bank 4 and nothing else &mdash; bank 7 creates objects of its own all through the
+roster, and an id that no list names can still be reached that way.</p>
+
+<h2>Which screen holds what</h2>
+<p class='cap'>Screen 5 is the fullest at 85 objects. The
+thirteen cyberzones and the two warp zones each hold exactly one entry, and the cyberzones' is at
+X = 32,768, Y = 32,768 &mdash; far outside a room that is 1,024 pixels across. A cyberzone has an
+enemy in its table and never on its screen.</p>
+<div class='scrollx'><table><thead><tr><th>#</th><th>Screen</th><th>Objects</th><th>Stream</th><th>Ids</th>
+<th>What</th></tr></thead><tbody><tr><td class='n'>0</td><td>planet 1</td><td class='n'>9</td><td class='n'>$8417</td><td class='n'>$843C</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;7, <a href='#domecap'>Domecap</a>&nbsp;&times;1, <a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;1</td></tr><tr><td class='n'>1</td><td>planet 2</td><td class='n'>79</td><td class='n'>$8915</td><td class='n'>$8A2B</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;37, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;15, <a href='#dart-vent'>Dart Vent</a>&nbsp;&times;13, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;9, <a href='#magenta-press'>Magenta Press</a>&nbsp;&times;5</td></tr><tr><td class='n'>2</td><td>planet 3</td><td class='n'>27</td><td class='n'>$8BE4</td><td class='n'>$8C41</td><td style='font-size:13px'><a href='#bolt-vent'>Bolt Vent</a>&nbsp;&times;9, <a href='#stalked-petal'>Stalked Petal</a>&nbsp;&times;8, <a href='#piston-pump'>Piston Pump</a>&nbsp;&times;8, <a href='#violet-bloom'>Violet Bloom</a>&nbsp;&times;2</td></tr><tr><td class='n'>3</td><td>planet 4</td><td class='n'>71</td><td class='n'>$8450</td><td class='n'>$8538</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;52, <a href='#dart-vent'>Dart Vent</a>&nbsp;&times;10, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;4, <a href='#violet-bloom'>Violet Bloom</a>&nbsp;&times;3, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;1, <a href='#domecap'>Domecap</a>&nbsp;&times;1</td></tr><tr><td class='n'>4</td><td>planet 5</td><td class='n'>38</td><td class='n'>$86EC</td><td class='n'>$877F</td><td style='font-size:13px'><a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;13, <a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;13, <a href='#bolt-vent'>Bolt Vent</a>&nbsp;&times;10, <a href='#crimson-maw'>Crimson Maw</a>&nbsp;&times;2</td></tr><tr><td class='n'>5</td><td>planet 6</td><td class='n'>85</td><td class='n'>$87A5</td><td class='n'>$88C0</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;36, <a href='#thorn-post'>Thorn Post</a>&nbsp;&times;17, <a href='#scissor-jack'>Scissor Jack</a>&nbsp;&times;13, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;11, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;5, <a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;3</td></tr><tr><td class='n'>6</td><td>planet 7</td><td class='n'>78</td><td class='n'>$857F</td><td class='n'>$869E</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;39, <a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;15, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;11, <a href='#bolt-vent'>Bolt Vent</a>&nbsp;&times;10, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;3</td></tr><tr><td class='n'>7</td><td>planet 8</td><td class='n'>35</td><td class='n'>$8C5C</td><td class='n'>$8CDA</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;17, <a href='#piston-pump'>Piston Pump</a>&nbsp;&times;9, <a href='#petal-mine'>Petal Mine</a>&nbsp;&times;6, <a href='#ringed-spindle'>Ringed Spindle</a>&nbsp;&times;2, <a href='#crimson-maw'>Crimson Maw</a>&nbsp;&times;1</td></tr><tr><td class='n'>8</td><td>planet 9</td><td class='n'>78</td><td class='n'>$8A7A</td><td class='n'>$8B96</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;31, <a href='#husk-pod'>Husk Pod</a>&nbsp;&times;18, <a href='#thorn-post'>Thorn Post</a>&nbsp;&times;14, <a href='#dart-vent'>Dart Vent</a>&nbsp;&times;11, <a href='#violet-bloom'>Violet Bloom</a>&nbsp;&times;4</td></tr><tr><td class='n'>9</td><td>planet 10</td><td class='n'>49</td><td class='n'>$8CFD</td><td class='n'>$8DA6</td><td style='font-size:13px'><a href='#husk-pod'>Husk Pod</a>&nbsp;&times;16, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;9, <a href='#dart-vent'>Dart Vent</a>&nbsp;&times;9, <a href='#thorn-post'>Thorn Post</a>&nbsp;&times;7, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;5, <a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;3</td></tr><tr><td class='n'>10</td><td>planet 11</td><td class='n'>84</td><td class='n'>$8DD7</td><td class='n'>$8EF5</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;40, <a href='#husk-pod'>Husk Pod</a>&nbsp;&times;11, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;10, <a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;8, <a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;7, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;6, <a href='#ringed-spindle'>Ringed Spindle</a>&nbsp;&times;2</td></tr><tr><td class='n'>11</td><td>planet 12</td><td class='n'>85</td><td class='n'>$8F49</td><td class='n'>$9085</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;30, <a href='#husk-pod'>Husk Pod</a>&nbsp;&times;16, <a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;14, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;11, <a href='#thorn-post'>Thorn Post</a>&nbsp;&times;10, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;4</td></tr><tr><td class='n'>12</td><td>planet 13</td><td class='n'>70</td><td class='n'>$90DA</td><td class='n'>$91CC</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;47, <a href='#domecap-vent'>Domecap Vent</a>&nbsp;&times;7, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;7, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;6, <a href='#crimson-maw'>Crimson Maw</a>&nbsp;&times;3</td></tr><tr><td class='n'>13</td><td>planet 1&#x27;s cave</td><td class='n'>2</td><td class='n'>$8445</td><td class='n'>$844E</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;2</td></tr><tr><td class='n'>14</td><td>planet 2&#x27;s cave</td><td class='n'>12</td><td class='n'>$926C</td><td class='n'>$9290</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;12</td></tr><tr><td class='n'>15</td><td>planet 3&#x27;s cave</td><td class='n'>8</td><td class='n'>$92B0</td><td class='n'>$92CB</td><td style='font-size:13px'><a href='#thorn-post'>Thorn Post</a>&nbsp;&times;6, <a href='#violet-bloom'>Violet Bloom</a>&nbsp;&times;2</td></tr><tr><td class='n'>16</td><td>planet 4&#x27;s cave</td><td class='n'>9</td><td class='n'>$9212</td><td class='n'>$9230</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;5, <a href='#thorn-post'>Thorn Post</a>&nbsp;&times;4</td></tr><tr><td class='n'>17</td><td>planet 5&#x27;s cave</td><td class='n'>1</td><td class='n'>$924B</td><td class='n'>$9250</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>18</td><td>planet 6&#x27;s cave</td><td class='n'>8</td><td class='n'>$9251</td><td class='n'>$9264</td><td style='font-size:13px'><a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;8</td></tr><tr><td class='n'>19</td><td>planet 7&#x27;s cave</td><td class='n'>4</td><td class='n'>$9239</td><td class='n'>$9247</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;4</td></tr><tr><td class='n'>20</td><td>planet 8&#x27;s cave</td><td class='n'>20</td><td class='n'>$92D3</td><td class='n'>$9316</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;20</td></tr><tr><td class='n'>21</td><td>planet 9&#x27;s cave</td><td class='n'>4</td><td class='n'>$929C</td><td class='n'>$92AC</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;4</td></tr><tr><td class='n'>22</td><td>planet 10&#x27;s cave</td><td class='n'>19</td><td class='n'>$932A</td><td class='n'>$9361</td><td style='font-size:13px'><a href='#scallop-gun'>Scallop Gun</a>&nbsp;&times;12, <a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;7</td></tr><tr><td class='n'>23</td><td>planet 11&#x27;s cave</td><td class='n'>4</td><td class='n'>$9374</td><td class='n'>$9385</td><td style='font-size:13px'><a href='#scissor-jack'>Scissor Jack</a>&nbsp;&times;2, <a href='#magenta-press'>Magenta Press</a>&nbsp;&times;2</td></tr><tr><td class='n'>24</td><td>planet 12&#x27;s cave</td><td class='n'>11</td><td class='n'>$9389</td><td class='n'>$93B0</td><td style='font-size:13px'><a href='#cobalt-ball'>Cobalt Ball</a>&nbsp;&times;5, <a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;3, <a href='#magma-ball'>Magma Ball</a>&nbsp;&times;3</td></tr><tr><td class='n'>25</td><td>planet 13&#x27;s cave</td><td class='n'>11</td><td class='n'>$93BB</td><td class='n'>$93E5</td><td style='font-size:13px'><a href='#piston-pump'>Piston Pump</a>&nbsp;&times;7, <a href='#thorn-post'>Thorn Post</a>&nbsp;&times;4</td></tr><tr><td class='n'>26</td><td>the end-game level</td><td class='n'>47</td><td class='n'>$93F0</td><td class='n'>$9486</td><td style='font-size:13px'><a href='#boss-launcher'>Boss launcher</a>&nbsp;&times;42, <a href='#boss-eye'>Boss eye</a>&nbsp;&times;5</td></tr><tr><td class='n'>27</td><td>warp zone 1</td><td class='n'>1</td><td class='n'>$94B5</td><td class='n'>$94BA</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>28</td><td>warp zone 2</td><td class='n'>1</td><td class='n'>$94BB</td><td class='n'>$94C0</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>29</td><td>planet 1&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>30</td><td>planet 2&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>31</td><td>planet 3&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>32</td><td>planet 4&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>33</td><td>planet 5&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>34</td><td>planet 6&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>35</td><td>planet 7&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>36</td><td>planet 8&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>37</td><td>planet 9&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>38</td><td>planet 10&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>39</td><td>planet 11&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>40</td><td>planet 12&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr><tr><td class='n'>41</td><td>planet 13&#x27;s cyberzone</td><td class='n'>1</td><td class='n'>$94C1</td><td class='n'>$94C6</td><td style='font-size:13px'><a href='#bellows-crab'>Bellows Crab</a>&nbsp;&times;1</td></tr></tbody></table></div>
+
+<h2>What this page does not answer</h2>
+<ul>
+<li><b>Screen 26's sprites.</b> The four boss types draw sprite ids <code>$AF</code>&ndash;
+<code>$B4</code>, and the keyed ranges bank 1's screen loader uses either do not cover them or
+cover them with a block whose tiles the records index past the end of. Something else uploads the
+end-game level's sprite graphics and this page has not found it, so those four are the roster's
+only undrawn entries.</li>
+<li><b>What the handlers mean.</b> Every handler address here is read from the dispatch table and
+every routine decodes, but only the boss eye at <a href='bank7.html#bank7.code_C063'>$C063</a> has been
+read end to end. The descriptions above quote the opening instructions and the constants; they
+are not claims about how each enemy behaves in play.</li>
+<li><b>The manual's five names.</b> None is tied to a type byte. Matching them would need
+either a source that cites addresses or a debugger session that names the type of a creature on
+screen &mdash; the same two things that settled every other identification in this project.</li>
+<li><b>The rest of the record.</b> The placement stream and the id list account for every byte
+of all thirty records, so there is no third field hiding in them &mdash; but nothing here says
+what the base positions mean for an object that moves, and several types overwrite their own
+position from their velocity arrays on the first frame.</li>
+</ul>
+
+<p style='margin-top:2rem'><a href='objects.html'>&larr; Objects</a> &middot;
+<a href='planets.html'>The planets &rarr;</a></p>
+<footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

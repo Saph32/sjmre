@@ -3326,12 +3326,35 @@ b2_TwoThreeEntryArrays_95C2:
 ;   $0A   into $050C, and its complement kept
 ;   $0B   low three bits index the graphics-set table at $9567 into $05FF; top five bits go to
 ; $6F
+;   $0C-$17  four three-colour palettes, copied by $8833 and $8846: $0C-$0E into $7F-$81, which
+; is
+;         background palette 2, $0F-$11 into $83-$85, background palette 3, then $12-$14 and
+; $15-$17
+;         into $8F and $93, sprite palettes 2 and 3. The copier skips the backdrop mirror at
+; each
+;         fourth byte, which is why the record holds three colours per group and not four.
+;         Background palettes 0 and 1 are not per screen - they come from the fixed palette set
+; $0B,
+;         30 10 00 and 12 28 15. CONFIRMED against a running game: a savestate on screen 1 has
+; PPU
+;         $3F00-$3F0F holding 0F 30 10 00 / 0F 12 28 15 / 0F 36 27 07 / 0F 38 29 19, and 36 27
+; 07
+;         and 38 29 19 are bytes $0C-$11 of screen 1's record, occurring nowhere else in bank 2.
+;         Every byte of all 42 records in this range is $3F or below, which is the NES colour
+; range.
+;   $18   the number of records in this screen's item list, read at $8511 into $BA and used as
+; the
+;         loop bound at $8562 by the loader at $8526
 ;   $19,$1A  little-endian pointer to this screen's item list
 ; The pod start position is the strongest of these: on 13 of the 42 screens bytes 4-7 repeat the
 ; position of the first entry in that screen's item list, and that entry's ID is always $15, $16
 ; or $18 - the mothership. Thirteen screens with a mothership and thirteen planets agree, and it
-; says the pod starts docked. Bytes $0C to $18 are not decoded. Forty-two times 27 tiles the
-; range from $95C8 to $9A35 exactly, which is where the item lists begin.
+; says the pod starts docked. That accounts for all 27 bytes. CORRECTION, twice over: this entry
+; said bytes $0C to $18 were not decoded. $18 is the item count, and it was undecoded here while
+; the list lengths it gives were being derived by tiling instead; $0C-$17 are the screen's
+; palettes, and what found them was not a search of the ROM at all but reading a savestate's
+; palette RAM and grepping the four colours. Forty-two times 27 tiles the range from $95C8 to
+; $9A35 exactly, which is where the item lists begin.
 ; ----------------------------------------------------------------------------------------------
 b2_ScreenRecords_95C8:
     .byte $02,$00,$00,$60,$02,$7B,$00,$C2,$07,$07,$90,$0B,$3C,$2B,$1A,$39               ; 95C8  ...`.{......<+.9
@@ -3411,19 +3434,40 @@ b2_ScreenRecords_95C8:
 ; file 0x011A46
 ; Item placement lists
 ;
-; Three hundred and forty records of five bytes: X as a 16-bit little-endian word, Y the same,
-; then an item ID. Each screen record points at the first record of its own list and the lists
-; tile this range end to end - 29 distinct lists, every one a whole number of five-byte records,
-; the last ending exactly where traced code resumes at $A0DA. Nothing stores a length; a list
-; runs to the next list's start, which is the usual arrangement here and is safe because the
-; result tiles. The IDs occurring are $01, $03-$06, $09-$0C, $0F-$16, $18, $1A and $1B. Two of
-; them are the crystals: $0F appears 13 times and $10 appears 58 times. $0F is the orange
-; crystal and $10 the blue, which is checkable against a published per-planet crystal table that
-; was not derived from this data - counting IDs in each planet's list reproduces that table's
-; blue and orange columns for five of the six planets whose lists are labelled, including the
-; two distinctive rows, planet 1 with one blue and no orange and planet 2 with two orange and no
-; blue. Planet 6 counts four blue where the table says three. That identification is what names
-; the object the bonus run is spun from: bank 7 gates it on the towed object's ID being $0F.
+; Three hundred and forty five-byte records: X as a 16-bit little-endian word, Y the same, then
+; an item ID. Twenty-nine lists, one per screen, each screen record naming its own list's first
+; record in bytes $19/$1A and - CORRECTION, see below - its record count in byte $18. Bank 2
+; $8526 is the loader: it copies each record straight into the persistent arrays, X lo to $052D,
+; X hi to $0561, Y lo to $0547, Y hi to $057B and the ID to $0513, indexed by the record's
+; position in the list. Bank 2 $86F7 reads the same records back with the offset computed as
+; index * 5 (ASL, ASL, ADC), which is a second, independent statement of the stride and the
+; field order.
+; 
+; CORRECTION: 328 of the 340 records are live, not 340. This entry previously said the lists
+; tile the range end to end and took that as fixing the record count. They do tile, and the
+; count was still wrong: byte $18 of each screen record is the list length, and it agrees with
+; the tiled span for all 29 lists except the last. $A06C is shared by screens 29-41 and every
+; one of them gives the count as 10, leaving $A09E-$A0D9 outside any list - twelve records that
+; are byte-identical copies of record 0, X=320, Y=192, ID=$10. Filler. The tiling argument
+; cannot tell filler from data, because filler tiles too; the count field can, and it was
+; sitting two bytes before the pointer this entry had already decoded.
+; 
+; The IDs occurring are $01, $03-$06, $09-$0C, $0F-$16, $18, $1A and $1B, and the ID is an index
+; into the 28-entry object preset pair at $86B1 (sprite) and $86CD (type), read at $8662. That
+; pairing is worth having: IDs $15-$19 all take type $07, which is the mothership type and
+; matches the three IDs independently identified as motherships, and $11 and $1A take the same
+; sprite $67 and the same type $0E, so the planet 2 mid-section warp is the same object as the
+; towed-item warp.
+; 
+; Two of the crystals: $0F appears 13 times and $10 appears 58 times. $0F is the orange crystal
+; and $10 the blue, checkable against a published per-planet crystal table that was not derived
+; from this data. Note that the ROM count is not always what the player sees: $8547 rewrites an
+; ID of $0F to $10 as it loads, on maps below $0D, when the record index equals $0100 or $0101.
+; Those two bytes are set to $FF at bank 0 $8761 and $F1E9 and are written by bank 7 $AFCC/$AFD1
+; at the end of a bonus run, which also changes the carried crystal's live ID to $10 - so they
+; remember which up to two orange crystals have already been spent, and reload them as blue.
+; That identification is what names the object the bonus run is spun from: bank 7 gates it on
+; the towed object's ID being $0F.
 ; ----------------------------------------------------------------------------------------------
 b2_ItemPlacementLists_9A36:
     .byte $7B,$02,$C2,$00,$18,$3B,$00,$3B,$00,$1B,$F9,$00,$52,$03,$03,$44               ; 9A36  {....;.;....R..D
@@ -4805,8 +4849,10 @@ b2_GraphicsBlockC14CBank2_C14C:
 ; Graphics block $CCA3 (bank 2)
 ;
 ; 491 bytes decoding to 513, uploaded to PPU $12A0 from $87EE. That is 32 tiles plus 1 spare
-; byte. Resolved by interpreting the constants the call site loads. That is 32 tiles plus 1
-; spare byte, an overrun the next upload covers.
+; byte. Resolved by interpreting the constants the call site loads. CONDITIONAL: $87D7 takes
+; this branch only when the graphics-set index in $09 is 3, so it is the same kind of per-screen
+; overlay as $D1CD and lands just below it at tile $2A. That is 32 tiles plus 1 spare byte, an
+; overrun the next upload covers.
 ; ----------------------------------------------------------------------------------------------
 b2_GraphicsBlockCCA3Bank2_CCA3:
     .byte $01,$48,$DD,$FC,$FF,$00,$E1,$FD,$00,$06,$28,$6C,$FD,$FF,$49,$4B               ; CCA3  .H........(l..IK
@@ -4928,8 +4974,13 @@ b2_TilesUploadedInTwoRuns_CFAD:
 ; Graphics block $D1CD (bank 2)
 ;
 ; 889 bytes decoding to 897, uploaded to PPU $12D0 from $87D1. That is 56 tiles plus 1 spare
-; byte. Resolved by interpreting the constants the call site loads. That is 56 tiles plus 1
-; spare byte, an overrun the next upload covers.
+; byte. Resolved by interpreting the constants the call site loads. CONDITIONAL: $87B6 loads
+; currentMapId and only takes this branch when it is 1 or 8, so these 56 tiles overwrite $2D-$88
+; of the terrain set on those two screens alone. Verified against a savestate on screen 1:
+; rebuilding pattern table 1 as $B36F, then $F159 at tile $CC, then this block at tile $2D
+; reproduces the live CHR RAM byte for byte apart from three tiles the status bar rewrites each
+; frame. Without it the mothership draws from the wrong tiles. That is 56 tiles plus 1 spare
+; byte, an overrun the next upload covers.
 ; ----------------------------------------------------------------------------------------------
 b2_GraphicsBlockD1CDBank2_D1CD:
     .byte $7F,$3C,$19,$4B,$C2,$A4,$35,$DB,$E8,$FF,$FE,$BC,$3C,$18,$09,$C3               ; D1CD  .<.K..5.....<...
@@ -5789,7 +5840,7 @@ b2_LF4E9:
     BCS b2_LF50F                        ; F4EF  B0 1E
     LDA ($9D),Y                         ; F4F1  B1 9D
     TAY                                 ; F4F3  A8
-    LDA b2_FiftyThreePointersIntoTheRecordsBelo_F8EA,Y; F4F4  B9 EA F8
+    LDA b2_FiftyThreeCollisionShapes_F8EA,Y; F4F4  B9 EA F8
     STA $10                             ; F4F7  85 10
     LDA $F91F,Y                         ; F4F9  B9 1F F9
     STA $11                             ; F4FC  85 11
@@ -5887,7 +5938,7 @@ b2_LF58C:
     BEQ b2_LF5AD                        ; F598  F0 13
     LDA ($9D),Y                         ; F59A  B1 9D
     TAY                                 ; F59C  A8
-    LDA b2_FiftyThreePointersIntoTheRecordsBelo_F8EA,Y; F59D  B9 EA F8
+    LDA b2_FiftyThreeCollisionShapes_F8EA,Y; F59D  B9 EA F8
     STA $10                             ; F5A0  85 10
     LDA $F91F,Y                         ; F5A2  B9 1F F9
     STA $11                             ; F5A5  85 11
@@ -6080,7 +6131,7 @@ b2_ThreeSixteenEntryArrays_F6BC:
 ; ----------------------------------------------------------------------------------------------
 ; $F6EC-$F8E9  510 bytes  data  [bank2.tbl_F6EC]
 ; file 0x0176FC
-; Three 170-byte records of record indices
+; Collision class per metatile, three sets of 170
 ;
 ; 510 bytes between the claimed table at $F6BC and the claimed pointer table at $F8EA, both
 ; edges pinned. STRUCTURE: 510 is 3 x 170 and the division is confirmed by the data rather than
@@ -6108,8 +6159,27 @@ b2_ThreeSixteenEntryArrays_F6BC:
 ; whether this block is what it points at. The 53 entries are also the count bank 7's negative-
 ; type dispatch uses for object types $86-$BA, an agreement annotations/regions already notes
 ; for $F8EA and declines to claim; nothing here strengthens it either way.
+; 
+; ANSWERED, and the answer was already in the map. This entry ended by naming the one thing
+; worth trying next - find what fills $9D/$9E - while annotations/regions/24-bank2-screens.json
+; had it written down the whole time: $8503 and $8508 read the two three-entry arrays at $95C2
+; and $95C5, whose entries are $F796, $F6EC and $F840, selected by the graphics set masked with
+; 3. Those are this block's three records, 170 bytes apart. Nobody read the two entries against
+; each other.
+; 
+; So this is the collision class of every metatile, one table per metatile set. Bank 3 entry 2
+; at $85EE gathers the 3 x 3 metatiles around the player into $9F-$A7; bank 2 $F4E9 walks those
+; nine, rejects 0 and anything $AA or over - $AA being 170, the metatile count - and reads LDA
+; ($9D),Y to get the class here. The class then indexes the 53 pointers at $F8EA, whose $FF-
+; terminated records at $F954 are expanded into the collision span lists in RAM at $0596. The
+; 170 also confirms the metatile sets' own division: 680 bytes of four-byte metatiles is 170,
+; and this is a second structure of 170 indexed by the same byte.
+; 
+; Drawn out, it checks: colouring every metatile whose class record is not the empty one, over a
+; rendering of planet 2's layout, marks the surface layer of every wall and nothing else - the
+; interiors of rock are class 0, because the pod can never be inside them.
 ; ----------------------------------------------------------------------------------------------
-b2_Three170ByteRecordsOfRecordIndices_F6EC:
+b2_CollisionClassPerMetatileThreeSetsOf_F6EC:
     .byte $00,$01,$02,$00,$04,$05,$00,$07,$08,$00,$0A,$0B,$00,$0D,$00,$0F               ; F6EC  ................
     .byte $00,$11,$12,$13,$00,$15,$16,$00,$18,$19,$00,$1B,$1C,$00,$1E,$1F               ; F6FC  ................
     .byte $20,$00,$22,$00,$24,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00               ; F70C   .".$...........
@@ -6146,7 +6216,7 @@ b2_Three170ByteRecordsOfRecordIndices_F6EC:
 ; ----------------------------------------------------------------------------------------------
 ; $F8EA-$F953  106 bytes  data  [bank2.tbl_F8EA]
 ; file 0x0178FA
-; Fifty-three pointers into the records below
+; Fifty-three collision shapes
 ;
 ; A split pointer pair of 53 entries, low bytes at $F8EA and high at $F91F, read at $F59D and
 ; $F5A2 into $10/$11. The bases are 53 apart and the high array ends at $F953, which is exactly
@@ -6155,9 +6225,13 @@ b2_Three170ByteRecordsOfRecordIndices_F6EC:
 ; ROM uses elsewhere for object types: bank 7's negative-type dispatch has 53 entries covering
 ; $86 to $BA, and bank 1's negative-type flag array covers the same range. Whether this index is
 ; the same quantity has not been traced - the index here comes from LDA ($9D),Y, a byte of data
-; rather than an object's type byte, so the agreement is noted and not claimed.
+; rather than an object's type byte, so the agreement is noted and not claimed. RESOLVED: the
+; index is the collision class of a metatile, read at $F4F1 as LDA ($9D),Y from the 170-byte
+; tables at $F6EC/$F796/$F840, so these 53 entries are collision shapes and not object types.
+; The agreement with bank 7's 53 negative types is therefore a coincidence of counts, and this
+; entry was right to decline it.
 ; ----------------------------------------------------------------------------------------------
-b2_FiftyThreePointersIntoTheRecordsBelo_F8EA:
+b2_FiftyThreeCollisionShapes_F8EA:
     .byte $54,$5C,$62,$54,$6F,$76,$54,$83,$90,$54,$9D,$A3,$55,$AA,$55,$B1               ; F8EA  T\bTovT..T..U.U.
     .byte $55,$B8,$BF,$C6,$54,$CC,$D3,$54,$DA,$E1,$54,$E8,$EF,$54,$F5,$02               ; F8FA  U...T..T..T..T..
     .byte $0F,$54,$1C,$54,$23,$54,$30,$3C,$48,$54,$60,$66,$6C,$72,$7E,$8B               ; F90A  .T.T#T0<HT`flr~.
@@ -6169,7 +6243,7 @@ b2_FiftyThreePointersIntoTheRecordsBelo_F8EA:
 ; ----------------------------------------------------------------------------------------------
 ; $F954-$FAC9  374 bytes  data  [bank2.tbl_F954]
 ; file 0x017964
-; Forty-one variable-length records
+; Forty-one collision shape records
 ;
 ; The records the 53 pointers at $F8EA select. They tile: sorting the 41 distinct pointers and
 ; taking each record as running to the next leaves no gap and no overlap from $F954 to $FAC9,
@@ -6179,9 +6253,17 @@ b2_FiftyThreePointersIntoTheRecordsBelo_F8EA:
 ; arithmetic agree independently. Records run 1 to 14 bytes. The first is a single $FF, an empty
 ; entry. Several contain an interior $FF as well as the closing one, so a record is one or more
 ; $FF-terminated runs rather than a single list. The byte format is not decoded and nothing here
-; guesses at it.
+; guesses at it. WHAT THEY ARE: collision shapes. $F500 walks a record byte by byte until the
+; $FF, and each byte is a category whose counter at $A9+n it bumps; $F51E onwards turns those
+; counts into offsets and builds seven lists in RAM at $0596, the first with three-byte entries
+; and the rest with four. The first list's reader is bank 2 $899C: byte 0 is the entry count,
+; then [x, width, y] per entry, and a point hits when x <= px < x + width and the y falls in the
+; range $15-$16 that $88AF builds from the object's Y velocity. So list 0 is the horizontal
+; surfaces of the terrain. The remaining six lists' geometry has not been read out, and the per-
+; record byte values have not been decoded - what is established is the pipeline and the first
+; list's shape.
 ; ----------------------------------------------------------------------------------------------
-b2_FortyOneVariableLengthRecords_F954:
+b2_FortyOneCollisionShapeRecords_F954:
     .byte $FF,$0D,$FF,$0E,$00,$02,$10,$FF,$00,$FF,$00,$0F,$00,$FF,$02,$08               ; F954  ................
     .byte $FF,$0F,$00,$0F,$08,$08,$FF,$00,$10,$01,$FF,$02,$FF,$07,$00,$0F               ; F964  ................
     .byte $00,$FF,$04,$08,$FF,$0F,$00,$0F,$00,$08,$FF,$00,$10,$01,$FF,$06               ; F974  ................
