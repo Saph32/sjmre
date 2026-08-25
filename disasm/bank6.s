@@ -799,8 +799,11 @@ b6_L8599:
 ;
 ; Bank 6's entry 1. Sets PPUADDR to $0C00 and decompresses the 62-tile logo at $D7C3, so the
 ; tiles land at $C0 upward - which is where the metasprite record at bank 1 $BE47 expects them.
-; The region runs to $85AD: it is the contiguous traced run beginning at this routine, so bytes
-; later in it may belong to routines that follow and are not yet named.
+; The pairing is now checked the other way round as well: drawn against these tiles the record
+; at $BE47 reads FEDERATION OF SPACE LOONIES, and the three sites that set sprite $9D - bank 0
+; $8417, $B027 and $D0A9 - each far-call this entry in the instructions before doing so. See the
+; Graphics page. The region runs to $85AD: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
 b6_UploadTheSpaceLooniesLogoTiles_859A:
     LDX #$0C                            ; 859A  A2 0C

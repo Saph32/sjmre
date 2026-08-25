@@ -1322,6 +1322,36 @@ tiles that are absolute rather than relative.
 > which is what a right model looks like next to a wrong one. See the correction on the Equipment page
 > for what the wrong one cost.
 
+### Absolute tiles have no single sheet either
+
+*Status: **Confirmed** for two records, **open** for the rest.* When no keyed range covers a sprite
+ID, `$B9` stays zero and the record's tile numbers are absolute — and *absolute into what* is a
+question with a different answer on every screen. Pattern table 0 is whatever the current screen's
+loaders left there: bank 5's planet sprite set, then bank 1 `$98F1` overwriting tiles `$01`–`$40`
+with the pod and patching `$BA`–`$FE`, then the screen loader laying that screen's own keyed blocks
+from tile `$41` upward — and a title or splash screen replacing the lot.
+
+Two low-slot records have a sheet established by a traced far call rather than by matching pixels:
+
+| Sprite | Sheet | Established by |
+| --- | --- | --- |
+| `$9D` | bank 6 `$D7C3`, 62 tiles, CHR `$0C00` | bank 0 `$83F0` and `$D086` far-call bank 6 entry 3 — `$859A` — immediately before giving object slot `$0B` sprite `$9D` |
+| `$9E` | bank 6 `$D12D`, CHR `$0000` | bank 0 `$C19E` sets sprite `$9E`, `$C1AB` far-calls bank 6 entry `$12`, the cyberzone splash |
+
+Drawn against those, `$9D` reads **FEDERATION OF SPACE LOONIES** and `$9E` reads **CYBERZONE /
+COLLECT 10 GEMS / BEFORE TIME CATCHES UP**. The lettering is corroboration; the call graph is the
+argument. `$859A`'s own annotation had already said the logo tiles land where "the metasprite record
+at bank 1 `$BE47` expects them" — `$BE47` is `$9D`'s record — so the pairing was written down before
+anything drew it.
+
+**Open: what uploads tile `$A6`.** Records `$96`–`$99` name tiles `$A6`–`$AC`, `$AD`–`$B6`,
+`$B7`–`$C0` and `$C1`–`$CB` — exactly contiguous, no gap and no overlap, 38 tiles, every entry on
+palette 2 and every record laid out in the same four rows. Four records tiling one run like that are
+four quarters of one picture. No upload to CHR `$0A60` has been found: bank 6's destinations are
+enumerated and none is `$0A`, and bank 2's only `$0A` upload is the font at `$0A00`. `$9F` is tile
+`$A6` alone, the first tile of the same run. Bank 0 `$9B1F` and `$9B3C` create two `$99` objects
+mirrored either side of a `$93`, on the store-at-the-mothership path.
+
 **Why the earlier attempts failed.** Twenty-eight standalone blocks and six replayed composites were
 judged wrong by eye, and every one of them was a reasonable guess against the wrong model: the numbers
 in the records are not indices into a sheet at all. No amount of picking better sheets was going to

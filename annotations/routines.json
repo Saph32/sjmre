@@ -707,7 +707,7 @@
       "bank": 6,
       "addr": 34202,
       "name": "Upload the Space Loonies logo tiles",
-      "description": "Bank 6's entry 1. Sets PPUADDR to $0C00 and decompresses the 62-tile logo at $D7C3, so the tiles land at $C0 upward - which is where the metasprite record at bank 1 $BE47 expects them."
+      "description": "Bank 6's entry 1. Sets PPUADDR to $0C00 and decompresses the 62-tile logo at $D7C3, so the tiles land at $C0 upward - which is where the metasprite record at bank 1 $BE47 expects them. The pairing is now checked the other way round as well: drawn against these tiles the record at $BE47 reads FEDERATION OF SPACE LOONIES, and the three sites that set sprite $9D - bank 0 $8417, $B027 and $D0A9 - each far-call this entry in the instructions before doing so. See the Graphics page."
     },
     {
       "bank": 6,

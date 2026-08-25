@@ -891,6 +891,10 @@ def build_graphics(rm: RomMap, root) -> str:
         # triple before its JSR $9AE3. The one exception is $99D7, whose pointer is
         # computed as $FB92 plus 96 times an index taken from $D1.
         table = bytearray(0x1000)
+        # Which tiles this loader actually fills. A record naming a tile outside them is not
+        # being drawn from the game's sheet at all - it is being drawn from bytes nothing
+        # wrote - and that is worth knowing rather than showing.
+        filled = set([0])                            # $98F5 blanks tile 0
         code = Bank(b1)
 
         def put(ppu, src, count):
@@ -898,6 +902,7 @@ def build_graphics(rm: RomMap, root) -> str:
                 dst, off = ppu + t * 16, src - 0x8000 + t * 16
                 if dst + 16 <= len(table):
                     table[dst : dst + 16] = b1[off : off + 16]
+                    filled.add(dst // 16)
 
         put(0x0010, player_base, player_tiles)   # $98F5 blanks tile 0 first
         ppu = 0x0010 + player_tiles * 16
@@ -917,7 +922,7 @@ def build_graphics(rm: RomMap, root) -> str:
                     put(ppu, 0xFB92, 6)
                     ppu += 6 * 16
             a += insn.size or 1
-        return bytes(table)
+        return bytes(table), filled
 
     # Two sheets, because pattern table 0 is written by two different loaders and no
     # single snapshot suits every record. Which one each group of records is drawn
@@ -926,7 +931,31 @@ def build_graphics(rm: RomMap, root) -> str:
     # fills, and the other two lean on $00-$07, which a planet's sprite set fills.
     planet_chr = decompress(rm.rom[rm.meta["banks"][5]["offset"] :][:32768],
                             0xA5EC - 0x8000, 3072)
-    player_chr = chr_ram()
+    player_chr, player_filled = chr_ram()
+
+    # Two low-slot records draw against a sheet some OTHER screen's loader builds, and both
+    # are established by a traced far call rather than by matching pixels. Bank 0 $83F0 and
+    # $D086 far-call bank 6 entry 3 - $859A, which decompresses $D7C3 to CHR $0C00 - in the
+    # instructions before they give object slot $0B sprite $9D; and bank 0 $C1AB far-calls
+    # bank 6 entry $12, the cyberzone splash, which puts $D12D at CHR $0000, having set
+    # sprite $9E at $C19E. Drawn, the first reads FEDERATION OF SPACE LOONIES and the second
+    # CYBERZONE / COLLECT 10 GEMS / BEFORE TIME CATCHES UP, which is the pixels agreeing with
+    # the call graph rather than standing in for it.
+    b6 = rm.rom[rm.meta["banks"][6]["offset"] :][:32768]
+
+    def _sheet_at(src: int, length: int, first_tile: int) -> bytes:
+        table = bytearray(0x1000)
+        blob = decompress(b6, src - 0x8000, length)
+        at = first_tile * 16
+        table[at : at + len(blob)] = blob[: 0x1000 - at]
+        return bytes(table)
+
+    MS_SHEET_OVERRIDE = {
+        0x9D: ("the Space Loonies logo bank 6 $859A decompresses from $D7C3 to CHR $0C00",
+               _sheet_at(0xD7C3, 0x0312, 0xC0)),
+        0x9E: ("the cyberzone splash sprites bank 6 $85AE decompresses from $D12D to CHR $0000",
+               _sheet_at(0xD12D, 0x01D0, 0x00)),
+    }
 
     def sprite_tile(sheet, n, hflip, vflip):
         if n * 16 + 16 > len(sheet):
@@ -996,6 +1025,31 @@ def build_graphics(rm: RomMap, root) -> str:
     def ms_split(lo, hi, n):
         return [b1[lo - 0x8000 + i] | (b1[hi - 0x8000 + i] << 8) for i in range(n)]
 
+    # $96-$99 name tiles $A6-$AC, $AD-$B6, $B7-$C0 and $C1-$CB - exactly contiguous, no gap and
+    # no overlap, 38 tiles, each laid out in the same four rows and every entry on palette 2.
+    # Four records tiling one run like that are four quarters of one picture, and no upload to
+    # tile $A6 has been found in any bank, so its sheet is not established. $99 alone happens to
+    # name tiles $98F1 does fill, which would let it through the coverage test below and draw a
+    # quarter of a picture out of unrelated bytes; the run is kept together instead. $9F is tile
+    # $A6, the first tile of the same run.
+    MS_ONE_PICTURE = {0x96, 0x97, 0x98, 0x99, 0x9F}
+
+    def _all_filled(sid: int) -> bool:
+        """Does $98F1 fill every tile this low-slot record names?
+
+        Necessary, not sufficient. A record whose tiles the loader never writes is certainly
+        not being drawn from the game's own sheet; one whose tiles it does write may still
+        belong to some other screen, and $96-$99 are the case in point - they pass this test
+        on $99 alone and none of the four is the game screen's.
+        """
+        ptr = b1[0xAA1B - 0x8000 + sid] | (b1[0xAAF5 - 0x8000 + sid] << 8)
+        if not 0xA54C <= ptr < 0xC88C:
+            return False
+        n = b1[ptr - 0x8000]
+        tiles = ([b1[ptr - 0x8000 + 1]] if n == 0
+                 else [b1[ptr - 0x8000 + 3 + 4 * i] for i in range(n)])
+        return sid not in MS_ONE_PICTURE and all(t in player_filled for t in tiles)
+
     ms_groups = []
     for label, note, ptrs, sheet_for in [
         ("Enemies", "the table at $A899, read for object slots $0F and up, each record "
@@ -1004,22 +1058,30 @@ def build_graphics(rm: RomMap, root) -> str:
          "any fixed sheet, which is why every attempt to match them against one failed. "
          "See GAME.md section 7",
          ms_split(0xA899, 0xA95A, 0xC1), lambda sid: high_sheet.get(sid)),
-        ("The pod's own slots", "the table at $AA1B, read for slots below $0F. A record here "
-         "is drawn against its block in the keyed table at $CB13 when one covers its sprite "
-         "ID - which is how the shield, the booster and the navigator come out as themselves "
-         "- and against the pattern table bank 1's own loader builds when none does, because "
-         "then $B9 stays zero and the tile numbers are absolute. The early records are the "
-         "pod breaking up - hull fragments flung outwards, which is why they read as "
-         "scattered arcs rather than as a craft. Identified by the project owner",
-         ms_split(0xAA1B, 0xAAF5, 0xDA), lambda sid: low_sheet.get(sid, player_chr)),
+        ("The pod's own slots", "the table at $AA1B, read for slots below $0F. Three sources, "
+         "in that order: the record's own block in the keyed table at $CB13 where one covers "
+         "the sprite ID - which is how the shield, the booster and the navigator come out as "
+         "themselves - then the two IDs whose screen is established below, then the pattern "
+         "table bank 1's loader at $98F1 builds, for records whose tiles that loader really "
+         "writes. The early records are the pod breaking up - hull fragments flung outwards, "
+         "which is why they read as scattered arcs rather than as a craft. Identified by the "
+         "project owner",
+         ms_split(0xAA1B, 0xAAF5, 0xDA),
+         lambda sid: (low_sheet.get(sid)
+                      or (MS_SHEET_OVERRIDE[sid][1] if sid in MS_SHEET_OVERRIDE else None)
+                      or (player_chr if _all_filled(sid) else None))),
         ("The reversed set", "the table at $A859, indexed backwards from $20, drawn against "
          "the planet sprite set", ms_split(0xA859, 0xA879, 32), lambda sid: planet_chr),
     ]:
-        figs, blank = [], 0
+        figs, blank, nosheet = [], 0, 0
         for sid, ptr in enumerate(ptrs):
             sheet = sheet_for(sid)
             if sheet is None:
-                continue  # no block covers this ID, so there is nothing honest to draw it from
+                # Nothing establishes what this record's tile numbers count from, so there is
+                # nothing honest to draw it against. Counted, not drawn.
+                if metasprite(ptr, b"") is not None or 0xA54C <= ptr < 0xC88C:
+                    nosheet += 1
+                continue
             grid = metasprite(ptr, sheet)
             if grid is None:
                 continue
@@ -1034,7 +1096,10 @@ def build_graphics(rm: RomMap, root) -> str:
         ms_groups.append(
             f"<h3>{h(label)}</h3><p class='cap'>{len(figs)} shapes drawn &mdash; {h(note)}. "
             f"{blank} more records reference only tiles this sheet does not load, and are "
-            f"skipped rather than drawn empty.</p><div class='msgrid'>{''.join(figs)}</div>")
+            f"skipped rather than drawn empty"
+            + (f"; {nosheet} are withheld because nothing establishes what their tile numbers "
+               f"count from" if nosheet else "")
+            + f".</p><div class='msgrid'>{''.join(figs)}</div>")
 
     # Which block each sprite-ID range draws from, one table at a time - because they ARE two
     # tables. Each is checked against its own metasprite pointer table: a range whose records
@@ -1115,14 +1180,40 @@ def build_graphics(rm: RomMap, root) -> str:
         "those numbers count from. For an enemy they count from zero within that object's own "
         "uploaded block: bank 1's screen loader at $C88C records each sprite-ID range's base tile, "
         "$8D83 looks it up into $B9, and $8F80 adds it on the way to OAM. Each of those records is "
-        "drawn below against its own block. For everything else the numbers are absolute - $B9 stays "
-        "zero - and pattern table 0 is written by two "
-        "different loaders. Bank 5 fills it with a planet's sprite set; bank 1's loader at $98F1 then "
-        "overwrites the first 65 tiles with the pod or Jetman and patches a dozen more slots. Each "
-        "group below is drawn against whichever of the two its records actually index, measured rather "
-        "than assumed. Neither sheet is the whole truth at any one instant, which is why some shapes "
-        "still read as "
-        "fragments. The greys are colour indices, not game colours.</p>"
+        "drawn below against its own block. Where no range covers the ID, $B9 stays zero and the "
+        "numbers are absolute &mdash; and then <b>there is no single sheet to draw them against</b>. "
+        "Pattern table 0 is whatever the current screen's loaders left there: bank 5 fills it with a "
+        "planet's sprite set, bank 1's $98F1 overwrites the first 65 tiles with the pod and patches a "
+        "dozen more slots, the screen loader lays that screen's own blocks from tile $41 upward, and "
+        "other screens replace the lot. A record belonging to one screen drawn against another's "
+        "sheet composes real pixels into nothing recognisable, so this page draws an absolute-tile "
+        "record only where something establishes which sheet it means. The greys are colour indices, "
+        "not game colours.</p>"
+        "<div class='note'><b>Correction: two records were drawn against the wrong sheet, and 52 "
+        "against one that is only a guess</b>"
+        "<p>Reported by the project owner. The low-slot group used to draw every record with no keyed "
+        "block against the sheet $98F1 builds, as though that were <i>the</i> sprite sheet. Two of "
+        "them have a sheet that is established by a traced far call, and they are the two most "
+        "obviously wrong when it is ignored:</p>"
+        "<table><tr><th>ID</th><th>Sheet</th><th>What establishes it</th><th>Drawn, it reads</th></tr>"
+        "<tr><td class='n'>$9D</td><td class='n'>bank 6 $D7C3, 62 tiles, CHR $0C00</td>"
+        "<td>bank 0 $83F0 and $D086 far-call bank 6 entry 3 &mdash; $859A, whose own annotation "
+        "already said the tiles land where <q>the metasprite record at bank 1 $BE47 expects them</q> "
+        "&mdash; in the instructions before they give object slot $0B sprite $9D</td>"
+        "<td>FEDERATION OF SPACE LOONIES</td></tr>"
+        "<tr><td class='n'>$9E</td><td class='n'>bank 6 $D12D, CHR $0000</td>"
+        "<td>bank 0 $C19E sets sprite $9E and $C1AB far-calls bank 6 entry $12, the cyberzone "
+        "splash</td><td>CYBERZONE / COLLECT 10 GEMS / BEFORE TIME CATCHES UP</td></tr></table>"
+        "<p>The lettering agreeing with the call graph is corroboration, not the argument. For the "
+        "remaining absolute-tile records the test is weaker and is stated as such: a record is drawn "
+        "only if $98F1 fills <i>every</i> tile it names, which is necessary and not sufficient. 52 "
+        "are withheld under it. $96&ndash;$99 are the case that shows why it is not sufficient "
+        "&mdash; they name tiles $A6&ndash;$AC, $AD&ndash;$B6, $B7&ndash;$C0 and $C1&ndash;$CB, "
+        "exactly contiguous with no gap and no overlap, all on palette 2 and all laid out in the same "
+        "four rows, so they are four quarters of one 38-tile picture. No upload to tile $A6 has been "
+        "found in any bank. $99 alone would pass the coverage test and draw a quarter of that picture "
+        "out of unrelated bytes, so the run is withheld together. <b>Finding what uploads tile $A6 is "
+        "the open question here.</b></p></div>"
         + "".join(ms_groups) + range_table)
 
     # --- nametable animations: tile numbers drawn against their own bank's tiles ----

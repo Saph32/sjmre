@@ -861,5 +861,19 @@ Good next targets:
   bug: when a wrong model is found in code, grep the prose for it before closing the ticket.** One
   bad sentence had been copied, paraphrased and templated into four files, and every copy read as
   independent confirmation of the others.
+- **Then the sweep missed a third form of it, and the owner had to report the same page twice.** The
+  Graphics page also drew every low-slot record with no keyed block against *the* sprite sheet — as
+  though pattern table 0 were one thing. It is not. It is whatever the current screen's loaders left
+  there, and a record belonging to another screen composes real pixels into nothing. `$9D` is the
+  **FEDERATION OF SPACE LOONIES** logo and was being drawn out of pod tiles; the answer was already in
+  the ROM map, because bank 6 `$859A`'s annotation said its tiles land where "the metasprite record at
+  bank 1 `$BE47` expects them" and `$BE47` *is* `$9D`'s record. **Two annotations naming each other
+  and a page that consults neither is the same failure as `$AA1B`'s dead pointers and the `$95FE`
+  one-byte gap.** What the page does now is refuse to draw an absolute-tile record unless something
+  establishes which sheet it means: two are established by a traced far call, 52 are withheld. And the
+  weak test it falls back on is labelled weak — `$98F1` filling every tile a record names is
+  *necessary, not sufficient*, and `$96`-`$99` are the case that proves it, four records tiling
+  `$A6`-`$CB` with no gap and no overlap so that `$99` alone passes and would draw a quarter of a
+  picture out of unrelated bytes.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.
