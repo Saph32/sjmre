@@ -848,6 +848,33 @@ cargo's *name* through the offsets at `$9F22` (`$A041`), its *value* at record 2
 ANALYSIS screen is where four of the five are shown at once: bank 0 `$9BC8` is the points-item arm of
 the store dispatch, and it is the only path to message `$1B`.
 
+**The element lists are three names each**, message 28 + n read to the `$FF` the renderer stops on, and
+the seventeen are packed end to end from bank 1 `$A12C` to `$A326` with nothing between them. Read as
+one run they are 51 names in order — CARBON, OXYGEN, ZINC, LEAD, SILICON, TARROGON, … — cut into
+groups of three, so **which elements a cargo gets is positional rather than descriptive**. That is
+what makes the joke work: ABSOLUTELY NOTHING analyses as californium, gold and nickel and is worth one
+credit, and A PILE OF GEMS analyses as plastic, glass and pebbles and is worth 4,872, the most of any.
+
+| n | Cargo | Analysis | Credits |
+| --- | --- | --- | --- |
+| 0 | TENNIS BALLS | CARBON · OXYGEN · ZINC | 423 |
+| 1 | HAMBURGERS | LEAD · SILICON · TARROGON | 618 |
+| 2 | JELLYBEANS | OXYGEN · HYDROGEN · IRON | 194 |
+| 3 | EMPTY CONTAINERS | PINEAPPLE · WOOD · MOUSE | 865 |
+| 4 | ABSOLUTELY NOTHING | CALIFORNIUM · GOLD · NICKLE | 1 |
+| 5 | TRIBBLES | ALUMINIUM · LITHIUM · KRYPTON | 748 |
+| 6 | BANANAS | XENON · ZIPPON · FLUON | 554 |
+| 7 | SPEAKERS | UNOBTANIUM · LINOLIUM · LONGONE | 663 |
+| 8 | SOFT DRINKS | WATER · SUGAR · COLOURING | 299 |
+| 9 | GEOLOGICAL SAMPLES | STONE · PAPER · SCISSORS | 354 |
+| 10 | ROBOT KIT | PRAWNS · COCKLES · MUSSLES | 1,287 |
+| 11 | ENGLISH PHONE BOX | CHEESE · STODGE · FRENCH FRIES | 402 |
+| 12 | COMPUTER GEAR | RUBBER · MOXXY · VOOFORS | 93 |
+| 13 | EASTER ISLAND HEADS | DETERMINON · PHENOMENON · EXISTENON | 2,453 |
+| 14 | SOME GRASS | HEALTHY · BONES · TEETH | 493 |
+| 15 | MICROWAVE OVENS | NEW · BIOLOGICAL · OMO | 893 |
+| 16 | A PILE OF GEMS | PLASTIC · GLASS · PEBBLES | 4,872 |
+
 **Where the crystal's 500 comes from — answered.** It is not in any table, and the money table's
 zero for both crystals is correct rather than missing. Bank 0 `$9C72` is the crystal arm of the
 store-at-the-mothership dispatch — `CMP #$0F / BEQ`, `CMP #$10 / BNE`, so both crystals take it —

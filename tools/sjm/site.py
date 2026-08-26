@@ -4248,6 +4248,9 @@ ITEM_MONEY = 0xD52D            # bank 0, 36 three-byte packed-BCD records
 FLAGS_POSITIVE = 0x87F8        # bank 1, 37 entries, object type used directly
 FLAGS_NEGATIVE = 0x881D        # bank 1, type AND $7F
 CARGO_OFFSETS, CARGO_TEXT = 0x9F22, 0x9F34             # bank 0
+MSG_LO, MSG_HI = 0x9C72, 0x9CA6        # bank 1, 52 split pointers
+MSG_ELEMENTS = 28                      # message 28 + n is cargo n's element list
+MSG_END = 0xFF                         # what the renderer stops on
 
 # Every bit of the behaviour byte that some reader actually tests, and where it is tested.
 FLAG_BITS = [
@@ -4335,14 +4338,24 @@ def build_objects(rm: RomMap, pm, a: Approach) -> str:
 
     # The seventeen cargoes, paired with the seventeen money records a points item can take.
     offs = rd(b0, CARGO_OFFSETS, 18)
+    msg_lo, msg_hi = rd(b1, MSG_LO, 52), rd(b1, MSG_HI, 52)
+    b1_off = rm.meta["banks"][1]["offset"]
     cargo = []
     for i in range(17):
         start, end = offs[i], offs[i + 1]
         label = decode_text(rm.rom, rm.meta["banks"][0]["offset"] + CARGO_TEXT - 0x8000 + start,
                             end - start).strip()
-        cargo.append("<tr><td class='n'>%d</td><td>%s</td><td class='n'>%d</td>"
-                     "<td class='n'>%s</td></tr>"
-                     % (i, h(label), 20 + i, _bcd(money[(19 + i) * 3:(19 + i) * 3 + 3])))
+        # Cargo n's elements are message 28 + n, which runs to the first $FF - the byte the
+        # renderer stops on. Decoding a fixed span instead runs straight into the next message,
+        # because the seventeen of them are packed end to end.
+        at = msg_lo[MSG_ELEMENTS + i] | (msg_hi[MSG_ELEMENTS + i] << 8)
+        raw = b1[at - 0x8000:]
+        span = raw.index(MSG_END)
+        elems = decode_text(rm.rom, b1_off + at - 0x8000, span).split("\n")
+        cargo.append("<tr><td class='n'>%d</td><td>%s</td><td>%s</td><td class='n'>%d</td>"
+                     "<td class='n'>$%04X</td><td class='n'>%s</td></tr>"
+                     % (i, h(label), " &middot; ".join(h(e) for e in elems if e),
+                        20 + i, at, _bcd(money[(19 + i) * 3:(19 + i) * 3 + 3])))
 
     body = """
 <h1>Objects</h1>
@@ -4438,15 +4451,22 @@ cargoes, and which one depends on where it was and which planet you are on.</li>
 
 <h2>The seventeen cargoes</h2>
 <p>Seventeen names at bank 0 <code>$9F34</code>, split by the eighteen offsets at
-<code>$9F22</code>; seventeen values in records 20 to 36 of the same money table. Nothing in the
-ROM states that these two lists are the same list &mdash; but they are the same length, they are
-the only things the modulo 17 can be choosing between, and read in order they are obviously
-paired.</p>
-<table><thead><tr><th>n</th><th>Cargo</th><th>Money record</th><th>Credits</th></tr></thead>
-<tbody>%s</tbody></table>
-<p><b>ABSOLUTELY NOTHING is worth one credit</b> and A PILE OF GEMS is worth 4,872, the most of
-any. That is the pairing checking itself: no arithmetic was used to line the two lists up, and the
-joke lands on the right row.</p>
+<code>$9F22</code>; seventeen values in records 20 to 36 of the same money table; seventeen element
+lists at messages 28 to 44. They are the same seventeen, and the argument is not that they are the
+same length: <b>the cargo number in <code>$68</code> reaches all three inside one routine</b>
+&mdash; <code>$A041</code> for the name, <code>$D5CC</code> for the value, <code>$9BF0</code> for
+the elements &mdash; along with the picture at bank 6 <code>$AF76</code> and the palette at
+<code>$D599</code>. See the ANALYSIS screen above.</p>
+<table><thead><tr><th>n</th><th>Cargo</th><th>Analysis</th><th>Money record</th>
+<th>Message</th><th>Credits</th></tr></thead><tbody>%s</tbody></table>
+<p>The analysis column is message 28&nbsp;+&nbsp;n, read to the <code>$FF</code> the renderer stops
+on. Each is exactly <b>three</b> elements, and the seventeen messages are packed end to end from
+<code>$A12C</code> to <code>$A326</code> with nothing between them. Read as one run they are 51
+names in a row &mdash; CARBON, OXYGEN, ZINC, LEAD, SILICON, TARROGON, &hellip; &mdash; cut into
+groups of three in order, so which elements a cargo gets is <b>positional, not descriptive</b>.
+That is the joke working as designed: ABSOLUTELY NOTHING analyses as californium, gold and nickel
+and is worth one credit, while A PILE OF GEMS analyses as plastic, glass and pebbles and is worth
+the most of any cargo in the game.</p>
 
 
 <h2>What the mothership says, and the crystal's 500</h2>
