@@ -392,7 +392,7 @@ Knowing these saves hours:
 
 ## Where it stands
 
-99.990% documented, 1,028 regions. **Six of the eight banks are complete** — 1, 2, 3, 4, 5 and 7. What
+99.990% documented, 1,030 regions. **Six of the eight banks are complete** — 1, 2, 3, 4, 5 and 7. What
 is left is **26 bytes in two banks**: bank 0 **16** at 99.951% and bank 6 **ten** at 99.969%. **Neither
 may be written up as finished**, and the two gaps left are the only ones in the ROM — bank 0
 `$ABE2`-`$ABF1` and bank 6 `$892E`-`$8937`.
@@ -875,5 +875,25 @@ Good next targets:
   *necessary, not sufficient*, and `$96`-`$99` are the case that proves it, four records tiling
   `$A6`-`$CB` with no gap and no overlap so that `$99` alone passes and would draw a quarter of a
   picture out of unrelated bytes.
+
+- Documented a whole game mode six times over and never once noticed it was one mode. Bank 7's `$82AA`
+  was "build the globe screen… very likely the star map or planet select screen"; `$A430` was "meter
+  tiles… interface furniture"; `$A80D` was "an animated 15-column strip on the status row"; `$8413` was
+  a per-column height forming "the outline of a circle"; `$80F8` was "the three screens this spawner
+  serves", with no statement of what was being spawned; and item `$1B` was SJ-rando's "cyberzone warp"
+  with a note that where it leads "has never been traced here". Every one of those is a **vertical
+  scrolling minigame** reached from planets 1, 5 and 9, and the arithmetic that says so was already in
+  the file: `$82AA`'s own annotation names `$A430` and `$A88D`, and `$83D7`'s names `$8413` and `$A80D`.
+  **Nothing tied them together but one far call** — `$CF20` does `LDA #$07 / LDY #$06 / JSR $FFAC`, and
+  `$CF20` was itself already annotated, in detail, as the bonus-zone setup. No tool was needed and none
+  was written. This is the `$AA1B` dead-pointer failure and the `$95FE` one-byte-gap failure a third
+  time and at six times the size: **the finding was never missing, the cross-reference was.** Two
+  cheap habits would have caught it — when an annotation names an address, read that address's
+  annotation; and **when a routine is understood, follow its far calls before writing it up**, because
+  a far call is the one reference in this ROM that no grep for an operand will ever surface.
+- And the wrong readings were not idle guesses; they were *plausible* and each had a reason. Shaded
+  spheres really do look like planets. Widths 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 really do rise and fall
+  like a circle. Both were built by asking "what could this be?" rather than "what reads it, and with
+  what index?" — and the second question was answerable in both cases from bytes already claimed.
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

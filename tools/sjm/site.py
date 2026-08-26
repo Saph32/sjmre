@@ -14,6 +14,7 @@ The site is deliberately split by the question a reader arrives with:
     mapN.html       one planet's whole surface and its warpship-piece cave
     warpzones.html  the two hub rooms, and where each of their exits leads
     cyberzones.html the thirteen bonus rooms, which are one room recoloured
+    minigame.html   the vertical scroller behind a vanishing wormhole
     sound.html      the sound engine, its songs and its effects
     equipment.html  what each item does, and the byte in the engine that decides it
     password.html   the 12-letter password format
@@ -33,6 +34,7 @@ from .enemies import Enemies, FAMILIES, UNPLACED, screen_kind, screen_label
 from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
                   rgb_png_uri, rgba_png_uri)
 from .maps import ITEM_NAMES, PlanetMap
+from .minigame import Minigame
 from .model import KINDS, RomMap
 from .text import decode as decode_text
 from .track import COMMANDS, REST, TERMINATORS, note_name, usage, walk, walk_effect
@@ -3091,7 +3093,8 @@ to 32, both of which were tried &mdash; was never going to hit them.</p>
 <p><a href='warpzones.html'>The two warp zones</a> have a page of their own: screens 27 and 28
 hold nothing but exits, and bank 0's two-key table at <code>$9DBA</code> says where each one
 leads. So do <a href='cyberzones.html'>the thirteen cyberzones</a>, which turn out to be one room
-in thirteen colour schemes.</p>
+in thirteen colour schemes, and <a href='minigame.html'>the bonus minigame</a> &mdash; the vertical
+scroller planets 1, 5 and 9 hide behind a vanishing wormhole, which is a different thing again.</p>
 
 <p>Each <b>Map</b> link opens that planet's whole surface, composed from the ROM the same way
 the frames above are: the layout in bank 3, a 64-byte chunk per 128-pixel cell, four tiles per
@@ -3581,8 +3584,11 @@ def _secret_warps(rm: RomMap, pm, a: Approach) -> str:
                     "<td class='n'>$%04X</td><td class='n'>%d, %d</td><td>%s</td></tr>"
                     % (sc + 1, h(a.stats(sc)["name"].partition(" ")[2]), it["index"],
                        it["addr"], it["x"], it["y"],
-                       "at the very top of the map" if it["y"] < 64 else
-                       "near the top" if it["y"] < 256 else "mid-map"))
+                       ("at the very top of the map" if it["y"] < 64 else
+                        "near the top" if it["y"] < 256 else "mid-map")
+                       + (" &mdash; <b>$A365 sends this one to screen 12, planet 13</b>"
+                          if sc == 7 else
+                          " &mdash; <a href='minigame.html'>the bonus minigame</a>")))
 
     return """
 <h2>The secret warps</h2>
@@ -3647,12 +3653,21 @@ the enemy, and which object carries index 5, have not been traced.</div>
 says planet 1's warp leads to <b>planet 7</b>. The table's result byte is <b>7</b>, and screen 7
 is planet <b>8</b>, SHISHKEBAB, under the screen-to-planet mapping this project confirmed three
 ways. One of the two is off by one and nothing here settles which; a save state taken after
-using it would, in one line. The note also reports a secret wormhole at the top of planet 8
-leading to planet 13. Planet 8's handler is a bare <code>RTS</code>, so it is not one of the
-hard-coded warps &mdash; but planet 8's item 1 <i>is</i> a <code>$1B</code> at (3701, 24), which
-is the top edge, so the object is there. Where <code>$1B</code> leads has never been traced here:
-the <q>cyberzone warp</q> name comes from SJ-rando, not from this project, and if it goes to
-planet 13 then that label is wrong for at least this one.</div>
+using it would, in one line.</div>
+
+<div class='callout' style='border-left-color:var(--accent)'><b>CORRECTION: where
+<code>$1B</code> leads is traced now, and it leads two different places.</b> This page said for a
+long time that it had never been traced and that the <q>cyberzone warp</q> name came from
+SJ-rando rather than from this project. The handler is bank 0 <code>$A361</code>:
+<code>CMP #$1B / BNE</code>, then <code>LDA $3B / CMP #$07 / BNE</code>. On <b>screen 7</b> it
+saves 7 into <code>$3C</code>, writes <code>$0C</code> into <code>currentMapId</code> and jumps
+to <code>$9E34</code> &mdash; so the owner's report of a secret wormhole at the top of planet 8
+leading to <b>planet 13</b> is exactly right, and it is a hard-coded warp after all, just not one
+of the two-key table's. On the other three, <code>$A37A</code> sets the mode byte to 7 and the
+game enters <a href='minigame.html'>the bonus minigame</a>, which is a vertical scroller and not
+a room at all. Those three screens are 0, 4 and 8, which is byte for byte the table at bank 7
+<code>$80F8</code> that the minigame indexes by. So the <q>cyberzone warp</q> label is wrong for
+planet 8's, and for the other three it names the wrong bonus area.</div>
 
 <h3>Where the <code>$1B</code> objects are</h3>
 <p>Four planets carry one, and two of the four sit within 50 pixels of the top edge of a map
@@ -3891,6 +3906,342 @@ palette from its own screen record. The swatches under each are that record's by
     return page("The thirteen cyberzones - Solar Jetman ROM map", "planets.html", body)
 
 
+MINIGAME_CSS = """
+.zones{display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.2rem 0 1.6rem}
+.zone{flex:0 0 auto}
+.zone h3{margin:0 0 .35rem;font-size:.95rem}
+.zone .strip{position:relative;width:256px;border:1px solid var(--line);border-radius:6px;
+             overflow:hidden;background:#000}
+.zrow{position:relative;height:32px;border-bottom:1px solid #ffffff10}
+.zrow:last-child{border-bottom:0}
+.zrow i{position:absolute;top:8px;left:2px;font-style:normal;font-size:9px;color:#ffffff45;
+        font-variant-numeric:tabular-nums}
+.zrow img{position:absolute;top:8px;width:16px;height:16px;image-rendering:pixelated}
+.msprites{display:flex;gap:1.1rem;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.msprites figure{margin:0;text-align:center;background:var(--panel);border:1px solid var(--line);
+                 border-radius:9px;padding:.7rem .9rem}
+.msprites img{display:block;margin:0 auto .4rem;image-rendering:pixelated;background:#000;
+              border-radius:4px}
+.msprites figcaption{font-size:12px;color:var(--dim)}
+.bgrows{display:flex;flex-direction:column;gap:4px;margin:1rem 0}
+.bgrows img{image-rendering:pixelated;width:512px;height:32px;border:1px solid var(--line);
+            border-radius:3px}
+"""
+
+
+def _nes(c: int) -> tuple[int, int, int]:
+    return tuple(int(NES_RGB[c & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+
+
+def _sprite_uri(mg, sid: int, palettes) -> str:
+    """One metasprite as a transparent PNG, in the sprite palettes the zone's own setup loads."""
+    w, hgt, _, _, rows = mg.cells(sid)
+    out = []
+    for row in rows:
+        line = []
+        for v in row:
+            line.append(None if v % 4 == 0 else _nes(palettes[v // 4][v % 4]))
+        out.append(line)
+    return rgba_png_uri(out, 1)
+
+
+def _bg_row_uri(mg, sheet: bytes, row: list[int], palette) -> str:
+    """One 32-tile nametable row drawn against the background pattern table."""
+    pix = [[(0, 0, 0)] * 256 for _ in range(8)]
+    for col, tile in enumerate(row):
+        o = tile * 16
+        if o + 16 > len(sheet):
+            continue
+        for y in range(8):
+            p0, p1 = sheet[o + y], sheet[o + 8 + y]
+            for x in range(8):
+                bit = 7 - x
+                v = ((p0 >> bit) & 1) | (((p1 >> bit) & 1) << 1)
+                pix[y][col * 8 + x] = _nes(0x0F if v == 0 else palette[v])
+    return rgb_png_uri(pix, 1)
+
+
+def build_minigame(rm: RomMap) -> str:
+    """The vertical scroller behind a vanishing wormhole: three zones of thirty-two rows."""
+    mg = Minigame(rm)
+    ramp = mg.ramp()
+    pals = mg.sprite_palettes()
+    art = {sid: _sprite_uri(mg, sid, pals)
+           for sid in (0x65,) + tuple(range(0xA1, 0xAB))}
+    sheet = mg.bg_sheet()
+
+    # The pod, rebuilt from the four OAM entries the hardware actually held in the savestate:
+    # tiles $01 and $02 of the starting-Jetpod block, the right half mirrored. Drawn from the
+    # ROM bytes; the *arrangement* is the savestate's, because the metasprite path that
+    # produces it is not modelled here.
+    pod_sheet = mg.sprite_sheet()
+    pod_cells = [(0, 8, 0x02, 0x00), (8, 8, 0x02, 0x40), (0, 0, 0x01, 0x00), (8, 0, 0x01, 0x40)]
+    pod_rows = [[None] * 16 for _ in range(16)]
+    for dx, dy, tile, attr in pod_cells:
+        o = tile * 16
+        for y in range(8):
+            p0, p1 = pod_sheet[o + y], pod_sheet[o + 8 + y]
+            for x in range(8):
+                v = ((p0 >> (7 - x)) & 1) | (((p1 >> (7 - x)) & 1) << 1)
+                if v:
+                    pod_rows[dy + y][dx + (7 - x if attr & 0x40 else x)] = _nes(pals[0][v])
+    pod_uri = rgba_png_uri(pod_rows, 1)
+
+    # The three zones, drawn as strips 256 pixels wide - the width of the playfield, which is
+    # also the whole width of the world: every object's X high byte is written zero at $8139.
+    strips = []
+    for g, screen in enumerate(mg.screens):
+        rows_html = []
+        for r in mg.rows(g):
+            rows_html.append(
+                "<div class='zrow'><i>%d</i><img src='%s' alt='%s' title='row %d - %s at X=%d'"
+                " style='left:%dpx'></div>"
+                % (r["row"], art[r["sprite"]], h(r["name"]), r["row"], h(r["name"]), r["x"],
+                   max(-4, min(240, r["x"] - 4))))
+        c = mg.counts(g)
+        swatch = "".join("<i style='background:#%s;width:14px;height:14px' title='$%02X'></i>"
+                         % (NES_RGB[v & 0x3F], v) for v in mg.zone_palette(g))
+        strips.append(
+            "<div class='zone'><h3>Zone %d &mdash; planet %d, screen %d</h3>"
+            "<div class='m' style='font-size:12px;margin-bottom:.4rem'>%d gems &middot; "
+            "%d boulders &middot; %d mines &nbsp; <span class='pal' style='display:inline-flex;"
+            "margin:0;vertical-align:middle'>%s</span></div>"
+            "<div class='strip'>%s</div></div>"
+            % (g + 1, screen + 1, screen, c[1], c[2], c[3], swatch, "".join(rows_html)))
+
+    # Every zone holds ten gems, and nothing in the tables says so - it comes out of counting.
+    gem_counts = [mg.counts(g)[1] for g in range(3)]
+    spare_x, spare_type = mg.spare_entry()
+
+    lanes = mg.lanes()
+    lane_row = "".join("<td class='n'>%d</td>" % l["width"] for l in lanes)
+    off_row = "".join("<td class='n'>%d</td>" % l["offset"] for l in lanes)
+    bg_imgs = "".join(
+        "<img src='%s' alt='background frame %d' title='frame %d'>"
+        % (_bg_row_uri(mg, sheet, mg.bg_row(f), mg.zone_palette(0)), f, f) for f in range(4))
+    bg_used = mg.bg_tiles_used()
+
+    sprites_fig = (
+        "<figure><img src='%s' alt='the pod' style='width:32px;height:32px'>"
+        "<figcaption><b>the pod</b><br>tiles $01/$02</figcaption></figure>" % pod_uri
+        + "".join(
+            "<figure><img src='%s' alt='%s' style='width:%dpx;height:%dpx'>"
+            "<figcaption><b>%s</b><br>sprite $%02X</figcaption></figure>"
+            % (art[sid], h(label), mg.cells(sid)[0] * 2, mg.cells(sid)[1] * 2, h(label), sid)
+            for sid, label in ((0x65, "gem"), (0xA1, "boulder"),
+                               (0xA2, "boulder"), (0xA3, "boulder"), (0xA4, "boulder"),
+                               (0xA5, "mine"), (0xA6, "mine"), (0xA7, "mine"), (0xA8, "mine"),
+                               (0xA9, "mine"), (0xAA, "mine"))))
+
+    body = """<style>%s</style>
+<h1>The bonus minigame</h1>
+<p class='lede'>A vertical scroller behind a vanishing wormhole: the pod is carried upward on a
+fixed acceleration ramp and all you do is steer left and right, for thirty-four seconds, while gems
+and hazards come down the screen. Every gem is worth 100 credits with a thousand more for taking
+all ten. Three planets have one, and the whole of it &mdash; the layout, the length, the difficulty
+curve &mdash; is five tables in bank 7 and a velocity ramp in bank 0.</p>
+
+<div class='callout'><b>This is not the page called <i>cyberzones</i>.</b> That page documents
+screens 29&ndash;41, the thirteen rooms of ten blue crystals reached from a warpship-piece cave,
+and the ROM's own splash text &mdash; CYBERZONE / COLLECT 10 GEMS / BEFORE TIME CATCHES UP
+&mdash; belongs to <i>those</i>: bank 0 <code>$C163</code> gates the splash on
+<code>currentMapId</code> being <code>$0D</code> or more, and this minigame only ever runs on
+screens 0, 4 and 8. The two are different pieces of the game that both pay out for ten gems, and
+this project has no ROM evidence for what to call this one. It is filed here under a plain
+description of what it does.</div>
+
+<h2>How you get in</h2>
+<p>Item id <code>$1B</code> is placed on four screens. Bank 0's item-touch handler at
+<code>$A361</code> is <code>CMP #$1B / BNE</code>, and then it splits:</p>
+<ul>
+<li><b>Screen 7</b> &mdash; <code>CMP #$07 / BNE</code> takes the other arm: it saves 7 into
+<code>$3C</code>, writes <code>$0C</code> into <code>currentMapId</code> and jumps to
+<code>$9E34</code>. That is the secret wormhole at the top of planet 8, and it goes to
+<b>screen 12, planet 13</b>. It never reaches this minigame.</li>
+<li><b>Screens 0, 4 and 8</b> &mdash; <code>$A37A</code> marks the object consumed through
+<code>$D395</code> and then <code>LDA #$07 / STA $3F</code>. Mode&nbsp;7 is the only thing that
+byte can be set to that reaches <code>$CF20</code>.</li>
+</ul>
+<p><b>Those three screens are exactly the three bytes at bank 7 <code>$80F8</code></b> &mdash;
+<code>00 04 08</code>, planets 1, 5 and 9 &mdash; which is the table the zone builder and the
+spawner both index by. The two facts were derived from different code in different banks and
+they agree with nothing left over: four <code>$1B</code> placements, one diverted before it can
+set the mode, three zones.</p>
+<div class='note'><b>Reported</b><p>The project owner reports reaching this from planet 1 and
+planet 9 and supplied a savestate taken inside planet 1's. Planet 5's <code>$1B</code> is
+record 2 of its item list and the ROM treats it exactly like the other two; whether it is easy
+to find in play is not something the ROM can answer.</p></div>
+
+<h2>The layout is two arrays of ninety-seven bytes</h2>
+<p>Bank 7 <code>$8033</code> holds an X position per row and <code>$8094</code> a type, 1, 2 or
+3. <code>$8112</code> walks <code>$80F8</code> for <code>currentMapId</code> and
+<code>$811E</code> shifts the matched <i>position</i> left five times, so the index is
+<b>zone&nbsp;&times;&nbsp;32&nbsp;+&nbsp;row</b> and the screen number never enters it. The row
+is <code>(&minus;$4F)&nbsp;&gt;&gt;&nbsp;1</code>, the negated high byte of the scroll, so it
+steps once every <b>512 pixels</b> of camera travel; <code>$810F</code> keeps the last row it
+spawned in <code>$AA</code> and spawns only when that changes. <code>$812B</code> scans slots
+<code>$0B</code>&ndash;<code>$0E</code> for a free one, so four objects live at a time &mdash; and
+the scan has no not-found path: with all four occupied it falls out with X&nbsp;=&nbsp;<code>$0F</code>
+and the new object is written there, into a slot the update loop at <code>$8163</code> never
+visits, because that loop stops at <code>$0F</code> too. Whether the spacing ever allows five at
+once is not established here.</p>
+<p>Three zones of 32 rows is 96 and both arrays are 97 long. The 97th entry is
+<code>$%02X</code> / type&nbsp;%d and nothing indexes it: the largest index the arithmetic can
+produce is 2&nbsp;&times;&nbsp;32&nbsp;+&nbsp;31&nbsp;=&nbsp;95.</p>
+
+<h2>The three zones</h2>
+<p>Row 0 is at the top of each strip and is the first thing you meet. Each strip is 256 pixels
+wide, which is the whole width of the world &mdash; <code>$8139</code> writes zero into the
+object's X high byte, so there is no horizontal scrolling and no off-screen. The swatch beside
+each is that zone's four background palette bytes from <code>$833A</code>, the only other thing
+that differs between them.</p>
+<div class='zones'>%s</div>
+<p class='legend'><span style='--c:#%s'>gem &mdash; type 1, sprite $65</span>
+<span style='--c:#%s'>boulder &mdash; type 2, sprite $A1</span>
+<span style='--c:#%s'>mine &mdash; type 3, sprite $A5</span></p>
+
+<div class='callout'><b>Every zone holds exactly ten gems.</b> %d, %d and %d. Nothing in these
+tables records a count; it falls out of counting the type bytes, and it is the third independent
+statement of ten in this part of the ROM &mdash; the other two being the payout at
+<code>$9197</code>, which switches from 100 credits to 1,100 on the tenth, and the splash text
+the sibling rooms use. The difficulty is carried in the other two types instead: zone 1 has
+<b>no type 3 at all</b>, and zones 2 and 3 trade fifteen boulders for fifteen mines.</div>
+
+<h2>What the three types do</h2>
+<p>The collision at <code>$81AE</code> is a box: the object is hit when the player is within 12
+pixels of it on both axes, and the player's sprite id being <code>$FF</code> skips the test
+entirely. <code>$81EE</code> then branches on the type.</p>
+<table><thead><tr><th>Type</th><th>Sprite</th><th>On contact</th></tr></thead><tbody>
+<tr><td class='n'>1</td><td class='n'>$65</td><td><b>Collected.</b> <code>INC $67</code>, sound
+request <code>$15</code>, and the object's type is cleared so it disappears. <code>$67</code> is
+the gem counter this zone shares with the crystal rooms.</td></tr>
+<tr><td class='n'>2</td><td class='n'>$A1&ndash;$A4</td><td><b>Knocked back.</b> Sets
+<code>invulnFrames</code> to <code>$10</code> and the player's X velocity high byte to 3. The
+object survives. <code>$8182</code> animates it through four sprite ids from bits 3&ndash;4 of
+its own counter.</td></tr>
+<tr><td class='n'>3</td><td class='n'>$A5&ndash;$AA</td><td><b>Fatal.</b> The player's type is
+zeroed and its sprite id set to <code>$FF</code>; the object becomes type 4 with item id
+<code>$0B</code>, which is the third of the three <code>$FF</code>-terminated lists at
+<code>$8297</code> &mdash; a seven-frame explosion stepped every fourth frame by
+<code>$826C</code>. <code>$818F</code> animates the live object through six sprite ids.</td></tr>
+</tbody></table>
+<div class='msprites'>%s</div>
+<p>The ten hazard records name tiles <code>$80</code>&ndash;<code>$9B</code> and nothing else:
+sixteen tiles for four 2&times;2 boulders and twelve for six 2&times;1 mines, which is
+<b>exactly the 28 tiles</b> bank 7's <code>$82B1</code> copies from <code>$A88D</code> to CHR
+<code>$0800</code>, with none missing and none spare. The gem's record names <code>$DB</code> and
+<code>$DC</code>, which are tiles 10 and 11 of the thirteen-tile block at bank 1
+<code>$E2A5</code> that <code>$98F1</code> puts at CHR <code>$0D10</code> &mdash; and
+<code>$98F1</code> is bank 1 entry <code>$24</code>, one of the three far calls
+<code>$CF20</code> makes on the way in. So every tile these sprites name is placed by a call this
+page can name, which is what makes drawing them honest: see <a href='graphics.html'>the graphics
+page</a> on why an absolute-tile record drawn against the wrong sheet still draws something.</p>
+
+<h2>The run is a velocity ramp, and it is exactly as long as the table</h2>
+<p><code>$CFC4</code>, the per-frame body, does nothing but this: add 4 to the player's Y velocity
+each frame until its high byte reaches <code>$10</code>, then set bit 0 of <code>$0355</code> and
+subtract 4 a frame until the velocity is zero, at which point it writes 1 to <code>$DB</code>,
+sets the mode byte to 6 and leaves. <code>$8346</code> subtracts that velocity from the player's
+Y every frame and puts <code>playerY &minus; $A0</code> in the scroll, so the pod sits 160 pixels
+down the screen and the camera is the pod.</p>
+<p>Integrate it. %d frames to the ceiling and %d back, at a top speed of %d pixels a frame:
+<b>%s pixels</b> of travel. Thirty-two rows at 512 pixels a row is <b>%s</b>. The table length
+and the acceleration constant were written by different hands for different reasons and they
+come out equal, which is the strongest thing this page has to say about either. The run lasts
+<b>%d frames</b>, about %.1f seconds.</p>
+<p>Objects do not sit still in the world while that happens. <code>$8239</code> gives each one
+three quarters of the player's Y velocity in the same direction &mdash; the player's value
+halved, then halved again and added &mdash; so relative to the camera they drift <i>down</i> the
+screen at a quarter of the camera's speed. One row is 512 pixels of camera travel and therefore
+128 pixels of relative descent, which is why a 240-pixel screen holds about two of them at a time
+and why four object slots are enough.</p>
+
+<h2>The background is generated, not stored</h2>
+<p>There is no nametable for this zone anywhere in the ROM. <code>$8386</code> keeps a row cursor
+in <code>$03</code>, and each time the view crosses an 8-pixel line it computes the PPU address
+and builds one fresh 32-tile row in the buffer at <code>$0102</code>. The row is fifteen lanes.
+Each lane has a width and a starting column, and each keeps its own 0&ndash;3 frame counter in
+<code>$0596</code>; a lane whose counter is zero starts again only if
+<code>($5A += $37) &amp; $7F</code> comes out below <code>$17</code>, so about
+%d&nbsp;times&nbsp;in&nbsp;128 &mdash; the field is different every run.</p>
+<table><thead><tr><th>Lane</th>%s</tr></thead><tbody>
+<tr><th>Width</th>%s</tr>
+<tr><th>Column</th>%s</tr></tbody></table>
+<p>The widths bulge in the middle and the columns spread with them: 30 of the 32 tiles in a row,
+leaving column 0 and column 31 blank, which is why both ends of every frame at <code>$A80D</code>
+are <code>$FF</code> and never read. That shape is a perspective &mdash; the same object drawn
+four tiles wide down the centre of the screen and one tile wide at the edges.</p>
+<p>Here are the four frames with every lane showing at once, drawn against the background pattern
+table and zone 1's palette. In play you never see this: each lane is on its own phase and most of
+them are blank.</p>
+<div class='bgrows'>%s</div>
+<p>The reader at <code>$83E9</code> adds 1 to each index before storing it, so index
+<code>$00</code> means tile <code>$01</code> and tile <code>$00</code> is the blank one every
+untouched cell keeps. The tiles the four frames can name run <code>$%02X</code> to
+<code>$%02X</code>, %d of them, and the block at <code>$A430</code> decompresses to
+<b>1,425 bytes</b> &mdash; 89 tiles and one byte over. So tile <code>$00</code> plus tiles
+<code>$01</code>&ndash;<code>$58</code> is the whole of what was uploaded, with a single stray
+byte at the end that no tile number reaches.</p>
+
+<h2>What the gems are worth</h2>
+<p>Nothing pays out inside the zone. <code>$67</code> just counts up, and it is the same counter
+the crystal rooms fill at bank 0 <code>$A47B</code> &mdash; the same increment, the same sound
+request <code>$15</code> and the same three sound bytes <code>$18</code>, <code>$1C</code>,
+<code>$1C</code>. It is spent in exactly one place in the ROM.</p>
+<p>Leaving sets the mode byte to 6, which is <code>$AFDD</code>: the wormhole flight, palette set
+<code>$14</code>, sprite <code>$9D</code> falling down the screen. <code>$AFDD</code> installs
+vblank handler <code>$B33B</code>, and <code>$B33B</code>'s resume tail is
+<code>JMP $9148</code> &mdash; the tally. There, once every sixteen frames,
+<code>$9166</code> decrements <code>$67</code>, raises the sound pitch by two each time, and
+<code>$91A3</code> far-calls bank 0's six-digit BCD add with <code>$000100</code> &mdash;
+<b>100 credits</b> &mdash; except that <code>$9197</code> tests the running count against 10 and
+uses <code>$001100</code> instead, so the <b>tenth gem pays 1,100</b>. Ten gems is
+9&nbsp;&times;&nbsp;100 plus 1,100 = <b>2,000 credits</b>: a hundred a gem and a thousand for the
+set.</p>
+<div class='callout'><b>This confirms a lead that had stood for a long time.</b> GAME.md carried
+&ldquo;up to ten $100 crystals, plus a $1,000 bonus for collecting all ten&rdquo; from outside the
+ROM, marked <i>Lead</i>. Both halves are in the instruction stream, and the thousand is not a
+separate award at all &mdash; it is one BCD constant swapped for another on the last payment.</div>
+<p>The tally then reads <code>$DB</code>. It is non-zero &mdash; the zone's exit wrote 1 &mdash;
+so <code>$91CC</code> copies <code>$05A6</code>&ndash;<code>$05AB</code> back into the player's X,
+Y, type and sprite id and jumps to <code>$9029</code> to re-enter the planet. Those six bytes are
+written in exactly one place in the ROM, <code>$CF20</code>, and read in exactly one,
+<code>$91CC</code>. <code>annotations/ram.json</code> recorded them for a long time with the note
+that the restoring end had not been traced; this is that end.</p>
+
+<h2>What this page does not establish</h2>
+<ul>
+<li><b>What the game calls it.</b> No text in the ROM is tied to this mode. The CYBERZONE splash
+belongs to the crystal rooms, by the <code>CMP #$0D</code> above.</li>
+<li><b>Whether the difficulty split is deliberate.</b> Zone 1 having no fatal hazard at all is a
+fact about the type bytes; that it is because planet 1 comes first is a story, and the ROM does
+not tell it.</li>
+<li><b>How the pod gets from a sprite id to OAM.</b> The type-<code>$0A</code> player handler at
+bank 0 <code>$BF0E</code> sets sprite id <code>$00</code> when neither direction is held and
+<code>$01</code> or <code>$1F</code> when one is, but the low-slot metasprite record for id
+<code>$00</code> names tiles <code>$F7</code>/<code>$F8</code>, and the savestate's hardware OAM
+holds four entries using tiles <code>$01</code> and <code>$02</code> with the right half mirrored.
+The pod drawn above is those four entries, composed from the ROM block that supplies those two
+tiles: the <i>pixels</i> are the ROM's and the <i>arrangement</i> is the hardware's. What sits
+between the id and OAM is not modelled here, so do not read the picture as a decode of a
+record.</li>
+<li><b>The 97th entry of each array.</b> Unreachable by the index arithmetic, which is a claim
+about that arithmetic and not about the bytes.</li>
+</ul>
+
+<p style='margin-top:2rem'><a href='cyberzones.html'>&larr; The thirteen cyberzones</a> &middot;
+<a href='planets.html'>The planets &rarr;</a></p>
+""" % (MINIGAME_CSS, spare_x, spare_type, "".join(strips),
+       NES_RGB[pals[1][2] & 0x3F], NES_RGB[pals[2][2] & 0x3F], NES_RGB[pals[3][2] & 0x3F],
+       gem_counts[0], gem_counts[1], gem_counts[2], sprites_fig,
+       ramp["frames"] // 2, ramp["frames"] // 2, 0x10,
+       "{:,}".format(ramp["distance"]), "{:,}".format(32 * 512),
+       ramp["frames"], ramp["seconds"], 0x17,
+       "".join("<th class='n'>%d</th>" % l["lane"] for l in lanes), lane_row, off_row,
+       bg_imgs, bg_used[0], bg_used[-1], len(bg_used))
+    return page("The bonus minigame - Solar Jetman ROM map", "planets.html", body)
+
+
 ITEM_PRESET_SPRITE, ITEM_PRESET_TYPE = 0x86B1, 0x86CD   # bank 2, 28 entries each
 TOW_WEIGHT = 0xA535            # bank 0, 19 entries, read as $A534,Y with Y = item id
 ITEM_MONEY = 0xD52D            # bank 0, 36 three-byte packed-BCD records
@@ -4096,6 +4447,7 @@ paired.</p>
 <p><b>ABSOLUTELY NOTHING is worth one credit</b> and A PILE OF GEMS is worth 4,872, the most of
 any. That is the pairing checking itself: no arithmetic was used to line the two lists up, and the
 joke lands on the right row.</p>
+
 
 <h2>What the mothership says, and the crystal's 500</h2>
 <p>Bank 0 <code>$9A34</code> is <q>show message N</q>: it stores the number in <code>$04</code> and
@@ -4552,6 +4904,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
         emit("map%d.html" % planet, build_map(rm, pm, approach, planet))
     emit("warpzones.html", build_warpzones(rm, pm, approach))
     emit("cyberzones.html", build_cyberzones(rm, pm, approach))
+    emit("minigame.html", build_minigame(rm))
     emit("objects.html", build_objects(rm, pm, approach))
     emit("enemies.html", build_enemies(rm, pm))
     emit("shop.html", build_shop(rm))

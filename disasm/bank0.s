@@ -1298,7 +1298,7 @@ b0_L887A:
     STA frameCounter                    ; 88AF  85 5D
     STA $5E                             ; 88B1  85 5E
     STA $6B                             ; 88B3  85 6B
-    STA $67                             ; 88B5  85 67
+    STA gemsCollected                   ; 88B5  85 67
     STA objectXHi                       ; 88B7  8D 1F 02
     STA objectYHi                       ; 88BA  8D 7C 02
     LDA #$A0                            ; 88BD  A9 A0
@@ -2143,7 +2143,7 @@ b0_L8DE7:
     JSR b0_LD82B                        ; 8E03  20 2B D8
 
 ; ----------------------------------------------------------------------------------------------
-; $8E06-$92AB  1190 bytes  code  [bank0.code_8E06]
+; $8E06-$9147  834 bytes  code  [bank0.code_8E06]
 ; file 0x000E16
 ; The trading post, once a frame
 ;
@@ -2153,7 +2153,7 @@ b0_L8DE7:
 ; 64-pixel box has passed, sets the scroll, calls $DB3E for the sprite and purchase work, far-
 ; calls bank 1 entry $2A - $942F - for the name and the A button, and reads the pad: bit 6 is B
 ; and leaves, bit 1 and bit 0 are left and right and set $AC to $FE or $02 unless the strip is
-; already moving or the cursor is against 0 or $A9. The region runs to $92AB: it is the
+; already moving or the cursor is against 0 or $A9. The region runs to $9147: it is the
 ; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
 ; that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
@@ -2575,7 +2575,27 @@ b0_L913E:
     LDY #$B0                            ; 9140  A0 B0
     JSR b0_LD80B                        ; 9142  20 0B D8
     JMP b0_L9570                        ; 9145  4C 70 95
-b0_L9148:
+
+; ----------------------------------------------------------------------------------------------
+; $9148-$92AB  356 bytes  code  [bank0.code_9148]
+; file 0x001158
+; The gem tally
+;
+; The per-frame body of the screen that pays out $67, the gem counter. Nothing calls it: it is
+; the resume point vblank handler $B33B jumps to instead of returning, and $B33B is installed by
+; $B056 at the end of mode 6. Once every sixteen frames $9166 decrements $67, raises the sound
+; pitch by two, and $91A3 far-calls bank 0 entry 7 - the six-digit BCD add over the money digits
+; at $CB-$D0 - with $000100, a hundred credits, except that $9197 tests the running count in $0C
+; against 10 and passes $001100 instead. So ten gems pay 9 x 100 + 1,100 = 2,000 credits: a
+; hundred each and a thousand for the set, which is the ROM's own statement of a figure GAME.md
+; had carried as a lead from outside it. When the frame counter reaches $FF, $91C8 reads $DB; if
+; it is non-zero the routine copies $05A6-$05AB back into the player's X, Y, type and sprite id
+; and jumps to $9029. Those six bytes are written in exactly one place in the ROM, the bonus
+; minigame's setup at $CF20, and read in exactly one, here. The region runs to $92AB: it is the
+; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
+; that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_TheGemTally_9148:
     JSR b0_StartAFrameAndServeOneSoundRequest_F40D; 9148  20 0D F4
     JSR b0_Bank0CodeAtD451_D451         ; 914B  20 51 D4
     LDY #$12                            ; 914E  A0 12
@@ -2589,9 +2609,9 @@ b0_L9148:
     BEQ b0_L91C8                        ; 9160  F0 66
     AND #$0F                            ; 9162  29 0F
     BNE b0_L91C2                        ; 9164  D0 5C
-    LDA $67                             ; 9166  A5 67
+    LDA gemsCollected                   ; 9166  A5 67
     BEQ b0_L91C2                        ; 9168  F0 58
-    DEC $67                             ; 916A  C6 67
+    DEC gemsCollected                   ; 916A  C6 67
     LDY #$15                            ; 916C  A0 15
     STY soundRequest                    ; 916E  84 F3
     LDY #$18                            ; 9170  A0 18
@@ -3611,7 +3631,7 @@ b0_DrawASixDigitNumberAtTheTopOfTheScre_9767:
     LDY carriedObject                   ; 9771  A4 66
     LDA b0_DigitTilesTopHalf_9693,Y     ; 9773  B9 93 96
     STA PPUDATA                         ; 9776  8D 07 20
-    LDY $67                             ; 9779  A4 67
+    LDY gemsCollected                   ; 9779  A4 67
     LDA b0_DigitTilesTopHalf_9693,Y     ; 977B  B9 93 96
     STA PPUDATA                         ; 977E  8D 07 20
     LDY $68                             ; 9781  A4 68
@@ -3632,7 +3652,7 @@ b0_DrawASixDigitNumberAtTheTopOfTheScre_9767:
     LDY carriedObject                   ; 97A9  A4 66
     LDA b0_DigitTilesBottomHalf_969D,Y  ; 97AB  B9 9D 96
     STA PPUDATA                         ; 97AE  8D 07 20
-    LDY $67                             ; 97B1  A4 67
+    LDY gemsCollected                   ; 97B1  A4 67
     LDA b0_DigitTilesBottomHalf_969D,Y  ; 97B3  B9 9D 96
     STA PPUDATA                         ; 97B6  8D 07 20
     LDY $68                             ; 97B9  A4 68
@@ -5483,7 +5503,7 @@ b0_LA409:
     STA objectType                      ; A424  8D 17 03
     STX objectCustom                    ; A427  8E 93 03
     LDA #$00                            ; A42A  A9 00
-    STA $67                             ; A42C  85 67
+    STA gemsCollected                   ; A42C  85 67
     STA $68                             ; A42E  85 68
     LDA #$80                            ; A430  A9 80
     STA $050C                           ; A432  8D 0C 05
@@ -5524,7 +5544,7 @@ b0_LA466:
     STA objectType,X                    ; A472  9D 17 03
     LDY objectCustom,X                  ; A475  BC 93 03
     STA persistObjectId,Y               ; A478  99 13 05
-    INC $67                             ; A47B  E6 67
+    INC gemsCollected                   ; A47B  E6 67
     LDA #$02                            ; A47D  A9 02
     LDY #$3F                            ; A47F  A0 3F
     JSR b0_FarCallTrampolineBank0_FFAC  ; A481  20 AC FF
@@ -5591,7 +5611,7 @@ b0_LA4DC:
     LDA persistObjectId,Y               ; A4EA  B9 13 05
     TAY                                 ; A4ED  A8
     LDA b0_LA534,Y                      ; A4EE  B9 34 A5
-    STA $67                             ; A4F1  85 67
+    STA gemsCollected                   ; A4F1  85 67
     LDA objectXLo                       ; A4F3  AD 00 02
     STA $0202                           ; A4F6  8D 02 02
     LDA objectYLo                       ; A4F9  AD 5D 02
@@ -8108,7 +8128,7 @@ b0_LB37D:
     PLP                                 ; B38C  28
     LDX #$FF                            ; B38D  A2 FF
     TXS                                 ; B38F  9A
-    JMP b0_L9148                        ; B390  4C 48 91
+    JMP b0_TheGemTally_9148             ; B390  4C 48 91
 b0_LB393:
     JSR b0_LB79C                        ; B393  20 9C B7
     JSR b0_SelectNametablePage0_D3A4    ; B396  20 A4 D3
@@ -9909,7 +9929,7 @@ b0_LBEDE:
     DEC $C9                             ; BEDE  C6 C9
 
 ; ----------------------------------------------------------------------------------------------
-; $BEE0-$C45D  1406 bytes  code  [bank0.code_BEE0]
+; $BEE0-$BF0D  46 bytes  code  [bank0.code_BEE0]
 ; file 0x003EF0
 ; Player behaviour dispatch
 ;
@@ -9917,7 +9937,7 @@ b0_LBEDE:
 ; the type byte of object slot 0 - X is loaded with zero first, so this is the player - and
 ; enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears
 ; $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7. The
-; region runs to $C45D: it is the contiguous traced run beginning at this routine, so bytes
+; region runs to $BF0D: it is the contiguous traced run beginning at this routine, so bytes
 ; later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
 b0_PlayerBehaviourDispatch_BEE0:
@@ -9945,7 +9965,24 @@ b0_LBF0A:
     RTS                                 ; BF0A  60
 b0_LBF0B:
     JMP ($0010)                         ; BF0B  6C 10 00
-b0_LBF0E:
+
+; ----------------------------------------------------------------------------------------------
+; $BF0E-$C45D  1360 bytes  code  [bank0.code_BF0E]
+; file 0x003F1E
+; Player behaviour: type $0A, the minigame pod
+;
+; Entry 10 of the eleven-way player dispatch at $BE18/$BE23. Of the sixteen sites that store the
+; player's type byte, bank 0 $CF6F is the only one anywhere in the ROM that loads an immediate
+; $0A first - the rest load from memory, and the one that could carry a $0A is $91E7, the bonus
+; minigame's own restore. So this handler belongs to that mode. Counts down invulnFrames, then
+; reads the low two bits of the pad: with neither held it sets sprite id $00 and calls $BA50
+; with #$60, with one held it sets $1F or $01 and steers through $B9F5 or $BA50, so the pod
+; banks left and right and its sprite id is the bank angle. Vertical motion is not this
+; routine's business: bank 7 $8346 moves the pod up the world at whatever the ramp in $CFC4 has
+; the velocity at. The region runs to $C45D: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_PlayerBehaviourType0ATheMinigamePod_BF0E:
     LDA invulnFrames                    ; BF0E  A5 99
     BEQ b0_LBF14                        ; BF10  F0 02
     DEC invulnFrames                    ; BF12  C6 99
@@ -10007,10 +10044,10 @@ b0_LBF78:
 b0_LBF83:
     RTS                                 ; BF83  60
 b0_LBF84:
-    BIT $67                             ; BF84  24 67
+    BIT gemsCollected                   ; BF84  24 67
     BMI b0_LBFC3                        ; BF86  30 3B
     LDA #$80                            ; BF88  A9 80
-    STA $67                             ; BF8A  85 67
+    STA gemsCollected                   ; BF8A  85 67
     LDX #$01                            ; BF8C  A2 01
     LDY objectCustom                    ; BF8E  AC 93 03
 b0_LBF91:
@@ -10239,7 +10276,7 @@ b0_LC13D:
     LDA #$00                            ; C14F  A9 00
     STA persistObjectId,Y               ; C151  99 13 05
     STA objectType,X                    ; C154  9D 17 03
-    STA $67                             ; C157  85 67
+    STA gemsCollected                   ; C157  85 67
     STA $68                             ; C159  85 68
     STA $69                             ; C15B  85 69
     STA objectXVelHi                    ; C15D  8D BA 02
@@ -10280,7 +10317,7 @@ b0_LC13D:
     LDA #$E0                            ; C1B5  A9 E0
     STA $C7                             ; C1B7  85 C7
     LDA #$00                            ; C1B9  A9 00
-    STA $67                             ; C1BB  85 67
+    STA gemsCollected                   ; C1BB  85 67
     LDX #$0B                            ; C1BD  A2 0B
     LDY #$B6                            ; C1BF  A0 B6
     JSR b0_LD82B                        ; C1C1  20 2B D8
@@ -12163,7 +12200,7 @@ b0_EnterTheBonusZone_CF20:
     STA $05AB                           ; CF44  8D AB 05
     JSR b0_Bank0CodeAtF279_F279         ; CF47  20 79 F2
     LDA #$00                            ; CF4A  A9 00
-    STA $67                             ; CF4C  85 67
+    STA gemsCollected                   ; CF4C  85 67
     STA $01                             ; CF4E  85 01
     STA PPUMASK                         ; CF50  8D 01 20
     STA carriedObject                   ; CF53  85 66

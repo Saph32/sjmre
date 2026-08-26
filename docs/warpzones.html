@@ -344,19 +344,28 @@ the enemy, and which object carries index 5, have not been traced.</div>
 says planet 1's warp leads to <b>planet 7</b>. The table's result byte is <b>7</b>, and screen 7
 is planet <b>8</b>, SHISHKEBAB, under the screen-to-planet mapping this project confirmed three
 ways. One of the two is off by one and nothing here settles which; a save state taken after
-using it would, in one line. The note also reports a secret wormhole at the top of planet 8
-leading to planet 13. Planet 8's handler is a bare <code>RTS</code>, so it is not one of the
-hard-coded warps &mdash; but planet 8's item 1 <i>is</i> a <code>$1B</code> at (3701, 24), which
-is the top edge, so the object is there. Where <code>$1B</code> leads has never been traced here:
-the <q>cyberzone warp</q> name comes from SJ-rando, not from this project, and if it goes to
-planet 13 then that label is wrong for at least this one.</div>
+using it would, in one line.</div>
+
+<div class='callout' style='border-left-color:var(--accent)'><b>CORRECTION: where
+<code>$1B</code> leads is traced now, and it leads two different places.</b> This page said for a
+long time that it had never been traced and that the <q>cyberzone warp</q> name came from
+SJ-rando rather than from this project. The handler is bank 0 <code>$A361</code>:
+<code>CMP #$1B / BNE</code>, then <code>LDA $3B / CMP #$07 / BNE</code>. On <b>screen 7</b> it
+saves 7 into <code>$3C</code>, writes <code>$0C</code> into <code>currentMapId</code> and jumps
+to <code>$9E34</code> &mdash; so the owner's report of a secret wormhole at the top of planet 8
+leading to <b>planet 13</b> is exactly right, and it is a hard-coded warp after all, just not one
+of the two-key table's. On the other three, <code>$A37A</code> sets the mode byte to 7 and the
+game enters <a href='minigame.html'>the bonus minigame</a>, which is a vertical scroller and not
+a room at all. Those three screens are 0, 4 and 8, which is byte for byte the table at bank 7
+<code>$80F8</code> that the minigame indexes by. So the <q>cyberzone warp</q> label is wrong for
+planet 8's, and for the other three it names the wrong bonus area.</div>
 
 <h3>Where the <code>$1B</code> objects are</h3>
 <p>Four planets carry one, and two of the four sit within 50 pixels of the top edge of a map
 thousands of pixels tall &mdash; which is what <q>secret</q> looks like in a list of
 coordinates.</p>
 <table><thead><tr><th>Planet</th><th></th><th>Item</th><th>Record</th><th>X, Y</th>
-<th>Where</th></tr></thead><tbody><tr><td class='n'>1</td><td>PRELUDON</td><td class='n'>#1</td><td class='n'>$9A3B</td><td class='n'>59, 59</td><td>at the very top of the map</td></tr><tr><td class='n'>5</td><td>BOKKY</td><td class='n'>#2</td><td class='n'>$9C25</td><td class='n'>3612, 1505</td><td>mid-map</td></tr><tr><td class='n'>8</td><td>SHISHKEBAB</td><td class='n'>#1</td><td class='n'>$9CD9</td><td class='n'>3701, 24</td><td>at the very top of the map</td></tr><tr><td class='n'>9</td><td>ZLAZ TORDUS</td><td class='n'>#2</td><td class='n'>$9EAF</td><td class='n'>1886, 48</td><td>at the very top of the map</td></tr></tbody></table>
+<th>Where</th></tr></thead><tbody><tr><td class='n'>1</td><td>PRELUDON</td><td class='n'>#1</td><td class='n'>$9A3B</td><td class='n'>59, 59</td><td>at the very top of the map &mdash; <a href='minigame.html'>the bonus minigame</a></td></tr><tr><td class='n'>5</td><td>BOKKY</td><td class='n'>#2</td><td class='n'>$9C25</td><td class='n'>3612, 1505</td><td>mid-map &mdash; <a href='minigame.html'>the bonus minigame</a></td></tr><tr><td class='n'>8</td><td>SHISHKEBAB</td><td class='n'>#1</td><td class='n'>$9CD9</td><td class='n'>3701, 24</td><td>at the very top of the map &mdash; <b>$A365 sends this one to screen 12, planet 13</b></td></tr><tr><td class='n'>9</td><td>ZLAZ TORDUS</td><td class='n'>#2</td><td class='n'>$9EAF</td><td class='n'>1886, 48</td><td>at the very top of the map &mdash; <a href='minigame.html'>the bonus minigame</a></td></tr></tbody></table>
 
 <h2>The screen next door</h2>
 <p>Screen 26 is the third of the three that are neither planet nor cave, and it is the odd one:

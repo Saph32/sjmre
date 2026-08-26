@@ -1,0 +1,431 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>The bonus minigame - Solar Jetman ROM map</title><style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;--dim:#8b949e;
+      --accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;--dim:#5b6672;
+        --accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--line:#272e3a;--fg:#e6edf3;
+      --dim:#8b949e;--accent:#58a6ff;--warm:#f0b849;--good:#3fb950;--code:#0b0f16}
+:root[data-theme="light"]{--bg:#fbfcfd;--panel:#fff;--line:#dde3ea;--fg:#1c2128;
+      --dim:#5b6672;--accent:#0969da;--warm:#9a6700;--good:#1a7f37;--code:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem 6rem}
+nav{border-bottom:1px solid var(--line);margin-bottom:2.5rem;position:sticky;top:0;
+    background:var(--bg);z-index:5}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;
+           flex-wrap:wrap;align-items:center}
+nav a{display:block;padding:.85rem .7rem;color:var(--dim);text-decoration:none;
+      font-size:.9rem;border-bottom:2px solid transparent}
+nav a:hover{color:var(--fg)}
+nav a.on{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{flex:1}
+h1{font-size:2.1rem;margin:2.5rem 0 .35rem;letter-spacing:-.025em}
+.lede{color:var(--dim);margin:0 0 2rem;font-size:1.05rem}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+p{margin:0 0 1rem}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;
+     background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:9px;padding:.9rem 1rem;
+    overflow-x:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0 0 1rem}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+td.n,.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+/* A row carrying an independently confirmed value, as opposed to one that is only consistent. */
+tr.hit td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+tr.hit td:last-child{color:var(--good);font-weight:600}
+a{color:var(--accent)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem;padding:1.4rem 0;border-top:1px solid var(--line);
+       border-bottom:1px solid var(--line);margin-bottom:2rem}
+.stats b{display:block;font-size:1.8rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--dim);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.bar{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--line);margin:.5rem 0}
+.bar>i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:12.5px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;
+                     margin-right:.4rem;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+      padding:1rem 1.1rem;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{display:block;font-size:1rem;margin-bottom:.15rem}
+.card .m{color:var(--dim);font-size:.83rem}
+.card .pc{float:right;font-variant-numeric:tabular-nums;color:var(--good);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1rem 1.25rem;
+       margin:0 0 1.25rem}
+.map{overflow-x:auto}
+.map svg{display:block;min-width:600px}
+.map text{fill:var(--dim);font:11px ui-monospace,monospace}
+.region{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);
+        border-radius:9px;padding:.9rem 1.1rem;margin:0 0 .8rem;scroll-margin-top:4rem}
+.region h3{margin:0;font-size:1rem}
+.meta{color:var(--dim);font-size:12.5px;margin:.25rem 0 .6rem}
+.meta b{color:var(--fg)}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:4px;font-size:11px;background:var(--c);
+     color:#0d1117;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.strings{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.9rem 1.1rem;
+         font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .5rem}
+.cap{color:var(--dim);font-size:.83rem;margin:0 0 1.5rem}
+.note{border-left:3px solid var(--warm);background:var(--panel);border-radius:0 9px 9px 0;
+      padding:.85rem 1.1rem;margin:1.25rem 0}
+.note > b:first-child{color:var(--warm);display:block;font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;
+        margin-bottom:.3rem}
+.note p:last-child{margin:0}
+.trkpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.trkpair > table{margin:0}
+table.trk td{font-size:13px}
+table.trk tr.cmd{color:var(--warm)}
+.cmdd{color:var(--dim);font-size:12px;font-weight:400;line-height:1.5;margin-top:.15rem;max-width:60ch}
+table.cmds td{vertical-align:top}
+table.cmds td.n{white-space:nowrap}
+.never{color:var(--dim);font-style:italic}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
+.tiles figure{margin:0}
+.tiles img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;
+           image-rendering:pixelated;background:#1a1a2e}
+.tiles figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+/* The uncompressed blocks get their own column: the strips are wide and their captions long. */
+.rawtiles{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+/* Sprite scenes are drawn at a fixed 2x and must stay there. The .tiles img rule stretches an
+   image to its column, which on a full-width column blew a 128px logo up to the page width. */
+.scenes{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start}
+.scenes img{width:auto;max-width:100%}
+.msgrid{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-end;margin:0 0 1.5rem}
+.msgrid figure{margin:0;text-align:center}
+.msgrid img{display:block;margin:0 auto;image-rendering:pixelated;background:#1a1a2e;
+            border:1px solid var(--line);border-radius:4px}
+.msgrid figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.rawsheet{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.rawsheet img{width:auto;max-width:100%}
+/* The font sheet stands alone rather than in a .tiles grid, so it carries its own rules.
+   It must not be stretched: the glyphs are 8 pixels wide and any non-integer scale smears
+   them, which on a font is the difference between reading it and guessing at it. */
+.fontsheet{margin:1rem 0}
+.fontsheet img{display:block;width:auto;max-width:100%;image-rendering:pixelated;
+               background:#1a1a2e;border:1px solid var(--line);border-radius:8px}
+.fontsheet figcaption{color:var(--dim);font-size:12px;margin-top:.4rem}
+.animbox{flex:none;text-align:center;color:var(--dim);font-size:11px}
+.animbox>div{border:1px solid var(--line);border-radius:8px;margin-bottom:.3rem;
+             background-color:#1a1a2e}
+/* Shop item pictures. Nine tiles drawn 3x3, so every one of these is square and they only read
+   as a set when they stay the same size - the .tiles rules stretch to the column and would give
+   the fourteen of them fourteen different scales. */
+.items{display:flex;flex-wrap:wrap;gap:1rem;margin:0 0 1.5rem}
+.items figure{margin:0;width:96px;text-align:center}
+.items img{display:block;image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+           border-radius:6px;width:96px;height:96px}
+.items figcaption{color:var(--dim);font-size:11px;line-height:1.35;margin-top:.35rem}
+.items figcaption b{color:var(--fg);font-weight:600}
+/* One shop's shelf in the order the strip shows it. */
+.itemstrip{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.itemstrip img{image-rendering:pixelated;background:#1a1a2e;border:1px solid var(--line);
+               border-radius:6px;width:72px;height:72px}
+/* The planet information screens. A frame is 256x240 and must stay at a whole-number scale
+   or the starfield turns to mush, so the grid sizes to the image rather than the other way. */
+.frames{display:flex;flex-wrap:wrap;gap:1.25rem;margin:0 0 1.5rem}
+.frames figure{margin:0;text-align:center}
+.frames img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:8px;width:256px;height:240px}
+.frames figcaption{color:var(--dim);font-size:11px;line-height:1.4;margin-top:.4rem}
+.frames figcaption b{color:var(--fg);font-weight:600}
+.bigframe{margin:0 0 1.5rem}
+.bigframe img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+              border-radius:8px;width:100%;max-width:512px}
+.bigframe figcaption{color:var(--dim);font-size:12px;margin-top:.5rem;max-width:52rem}
+/* Globes sit in the stats table, so they must be exactly one size whatever the row height. */
+table img.globe{display:block;image-rendering:pixelated;width:60px;height:60px;border-radius:6px}
+/* Planet maps. The image is the ROM's own pixels, so never smooth it; the markers are
+   positioned in per-cent of the map so they stay put at any zoom. */
+.mapbox{position:relative;overflow:auto;background:#000;border:1px solid var(--line);
+        border-radius:11px;max-height:78vh;resize:vertical}
+.mapbox .inner{position:relative;display:inline-block;line-height:0}
+.mapbox img{display:block;image-rendering:pixelated}
+.mapbox .mk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+            border:2px solid #000;box-shadow:0 0 0 1px #fff9}
+.mapbox .mk.pod{border-radius:3px;background:#fff;width:16px;height:16px;margin:-8px 0 0 -8px}
+.mapzoom{display:flex;gap:.5rem;align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap}
+.mapzoom button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.mapzoom button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.85rem;color:var(--dim);margin:0 0 1.4rem}
+.key span{display:flex;align-items:center;gap:.35rem}
+.key i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid #0006}
+.warn{color:var(--warm);font-weight:600}
+/* Thumbnails are averaged down at build time, so let the browser smooth them rather
+   than point-sample the way a 1:1 map wants. */
+img.thumb{image-rendering:auto;border-radius:7px;width:192px;max-width:100%}
+table.placements td.dot i{width:11px;height:11px;border-radius:50%;display:block;
+                          border:1px solid #0006}
+table.placements tr.oob{background:color-mix(in srgb,var(--warm) 12%,transparent)}
+table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--line))}
+.callout{background:color-mix(in srgb,var(--warm) 10%,var(--panel));
+         border:1px solid color-mix(in srgb,var(--warm) 35%,var(--line));
+         border-left-width:4px;border-radius:9px;padding:.85rem 1.1rem;margin:0 0 1.4rem}
+.callout b{color:var(--warm)}
+.pal{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1rem}
+.pal i{width:22px;height:22px;border-radius:3px;display:block}
+.pal b{width:10px;display:block}
+/* One enemy. The art column is fixed so that a 17x8 dome and a 40x62 spider sit in the same
+   grid without either being scaled - these are the ROM's own pixels and stretching them to a
+   column width would be inventing sub-pixels the PPU never drew. */
+.foe{background:var(--panel);border:1px solid var(--line);border-radius:11px;
+     padding:1.1rem 1.25rem;margin:0 0 1.1rem;scroll-margin-top:4rem}
+.foe > h3{margin:0 0 .1rem;font-size:1.15rem}
+.foe .coined{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);
+             border:1px solid color-mix(in srgb,var(--warm) 40%,var(--line));border-radius:4px;
+             padding:.05rem .4rem;margin-left:.5rem;vertical-align:.18em;font-weight:600}
+.foe .split{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:.8rem}
+@media(min-width:760px){.foe .split{grid-template-columns:270px minmax(0,1fr)}}
+.foeart{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;align-content:flex-start}
+.foeart figure{margin:0;text-align:center}
+.foeart img{display:block;image-rendering:pixelated;border:1px solid var(--line);
+            border-radius:6px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.foeart figcaption{color:var(--dim);font:10px ui-monospace,Consolas,monospace;margin-top:2px}
+.foeart .nodraw{color:var(--dim);font-size:.82rem;line-height:1.5}
+.foe dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:0 0 .9rem;
+        font-size:.86rem}
+.foe dt{color:var(--dim);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;
+        padding-top:.22rem}
+.foe dd{margin:0;font-family:ui-monospace,Consolas,monospace}
+.foe dd.plain{font-family:inherit}
+.foe p{font-size:.92rem}
+.foe p:last-child{margin-bottom:0}
+.hp{display:inline-flex;align-items:center;gap:.45rem}
+.hp i{display:block;height:8px;border-radius:4px;background:var(--good);min-width:3px}
+.where{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0 0}
+.where span{font-size:.78rem;border:1px solid var(--line);border-radius:5px;padding:.05rem .45rem;
+            color:var(--dim);white-space:nowrap}
+.where span.planet{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.where span.cave{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.where span.warp,.where span.cyberzone{border-color:color-mix(in srgb,var(--warm) 45%,var(--line))}
+.where span.off{opacity:.6;text-decoration:line-through;text-decoration-thickness:1px}
+.where b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+/* A wide table scrolls inside its own box rather than pushing the page sideways. The enemy
+   tables run to eight columns and a phone is 375 pixels. */
+.scrollx{overflow-x:auto;margin:0 0 1rem}
+.scrollx > table{margin:0}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--dim);
+       font-size:.83rem}
+</style></head><body><nav><div class='inner'><a href='index.html' class=''>Overview</a><a href='journey.html' class=''>The journey</a><a href='code.html' class=''>Code</a><a href='text.html' class=''>Text</a><a href='graphics.html' class=''>Graphics</a><a href='sound.html' class=''>Sound</a><a href='objects.html' class=''>Objects</a><a href='enemies.html' class=''>Enemies</a><a href='planets.html' class='on'>Planets</a><a href='shop.html' class=''>Trading post</a><a href='equipment.html' class=''>Equipment</a><a href='password.html' class=''>Password</a><a href='ram.html' class=''>RAM map</a><span class='sep'></span><a href='rom.json'>rom.json</a></div></nav><div class='wrap'><style>
+.zones{display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.2rem 0 1.6rem}
+.zone{flex:0 0 auto}
+.zone h3{margin:0 0 .35rem;font-size:.95rem}
+.zone .strip{position:relative;width:256px;border:1px solid var(--line);border-radius:6px;
+             overflow:hidden;background:#000}
+.zrow{position:relative;height:32px;border-bottom:1px solid #ffffff10}
+.zrow:last-child{border-bottom:0}
+.zrow i{position:absolute;top:8px;left:2px;font-style:normal;font-size:9px;color:#ffffff45;
+        font-variant-numeric:tabular-nums}
+.zrow img{position:absolute;top:8px;width:16px;height:16px;image-rendering:pixelated}
+.msprites{display:flex;gap:1.1rem;flex-wrap:wrap;margin:1rem 0 1.5rem}
+.msprites figure{margin:0;text-align:center;background:var(--panel);border:1px solid var(--line);
+                 border-radius:9px;padding:.7rem .9rem}
+.msprites img{display:block;margin:0 auto .4rem;image-rendering:pixelated;background:#000;
+              border-radius:4px}
+.msprites figcaption{font-size:12px;color:var(--dim)}
+.bgrows{display:flex;flex-direction:column;gap:4px;margin:1rem 0}
+.bgrows img{image-rendering:pixelated;width:512px;height:32px;border:1px solid var(--line);
+            border-radius:3px}
+</style>
+<h1>The bonus minigame</h1>
+<p class='lede'>A vertical scroller behind a vanishing wormhole: the pod is carried upward on a
+fixed acceleration ramp and all you do is steer left and right, for thirty-four seconds, while gems
+and hazards come down the screen. Every gem is worth 100 credits with a thousand more for taking
+all ten. Three planets have one, and the whole of it &mdash; the layout, the length, the difficulty
+curve &mdash; is five tables in bank 7 and a velocity ramp in bank 0.</p>
+
+<div class='callout'><b>This is not the page called <i>cyberzones</i>.</b> That page documents
+screens 29&ndash;41, the thirteen rooms of ten blue crystals reached from a warpship-piece cave,
+and the ROM's own splash text &mdash; CYBERZONE / COLLECT 10 GEMS / BEFORE TIME CATCHES UP
+&mdash; belongs to <i>those</i>: bank 0 <code>$C163</code> gates the splash on
+<code>currentMapId</code> being <code>$0D</code> or more, and this minigame only ever runs on
+screens 0, 4 and 8. The two are different pieces of the game that both pay out for ten gems, and
+this project has no ROM evidence for what to call this one. It is filed here under a plain
+description of what it does.</div>
+
+<h2>How you get in</h2>
+<p>Item id <code>$1B</code> is placed on four screens. Bank 0's item-touch handler at
+<code>$A361</code> is <code>CMP #$1B / BNE</code>, and then it splits:</p>
+<ul>
+<li><b>Screen 7</b> &mdash; <code>CMP #$07 / BNE</code> takes the other arm: it saves 7 into
+<code>$3C</code>, writes <code>$0C</code> into <code>currentMapId</code> and jumps to
+<code>$9E34</code>. That is the secret wormhole at the top of planet 8, and it goes to
+<b>screen 12, planet 13</b>. It never reaches this minigame.</li>
+<li><b>Screens 0, 4 and 8</b> &mdash; <code>$A37A</code> marks the object consumed through
+<code>$D395</code> and then <code>LDA #$07 / STA $3F</code>. Mode&nbsp;7 is the only thing that
+byte can be set to that reaches <code>$CF20</code>.</li>
+</ul>
+<p><b>Those three screens are exactly the three bytes at bank 7 <code>$80F8</code></b> &mdash;
+<code>00 04 08</code>, planets 1, 5 and 9 &mdash; which is the table the zone builder and the
+spawner both index by. The two facts were derived from different code in different banks and
+they agree with nothing left over: four <code>$1B</code> placements, one diverted before it can
+set the mode, three zones.</p>
+<div class='note'><b>Reported</b><p>The project owner reports reaching this from planet 1 and
+planet 9 and supplied a savestate taken inside planet 1's. Planet 5's <code>$1B</code> is
+record 2 of its item list and the ROM treats it exactly like the other two; whether it is easy
+to find in play is not something the ROM can answer.</p></div>
+
+<h2>The layout is two arrays of ninety-seven bytes</h2>
+<p>Bank 7 <code>$8033</code> holds an X position per row and <code>$8094</code> a type, 1, 2 or
+3. <code>$8112</code> walks <code>$80F8</code> for <code>currentMapId</code> and
+<code>$811E</code> shifts the matched <i>position</i> left five times, so the index is
+<b>zone&nbsp;&times;&nbsp;32&nbsp;+&nbsp;row</b> and the screen number never enters it. The row
+is <code>(&minus;$4F)&nbsp;&gt;&gt;&nbsp;1</code>, the negated high byte of the scroll, so it
+steps once every <b>512 pixels</b> of camera travel; <code>$810F</code> keeps the last row it
+spawned in <code>$AA</code> and spawns only when that changes. <code>$812B</code> scans slots
+<code>$0B</code>&ndash;<code>$0E</code> for a free one, so four objects live at a time &mdash; and
+the scan has no not-found path: with all four occupied it falls out with X&nbsp;=&nbsp;<code>$0F</code>
+and the new object is written there, into a slot the update loop at <code>$8163</code> never
+visits, because that loop stops at <code>$0F</code> too. Whether the spacing ever allows five at
+once is not established here.</p>
+<p>Three zones of 32 rows is 96 and both arrays are 97 long. The 97th entry is
+<code>$A2</code> / type&nbsp;3 and nothing indexes it: the largest index the arithmetic can
+produce is 2&nbsp;&times;&nbsp;32&nbsp;+&nbsp;31&nbsp;=&nbsp;95.</p>
+
+<h2>The three zones</h2>
+<p>Row 0 is at the top of each strip and is the first thing you meet. Each strip is 256 pixels
+wide, which is the whole width of the world &mdash; <code>$8139</code> writes zero into the
+object's X high byte, so there is no horizontal scrolling and no off-screen. The swatch beside
+each is that zone's four background palette bytes from <code>$833A</code>, the only other thing
+that differs between them.</p>
+<div class='zones'><div class='zone'><h3>Zone 1 &mdash; planet 1, screen 0</h3><div class='m' style='font-size:12px;margin-bottom:.4rem'>10 gems &middot; 22 boulders &middot; 0 mines &nbsp; <span class='pal' style='display:inline-flex;margin:0;vertical-align:middle'><i style='background:#7C7C7C;width:14px;height:14px' title='$00'></i><i style='background:#B8F8B8;width:14px;height:14px' title='$3A'></i><i style='background:#58D854;width:14px;height:14px' title='$2A'></i><i style='background:#006800;width:14px;height:14px' title='$0A'></i></span></div><div class='strip'><div class='zrow'><i>0</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 0 - gem at X=240' style='left:236px'></div><div class='zrow'><i>1</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 1 - boulder at X=16' style='left:12px'></div><div class='zrow'><i>2</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 2 - boulder at X=240' style='left:236px'></div><div class='zrow'><i>3</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 3 - gem at X=16' style='left:12px'></div><div class='zrow'><i>4</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 4 - gem at X=240' style='left:236px'></div><div class='zrow'><i>5</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 5 - gem at X=16' style='left:12px'></div><div class='zrow'><i>6</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 6 - boulder at X=240' style='left:236px'></div><div class='zrow'><i>7</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 7 - boulder at X=16' style='left:12px'></div><div class='zrow'><i>8</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 8 - gem at X=240' style='left:236px'></div><div class='zrow'><i>9</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 9 - boulder at X=16' style='left:12px'></div><div class='zrow'><i>10</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 10 - boulder at X=62' style='left:58px'></div><div class='zrow'><i>11</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 11 - gem at X=47' style='left:43px'></div><div class='zrow'><i>12</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 12 - boulder at X=151' style='left:147px'></div><div class='zrow'><i>13</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 13 - boulder at X=22' style='left:18px'></div><div class='zrow'><i>14</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 14 - gem at X=135' style='left:131px'></div><div class='zrow'><i>15</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 15 - boulder at X=131' style='left:127px'></div><div class='zrow'><i>16</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 16 - gem at X=224' style='left:220px'></div><div class='zrow'><i>17</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 17 - boulder at X=52' style='left:48px'></div><div class='zrow'><i>18</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 18 - gem at X=40' style='left:36px'></div><div class='zrow'><i>19</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 19 - boulder at X=22' style='left:18px'></div><div class='zrow'><i>20</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 20 - boulder at X=48' style='left:44px'></div><div class='zrow'><i>21</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 21 - boulder at X=120' style='left:116px'></div><div class='zrow'><i>22</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 22 - gem at X=146' style='left:142px'></div><div class='zrow'><i>23</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 23 - boulder at X=22' style='left:18px'></div><div class='zrow'><i>24</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 24 - boulder at X=85' style='left:81px'></div><div class='zrow'><i>25</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 25 - boulder at X=49' style='left:45px'></div><div class='zrow'><i>26</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 26 - boulder at X=152' style='left:148px'></div><div class='zrow'><i>27</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 27 - boulder at X=67' style='left:63px'></div><div class='zrow'><i>28</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 28 - boulder at X=103' style='left:99px'></div><div class='zrow'><i>29</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 29 - boulder at X=201' style='left:197px'></div><div class='zrow'><i>30</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 30 - boulder at X=163' style='left:159px'></div><div class='zrow'><i>31</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 31 - boulder at X=69' style='left:65px'></div></div></div><div class='zone'><h3>Zone 2 &mdash; planet 5, screen 4</h3><div class='m' style='font-size:12px;margin-bottom:.4rem'>10 gems &middot; 7 boulders &middot; 15 mines &nbsp; <span class='pal' style='display:inline-flex;margin:0;vertical-align:middle'><i style='background:#7C7C7C;width:14px;height:14px' title='$00'></i><i style='background:#F8B8F8;width:14px;height:14px' title='$34'></i><i style='background:#F878F8;width:14px;height:14px' title='$24'></i><i style='background:#940084;width:14px;height:14px' title='$04'></i></span></div><div class='strip'><div class='zrow'><i>0</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 0 - boulder at X=128' style='left:124px'></div><div class='zrow'><i>1</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 1 - gem at X=64' style='left:60px'></div><div class='zrow'><i>2</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 2 - boulder at X=192' style='left:188px'></div><div class='zrow'><i>3</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 3 - gem at X=64' style='left:60px'></div><div class='zrow'><i>4</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 4 - boulder at X=192' style='left:188px'></div><div class='zrow'><i>5</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 5 - boulder at X=72' style='left:68px'></div><div class='zrow'><i>6</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 6 - gem at X=147' style='left:143px'></div><div class='zrow'><i>7</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 7 - gem at X=98' style='left:94px'></div><div class='zrow'><i>8</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 8 - boulder at X=51' style='left:47px'></div><div class='zrow'><i>9</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 9 - boulder at X=120' style='left:116px'></div><div class='zrow'><i>10</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 10 - gem at X=152' style='left:148px'></div><div class='zrow'><i>11</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 11 - boulder at X=146' style='left:142px'></div><div class='zrow'><i>12</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 12 - gem at X=250' style='left:240px'></div><div class='zrow'><i>13</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 13 - mine at X=21' style='left:17px'></div><div class='zrow'><i>14</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 14 - mine at X=135' style='left:131px'></div><div class='zrow'><i>15</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 15 - gem at X=51' style='left:47px'></div><div class='zrow'><i>16</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 16 - mine at X=216' style='left:212px'></div><div class='zrow'><i>17</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 17 - gem at X=164' style='left:160px'></div><div class='zrow'><i>18</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 18 - gem at X=51' style='left:47px'></div><div class='zrow'><i>19</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 19 - gem at X=120' style='left:116px'></div><div class='zrow'><i>20</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 20 - mine at X=69' style='left:65px'></div><div class='zrow'><i>21</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 21 - mine at X=150' style='left:146px'></div><div class='zrow'><i>22</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 22 - mine at X=148' style='left:144px'></div><div class='zrow'><i>23</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 23 - mine at X=34' style='left:30px'></div><div class='zrow'><i>24</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 24 - mine at X=83' style='left:79px'></div><div class='zrow'><i>25</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 25 - mine at X=180' style='left:176px'></div><div class='zrow'><i>26</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 26 - mine at X=226' style='left:222px'></div><div class='zrow'><i>27</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 27 - mine at X=23' style='left:19px'></div><div class='zrow'><i>28</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 28 - mine at X=99' style='left:95px'></div><div class='zrow'><i>29</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 29 - mine at X=168' style='left:164px'></div><div class='zrow'><i>30</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 30 - mine at X=148' style='left:144px'></div><div class='zrow'><i>31</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 31 - mine at X=136' style='left:132px'></div></div></div><div class='zone'><h3>Zone 3 &mdash; planet 9, screen 8</h3><div class='m' style='font-size:12px;margin-bottom:.4rem'>10 gems &middot; 7 boulders &middot; 15 mines &nbsp; <span class='pal' style='display:inline-flex;margin:0;vertical-align:middle'><i style='background:#7C7C7C;width:14px;height:14px' title='$00'></i><i style='background:#A4E4FC;width:14px;height:14px' title='$31'></i><i style='background:#3CBCFC;width:14px;height:14px' title='$21'></i><i style='background:#0000FC;width:14px;height:14px' title='$01'></i></span></div><div class='strip'><div class='zrow'><i>0</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 0 - mine at X=69' style='left:65px'></div><div class='zrow'><i>1</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 1 - mine at X=131' style='left:127px'></div><div class='zrow'><i>2</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 2 - gem at X=148' style='left:144px'></div><div class='zrow'><i>3</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 3 - mine at X=240' style='left:236px'></div><div class='zrow'><i>4</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 4 - gem at X=148' style='left:144px'></div><div class='zrow'><i>5</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 5 - boulder at X=40' style='left:36px'></div><div class='zrow'><i>6</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 6 - mine at X=87' style='left:83px'></div><div class='zrow'><i>7</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 7 - gem at X=136' style='left:132px'></div><div class='zrow'><i>8</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 8 - gem at X=179' style='left:175px'></div><div class='zrow'><i>9</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 9 - gem at X=195' style='left:191px'></div><div class='zrow'><i>10</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 10 - mine at X=36' style='left:32px'></div><div class='zrow'><i>11</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 11 - mine at X=25' style='left:21px'></div><div class='zrow'><i>12</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 12 - boulder at X=103' style='left:99px'></div><div class='zrow'><i>13</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 13 - gem at X=152' style='left:148px'></div><div class='zrow'><i>14</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 14 - mine at X=86' style='left:82px'></div><div class='zrow'><i>15</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 15 - boulder at X=52' style='left:48px'></div><div class='zrow'><i>16</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 16 - boulder at X=137' style='left:133px'></div><div class='zrow'><i>17</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 17 - boulder at X=149' style='left:145px'></div><div class='zrow'><i>18</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 18 - boulder at X=118' style='left:114px'></div><div class='zrow'><i>19</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 19 - gem at X=69' style='left:65px'></div><div class='zrow'><i>20</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 20 - mine at X=120' style='left:116px'></div><div class='zrow'><i>21</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 21 - mine at X=86' style='left:82px'></div><div class='zrow'><i>22</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 22 - gem at X=52' style='left:48px'></div><div class='zrow'><i>23</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' title='row 23 - boulder at X=144' style='left:140px'></div><div class='zrow'><i>24</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 24 - gem at X=179' style='left:175px'></div><div class='zrow'><i>25</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 25 - mine at X=40' style='left:36px'></div><div class='zrow'><i>26</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' title='row 26 - gem at X=86' style='left:82px'></div><div class='zrow'><i>27</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 27 - mine at X=35' style='left:31px'></div><div class='zrow'><i>28</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 28 - mine at X=136' style='left:132px'></div><div class='zrow'><i>29</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 29 - mine at X=114' style='left:110px'></div><div class='zrow'><i>30</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 30 - mine at X=69' style='left:65px'></div><div class='zrow'><i>31</i><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' title='row 31 - mine at X=195' style='left:191px'></div></div></div></div>
+<p class='legend'><span style='--c:#FCA044'>gem &mdash; type 1, sprite $65</span>
+<span style='--c:#AC7C00'>boulder &mdash; type 2, sprite $A1</span>
+<span style='--c:#6844FC'>mine &mdash; type 3, sprite $A5</span></p>
+
+<div class='callout'><b>Every zone holds exactly ten gems.</b> 10, 10 and 10. Nothing in these
+tables records a count; it falls out of counting the type bytes, and it is the third independent
+statement of ten in this part of the ROM &mdash; the other two being the payout at
+<code>$9197</code>, which switches from 100 credits to 1,100 on the tenth, and the splash text
+the sibling rooms use. The difficulty is carried in the other two types instead: zone 1 has
+<b>no type 3 at all</b>, and zones 2 and 3 trade fifteen boulders for fifteen mines.</div>
+
+<h2>What the three types do</h2>
+<p>The collision at <code>$81AE</code> is a box: the object is hit when the player is within 12
+pixels of it on both axes, and the player's sprite id being <code>$FF</code> skips the test
+entirely. <code>$81EE</code> then branches on the type.</p>
+<table><thead><tr><th>Type</th><th>Sprite</th><th>On contact</th></tr></thead><tbody>
+<tr><td class='n'>1</td><td class='n'>$65</td><td><b>Collected.</b> <code>INC $67</code>, sound
+request <code>$15</code>, and the object's type is cleared so it disappears. <code>$67</code> is
+the gem counter this zone shares with the crystal rooms.</td></tr>
+<tr><td class='n'>2</td><td class='n'>$A1&ndash;$A4</td><td><b>Knocked back.</b> Sets
+<code>invulnFrames</code> to <code>$10</code> and the player's X velocity high byte to 3. The
+object survives. <code>$8182</code> animates it through four sprite ids from bits 3&ndash;4 of
+its own counter.</td></tr>
+<tr><td class='n'>3</td><td class='n'>$A5&ndash;$AA</td><td><b>Fatal.</b> The player's type is
+zeroed and its sprite id set to <code>$FF</code>; the object becomes type 4 with item id
+<code>$0B</code>, which is the third of the three <code>$FF</code>-terminated lists at
+<code>$8297</code> &mdash; a seven-frame explosion stepped every fourth frame by
+<code>$826C</code>. <code>$818F</code> animates the live object through six sprite ids.</td></tr>
+</tbody></table>
+<div class='msprites'><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbUlEQVR42q2TAQrAIAhFPdiO7tGExgYj99VUSpCE+E9TIwqNh4i8/sTUMx4Xy88bECtuQayAAVLMjj0oVeGJfcgi+3ciQN8FVWwCdPkZwH0Gdl9DUJwC9Ai9UZYAmZ8HrFa4sdK8I56Q+Dda8Q1kgr+gHZG8sAAAAABJRU5ErkJggg==' alt='the pod' style='width:32px;height:32px'><figcaption><b>the pod</b><br>tiles $01/$02</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgQAN/Frj8/3GjAisGyTHgA/g0EzTkhwXDfxAm5AKYOqyakQ3BhtHVYdVMigFgQ9AlcGnGZgg8PJAliTEAxsaIAbgiPIGIVTNVDEDxCgEDCCYmbIYQpZkqBmAzhCTN2PIFyZqpYgCyV/CpAQBH38B0PwM6vQAAAABJRU5ErkJggg==' alt='gem' style='width:32px;height:32px'><figcaption><b>gem</b><br>sprite $65</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42qWTwQ2AMAwDMxKjMA4PRmIgRuFX1EeQ67hpgUgRFcJnh4CZqHWxcp3b08dupd6rbaOqD6PYAd4phJ1fQdCZU6BQjqOcUcCQAFBzT0Oy6LwBCVACPrOoeQ8MQCfVCAoj8NzZtQFg1FHksAXecRZXrlA59OJ2P+Ms5vRP5KBPwj91A0w7muTTMa7FAAAAAElFTkSuQmCC' alt='boulder' style='width:32px;height:32px'><figcaption><b>boulder</b><br>sprite $A1</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAiElEQVR42p2Syw2AQAgFKclSLMeDJVmQpXhbwwEzYd/+JCG6LjNgghli36xcp5XnPr70s3+3UXgRIUqGooC9SMFMKQmQU3ASSuUkYSYQhRmWEnbvwTk/ib9QoKbJoBT04Hwfz+o34oIgoXyulogCAq2s9kF1WxaspNzK2Smaa/2r84rEZmMGfAEJIXisaZselwAAAABJRU5ErkJggg==' alt='boulder' style='width:32px;height:32px'><figcaption><b>boulder</b><br>sprite $A2</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgUlEQVR42mNgoDUIMGD4v6YGgkFsECZJ448bFXCMbAhOg5AVIBsCcwVOQ2AC6LbBNOEyBEUzLicja8JwAcxWQoYga0ZxAbrz0P2NyxAMAwj5Gz1wUQxAN4QYv6OEAbqN2AzC6nwYwOZ3fM7GmgZIcTbWVEhIA8EkTKwhRGUiUjQDAH7ZbTxpeECrAAAAAElFTkSuQmCC' alt='boulder' style='width:32px;height:32px'><figcaption><b>boulder</b><br>sprite $A3</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgUlEQVR42pWT0QmAMAxEM5KjOI4fjuRAjuKfInKSnun1LAQi9L3GNI0o1jzFyRHOujdu6xMAcz6Ej33pwlLCMHJ8yyoAAGJ42I8MVXAlawQ4nSU9+CPJAtUHSwAg50MBgEqkGvlK8i0oWM6EKtv6DR4mDmseUEk1fb8elwNbr9OFL1eScA1rcYhwAAAAAElFTkSuQmCC' alt='boulder' style='width:32px;height:32px'><figcaption><b>boulder</b><br>sprite $A4</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mNgwANu7PjxP8Plz38GUoGLxp7/IAzSDMIwPl5NMJtANMxmmEZ0w5DVY9gI0gwzABkjG4aMUQyBaSZkALJL4Jrx2Y7LFQRtxxWYKAYgSyIbAOPD2LgClXIDKPYCVQKRKtFIcUKiKClTJTORm50B49PWCsd+WjgAAAAASUVORK5CYII=' alt='mine' style='width:32px;height:32px'><figcaption><b>mine</b><br>sprite $A5</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgwAMyXP78v7Hjx38GUoGLxp7/IAwyAIRhfIIaQbZh00i0YTAFMMXIGNkgrAYgawa5BJcBWA1B1ohNM0FXEDIA2XZkDNcMCzxsBsDEsRkEEqPcAIq9QJVApDgaqZKQqJKUKc5M5GRnAEbMu9ITgPHtAAAAAElFTkSuQmCC' alt='mine' style='width:32px;height:32px'><figcaption><b>mine</b><br>sprite $A6</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgwAMyXP78B2EGUoGLxp7/IAwzAMYnSiNM040dP+AaiTIMpgimEaYYXSOMjdW/IM2EbIaJYdgO0wzC6LYTdAVMAtkAbBinK5D9jssAmBxWV1BsAMVeoDgQKY5GqiQkipMyVTITOdkZADk0uESB7EfmAAAAAElFTkSuQmCC' alt='mine' style='width:32px;height:32px'><figcaption><b>mine</b><br>sprite $A7</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAc0lEQVR42mNgwANcNPb8z3D585+BVADSCNMMwjA+URpBGm7s+AHXjMzGaxg2zTAxmCZkPoYBMM3oBuAyBMN2mGZsTsZlIIrtMEl0A7D5H8MVyP5HthGbAcjq4K6g2ACqeIGiQKQ4GqmSkChOylTJTORkZwCC4rmEUdpU9AAAAABJRU5ErkJggg==' alt='mine' style='width:32px;height:32px'><figcaption><b>mine</b><br>sprite $A8</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVR42mNgwAMyXP78d9HY85+BVADSBMIgA2CGEGUQTNONHT9QNKKLEdQMU4yMkQ3DagiyZnQDYJqRDcGwHZdmbIZguAKbMwkZgmEAchjgMgQ9UKlrAEVeoDgQKY5GqiQkipMyVTITOdkZAJjpsqi7T3jaAAAAAElFTkSuQmCC' alt='mine' style='width:32px;height:32px'><figcaption><b>mine</b><br>sprite $A9</figcaption></figure><figure><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAa0lEQVR42mNgwAMyXP78B2EGUoGLxp7/IAwzAMYnSiNIw40dP1A0ohtIUDPMAHQXIPOx+hemGZcByAZh2I5LMzZDMFyBbDu6c/G5BMPv2Ni4DIC5lHIDKPYCVQKR4mikSkKiOClTJTORk50BpEa+xJKXJfYAAAAASUVORK5CYII=' alt='mine' style='width:32px;height:32px'><figcaption><b>mine</b><br>sprite $AA</figcaption></figure></div>
+<p>The ten hazard records name tiles <code>$80</code>&ndash;<code>$9B</code> and nothing else:
+sixteen tiles for four 2&times;2 boulders and twelve for six 2&times;1 mines, which is
+<b>exactly the 28 tiles</b> bank 7's <code>$82B1</code> copies from <code>$A88D</code> to CHR
+<code>$0800</code>, with none missing and none spare. The gem's record names <code>$DB</code> and
+<code>$DC</code>, which are tiles 10 and 11 of the thirteen-tile block at bank 1
+<code>$E2A5</code> that <code>$98F1</code> puts at CHR <code>$0D10</code> &mdash; and
+<code>$98F1</code> is bank 1 entry <code>$24</code>, one of the three far calls
+<code>$CF20</code> makes on the way in. So every tile these sprites name is placed by a call this
+page can name, which is what makes drawing them honest: see <a href='graphics.html'>the graphics
+page</a> on why an absolute-tile record drawn against the wrong sheet still draws something.</p>
+
+<h2>The run is a velocity ramp, and it is exactly as long as the table</h2>
+<p><code>$CFC4</code>, the per-frame body, does nothing but this: add 4 to the player's Y velocity
+each frame until its high byte reaches <code>$10</code>, then set bit 0 of <code>$0355</code> and
+subtract 4 a frame until the velocity is zero, at which point it writes 1 to <code>$DB</code>,
+sets the mode byte to 6 and leaves. <code>$8346</code> subtracts that velocity from the player's
+Y every frame and puts <code>playerY &minus; $A0</code> in the scroll, so the pod sits 160 pixels
+down the screen and the camera is the pod.</p>
+<p>Integrate it. 1024 frames to the ceiling and 1024 back, at a top speed of 16 pixels a frame:
+<b>16,384 pixels</b> of travel. Thirty-two rows at 512 pixels a row is <b>16,384</b>. The table length
+and the acceleration constant were written by different hands for different reasons and they
+come out equal, which is the strongest thing this page has to say about either. The run lasts
+<b>2048 frames</b>, about 34.1 seconds.</p>
+<p>Objects do not sit still in the world while that happens. <code>$8239</code> gives each one
+three quarters of the player's Y velocity in the same direction &mdash; the player's value
+halved, then halved again and added &mdash; so relative to the camera they drift <i>down</i> the
+screen at a quarter of the camera's speed. One row is 512 pixels of camera travel and therefore
+128 pixels of relative descent, which is why a 240-pixel screen holds about two of them at a time
+and why four object slots are enough.</p>
+
+<h2>The background is generated, not stored</h2>
+<p>There is no nametable for this zone anywhere in the ROM. <code>$8386</code> keeps a row cursor
+in <code>$03</code>, and each time the view crosses an 8-pixel line it computes the PPU address
+and builds one fresh 32-tile row in the buffer at <code>$0102</code>. The row is fifteen lanes.
+Each lane has a width and a starting column, and each keeps its own 0&ndash;3 frame counter in
+<code>$0596</code>; a lane whose counter is zero starts again only if
+<code>($5A += $37) &amp; $7F</code> comes out below <code>$17</code>, so about
+23&nbsp;times&nbsp;in&nbsp;128 &mdash; the field is different every run.</p>
+<table><thead><tr><th>Lane</th><th class='n'>0</th><th class='n'>1</th><th class='n'>2</th><th class='n'>3</th><th class='n'>4</th><th class='n'>5</th><th class='n'>6</th><th class='n'>7</th><th class='n'>8</th><th class='n'>9</th><th class='n'>10</th><th class='n'>11</th><th class='n'>12</th><th class='n'>13</th><th class='n'>14</th></tr></thead><tbody>
+<tr><th>Width</th><td class='n'>1</td><td class='n'>1</td><td class='n'>1</td><td class='n'>2</td><td class='n'>2</td><td class='n'>3</td><td class='n'>3</td><td class='n'>4</td><td class='n'>3</td><td class='n'>3</td><td class='n'>2</td><td class='n'>2</td><td class='n'>1</td><td class='n'>1</td><td class='n'>1</td></tr>
+<tr><th>Column</th><td class='n'>1</td><td class='n'>2</td><td class='n'>3</td><td class='n'>4</td><td class='n'>6</td><td class='n'>8</td><td class='n'>11</td><td class='n'>14</td><td class='n'>18</td><td class='n'>21</td><td class='n'>24</td><td class='n'>26</td><td class='n'>28</td><td class='n'>29</td><td class='n'>30</td></tr></tbody></table>
+<p>The widths bulge in the middle and the columns spread with them: 30 of the 32 tiles in a row,
+leaving column 0 and column 31 blank, which is why both ends of every frame at <code>$A80D</code>
+are <code>$FF</code> and never read. That shape is a perspective &mdash; the same object drawn
+four tiles wide down the centre of the screen and one tile wide at the edges.</p>
+<p>Here are the four frames with every lane showing at once, drawn against the background pattern
+table and zone 1's palette. In play you never see this: each lane is on its own phase and most of
+them are blank.</p>
+<div class='bgrows'><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAICAIAAACZNLboAAAAnUlEQVR42u2TQRKAIAhFO2SLjuARPUpHaVlNjhkS5ci4egwLBD460ZsmDMN+2rLOKQpnfB+LTPaHsqq+dn41d6q85Naovmn6FUFfh9e0AfImlWg2qiKjrwMAAAAAHCxuMV9zxPlYZi4X7xBV4fV3MZo7VV5yY1TnNNXVvTpOGyBvUtn/T1kVGXUdAAAAAAAAAAAAAAAAAAAAAAAAyXYH/l6YihUFDwAAAABJRU5ErkJggg==' alt='background frame 0' title='frame 0'><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAICAIAAACZNLboAAAA2ElEQVR42u1TSxLDIAj1kF30CBwxR+lRukxmMmMt0NcoaDbvDQsFHiifUrog32cx1lYKtAJP7BxkZdFxqEi0BSluKV0JjASwihnLiRDzIPCZ6wUaa0ZwGhLndfb0z8hyS/XK6FQAq9JMXYDn61HTHOfPtdFUUR9Q1p+e/5yDrCw6ChWL5qcQvx1Z0RbQu1jKGViVxm8HF4ALwAXgAqxbgNzpT8/CBRjE9t5qmuNcr63mFPUOZVVi6wKcg6wsOggVjOaK29fEaAvoXSw8P61Vadx2EARBEITBDoEcyQUVlBRAAAAAAElFTkSuQmCC' alt='background frame 1' title='frame 1'><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAICAIAAACZNLboAAAAnklEQVR42u2TORaAIAxEc0gLj5AjexytEAOOQgg08x8FZpUsIk3o866FNj8CtcASGzu9RrnjUJ5oE1IsKZ04RgJotRjLQLT4IfCY/wXqa4ZzGgbOa/T0R2RZUj3pnQqgNZLQBdiPLaW57vdnJknHPMBoXy2/jJ1eo9xRKF+0egqtt2NUtAnuTV7GGGiNpN4OLgAXgAtACCGEEEIIIXICYSdZb2tSNgEAAAAASUVORK5CYII=' alt='background frame 2' title='frame 2'><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAICAIAAACZNLboAAAAa0lEQVR42u3TwRHAIAhEUcrd/iuwgAQEBU//jRdHUULQDACABIXT5NLxzm2U0rHqyET+UcffVToqTqBaOs1XfqJJNFb2zWX6u1v+X5E/rLL5MqorXIkH0DhsOOEH4XbREsGqPm0JAAAAAJ4Fix9IUQF5E/cAAAAASUVORK5CYII=' alt='background frame 3' title='frame 3'></div>
+<p>The reader at <code>$83E9</code> adds 1 to each index before storing it, so index
+<code>$00</code> means tile <code>$01</code> and tile <code>$00</code> is the blank one every
+untouched cell keeps. The tiles the four frames can name run <code>$01</code> to
+<code>$58</code>, 88 of them, and the block at <code>$A430</code> decompresses to
+<b>1,425 bytes</b> &mdash; 89 tiles and one byte over. So tile <code>$00</code> plus tiles
+<code>$01</code>&ndash;<code>$58</code> is the whole of what was uploaded, with a single stray
+byte at the end that no tile number reaches.</p>
+
+<h2>What the gems are worth</h2>
+<p>Nothing pays out inside the zone. <code>$67</code> just counts up, and it is the same counter
+the crystal rooms fill at bank 0 <code>$A47B</code> &mdash; the same increment, the same sound
+request <code>$15</code> and the same three sound bytes <code>$18</code>, <code>$1C</code>,
+<code>$1C</code>. It is spent in exactly one place in the ROM.</p>
+<p>Leaving sets the mode byte to 6, which is <code>$AFDD</code>: the wormhole flight, palette set
+<code>$14</code>, sprite <code>$9D</code> falling down the screen. <code>$AFDD</code> installs
+vblank handler <code>$B33B</code>, and <code>$B33B</code>'s resume tail is
+<code>JMP $9148</code> &mdash; the tally. There, once every sixteen frames,
+<code>$9166</code> decrements <code>$67</code>, raises the sound pitch by two each time, and
+<code>$91A3</code> far-calls bank 0's six-digit BCD add with <code>$000100</code> &mdash;
+<b>100 credits</b> &mdash; except that <code>$9197</code> tests the running count against 10 and
+uses <code>$001100</code> instead, so the <b>tenth gem pays 1,100</b>. Ten gems is
+9&nbsp;&times;&nbsp;100 plus 1,100 = <b>2,000 credits</b>: a hundred a gem and a thousand for the
+set.</p>
+<div class='callout'><b>This confirms a lead that had stood for a long time.</b> GAME.md carried
+&ldquo;up to ten $100 crystals, plus a $1,000 bonus for collecting all ten&rdquo; from outside the
+ROM, marked <i>Lead</i>. Both halves are in the instruction stream, and the thousand is not a
+separate award at all &mdash; it is one BCD constant swapped for another on the last payment.</div>
+<p>The tally then reads <code>$DB</code>. It is non-zero &mdash; the zone's exit wrote 1 &mdash;
+so <code>$91CC</code> copies <code>$05A6</code>&ndash;<code>$05AB</code> back into the player's X,
+Y, type and sprite id and jumps to <code>$9029</code> to re-enter the planet. Those six bytes are
+written in exactly one place in the ROM, <code>$CF20</code>, and read in exactly one,
+<code>$91CC</code>. <code>annotations/ram.json</code> recorded them for a long time with the note
+that the restoring end had not been traced; this is that end.</p>
+
+<h2>What this page does not establish</h2>
+<ul>
+<li><b>What the game calls it.</b> No text in the ROM is tied to this mode. The CYBERZONE splash
+belongs to the crystal rooms, by the <code>CMP #$0D</code> above.</li>
+<li><b>Whether the difficulty split is deliberate.</b> Zone 1 having no fatal hazard at all is a
+fact about the type bytes; that it is because planet 1 comes first is a story, and the ROM does
+not tell it.</li>
+<li><b>How the pod gets from a sprite id to OAM.</b> The type-<code>$0A</code> player handler at
+bank 0 <code>$BF0E</code> sets sprite id <code>$00</code> when neither direction is held and
+<code>$01</code> or <code>$1F</code> when one is, but the low-slot metasprite record for id
+<code>$00</code> names tiles <code>$F7</code>/<code>$F8</code>, and the savestate's hardware OAM
+holds four entries using tiles <code>$01</code> and <code>$02</code> with the right half mirrored.
+The pod drawn above is those four entries, composed from the ROM block that supplies those two
+tiles: the <i>pixels</i> are the ROM's and the <i>arrangement</i> is the hardware's. What sits
+between the id and OAM is not modelled here, so do not read the picture as a decode of a
+record.</li>
+<li><b>The 97th entry of each array.</b> Unreachable by the index arithmetic, which is a claim
+about that arithmetic and not about the bytes.</li>
+</ul>
+
+<p style='margin-top:2rem'><a href='cyberzones.html'>&larr; The thirteen cyberzones</a> &middot;
+<a href='planets.html'>The planets &rarr;</a></p>
+<footer>Generated by <code>tools/build.py</code> from the annotations in <code>annotations/</code>. Do not edit these pages by hand. Solar Jetman &mdash; Hunt for the Golden Warpship is &copy;&nbsp;1990 Rare Ltd; this project documents a ROM image and redistributes none of it.</footer></div></body></html>

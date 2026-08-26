@@ -1807,7 +1807,7 @@
       "bank": 7,
       "cpu_addr": 42032,
       "sha1": "2bf65d7dba203611d82cabe521dfb3c3924131f5",
-      "description": "Uploaded to CHR $1000 by bank 7's entry 2 at $82AA, which builds a whole screen: this tile set, the globes at $A88D, an attribute table filled with $FF, and a run of parameters copied into zero page. Drawn out, the tiles are bar and meter segments in several widths rather than terrain, so this is interface furniture, not planet graphics - and entry 2 is reached directly rather than through bank 5's planet loader. That is 89 tiles plus 1 spare byte, an overrun the next upload covers."
+      "description": "The background pattern table of the bonus minigame, uploaded to CHR $1000 by bank 7's entry 2 at $82AA - the routine that builds that zone's screen: this tile set, the hazards at $A88D, an attribute table filled with $FF and one of three background palettes copied into $82-$85. It decompresses to 1,425 bytes, which is 89 tiles and one byte over, and the four frames at $A80D can name tiles $01 to $58 after the reader's +1 - so tile $00, the blank one every untouched cell of a row keeps, plus $01-$58 is the whole of what was uploaded, with a single stray byte at the end no tile number reaches. CORRECTION: this was published as 'bar and meter segments... interface furniture', with entry 2 called 'very likely the star map or planet select screen'. Neither holds. Bank 0 $CF20 - mode 7, the bonus minigame - is the only caller of entry 2 in the ROM, and the tiles are not read as a bar: $83D2 lays them out fifteen lanes to a row at the widths in $8413, a fresh row each time the view crosses an 8-pixel line. Confirmed against an FCEUX savestate taken inside planet 1's zone: this block decompresses to the live CHR at $1000 byte for byte, all 1,425 of them. That is 89 tiles plus 1 spare byte, an overrun the next upload covers."
     },
     {
       "id": "bank7.tilemap_A80D",
@@ -1819,7 +1819,7 @@
       "bank": 7,
       "cpu_addr": 43021,
       "sha1": "37cbc122db2a2d8f011f3510238082275f7e8685",
-      "description": "Four frames of 32 tile indices, read by the routine at $83E9 as LDA $A80D,Y with a per-column frame counter at $0596,X that cycles 0-3. Each row begins and ends with $FF and the indices in between run $00-$57; the reader adds 1 to each before writing it into the screen row buffer at $0102. An animated 15-column strip on the status row rather than anything uploaded to CHR."
+      "description": "The four animation frames of the bonus minigame's generated background, 32 tile indices each, read at $83E9 as LDA $A80D,Y. Y is the lane's starting column from $8422 plus the lane's own 0-3 frame counter from $0596 times 32, so the frames are 32 bytes apart and each lane reads its own slice of one; $83E9 copies the lane's width in bytes and adds 1 to each before writing it into the screen row buffer at $0102. Each frame begins and ends with $FF and those two bytes are never read, because the fifteen lanes fill columns 1 to 30 only. The indices in between run $00-$57, which after the +1 is tiles $01-$58 of the block at $A430. CORRECTION: this was published as 'an animated 15-column strip on the status row'. It is not on the status row and it is not a strip: it is the whole background of the zone, one nametable row at a time, and nothing about it is stored as a nametable anywhere."
     },
     {
       "id": "bank7.gfx_A88D",
@@ -1831,7 +1831,7 @@
       "bank": 7,
       "cpu_addr": 43149,
       "sha1": "0beca0b1c9d5e8752df1fdb6ac08fbefe36ec73f",
-      "description": "28 tiles copied straight to CHR $0800 by entry 2 at $82AA, sixteen bytes at a time, uncompressed. Drawn out they are shaded spheres - planet globes - which together with the meter tiles at $A430 makes entry 2 very likely the star map or planet select screen. That it is the map screen is a lead, not established: no code has yet been traced from these tiles to the system names at bank 0 $97F1. The block ends at $AA4D, exactly where the jump table for $BD7E begins. That is 28 tiles exactly."
+      "description": "The bonus minigame's hazards: 28 tiles copied straight to CHR $0800 by entry 2 at $82AA, sixteen bytes at a time, uncompressed. The low-slot metasprite records for sprite ids $A1-$AA name tiles $80-$9B and nothing else - sixteen tiles for four 2x2 boulders ($A1-$A4) and twelve for six 2x1 mines ($A5-$AA) - so the block and the records account for each other with none missing and none spare. $8182 steps an object of type 2 through the first four and $818F steps type 3 through the last six. CORRECTION: these were published as planet globes, and entry 2 with them as 'very likely the star map or planet select screen'. They are shaded spheres, which is what made the reading attractive, but the only caller of entry 2 in the ROM is bank 0 $CF20, mode 7, and the sprite ids that name these tiles are the ones the minigame's spawner assigns at $815D. Confirmed against an FCEUX savestate taken inside planet 1's zone: all 448 bytes are byte for byte the live CHR at $0800. The block ends at $AA4D, exactly where the jump table for $BD7E begins. That is 28 tiles exactly."
     },
     {
       "id": "bank7.gfx_D379",

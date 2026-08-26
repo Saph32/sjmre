@@ -16,11 +16,11 @@
       "offset": 230202,
       "size": 28,
       "kind": "palette",
-      "name": "Screen palette",
+      "name": "Bonus minigame palettes",
       "bank": 7,
       "cpu_addr": 33578,
       "sha1": "f056e5033633dcc4254be766a5f7abd310c20888",
-      "description": "28 bytes, all $3F or below. The routine at $8301 copies the first 16 into $0086 - the half of the palette buffer that becomes PPU $3F10-$3F1F, the sprite palettes - and $8318 takes the remaining 12 as three 4-byte groups into $0082. Laid out, it reads as $0F then seven groups of four, each group beginning with the shared background byte. 28 bytes fills the gap exactly."
+      "description": "28 bytes, all $3F or below, read by the bonus minigame's screen builder at $82AA. $8301 copies the first 16 into $0086 - the half of the palette buffer that becomes PPU $3F10-$3F1F, the sprite palettes - and $8318 takes the position of currentMapId in the three-entry table at $80F8, multiplies it by four, and copies four more bytes from $833A into $82-$85. So the last twelve are three background palettes, one per zone: 00 3A 2A 0A green for planet 1's, 00 34 24 04 magenta for planet 5's and 00 31 21 01 blue for planet 9's. $82F2 fills the whole attribute table with $FF, so one of those four colours is the entire background of the zone and the three zones differ in colour and in nothing else this block controls. Checked against an FCEUX savestate taken inside planet 1's zone: its palette RAM holds 0F 3A 2A 0A as background palette 3, and the sprite half matches these bytes except for entries 2 and 3 of palette 0, which something later in the frame overwrites with $22 and $12."
     }
   ]
 }

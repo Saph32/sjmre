@@ -60,7 +60,10 @@ ITEM_NAMES = {
     0x0F: "orange crystal", 0x10: "blue crystal", 0x11: "warp for a towed item",
     0x12: "warp to this planet's cave", 0x13: "warpship piece", 0x14: "hub exit",
     0x15: "mothership", 0x16: "mothership", 0x18: "mothership",
-    0x1A: "warp to the middle section", 0x1B: "cyberzone warp",
+    # $1B was carried as SJ-rando's "cyberzone warp" until bank 0 $A361 was read. It is not a
+    # cyberzone warp: on screens 0, 4 and 8 it sets mode 7 and enters the bonus minigame, and on
+    # screen 7 it jumps to planet 13 instead. See docs/minigame.html.
+    0x1A: "warp to the middle section", 0x1B: "vanishing wormhole",
 }
 
 

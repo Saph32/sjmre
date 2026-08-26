@@ -196,6 +196,18 @@ shieldsUp        = $0065
 ; carriedObject (datacrystal) Carried object.
 carriedObject    = $0066
 
+; gemsCollected (this project) Gems collected in the current bonus area, and the same byte
+; serves both kinds. Bank 7 $81F9 does INC $67 when the pod touches a type 1 object in the
+; bonus minigame; bank 0 $A47B does INC $67 when a crystal is taken in one of the thirteen
+; cyberzone rooms, with the same sound request $15 and the same three sound bytes $18, $1C,
+; $1C. It is spent in one place: bank 0 $9166, the gem tally, decrements it once every sixteen
+; frames and pays 100 credits a gem through the six-digit BCD add - 1,100 on the tenth, so ten
+; gems come to 2,000. Cleared on the way in by $CF4C for the minigame and $C1BB for the rooms.
+; CAUTION: $67 is not this in every mode. Bank 7 $8576 and $8602, the tow physics, shift a
+; computed force left once or twice according to it, and bank 0 $BF84 uses bit 7 of it as a
+; one-shot flag; neither runs while a bonus area is on screen.
+gemsCollected    = $0067
+
 ; bonusRunCounter (this project) Bonus-run counter, with bit 7 as an arm flag. The low seven
 ; bits count how many awards have been paid in the current run; bank 7's $AFA5 copies that
 ; count into $0C, which indexes the eight award values at $B037. Paying clears bit 7 (the
@@ -534,11 +546,15 @@ persistXHi       = $0561
 ; persistYHi (datacrystal) Persistent object Y position, high byte.
 persistYHi       = $057B
 
-; savedPlayerState (this project) Six bytes the bonus-zone setup at bank 0 $CF20 fills before
-; it hands over: the player's X position from $0200 and $021F, Y position from $025D and
-; $027C, object type from $0317 and sprite ID from $0374, in that order. The routine then
-; clears all of those and gives the player type $0A, so this is the state to put back on the
-; way out of the zone. The restoring end has not been traced.
+; savedPlayerState (this project) Six bytes the bonus minigame's setup at bank 0 $CF20 fills
+; before it hands over: the player's X position from $0200 and $021F, Y position from $025D
+; and $027C, object type from $0317 and sprite ID from $0374, in that order. The routine then
+; clears all of those and gives the player type $0A. THE RESTORING END IS TRACED NOW: bank 0
+; $91CC copies all six back and jumps to $9029 to re-enter the planet. It is reached from
+; $91C8, the tail of the gem tally at $9148, and it is gated on $DB being non-zero - which the
+; minigame's exit at $D029 sets to 1 on its way to mode 6. These are the only two sites in the
+; 256 KB that touch $05A6-$05AB: one writer, one reader. This entry previously said the
+; restoring end had not been traced.
 savedPlayerState = $05A6
 
 ; fuelDisplayed (both) Fuel as the meter shows it: the high byte of $C6/$C7 eased toward its

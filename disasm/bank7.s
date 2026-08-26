@@ -22,11 +22,11 @@ b7_Bank7EntryTable_8000:
 b7_L8003:
     JMP b7_L8435                        ; 8003  4C 35 84
 b7_L8006:
-    JMP b7_BuildTheGlobeScreen_82AA     ; 8006  4C AA 82
+    JMP b7_BuildTheBonusMinigameSScreen_82AA; 8006  4C AA 82
 b7_L8009:
-    JMP b7_Bank7CodeAt8346_8346         ; 8009  4C 46 83
+    JMP b7_BonusMinigameMoveThePodAndExtendTheB_8346; 8009  4C 46 83
 b7_L800C:
-    JMP b7_Bank7CodeAt80FB_80FB         ; 800C  4C FB 80
+    JMP b7_BonusMinigameSpawnAndRunTheObjects_80FB; 800C  4C FB 80
 b7_L800F:
     JMP b7_ApplyPerTypeLimit_BD1F       ; 800F  4C 1F BD
 b7_L8012:
@@ -55,19 +55,22 @@ b7_L8030:
 ; ----------------------------------------------------------------------------------------------
 ; $8033-$8093  97 bytes  data  [bank7.tbl_8033]
 ; file 0x038043
-; Per-slot value, 97 entries
+; Bonus minigame: X position per row, 97 entries
 ;
-; Read at $8150 as LDA $8033,Y / STA $0200,X, so it fills the object array at $0200 - which
-; annotations already warn is an object field on the $1F stride and not the OAM buffer, the DMA
-; going from page $07. The bytes look arbitrary rather than structured: F0 10 F0 10 F0 10 F0 10
-; F0 10 then a long run with no pattern, which is what a hand-authored per-position value looks
-; like. THE INDEX, and it is the same one $8094 takes: $811E does TXA / ASL A five times / STA
-; $04 / TYA / CLC / ADC $04 / TAY, so it is screen * 32 + row. X comes from matching $3B against
-; the three screen IDs at $80F8 and Y from ($4F negated, shifted right once), a value derived
-; from the scroll position. Three screens of 32 rows is 96, and the arrays are 97 - see the note
-; on the count under $8094.
+; The X position of the object on each row of a bonus-minigame zone. Read at $8150 as LDA
+; $8033,Y / STA $0200,X, which is the object array's X low byte - annotations already warn that
+; $0200 is an object field on the $1F stride and not the OAM buffer, the DMA going from page
+; $07. $8137 writes zero into the same object's X high byte, so the value is an absolute
+; position in a world 256 pixels wide, which is the width of the screen: this zone does not
+; scroll horizontally. THE INDEX is the one $8094 takes: $811E does TXA / ASL A five times / STA
+; $04 / TYA / CLC / ADC $04 / TAY, so it is zone * 32 + row, X coming from matching $3B against
+; the three screen IDs at $80F8 and Y from ($4F negated, shifted right once) - the negated high
+; byte of the scroll, which steps once every 512 pixels of camera travel. Three zones of 32 rows
+; is 96 and the arrays are 97; see the note on the count under $8094. The first ten bytes are F0
+; 10 F0 10 F0 10 F0 10 F0 10, alternating hard right and hard left, which is zone 1's opening;
+; the rest have no pattern, as hand-authored positions do not.
 ; ----------------------------------------------------------------------------------------------
-b7_PerSlotValue97Entries_8033:
+b7_BonusMinigameXPositionPerRow97Entrie_8033:
     .byte $F0,$10,$F0,$10,$F0,$10,$F0,$10,$F0,$10,$3E,$2F,$97,$16,$87,$83               ; 8033  ..........>/....
     .byte $E0,$34,$28,$16,$30,$78,$92,$16,$55,$31,$98,$43,$67,$C9,$A3,$45               ; 8043  .4(.0x..U1.Cg..E
     .byte $80,$40,$C0,$40,$C0,$48,$93,$62,$33,$78,$98,$92,$FA,$15,$87,$33               ; 8053  .@.@.H.b3x.....3
@@ -79,23 +82,28 @@ b7_PerSlotValue97Entries_8033:
 ; ----------------------------------------------------------------------------------------------
 ; $8094-$80F4  97 bytes  data  [bank7.tbl_8094]
 ; file 0x0380A4
-; Object type per slot, 97 entries
+; Bonus minigame: object type per row, 97 entries
 ;
-; Read at $8156 as LDA $8094,Y / STA $0317,X - the object type byte - and then immediately TAY
-; to index the sprite table at $80F4. CLAUDE.md lists four sites in the ROM that store into
-; $0317 from a table rather than from an immediate, and names bank 7 $8094 as one of them; this
-; is that table. EVERY ONE OF THE 97 BYTES IS 1, 2 OR 3, with counts 30, 36 and 31. Only three
-; types occur, which is why the sprite table after it has exactly three entries. THE COUNT is 97
-; and not 96, and the argument is the partition rather than the index arithmetic. The index
-; reaches 2 * 32 + 31 = 95 for three screens of 32 rows, which would make 96 enough; but 96
-; leaves $8093 stranded between the two arrays and $80F4 stranded before the sprite table, and
-; 97 leaves nothing over anywhere - 97 + 97 + 3 + 3 is 200 exactly. $8093 also reads as part of
-; $8033's data rather than as filler, being an ordinary-looking $A2 in a run of ordinary-looking
-; bytes, and $80F4 is a valid type value. This is the scrap-beside-a-table case CLAUDE.md
-; records from bank 0's mode dispatch, where the odd byte turned out to be the missing entry.
-; Whether the last entry of each array is ever indexed is not established.
+; The type of the object on each row of a bonus-minigame zone, read at $8156 as LDA $8094,Y /
+; STA $0317,X and then TAY to index the sprite table at $80F4. CLAUDE.md lists four sites in the
+; ROM that store into $0317 from a table rather than from an immediate and names bank 7 $8094 as
+; one of them; this is that table. EVERY ONE OF THE 97 BYTES IS 1, 2 OR 3, with counts 30, 36
+; and 31, which is why the sprite table after it has exactly three entries. $81EE says what each
+; type is, and it says it in behaviour rather than in art: type 1 does INC $67 - the gem counter
+; - and clears itself, so it is collected; type 2 sets invulnFrames and an X velocity, so it
+; knocks the pod aside and survives; type 3 zeroes the player's own type and sets the player's
+; sprite id to $FF, so it kills. Split into the three zones of 32, EVERY ZONE HOLDS EXACTLY TEN
+; OF TYPE 1 - 10/22/0, 10/7/15 and 10/7/15 - which no field here declares and which agrees with
+; the payout at bank 0 $9197, where the tenth gem paid switches from 100 credits to 1,100. Zone
+; 1, planet 1's, contains no type 3 at all. THE COUNT is 97 and not 96, and the argument is the
+; partition rather than the index arithmetic. The index reaches 2 * 32 + 31 = 95, which would
+; make 96 enough; but 96 leaves $8093 stranded between the two arrays and $80F4 stranded before
+; the sprite table, and 97 leaves nothing over anywhere - 97 + 97 + 3 + 3 is 200 exactly. This
+; is the scrap-beside-a-table case CLAUDE.md records from bank 0's mode dispatch, where the odd
+; byte turned out to be the missing entry. The 97th entry of each array is not reachable by the
+; index arithmetic, which is a claim about the arithmetic and not about the bytes.
 ; ----------------------------------------------------------------------------------------------
-b7_ObjectTypePerSlot97Entries_8094:
+b7_BonusMinigameObjectTypePerRow97Entri_8094:
     .byte $01,$02,$02,$01,$01,$01,$02,$02,$01,$02,$02,$01,$02,$02,$01,$02               ; 8094  ................
     .byte $01,$02,$01,$02,$02,$02,$01,$02,$02,$02,$02,$02,$02,$02,$02,$02               ; 80A4  ................
     .byte $02,$01,$02,$01,$02,$02,$01,$01,$02,$02,$01,$02,$01,$03,$03,$01               ; 80B4  ................
@@ -107,45 +115,70 @@ b7_ObjectTypePerSlot97Entries_8094:
 ; ----------------------------------------------------------------------------------------------
 ; $80F5-$80F7  3 bytes  data  [bank7.tbl_80F5]
 ; file 0x038105
-; Sprite ID per object type
+; Bonus minigame: sprite ID per object type
 ;
-; $65, $A1, $A5 - one sprite ID for each of the three types, read at $815D as LDA $80F4,Y / STA
-; $0374,X with Y holding the type just loaded from $8094. The reader's base is $80F4, one byte
-; below this region, because the types start at 1 and slot 0 is never used; $80F4 is the last
-; entry of the type array and is not part of this table. That is the same trick as bank 0's per-
-; item money table, whose bases sit three below the table because the item ID starts at 1, and
-; bank 1's price table, whose base lands on the RTS in front of it. $0374 is objectSpriteId in
-; the RAM map.
+; $65, $A1, $A5 - one sprite ID for each of the three object types in the bonus minigame, read
+; at $815D as LDA $80F4,Y / STA $0374,X with Y holding the type just loaded from $8094. The
+; reader's base is $80F4, one byte below this region, because the types start at 1 and slot 0 is
+; never used; $80F4 is the last entry of the type array and is not part of this table. That is
+; the same trick as bank 0's per-item money table, whose bases sit three below the table because
+; the item ID starts at 1, and bank 1's price table, whose base lands on the RTS in front of it.
+; $0374 is objectSpriteId in the RAM map. Each of the three is the first frame of a run: $8182
+; steps type 2 through $A1-$A4 from bits 3-4 of its own counter and $818F steps type 3 through
+; $A5-$AA, and the ten low-slot metasprite records for $A1-$AA name tiles $80-$9B and nothing
+; else - exactly the 28 tiles $82B1 copies from $A88D to CHR $0800, none missing and none spare.
+; $65's record names $DB and $DC, tiles 10 and 11 of the block at bank 1 $E2A5 that $98F1 puts
+; at CHR $0D10, and $98F1 is bank 1 entry $24, one of the three far calls the zone's setup at
+; bank 0 $CF20 makes.
 ; ----------------------------------------------------------------------------------------------
-b7_SpriteIDPerObjectType_80F5:
+b7_BonusMinigameSpriteIDPerObjectType_80F5:
     .byte $65,$A1,$A5                                                                   ; 80F5  e..
 
 ; ----------------------------------------------------------------------------------------------
 ; $80F8-$80FA  3 bytes  data  [bank7.tbl_80F8]
 ; file 0x038108
-; The three screens this spawner serves
+; Bonus minigame: the three screens that have one
 ;
-; 00 04 08. $8112 loads $3B - currentMapId - and walks this list with CMP $80F8,X / BEQ / INX /
-; BNE, taking the matched X as the screen group that $811E multiplies by 32. Three entries,
-; which is what makes the arrays 3 x 32 rather than any other shape, and the position in that
-; list rather than the screen number is what indexes them. The loop has no not-found exit, the
-; same pattern as bank 1's keyed tile search and this bank's own nine-byte record walk at $D040,
-; so whatever calls this is expected to be on screen 0, 4 or 8 already. These three bytes end at
-; $80FB, where the routine that reads them begins.
+; 00 04 08 - screens 0, 4 and 8, which are planets 1, 5 and 9. Both readers walk it the same
+; way: $8112 in the spawner and $830C in the screen builder each load $3B - currentMapId - and
+; do CMP $80F8,X / BEQ / INX / BNE, taking the matched X as the zone number. $811E multiplies
+; that by 32 for the layout arrays and $8318 multiplies it by 4 for the background palettes at
+; $833A. Three entries, which is what makes the arrays 3 x 32 rather than any other shape, and
+; the position in that list rather than the screen number is what indexes them. The loop has no
+; not-found exit, the same pattern as bank 1's keyed tile search and this bank's own nine-byte
+; record walk at $D040, so whatever calls this is expected to be on screen 0, 4 or 8 already -
+; and it is: bank 0 $A361 is the only path to mode 7, and it reaches it only for item $1B, which
+; is placed on screens 0, 4, 7 and 8. Screen 7's is diverted two instructions earlier to screen
+; 12, planet 13. Four placements, one diverted, three zones, with nothing left over on either
+; side. These three bytes end at $80FB, where the routine that reads them begins.
 ; ----------------------------------------------------------------------------------------------
-b7_TheThreeScreensThisSpawnerServes_80F8:
+b7_BonusMinigameTheThreeScreensThatHave_80F8:
     .byte $00,$04,$08                                                                   ; 80F8  ...
 
 ; ----------------------------------------------------------------------------------------------
 ; $80FB-$8296  412 bytes  code  [bank7.code_80FB]
 ; file 0x03810B
-; Bank 7 code at $80FB
+; Bonus minigame: spawn and run the objects
 ;
-; 412 bytes of instructions, reached by following control flow from bank 7's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Reached through bank 7's entry table at $800C, called once a frame from the minigame's body at
+; bank 0 $CFD5. Computes the current row as (-$4F) >> 1 - the negated high byte of the scroll,
+; so it steps once every 512 pixels of camera travel - and compares it with the last row
+; spawned, kept in $AA. When it has changed, $8112 matches currentMapId against the three
+; screens at $80F8, $811E makes the index zone * 32 + row, $812B scans slots $0B-$0E for a free
+; one - a scan with no not-found path, so with all four occupied it falls out with X = $0F and
+; writes there instead, into a slot the update loop at $8163 never visits - and the new object
+; gets X from $8033, X high byte zero, Y from the scroll minus $20 - 32 pixels above the top of
+; the view - type from $8094 and sprite id from $80F4 indexed by that type. It then walks slots
+; $0B-$0E: $8182 and $818F animate types 2 and 3, $81AE tests the player against each object as
+; a box 12 pixels either way on both axes, and $81EE branches on the type - 1 is collected with
+; INC $67, 2 sets invulnFrames and knocks the pod aside, 3 kills the player and turns the object
+; into a type 4 explosion running the third list at $8297. Finally $8239 gives each object three
+; quarters of the player's Y velocity in the same direction, so relative to the camera they
+; drift down the screen at a quarter of its speed, and $B955 moves them. The region runs to
+; $8296: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_Bank7CodeAt80FB_80FB:
+b7_BonusMinigameSpawnAndRunTheObjects_80FB:
     LDA shopLastIndex                   ; 80FB  A5 A9
     ASL A                               ; 80FD  0A
     STA $04                             ; 80FE  85 04
@@ -164,7 +197,7 @@ b7_Bank7CodeAt80FB_80FB:
     LDA currentMapId                    ; 8112  A5 3B
     LDX #$00                            ; 8114  A2 00
 b7_L8116:
-    CMP b7_TheThreeScreensThisSpawnerServes_80F8,X; 8116  DD F8 80
+    CMP b7_BonusMinigameTheThreeScreensThatHave_80F8,X; 8116  DD F8 80
     BEQ b7_L811E                        ; 8119  F0 03
     INX                                 ; 811B  E8
     BNE b7_L8116                        ; 811C  D0 F8
@@ -199,9 +232,9 @@ b7_L8137:
     STA objectYHi,X                     ; 8148  9D 7C 02
     LDA #$00                            ; 814B  A9 00
     STA objectYVelNeg,X                 ; 814D  9D 55 03
-    LDA b7_PerSlotValue97Entries_8033,Y ; 8150  B9 33 80
+    LDA b7_BonusMinigameXPositionPerRow97Entrie_8033,Y; 8150  B9 33 80
     STA objectXLo,X                     ; 8153  9D 00 02
-    LDA b7_ObjectTypePerSlot97Entries_8094,Y; 8156  B9 94 80
+    LDA b7_BonusMinigameObjectTypePerRow97Entri_8094,Y; 8156  B9 94 80
     STA objectType,X                    ; 8159  9D 17 03
     TAY                                 ; 815C  A8
     LDA $80F4,Y                         ; 815D  B9 F4 80
@@ -290,7 +323,7 @@ b7_L81EE:
     BNE b7_L8211                        ; 81F3  D0 1C
     LDA #$01                            ; 81F5  A9 01
     STA $04                             ; 81F7  85 04
-    INC $67                             ; 81F9  E6 67
+    INC gemsCollected                   ; 81F9  E6 67
     LDA #$15                            ; 81FB  A9 15
     STA soundRequest                    ; 81FD  85 F3
     LDA #$18                            ; 81FF  A9 18
@@ -385,16 +418,23 @@ b7_ThreeFFTerminatedLists_8297:
 ; ----------------------------------------------------------------------------------------------
 ; $82AA-$8329  128 bytes  code  [bank7.code_82AA]
 ; file 0x0382BA
-; Build the globe screen
+; Build the bonus minigame's screen
 ;
-; Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed,
-; decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and
-; copies parameters into zero page. Nothing has yet been traced from here to the system names in
-; bank 0, so calling it the star map remains a guess. The region runs to $8329: it is the
-; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
-; that follow and are not yet named.
+; Reached through bank 7's entry table at $8006, and bank 0 $CF20 - mode 7, the bonus minigame -
+; is its only caller in the ROM. Sets PPUADDR to $0800 and copies the 28 hazard tiles at $A88D
+; uncompressed, decompresses the background tile set at $A430 into CHR $1000, clears the fifteen
+; lane counters at $0596, fills the whole attribute table with $FF, copies the sixteen sprite
+; palette bytes at $832A into $0086, and finally matches currentMapId against the three screens
+; at $80F8 and copies that zone's four background palette bytes from $833A into $82-$85.
+; CORRECTION: this was named 'build the globe screen' and described as 'very likely the star map
+; or planet select screen', on the strength of the $A88D tiles drawing as shaded spheres. The
+; spheres are the minigame's boulders - the low-slot metasprite records for sprite ids $A1-$AA
+; name tiles $80-$9B exactly, and the spawner at $815D is what assigns those ids. Nothing in the
+; ROM connects any of this to the system names at bank 0 $97F1. The region runs to $8329: it is
+; the contiguous traced run beginning at this routine, so bytes later in it may belong to
+; routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_BuildTheGlobeScreen_82AA:
+b7_BuildTheBonusMinigameSScreen_82AA:
     LDX #$08                            ; 82AA  A2 08
     LDY #$00                            ; 82AC  A0 00
     JSR b7_SetPPUAddress_84A9           ; 82AE  20 A9 84
@@ -445,14 +485,14 @@ b7_L82FB:
     BNE b7_L82FB                        ; 82FF  D0 FA
     LDY #$0F                            ; 8301  A0 0F
 b7_L8303:
-    LDA b7_ScreenPalette_832A,Y         ; 8303  B9 2A 83
+    LDA b7_BonusMinigamePalettes_832A,Y ; 8303  B9 2A 83
     STA a:$0086,Y                       ; 8306  99 86 00
     DEY                                 ; 8309  88
     BPL b7_L8303                        ; 830A  10 F7
     LDA currentMapId                    ; 830C  A5 3B
     LDX #$00                            ; 830E  A2 00
 b7_L8310:
-    CMP b7_TheThreeScreensThisSpawnerServes_80F8,X; 8310  DD F8 80
+    CMP b7_BonusMinigameTheThreeScreensThatHave_80F8,X; 8310  DD F8 80
     BEQ b7_L8318                        ; 8313  F0 03
     INX                                 ; 8315  E8
     BNE b7_L8310                        ; 8316  D0 F8
@@ -474,27 +514,43 @@ b7_L831E:
 ; ----------------------------------------------------------------------------------------------
 ; $832A-$8345  28 bytes  palette  [bank7.palette_832A]
 ; file 0x03833A
-; Screen palette
+; Bonus minigame palettes
 ;
-; 28 bytes, all $3F or below. The routine at $8301 copies the first 16 into $0086 - the half of
-; the palette buffer that becomes PPU $3F10-$3F1F, the sprite palettes - and $8318 takes the
-; remaining 12 as three 4-byte groups into $0082. Laid out, it reads as $0F then seven groups of
-; four, each group beginning with the shared background byte. 28 bytes fills the gap exactly.
+; 28 bytes, all $3F or below, read by the bonus minigame's screen builder at $82AA. $8301 copies
+; the first 16 into $0086 - the half of the palette buffer that becomes PPU $3F10-$3F1F, the
+; sprite palettes - and $8318 takes the position of currentMapId in the three-entry table at
+; $80F8, multiplies it by four, and copies four more bytes from $833A into $82-$85. So the last
+; twelve are three background palettes, one per zone: 00 3A 2A 0A green for planet 1's, 00 34 24
+; 04 magenta for planet 5's and 00 31 21 01 blue for planet 9's. $82F2 fills the whole attribute
+; table with $FF, so one of those four colours is the entire background of the zone and the
+; three zones differ in colour and in nothing else this block controls. Checked against an FCEUX
+; savestate taken inside planet 1's zone: its palette RAM holds 0F 3A 2A 0A as background
+; palette 3, and the sprite half matches these bytes except for entries 2 and 3 of palette 0,
+; which something later in the frame overwrites with $22 and $12.
 ; ----------------------------------------------------------------------------------------------
-b7_ScreenPalette_832A:
+b7_BonusMinigamePalettes_832A:
     .byte $0F,$30,$21,$02,$00,$38,$27,$16,$00,$38,$18,$08,$00,$33,$13,$03               ; 832A  .0!..8'..8...3..
     .byte $00,$3A,$2A,$0A,$00,$34,$24,$04,$00,$31,$21,$01                               ; 833A  .:*..4$..1!.
 
 ; ----------------------------------------------------------------------------------------------
 ; $8346-$83D1  140 bytes  code  [bank7.code_8346]
 ; file 0x038356
-; Bank 7 code at $8346
+; Bonus minigame: move the pod and extend the background
 ;
-; 140 bytes of instructions, reached by following control flow from bank 7's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Reached through bank 7's entry table at $8009, called once a frame from the minigame's body at
+; bank 0 $CFC7. Subtracts the player's 16-bit Y velocity from the player's Y through the
+; fractional byte at $023E, so the pod always travels upward, and sets the scroll to playerY -
+; $A0: the pod sits 160 pixels down the screen and the camera is the pod. It then advances a row
+; cursor in $03 by however far the view moved, wrapping at 240, and when that crosses an 8-pixel
+; line it computes the PPU address into $55/$56, clears the 32-byte screen row buffer at $0102
+; and builds a fresh nametable row: fifteen lanes, each with its own 0-3 frame counter in $0596,
+; each starting a new animation only when ($5A += $37) & $7F comes out below $17. $83D2 draws
+; each lane. So the zone's background is generated a row at a time and is different every run;
+; there is no nametable for it anywhere in the ROM. The region runs to $83D1: it is the
+; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
+; that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_Bank7CodeAt8346_8346:
+b7_BonusMinigameMoveThePodAndExtendTheB_8346:
     LDA objectYFrac                     ; 8346  AD 3E 02
     SEC                                 ; 8349  38
     SBC objectYVelLo                    ; 834A  ED D9 02
@@ -574,21 +630,26 @@ b7_L83D0:
 ; ----------------------------------------------------------------------------------------------
 ; $83D2-$8412  65 bytes  code  [bank7.code_83D2]
 ; file 0x0383E2
-; Draw one column of the status strip
+; Draw one lane of the minigame background
 ;
-; Reads a column's height from $8413 and its offset from $8422 - the second array being the
-; running total of the first - and uses them to pull that column's bytes out of the four-frame
-; animation at $A80D. The heights run 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 across fifteen columns,
-; which is a circle drawn a column at a time. The region runs to $8412: it is the contiguous
-; traced run beginning at this routine, so bytes later in it may belong to routines that follow
-; and are not yet named.
+; Writes one lane's tiles into the 32-byte screen row buffer at $0102. $83D7 reads the lane's
+; width from $8413 and its starting column from $8422, and adds the lane's own 0-3 frame counter
+; times 32 to index the four-frame animation at $A80D; each byte gets 1 added before it is
+; stored, so index $00 means tile $01. It then steps that lane's counter at $0596,X and wraps it
+; to zero after 4. CORRECTION: this was named 'draw one column of the status strip' and its
+; table was read as per-column heights making 'the outline of a circle'. The numbers are widths
+; along one nametable row, the row is the background of the bonus minigame rather than a status
+; strip, and there is no circle in the arithmetic - fifteen lanes at widths
+; 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 filling columns 1 to 30 is a perspective. The region runs to
+; $8412: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_DrawOneColumnOfTheStatusStrip_83D2:
+b7_DrawOneLaneOfTheMinigameBackground_83D2:
     ROR A                               ; 83D2  6A
     ROR A                               ; 83D3  6A
     ROR A                               ; 83D4  6A
     STA $04                             ; 83D5  85 04
-    LDA b7_ColumnWidthsAndRunningTotal_8413,X; 83D7  BD 13 84
+    LDA b7_BonusMinigameLaneWidthsAndStartingCo_8413,X; 83D7  BD 13 84
     STA $12                             ; 83DA  85 12
     LDA $8422,X                         ; 83DC  BD 22 84
     CLC                                 ; 83DF  18
@@ -625,16 +686,23 @@ b7_L8412:
 ; ----------------------------------------------------------------------------------------------
 ; $8413-$8430  30 bytes  data  [bank7.tbl_8413]
 ; file 0x038423
-; Column widths and running total
+; Bonus minigame: lane widths and starting columns
 ;
-; Two 15-byte arrays. The first holds 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 - symmetric, bulging in the
-; middle - and the second holds 1,2,3,4,6,8,11,14,18,21,24,26,28,29,30, which is the first
-; array's running total. So one array is a per-column height and the other is where that
-; column's data starts. The reader at $83D7 uses them to index the four-frame animation at
-; $A80D, and a 15-column strip whose heights rise to 4 and fall back is the outline of a circle.
-; Thirty bytes is the gap exactly.
+; Two 15-byte arrays that lay out the bonus minigame's generated background. The first holds
+; 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 - symmetric, bulging in the middle - and the second holds
+; 1,2,3,4,6,8,11,14,18,21,24,26,28,29,30, which is the first array's running total offset by
+; one. The reader at $83D7 uses them as a WIDTH IN TILES and a STARTING COLUMN: $83E9 copies
+; that many bytes of the four-frame animation at $A80D into the 32-byte screen row buffer at
+; $0102, starting at that column. So the fifteen lanes fill columns 1 to 30 of a nametable row
+; exactly, leaving column 0 and column 31 blank - which is why every frame at $A80D begins and
+; ends with an $FF that is never read. CORRECTION: this was published as a per-column height and
+; as 'the outline of a circle'. It is neither. The numbers are horizontal widths across one row,
+; and a lane four tiles wide down the middle falling to one tile at the edges is a perspective,
+; not a circle; there is no circle anywhere in the arithmetic. The second array's base is $8422,
+; which is the last byte of the first - the base-one-below idiom again. Thirty bytes is the gap
+; exactly.
 ; ----------------------------------------------------------------------------------------------
-b7_ColumnWidthsAndRunningTotal_8413:
+b7_BonusMinigameLaneWidthsAndStartingCo_8413:
     .byte $01,$01,$01,$02,$02,$03,$03,$04,$03,$03,$02,$02,$01,$01,$01,$01               ; 8413  ................
     .byte $02,$03,$04,$06,$08,$0B,$0E,$12,$15,$18,$1A,$1C,$1D,$1E                       ; 8423  ..............
 
@@ -879,7 +947,7 @@ b7_L8553:
     ASL A                               ; 8570  0A
     ROL $04                             ; 8571  26 04
     JSR b7_MultiplyByTableOfSquares_8BF5; 8573  20 F5 8B
-    LDX $67                             ; 8576  A6 67
+    LDX gemsCollected                   ; 8576  A6 67
     BEQ b7_L8585                        ; 8578  F0 0B
     ASL $06                             ; 857A  06 06
     ROL $07                             ; 857C  26 07
@@ -950,7 +1018,7 @@ b7_L85E2:
     ASL A                               ; 85FC  0A
     ROL $04                             ; 85FD  26 04
     JSR b7_MultiplyByTableOfSquares_8BF5; 85FF  20 F5 8B
-    LDX $67                             ; 8602  A6 67
+    LDX gemsCollected                   ; 8602  A6 67
     BEQ b7_L8611                        ; 8604  F0 0B
     ASL $06                             ; 8606  06 06
     ROL $07                             ; 8608  26 07
@@ -1114,7 +1182,7 @@ b7_L871D:
     CLC                                 ; 8729  18
     LDA #$02                            ; 872A  A9 02
     SEC                                 ; 872C  38
-    SBC $67                             ; 872D  E5 67
+    SBC gemsCollected                   ; 872D  E5 67
     CLC                                 ; 872F  18
     ROR A                               ; 8730  6A
     ROR A                               ; 8731  6A
@@ -1436,7 +1504,7 @@ b7_L8934:
     JSR b7_MultiplyByTableOfSquares_8BF5; 894A  20 F5 8B
     LDA #$02                            ; 894D  A9 02
     SEC                                 ; 894F  38
-    SBC $67                             ; 8950  E5 67
+    SBC gemsCollected                   ; 8950  E5 67
     TAY                                 ; 8952  A8
     BEQ b7_L895C                        ; 8953  F0 07
 b7_L8955:
@@ -2523,12 +2591,20 @@ b7_GraphicsBlock97EFBank7_97EF:
 ; file 0x03A440
 ; Graphics block $A430 (bank 7)
 ;
-; Uploaded to CHR $1000 by bank 7's entry 2 at $82AA, which builds a whole screen: this tile
-; set, the globes at $A88D, an attribute table filled with $FF, and a run of parameters copied
-; into zero page. Drawn out, the tiles are bar and meter segments in several widths rather than
-; terrain, so this is interface furniture, not planet graphics - and entry 2 is reached directly
-; rather than through bank 5's planet loader. That is 89 tiles plus 1 spare byte, an overrun the
-; next upload covers.
+; The background pattern table of the bonus minigame, uploaded to CHR $1000 by bank 7's entry 2
+; at $82AA - the routine that builds that zone's screen: this tile set, the hazards at $A88D, an
+; attribute table filled with $FF and one of three background palettes copied into $82-$85. It
+; decompresses to 1,425 bytes, which is 89 tiles and one byte over, and the four frames at $A80D
+; can name tiles $01 to $58 after the reader's +1 - so tile $00, the blank one every untouched
+; cell of a row keeps, plus $01-$58 is the whole of what was uploaded, with a single stray byte
+; at the end no tile number reaches. CORRECTION: this was published as 'bar and meter
+; segments... interface furniture', with entry 2 called 'very likely the star map or planet
+; select screen'. Neither holds. Bank 0 $CF20 - mode 7, the bonus minigame - is the only caller
+; of entry 2 in the ROM, and the tiles are not read as a bar: $83D2 lays them out fifteen lanes
+; to a row at the widths in $8413, a fresh row each time the view crosses an 8-pixel line.
+; Confirmed against an FCEUX savestate taken inside planet 1's zone: this block decompresses to
+; the live CHR at $1000 byte for byte, all 1,425 of them. That is 89 tiles plus 1 spare byte, an
+; overrun the next upload covers.
 ; ----------------------------------------------------------------------------------------------
 b7_GraphicsBlockA430Bank7_A430:
     .byte $F1,$00,$FF,$00,$FF,$01,$FB,$00,$FF,$01,$FB,$00,$01,$08,$18,$FB               ; A430  ................
@@ -2599,10 +2675,16 @@ b7_GraphicsBlockA430Bank7_A430:
 ; file 0x03A81D
 ; Graphics block $A80D (bank 7)
 ;
-; Four frames of 32 tile indices, read by the routine at $83E9 as LDA $A80D,Y with a per-column
-; frame counter at $0596,X that cycles 0-3. Each row begins and ends with $FF and the indices in
-; between run $00-$57; the reader adds 1 to each before writing it into the screen row buffer at
-; $0102. An animated 15-column strip on the status row rather than anything uploaded to CHR.
+; The four animation frames of the bonus minigame's generated background, 32 tile indices each,
+; read at $83E9 as LDA $A80D,Y. Y is the lane's starting column from $8422 plus the lane's own
+; 0-3 frame counter from $0596 times 32, so the frames are 32 bytes apart and each lane reads
+; its own slice of one; $83E9 copies the lane's width in bytes and adds 1 to each before writing
+; it into the screen row buffer at $0102. Each frame begins and ends with $FF and those two
+; bytes are never read, because the fifteen lanes fill columns 1 to 30 only. The indices in
+; between run $00-$57, which after the +1 is tiles $01-$58 of the block at $A430. CORRECTION:
+; this was published as 'an animated 15-column strip on the status row'. It is not on the status
+; row and it is not a strip: it is the whole background of the zone, one nametable row at a
+; time, and nothing about it is stored as a nametable anywhere.
 ; ----------------------------------------------------------------------------------------------
 b7_GraphicsBlockA80DBank7_A80D:
     .byte $FF,$43,$44,$45,$46,$47,$48,$49,$4A,$4B,$4C,$4D,$4B,$47,$46,$4B               ; A80D  .CDEFGHIJKLMKGFK
@@ -2619,12 +2701,18 @@ b7_GraphicsBlockA80DBank7_A80D:
 ; file 0x03A89D
 ; Graphics block $A88D (bank 7)
 ;
-; 28 tiles copied straight to CHR $0800 by entry 2 at $82AA, sixteen bytes at a time,
-; uncompressed. Drawn out they are shaded spheres - planet globes - which together with the
-; meter tiles at $A430 makes entry 2 very likely the star map or planet select screen. That it
-; is the map screen is a lead, not established: no code has yet been traced from these tiles to
-; the system names at bank 0 $97F1. The block ends at $AA4D, exactly where the jump table for
-; $BD7E begins. That is 28 tiles exactly.
+; The bonus minigame's hazards: 28 tiles copied straight to CHR $0800 by entry 2 at $82AA,
+; sixteen bytes at a time, uncompressed. The low-slot metasprite records for sprite ids $A1-$AA
+; name tiles $80-$9B and nothing else - sixteen tiles for four 2x2 boulders ($A1-$A4) and twelve
+; for six 2x1 mines ($A5-$AA) - so the block and the records account for each other with none
+; missing and none spare. $8182 steps an object of type 2 through the first four and $818F steps
+; type 3 through the last six. CORRECTION: these were published as planet globes, and entry 2
+; with them as 'very likely the star map or planet select screen'. They are shaded spheres,
+; which is what made the reading attractive, but the only caller of entry 2 in the ROM is bank 0
+; $CF20, mode 7, and the sprite ids that name these tiles are the ones the minigame's spawner
+; assigns at $815D. Confirmed against an FCEUX savestate taken inside planet 1's zone: all 448
+; bytes are byte for byte the live CHR at $0800. The block ends at $AA4D, exactly where the jump
+; table for $BD7E begins. That is 28 tiles exactly.
 ; ----------------------------------------------------------------------------------------------
 b7_GraphicsBlockA88DBank7_A88D:
     .byte $07,$07,$1F,$1B,$7D,$3E,$6F,$F6,$04,$08,$10,$24,$43,$41,$90,$09               ; A88D  ....}>o....$CA..

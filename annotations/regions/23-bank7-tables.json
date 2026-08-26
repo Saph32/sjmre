@@ -5,11 +5,11 @@
       "offset": 230435,
       "size": 30,
       "kind": "data",
-      "name": "Column widths and running total",
+      "name": "Bonus minigame: lane widths and starting columns",
       "bank": 7,
       "cpu_addr": 33811,
       "sha1": "e3cd1411fdbd074d274815a872410c19356040a7",
-      "description": "Two 15-byte arrays. The first holds 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 - symmetric, bulging in the middle - and the second holds 1,2,3,4,6,8,11,14,18,21,24,26,28,29,30, which is the first array's running total. So one array is a per-column height and the other is where that column's data starts. The reader at $83D7 uses them to index the four-frame animation at $A80D, and a 15-column strip whose heights rise to 4 and fall back is the outline of a circle. Thirty bytes is the gap exactly."
+      "description": "Two 15-byte arrays that lay out the bonus minigame's generated background. The first holds 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 - symmetric, bulging in the middle - and the second holds 1,2,3,4,6,8,11,14,18,21,24,26,28,29,30, which is the first array's running total offset by one. The reader at $83D7 uses them as a WIDTH IN TILES and a STARTING COLUMN: $83E9 copies that many bytes of the four-frame animation at $A80D into the 32-byte screen row buffer at $0102, starting at that column. So the fifteen lanes fill columns 1 to 30 of a nametable row exactly, leaving column 0 and column 31 blank - which is why every frame at $A80D begins and ends with an $FF that is never read. CORRECTION: this was published as a per-column height and as 'the outline of a circle'. It is neither. The numbers are horizontal widths across one row, and a lane four tiles wide down the middle falling to one tile at the edges is a perspective, not a circle; there is no circle anywhere in the arithmetic. The second array's base is $8422, which is the last byte of the first - the base-one-below idiom again. Thirty bytes is the gap exactly."
     },
     {
       "id": "bank7.tbl_903E",

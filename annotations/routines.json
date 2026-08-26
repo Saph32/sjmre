@@ -75,6 +75,12 @@
     },
     {
       "bank": 0,
+      "addr": 37192,
+      "name": "The gem tally",
+      "description": "The per-frame body of the screen that pays out $67, the gem counter. Nothing calls it: it is the resume point vblank handler $B33B jumps to instead of returning, and $B33B is installed by $B056 at the end of mode 6. Once every sixteen frames $9166 decrements $67, raises the sound pitch by two, and $91A3 far-calls bank 0 entry 7 - the six-digit BCD add over the money digits at $CB-$D0 - with $000100, a hundred credits, except that $9197 tests the running count in $0C against 10 and passes $001100 instead. So ten gems pay 9 x 100 + 1,100 = 2,000 credits: a hundred each and a thousand for the set, which is the ROM's own statement of a figure GAME.md had carried as a lead from outside it. When the frame counter reaches $FF, $91C8 reads $DB; if it is non-zero the routine copies $05A6-$05AB back into the player's X, Y, type and sprite id and jumps to $9029. Those six bytes are written in exactly one place in the ROM, the bonus minigame's setup at $CF20, and read in exactly one, here."
+    },
+    {
+      "bank": 0,
       "addr": 37914,
       "name": "The GAME OVER sequence",
       "description": "Not entered by any JSR or JMP in the bank: it is the resume point the vblank handler at $B634 jumps to instead of returning, so the mode re-enters here once a frame and the body spins at $949B waiting for the next one. While frameCounter is below $0D it far-calls bank 1 entry 27 to stage the next 32 bytes of CHR. On the frame it equals $0D it spawns object slots $17 and $18 with type $0C and sprite IDs $B7 and $B8 - the two halves of the words. From then on it reads the sixteen-entry table at $94CE with (frameCounter >> 2) & $0F and writes it to slot $17's Y, then reads it again four entries further round for slot $18, which is what makes the letters bob out of phase with their neighbours. At $F0 the spin ends and the teardown at $949D runs."
@@ -234,6 +240,12 @@
       "addr": 48864,
       "name": "Player behaviour dispatch",
       "description": "Ticks the timer at $97, refreshes $99 from the frame counter every eighth frame, then reads the type byte of object slot 0 - X is loaded with zero first, so this is the player - and enters one of eleven handlers through the split table at $BE18/$BE23. On return it clears $0336,X if $66 is set. The counterpart for the other 30 object slots lives in bank 7."
+    },
+    {
+      "bank": 0,
+      "addr": 48910,
+      "name": "Player behaviour: type $0A, the minigame pod",
+      "description": "Entry 10 of the eleven-way player dispatch at $BE18/$BE23. Of the sixteen sites that store the player's type byte, bank 0 $CF6F is the only one anywhere in the ROM that loads an immediate $0A first - the rest load from memory, and the one that could carry a $0A is $91E7, the bonus minigame's own restore. So this handler belongs to that mode. Counts down invulnFrames, then reads the low two bits of the pad: with neither held it sets sprite id $00 and calls $BA50 with #$60, with one held it sets $1F or $01 and steers through $B9F5 or $BA50, so the pod banks left and right and its sprite id is the bank angle. Vertical motion is not this routine's business: bank 7 $8346 moves the pod up the world at whatever the ramp in $CFC4 has the velocity at."
     },
     {
       "bank": 0,
@@ -831,15 +843,27 @@
     },
     {
       "bank": 7,
+      "addr": 33019,
+      "name": "Bonus minigame: spawn and run the objects",
+      "description": "Reached through bank 7's entry table at $800C, called once a frame from the minigame's body at bank 0 $CFD5. Computes the current row as (-$4F) >> 1 - the negated high byte of the scroll, so it steps once every 512 pixels of camera travel - and compares it with the last row spawned, kept in $AA. When it has changed, $8112 matches currentMapId against the three screens at $80F8, $811E makes the index zone * 32 + row, $812B scans slots $0B-$0E for a free one - a scan with no not-found path, so with all four occupied it falls out with X = $0F and writes there instead, into a slot the update loop at $8163 never visits - and the new object gets X from $8033, X high byte zero, Y from the scroll minus $20 - 32 pixels above the top of the view - type from $8094 and sprite id from $80F4 indexed by that type. It then walks slots $0B-$0E: $8182 and $818F animate types 2 and 3, $81AE tests the player against each object as a box 12 pixels either way on both axes, and $81EE branches on the type - 1 is collected with INC $67, 2 sets invulnFrames and knocks the pod aside, 3 kills the player and turns the object into a type 4 explosion running the third list at $8297. Finally $8239 gives each object three quarters of the player's Y velocity in the same direction, so relative to the camera they drift down the screen at a quarter of its speed, and $B955 moves them."
+    },
+    {
+      "bank": 7,
       "addr": 33450,
-      "name": "Build the globe screen",
-      "description": "Bank 7's entry 2. Sets PPUADDR to $0800 and copies the 28 planet globes at $A88D uncompressed, decompresses the meter tiles at $A430 into CHR $1000, fills the attribute table with $FF, and copies parameters into zero page. Nothing has yet been traced from here to the system names in bank 0, so calling it the star map remains a guess."
+      "name": "Build the bonus minigame's screen",
+      "description": "Reached through bank 7's entry table at $8006, and bank 0 $CF20 - mode 7, the bonus minigame - is its only caller in the ROM. Sets PPUADDR to $0800 and copies the 28 hazard tiles at $A88D uncompressed, decompresses the background tile set at $A430 into CHR $1000, clears the fifteen lane counters at $0596, fills the whole attribute table with $FF, copies the sixteen sprite palette bytes at $832A into $0086, and finally matches currentMapId against the three screens at $80F8 and copies that zone's four background palette bytes from $833A into $82-$85. CORRECTION: this was named 'build the globe screen' and described as 'very likely the star map or planet select screen', on the strength of the $A88D tiles drawing as shaded spheres. The spheres are the minigame's boulders - the low-slot metasprite records for sprite ids $A1-$AA name tiles $80-$9B exactly, and the spawner at $815D is what assigns those ids. Nothing in the ROM connects any of this to the system names at bank 0 $97F1."
+    },
+    {
+      "bank": 7,
+      "addr": 33606,
+      "name": "Bonus minigame: move the pod and extend the background",
+      "description": "Reached through bank 7's entry table at $8009, called once a frame from the minigame's body at bank 0 $CFC7. Subtracts the player's 16-bit Y velocity from the player's Y through the fractional byte at $023E, so the pod always travels upward, and sets the scroll to playerY - $A0: the pod sits 160 pixels down the screen and the camera is the pod. It then advances a row cursor in $03 by however far the view moved, wrapping at 240, and when that crosses an 8-pixel line it computes the PPU address into $55/$56, clears the 32-byte screen row buffer at $0102 and builds a fresh nametable row: fifteen lanes, each with its own 0-3 frame counter in $0596, each starting a new animation only when ($5A += $37) & $7F comes out below $17. $83D2 draws each lane. So the zone's background is generated a row at a time and is different every run; there is no nametable for it anywhere in the ROM."
     },
     {
       "bank": 7,
       "addr": 33746,
-      "name": "Draw one column of the status strip",
-      "description": "Reads a column's height from $8413 and its offset from $8422 - the second array being the running total of the first - and uses them to pull that column's bytes out of the four-frame animation at $A80D. The heights run 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 across fifteen columns, which is a circle drawn a column at a time."
+      "name": "Draw one lane of the minigame background",
+      "description": "Writes one lane's tiles into the 32-byte screen row buffer at $0102. $83D7 reads the lane's width from $8413 and its starting column from $8422, and adds the lane's own 0-3 frame counter times 32 to index the four-frame animation at $A80D; each byte gets 1 added before it is stored, so index $00 means tile $01. It then steps that lane's counter at $0596,X and wraps it to zero after 4. CORRECTION: this was named 'draw one column of the status strip' and its table was read as per-column heights making 'the outline of a circle'. The numbers are widths along one nametable row, the row is the background of the bonus minigame rather than a status strip, and there is no circle in the arithmetic - fifteen lanes at widths 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 filling columns 1 to 30 is a perspective."
     },
     {
       "bank": 7,

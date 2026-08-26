@@ -1,49 +1,49 @@
 {
-  "comment": "Bank 7's 200-byte gap at $8033, which partitions into four arrays with nothing over: 97 + 97 + 3 + 3. It contains one of the four sites in the ROM that store an object type from a table rather than an immediate - CLAUDE.md names bank 7 $8094 as one of them, and this is the table it reads.",
+  "comment": "Bank 7's 200-byte gap at $8033, which partitions into four arrays with nothing over: 97 + 97 + 3 + 3. Together they are the whole layout of the bonus minigame - the vertical scroller mode 7 enters at bank 0 $CF20. $80FB is the spawner that reads them, once a frame, from the per-frame body at $CFD5. See docs/minigame.html.",
   "regions": [
     {
       "id": "bank7.tbl_8033",
       "offset": 229443,
       "size": 97,
       "kind": "data",
-      "name": "Per-slot value, 97 entries",
+      "name": "Bonus minigame: X position per row, 97 entries",
       "bank": 7,
       "cpu_addr": 32819,
       "sha1": "777c0f9609d81c80c074800de7431a5f16eba34a",
-      "description": "Read at $8150 as LDA $8033,Y / STA $0200,X, so it fills the object array at $0200 - which annotations already warn is an object field on the $1F stride and not the OAM buffer, the DMA going from page $07. The bytes look arbitrary rather than structured: F0 10 F0 10 F0 10 F0 10 F0 10 then a long run with no pattern, which is what a hand-authored per-position value looks like. THE INDEX, and it is the same one $8094 takes: $811E does TXA / ASL A five times / STA $04 / TYA / CLC / ADC $04 / TAY, so it is screen * 32 + row. X comes from matching $3B against the three screen IDs at $80F8 and Y from ($4F negated, shifted right once), a value derived from the scroll position. Three screens of 32 rows is 96, and the arrays are 97 - see the note on the count under $8094."
+      "description": "The X position of the object on each row of a bonus-minigame zone. Read at $8150 as LDA $8033,Y / STA $0200,X, which is the object array's X low byte - annotations already warn that $0200 is an object field on the $1F stride and not the OAM buffer, the DMA going from page $07. $8137 writes zero into the same object's X high byte, so the value is an absolute position in a world 256 pixels wide, which is the width of the screen: this zone does not scroll horizontally. THE INDEX is the one $8094 takes: $811E does TXA / ASL A five times / STA $04 / TYA / CLC / ADC $04 / TAY, so it is zone * 32 + row, X coming from matching $3B against the three screen IDs at $80F8 and Y from ($4F negated, shifted right once) - the negated high byte of the scroll, which steps once every 512 pixels of camera travel. Three zones of 32 rows is 96 and the arrays are 97; see the note on the count under $8094. The first ten bytes are F0 10 F0 10 F0 10 F0 10 F0 10, alternating hard right and hard left, which is zone 1's opening; the rest have no pattern, as hand-authored positions do not."
     },
     {
       "id": "bank7.tbl_8094",
       "offset": 229540,
       "size": 97,
       "kind": "data",
-      "name": "Object type per slot, 97 entries",
+      "name": "Bonus minigame: object type per row, 97 entries",
       "bank": 7,
       "cpu_addr": 32916,
       "sha1": "3fff8cdc81201394e7bd8fc89745fc35a618574f",
-      "description": "Read at $8156 as LDA $8094,Y / STA $0317,X - the object type byte - and then immediately TAY to index the sprite table at $80F4. CLAUDE.md lists four sites in the ROM that store into $0317 from a table rather than from an immediate, and names bank 7 $8094 as one of them; this is that table. EVERY ONE OF THE 97 BYTES IS 1, 2 OR 3, with counts 30, 36 and 31. Only three types occur, which is why the sprite table after it has exactly three entries. THE COUNT is 97 and not 96, and the argument is the partition rather than the index arithmetic. The index reaches 2 * 32 + 31 = 95 for three screens of 32 rows, which would make 96 enough; but 96 leaves $8093 stranded between the two arrays and $80F4 stranded before the sprite table, and 97 leaves nothing over anywhere - 97 + 97 + 3 + 3 is 200 exactly. $8093 also reads as part of $8033's data rather than as filler, being an ordinary-looking $A2 in a run of ordinary-looking bytes, and $80F4 is a valid type value. This is the scrap-beside-a-table case CLAUDE.md records from bank 0's mode dispatch, where the odd byte turned out to be the missing entry. Whether the last entry of each array is ever indexed is not established."
+      "description": "The type of the object on each row of a bonus-minigame zone, read at $8156 as LDA $8094,Y / STA $0317,X and then TAY to index the sprite table at $80F4. CLAUDE.md lists four sites in the ROM that store into $0317 from a table rather than from an immediate and names bank 7 $8094 as one of them; this is that table. EVERY ONE OF THE 97 BYTES IS 1, 2 OR 3, with counts 30, 36 and 31, which is why the sprite table after it has exactly three entries. $81EE says what each type is, and it says it in behaviour rather than in art: type 1 does INC $67 - the gem counter - and clears itself, so it is collected; type 2 sets invulnFrames and an X velocity, so it knocks the pod aside and survives; type 3 zeroes the player's own type and sets the player's sprite id to $FF, so it kills. Split into the three zones of 32, EVERY ZONE HOLDS EXACTLY TEN OF TYPE 1 - 10/22/0, 10/7/15 and 10/7/15 - which no field here declares and which agrees with the payout at bank 0 $9197, where the tenth gem paid switches from 100 credits to 1,100. Zone 1, planet 1's, contains no type 3 at all. THE COUNT is 97 and not 96, and the argument is the partition rather than the index arithmetic. The index reaches 2 * 32 + 31 = 95, which would make 96 enough; but 96 leaves $8093 stranded between the two arrays and $80F4 stranded before the sprite table, and 97 leaves nothing over anywhere - 97 + 97 + 3 + 3 is 200 exactly. This is the scrap-beside-a-table case CLAUDE.md records from bank 0's mode dispatch, where the odd byte turned out to be the missing entry. The 97th entry of each array is not reachable by the index arithmetic, which is a claim about the arithmetic and not about the bytes."
     },
     {
       "id": "bank7.tbl_80F5",
       "offset": 229637,
       "size": 3,
       "kind": "data",
-      "name": "Sprite ID per object type",
+      "name": "Bonus minigame: sprite ID per object type",
       "bank": 7,
       "cpu_addr": 33013,
       "sha1": "4557e6b95ebbbbb19e30d108e76377647ca59388",
-      "description": "$65, $A1, $A5 - one sprite ID for each of the three types, read at $815D as LDA $80F4,Y / STA $0374,X with Y holding the type just loaded from $8094. The reader's base is $80F4, one byte below this region, because the types start at 1 and slot 0 is never used; $80F4 is the last entry of the type array and is not part of this table. That is the same trick as bank 0's per-item money table, whose bases sit three below the table because the item ID starts at 1, and bank 1's price table, whose base lands on the RTS in front of it. $0374 is objectSpriteId in the RAM map."
+      "description": "$65, $A1, $A5 - one sprite ID for each of the three object types in the bonus minigame, read at $815D as LDA $80F4,Y / STA $0374,X with Y holding the type just loaded from $8094. The reader's base is $80F4, one byte below this region, because the types start at 1 and slot 0 is never used; $80F4 is the last entry of the type array and is not part of this table. That is the same trick as bank 0's per-item money table, whose bases sit three below the table because the item ID starts at 1, and bank 1's price table, whose base lands on the RTS in front of it. $0374 is objectSpriteId in the RAM map. Each of the three is the first frame of a run: $8182 steps type 2 through $A1-$A4 from bits 3-4 of its own counter and $818F steps type 3 through $A5-$AA, and the ten low-slot metasprite records for $A1-$AA name tiles $80-$9B and nothing else - exactly the 28 tiles $82B1 copies from $A88D to CHR $0800, none missing and none spare. $65's record names $DB and $DC, tiles 10 and 11 of the block at bank 1 $E2A5 that $98F1 puts at CHR $0D10, and $98F1 is bank 1 entry $24, one of the three far calls the zone's setup at bank 0 $CF20 makes."
     },
     {
       "id": "bank7.tbl_80F8",
       "offset": 229640,
       "size": 3,
       "kind": "data",
-      "name": "The three screens this spawner serves",
+      "name": "Bonus minigame: the three screens that have one",
       "bank": 7,
       "cpu_addr": 33016,
       "sha1": "b3f0556b6a3065b2beab4e2006bd5defc8282ab5",
-      "description": "00 04 08. $8112 loads $3B - currentMapId - and walks this list with CMP $80F8,X / BEQ / INX / BNE, taking the matched X as the screen group that $811E multiplies by 32. Three entries, which is what makes the arrays 3 x 32 rather than any other shape, and the position in that list rather than the screen number is what indexes them. The loop has no not-found exit, the same pattern as bank 1's keyed tile search and this bank's own nine-byte record walk at $D040, so whatever calls this is expected to be on screen 0, 4 or 8 already. These three bytes end at $80FB, where the routine that reads them begins."
+      "description": "00 04 08 - screens 0, 4 and 8, which are planets 1, 5 and 9. Both readers walk it the same way: $8112 in the spawner and $830C in the screen builder each load $3B - currentMapId - and do CMP $80F8,X / BEQ / INX / BNE, taking the matched X as the zone number. $811E multiplies that by 32 for the layout arrays and $8318 multiplies it by 4 for the background palettes at $833A. Three entries, which is what makes the arrays 3 x 32 rather than any other shape, and the position in that list rather than the screen number is what indexes them. The loop has no not-found exit, the same pattern as bank 1's keyed tile search and this bank's own nine-byte record walk at $D040, so whatever calls this is expected to be on screen 0, 4 or 8 already - and it is: bank 0 $A361 is the only path to mode 7, and it reaches it only for item $1B, which is placed on screens 0, 4, 7 and 8. Screen 7's is diverted two instructions earlier to screen 12, planet 13. Four placements, one diverted, three zones, with nothing left over on either side. These three bytes end at $80FB, where the routine that reads them begins."
     }
   ]
 }

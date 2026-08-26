@@ -689,7 +689,7 @@ dispatch already gave, reached there by a different route.
 > caught this; the count field could, and it was sitting two bytes before the pointer this section had
 > already decoded and written down.
 
-**This answers §12's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
+**This answers §13's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
 the result goes straight into `$05FF`, the graphics set. The six distinct values in that table are the six
 tile sets. The mapping is a field in the screen's own record — not anything derived from the planet number,
 which is why looking for a planet-to-tile-set table found nothing.
@@ -902,7 +902,13 @@ orange crystal. See §4.
 - Blue and orange crystals are counted per planet (see §1 table).
 - **Cyberzones** are bonus rooms reached through blue wormholes: up to ten $100 crystals, plus a $1,000
   bonus for collecting all ten. After collecting a Warpship piece you get a cyberzone with a ten-second
-  timer.
+  timer. *Status of the payout: **Confirmed**, and see §12.* Bank 0 `$9148` is the tally screen that pays
+  a gem counter down; `$91A3` adds **`$000100`** — 100 credits — per gem through the six-digit BCD add,
+  except that `$9197` compares the running count against **10** and passes **`$001100`** instead. So ten
+  gems come to 9 × 100 + 1,100 = **2,000 credits**: a hundred each and a thousand for the set. The
+  thousand is not a separate award; it is one BCD constant swapped for another on the last payment. The
+  counter is `$67`, and **two different bonus areas fill it** — bank 0 `$A47B` in these rooms and bank 7
+  `$81F9` in the minigame of §12.
 - Collecting enough crystals awards a bonus life. *Status: **Confirmed** that the mechanic exists* — bank 1
   holds `MORE CRYSTALS NEEDED FOR` / `A BONUS LIFE` and `YOU HAVE ENOUGH CRYSTALS` / `YOU GAIN` /
   `A BONUS LIFE` / `AND 2000 CREDITS`. **The 2000-credit bonus is confirmed by the ROM text itself.**
@@ -2046,7 +2052,107 @@ because it is specific enough to search for later.
   upward; past index 13 the warps lead to warpship part rooms. At most four warp-like entities can be
   active at once, and surplus ones drift back toward their home position.
 
-## 12. Open questions this document does not answer
+## 12. The bonus minigame
+
+*Confirmed unless noted.* A vertical scroller reached from three planets, with its own mode byte, its
+own object types and its own graphics. This project documented several of its pieces separately for a
+long time and read all of them wrong; see the corrections at the end of this section. The site page is
+[docs/minigame.html](docs/minigame.html).
+
+**How you get in.** Item id `$1B` is placed on four screens — 0, 4, 7 and 8. Bank 0 `$A361` is
+`CMP #$1B / BNE`, then `LDA $3B / CMP #$07 / BNE`:
+
+| Screen | Planet | What `$A361` does |
+| --- | --- | --- |
+| 7 | 8 SHISHKEBAB | saves 7 in `$3C`, writes `$0C` into `currentMapId`, `JMP $9E34` — **the secret warp to planet 13** |
+| 0, 4, 8 | 1, 5, 9 | `$A37A` consumes the object and does `LDA #$07 / STA $3F` — **mode 7** |
+
+Mode 7 is `$CF20` in the seven-entry dispatch at `$95F1`. **Those three screens are byte for byte the
+table at bank 7 `$80F8`**, which the minigame's own code indexes by — two facts derived from different
+code in different banks, agreeing with nothing left over.
+
+**Setup and body sit back to back**, the idiom this project already had written down. `$CF20` saves six
+bytes of player state into `$05A6`–`$05AB`, clears the carried object, gives the player object type
+`$0A`, far-calls bank 7 `$8006` and bank 1 `$8024`/`$8042` for graphics, loads palette sets `$0A` and
+`$0B`, starts song `$1F`, and ends `LDX #$0C / LDY #$B5 / JMP $D82B` — installing vblank handler
+`$B50C`, whose resume tail is `$CFC4`, the byte immediately after it.
+
+**The layout is two parallel arrays of 97 bytes.** Bank 7 `$8033` holds an X position per row and
+`$8094` a type of 1, 2 or 3. `$8112` matches `currentMapId` against `$80F8` and `$811E` shifts the
+matched *position* left five times, so the index is **zone × 32 + row**; the row is `(−$4F) >> 1`, the
+negated high byte of the scroll, stepping once every **512 pixels** of camera travel. `$812B` scans slots
+`$0B`–`$0E` for a free one, so four live at a time; the scan has no not-found path, so with all four
+occupied it falls out with X = `$0F` and writes there instead, into a slot the update loop at `$8163`
+never visits. Each spawns at `scrollY − $20`, thirty-two pixels above the top of the view. Three zones of 32 is 96 and the arrays are
+97; the 97th of each is not reachable by that arithmetic.
+
+| Type | Sprite ids | On contact (`$81EE`) |
+| --- | --- | --- |
+| 1 | `$65` | collected: `INC $67`, sound `$15`, type cleared |
+| 2 | `$A1`–`$A4` | knocked aside: `invulnFrames` = `$10`, player X velocity high byte = 3; object survives |
+| 3 | `$A5`–`$AA` | fatal: player type zeroed, player sprite id `$FF`, object becomes a seven-frame explosion |
+
+The collision at `$81AE` is a box twelve pixels either way on both axes. Counted per zone, the type
+bytes give **10 / 22 / 0**, **10 / 7 / 15** and **10 / 7 / 15** — so **every zone holds exactly ten
+gems**, which nothing here declares, and planet 1's zone contains no fatal hazard at all.
+
+**The run is a velocity ramp, and it is exactly as long as the table.** `$CFC4` adds 4 to the player's
+Y velocity each frame until the high byte reaches `$10`, then subtracts 4 until it is zero, then sets
+`$DB` to 1 and the mode byte to 6 and leaves. `$8346` subtracts that velocity from the player's Y every
+frame and puts `playerY − $A0` in the scroll, so the pod sits 160 pixels down the screen and the camera
+is the pod. Integrating: 1,024 frames up and 1,024 down at a ceiling of 16 pixels a frame is **16,384
+pixels**, and 32 rows at 512 pixels a row is **16,384**. The table length and the acceleration constant
+pin each other, and neither was derived from the other. The run lasts 2,048 frames, about 34 seconds.
+`$8239` gives every object three quarters of the player's Y velocity in the same direction, so relative
+to the camera they descend at a quarter of its speed — 128 pixels per row, which is why a 240-pixel
+screen holds about two at a time and four slots are enough.
+
+**The background is generated, not stored.** There is no nametable for this mode anywhere in the ROM.
+`$8386` keeps a row cursor in `$03` and builds one fresh 32-tile row each time the view crosses an
+8-pixel line: fifteen lanes at the widths in `$8413` and the columns in `$8422`, filling columns 1–30,
+each lane with its own 0–3 frame counter in `$0596` and each restarting only when
+`($5A += $37) & $7F` comes out below `$17`. The four frames are the 4 × 32 indices at `$A80D`, +1 as
+they are stored. The widths are 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 — a perspective, wide down the middle.
+
+**What it pays.** Nothing inside the zone. `$67` counts up, and it is the same counter the crystal rooms
+fill at `$A47B` with the same sound bytes. Leaving sets the mode byte to 6, `$AFDD`, which installs
+vblank handler `$B33B` — whose resume tail is `JMP $9148`, the tally. See §4 for the arithmetic: 100
+credits a gem, 1,100 on the tenth, 2,000 for the set. The tally then reads `$DB`, finds the 1 the zone's
+exit wrote, and `$91CC` copies `$05A6`–`$05AB` back and jumps to `$9029`. Those six bytes have **exactly
+one writer and exactly one reader** in the 256 KB.
+
+**Verified against an FCEUX savestate** taken inside planet 1's zone, supplied by the project owner. It
+pins `$3B` = 0 and the mode byte `$40` = 7 from outside the ROM; its CHR RAM holds the 28 tiles of
+`$A88D` at `$0800`, the 13 tiles of bank 1 `$E2A5` at `$0D10` and the 1,425 decompressed bytes of
+`$A430` at `$1000`, all byte for byte; and its palette RAM holds `0F 3A 2A 0A` as background palette 3,
+which is zone 1's four bytes from `$833A`.
+
+**Corrections this section carries.** Every piece below was documented here before and described as
+something else, because each was read on its own:
+
+- Bank 7 `$82AA` was **"build the globe screen"**, "very likely the star map or planet select screen",
+  on the strength of `$A88D` drawing as shaded spheres. The spheres are this minigame's boulders, and
+  `$CF20` is the routine's only caller in the ROM.
+- `$A430` was **"meter tiles… interface furniture"**. It is this mode's background pattern table.
+- `$A80D` was **"an animated 15-column strip on the status row"**. It is the whole background.
+- `$8413` was **a per-column height, "the outline of a circle"**. The numbers are widths across one
+  nametable row and there is no circle in the arithmetic.
+- `$80F8` was **"the three screens this spawner serves"** with no statement of what was being spawned.
+- Item `$1B` was **"cyberzone warp"**, a label taken from SJ-rando and never checked, with the note that
+  where it leads "has never been traced here".
+
+The common failure is one this project has recorded before in other words: **six annotations each said
+what its own bytes did and not one of them was read against another**, though four of the six name each
+other's addresses. `$82AA` names `$A430` and `$A88D`; `$83D7` names `$8413` and `$A80D`; `$80F8`'s entry
+even says its reader "is expected to be on screen 0, 4 or 8 already" and stops there. What tied them
+together was following one far call — `$CF20`'s `LDA #$07 / LDY #$06` — rather than any new tool.
+
+**Still open:** what the game calls this mode (no ROM text is tied to it, and the CYBERZONE splash
+belongs to the crystal rooms by the `CMP #$0D` at `$C163`); how the pod's sprite id reaches OAM, since
+the low-slot metasprite record for id `$00` names tiles `$F7`/`$F8` while the hardware draws tiles
+`$01`/`$02`; and whether the 97th entry of each layout array is ever read.
+
+## 13. Open questions this document does not answer
 
 1. **Where are the string length tables?** Mostly answered, and one of the three needed no table at all.
    The equipment names are split by a sixteen-entry length table at bank 1 `$96A7` — see §2. The 38
