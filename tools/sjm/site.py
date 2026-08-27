@@ -33,6 +33,8 @@ from .disasm import Bank
 from .enemies import Enemies, FAMILIES, UNPLACED, screen_kind, screen_label
 from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
                   rgb_png_uri, rgba_png_uri)
+from .endgame import (COPY_FIRST_TILE, COPY_LAST_TILE, Endgame, ROCK_SPRITES,
+                      SCREEN as ENDGAME_SCREEN)
 from .maps import ITEM_NAMES, PlanetMap
 from .minigame import Minigame
 from .model import KINDS, RomMap
@@ -3094,7 +3096,10 @@ to 32, both of which were tried &mdash; was never going to hit them.</p>
 hold nothing but exits, and bank 0's two-key table at <code>$9DBA</code> says where each one
 leads. So do <a href='cyberzones.html'>the thirteen cyberzones</a>, which turn out to be one room
 in thirteen colour schemes, and <a href='minigame.html'>the bonus minigame</a> &mdash; the vertical
-scroller planets 1, 5 and 9 hide behind a vanishing wormhole, which is a different thing again.</p>
+scroller planets 1, 5 and 9 hide behind a vanishing wormhole, which is a different thing again.
+And so does <a href='endgame.html'>the end-game level</a> &mdash; screen 26, a horizontal shooter
+with its own controls, its own sprites and a five-eyed boss, reached only with all twelve
+Warpship pieces.</p>
 
 <p>Each <b>Map</b> link opens that planet's whole surface, composed from the ROM the same way
 the frames above are: the layout in bank 3, a 64-byte chunk per 128-pixel cell, four tiles per
@@ -4230,7 +4235,7 @@ about that arithmetic and not about the bytes.</li>
 </ul>
 
 <p style='margin-top:2rem'><a href='cyberzones.html'>&larr; The thirteen cyberzones</a> &middot;
-<a href='planets.html'>The planets &rarr;</a></p>
+<a href='endgame.html'>The end-game level &rarr;</a></p>
 """ % (MINIGAME_CSS, spare_x, spare_type, "".join(strips),
        NES_RGB[pals[1][2] & 0x3F], NES_RGB[pals[2][2] & 0x3F], NES_RGB[pals[3][2] & 0x3F],
        gem_counts[0], gem_counts[1], gem_counts[2], sprites_fig,
@@ -4904,6 +4909,649 @@ position from their velocity arrays on the first frame.</li>
     return page("Enemies - Solar Jetman ROM map", "enemies.html", body)
 
 
+# --------------------------------------------------------------------------- end-game level
+
+ENDGAME_CSS = """
+.eg{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:flex-end;margin:1rem 0 1.6rem}
+.eg figure{margin:0;text-align:center}
+.eg figcaption{font-size:12px;color:var(--dim);margin-top:.35rem;line-height:1.35}
+.eg img{image-rendering:pixelated;display:block;margin:0 auto}
+.bosspic{border:1px solid var(--line);border-radius:10px;background:#000;padding:.5rem;
+  display:inline-block;line-height:0;max-width:100%;overflow:auto}
+.bosspic img{image-rendering:pixelated;max-width:100%;height:auto}
+.wp td.n{text-align:right}
+.wp tr.back td{color:var(--warm)}
+"""
+
+# One colour per end-game object type, so the layout picture and the tables agree. The names
+# are this page's own, coined from what each handler does and nothing else.
+ENDGAME_TYPE_COLOURS = {
+    0xB4: "#f97316", 0xB5: "#38bdf8", 0xB6: "#64748b", 0xB7: "#facc15",
+}
+ENDGAME_TYPE_NAMES = {
+    0xB4: "diagonal launcher", 0xB5: "leftward launcher",
+    0xB6: "recycling launcher", 0xB7: "boss eye",
+}
+
+
+def _eg_sprite_uri(eg, sid: int, palette, scale: int = 3) -> str:
+    """One end-game metasprite as a transparent PNG in this screen's own sprite palettes."""
+    _, _, _, _, rows = eg.sprite(sid)
+    return rgba_png_uri([[None if v == 0 else _nes(palette[v]) for v in row]
+                         for row in rows], scale)
+
+
+def _eg_boss_picture(eg, pm, scale: int = 3):
+    """The boss arena: this screen's terrain with the five eyes composited onto it.
+
+    Three separate things go into this picture and each is named so it can be argued with.
+    The terrain is bank 3's layout for screen 26 through the same pipeline the planet maps
+    use. The eyes are the metasprite record for sprite $B6 - the open frame - out of the
+    pattern table bank 1 $9A1D fills. The *positions* are bank 4's placement stream, drawn at
+    their own coordinates rather than laid out by eye, which is the whole point: the
+    arrangement is the ROM's and not this page's. That is the lesson from the shield, where
+    four frames bottom-aligned by hand read as evidence against a tile sheet that was right.
+    """
+    width, height, terrain = pm.pixels(ENDGAME_SCREEN)
+    bg = pm.palette(ENDGAME_SCREEN)
+    sp = eg.en.sprite_palette(ENDGAME_SCREEN)
+    eyes = eg.eyes()
+    w, hgt, ox, oy, rows = eg.sprite(0xB6)
+
+    pad = 56
+    x0 = max(0, min(e["x"] for e in eyes) - ox - pad)
+    x1 = min(width, max(e["x"] for e in eyes) - ox + w + pad)
+    y0 = max(0, min(e["y"] for e in eyes) - oy - pad)
+    y1 = min(height, max(e["y"] for e in eyes) - oy + hgt + pad)
+
+    pix = [[_nes(bg[terrain[y][x]]) for x in range(x0, x1)] for y in range(y0, y1)]
+    for e in eyes:
+        px, py = e["x"] - ox - x0, e["y"] - oy - y0
+        for y in range(hgt):
+            for x in range(w):
+                v = rows[y][x]
+                if v and 0 <= py + y < y1 - y0 and 0 <= px + x < x1 - x0:
+                    pix[py + y][px + x] = _nes(sp[v])
+    return rgb_png_uri(pix, scale), x0, y0, x1 - x0, y1 - y0
+
+
+def _eg_layout_figure(eg, pm):
+    """The whole 7,168-pixel stage, with every placement marked where the ROM puts it."""
+    nfo = pm.info(ENDGAME_SCREEN)
+    width, height, rows = pm.pixels(ENDGAME_SCREEN)
+    palette = [_nes(c) for c in nfo["palette"]]
+    marks, seen = [], {}
+    for p in eg.placements():
+        colour = ENDGAME_TYPE_COLOURS[p["type"]]
+        seen[ENDGAME_TYPE_NAMES[p["type"]]] = colour
+        marks.append(
+            "<i class='mk' style='left:%.4f%%;top:%.4f%%;background:%s' "
+            "title='#%d spawn id $%02X, type $%02X %s at (%s, %s) - $%04X'></i>"
+            % (100 * p["x"] / width, 100 * p["y"] / height, colour, p["index"], p["id"],
+               p["type"], h(ENDGAME_TYPE_NAMES[p["type"]]), "{:,}".format(p["x"]),
+               "{:,}".format(p["y"]), p["addr"]))
+    marks.append(
+        "<i class='mk pod' style='left:%.4f%%;top:%.4f%%' title='ship start (%d, %d)'></i>"
+        % (100 * nfo["pod_x"] / width, 100 * nfo["pod_y"] / height,
+           nfo["pod_x"], nfo["pod_y"]))
+    key = "".join("<span><i style='background:%s'></i>%s</span>" % (c, h(l))
+                  for l, c in sorted(seen.items()))
+    key += ("<span><i class='mk pod' style='position:static;margin:0;width:11px;height:11px'>"
+            "</i>ship start</span>")
+    figure = """<div class='mapunit'>
+<div class='mapzoom'>
+  <span style='color:var(--dim);font-size:.85rem'>Zoom</span>
+  <button data-z='1'>1:1</button>
+  <button data-z='0.5'>1:2</button>
+  <button data-z='0.25'>1:4</button>
+  <button data-z='fit' aria-pressed='true'>Fit width</button>
+  <span style='color:var(--dim);font-size:.85rem'>&mdash; the stage is %s pixels wide, so 1:1
+  is a long scroll; drag the panel's bottom edge to resize it</span>
+</div>
+<div class='mapbox'><div class='inner'><img class='mapimg' alt='the end-game level'
+ width='%d' height='%d' src='%s'>%s</div></div>
+<div class='key'>%s</div></div>""" % ("{:,}".format(width), width, height,
+                                      indexed_png_uri(rows, palette), "".join(marks), key)
+    return figure, nfo, width, height
+
+
+ENDGAME_BODY = """<style>%(css)s</style>
+<h1>The end-game level</h1>
+<p class='lede'>Screen 26 is the one stage in this ROM that is not the game. The pod becomes a
+ship the pad steers directly, the camera drags it right along a %(width)s-pixel tunnel, the A
+button fires, rocks come at it, the walls are lethal, and at the far end five eyes open and shut
+in a wall of rock. It has its own dispatch handler, its own player behaviour handler, its own
+sprite tiles, its own music and its own way in &mdash; and every one of those is a single
+address you can put against the bytes.</p>
+
+<div class='callout'><b>How much of this is the ROM.</b> Every number on this page is read out of
+an instruction or a table when the page is built, and the address it came from is printed beside
+it. What is <i>not</i> claimed anywhere here is how the stage plays: whether a drain is
+survivable, how long it takes, or what the tune is called. Those are claims about running the
+game, and this project documents a ROM image.</div>
+
+<h2>How you get in</h2>
+<p>Bank 0 <code>$93C2</code> calls <code>$D899</code>, and that routine is the whole of the
+test:</p>
+<pre><code>$D899: LDY $DE / INY / BNE $D8A2      ; every bit of $DE set?
+       LDY $DF / CPY #$F0              ; and the top four bits of $DF?
+$D8A2: RTS</code></pre>
+<p>Twelve Warpship pieces, eight bits in <code>$DE</code> and four in <code>$DF</code>. On the
+equal path the caller runs a handful of instructions that between them set the stage up:</p>
+<table><thead><tr><th>Where</th><th>What</th><th>Why it matters here</th></tr></thead><tbody>
+<tr><td class='n'>$93CD</td><td><code>STA $3E</code> with 0</td><td>lives are zeroed &mdash;
+after this there is nothing to lose a life <i>to</i></td></tr>
+<tr><td class='n'>$93D3</td><td><code>STA $D1</code> with 0</td><td>no special weapon is
+selected, which is also why bank 1 <code>$999B</code> skips the weapon's tiles</td></tr>
+<tr><td class='n'>$93D9</td><td><code>LDA #$80 / STA $9A</code></td><td>bit 7 is the flag the
+rest of the stage keys off: the CHR loader, the music, and <code>$8EE1</code>'s branch</td></tr>
+<tr><td class='n'>$93DD</td><td><code>LDA #$1A / STA $3B</code></td><td>screen 26. The only
+place in the ROM that names it as an immediate</td></tr>
+<tr><td class='n'>$93E3</td><td><code>STA $E0</code> with 0</td><td>the autopilot's waypoint
+index, back to entry 0</td></tr>
+</tbody></table>
+<p>Two more instructions finish the transformation, in the level-start routine at
+<code>$F1E9</code>:</p>
+<pre><code>$F1F1: LDA #$E0 / STA $C7 / STA $C9        ; fill the fuel tank and the weapon meter
+$F212: LDA #$01 / LDX $3B / CPX #$1A / BNE $F221
+$F21A: LDA #$2D / STA $0374 / LDA #$06     ; on screen 26 only
+$F221: STA $0317</code></pre>
+<p><b>That <code>LDA #$06</code> is the pod becoming the ship.</b> Object slot 0's type is
+<code>$01</code> everywhere else in the game and <code>$06</code> here, and the type is what
+picks the player's behaviour handler out of the eleven-entry table at <code>$BE18</code>. Entry
+6 is <code>$C57A</code>. Everything about how the ship moves follows from that one byte.</p>
+
+<h2>The stage</h2>
+<p>%(width)s by %(height)s pixels &mdash; %(cols)d cells by %(rows)d. It is the widest and
+flattest screen in the game, and the only one whose layout block is exactly
+(width+1)&nbsp;&times;&nbsp;(height+1) bytes with nothing over. The ship starts at
+(%(podx)d, %(pody)d), at the left-hand end.</p>
+%(figure)s
+%(sources)s
+
+<h2>The controls</h2>
+<p>The pod is a thrust-and-inertia machine: you point it and burn fuel to accelerate. The ship is
+not. <code>$C57A</code> reads <code>$18</code> &mdash; the held-buttons mirror &mdash; and drives
+the velocity itself, one axis at a time, with a hard cap and no fuel cost for moving.</p>
+<table><thead><tr><th>Button</th><th>What $C57A does</th><th>Where</th></tr></thead><tbody>
+<tr><td>Right</td><td>X sign byte 0, accelerate by $%(accel)02X/256 per frame, cap
+$%(cap)02X.00 px/frame</td><td class='n'>$C592</td></tr>
+<tr><td>Left</td><td>X sign byte $05, same acceleration and cap</td><td class='n'>$C588</td></tr>
+<tr><td>Up</td><td>Y sign byte 0, cap $%(cap)02X.00 px/frame</td><td class='n'>$C5C7</td></tr>
+<tr><td>Down</td><td>Y sign byte 1, same</td><td class='n'>$C5D4</td></tr>
+<tr><td>neither, on an axis</td><td>that axis decelerates toward rest</td>
+<td class='n'>$C5BC, $C5FE</td></tr>
+<tr><td><b>A</b></td><td><code>LDA $19 / AND #$80</code> &mdash; the <i>newly pressed</i> mirror,
+so it does not autofire. <code>$CC79</code> finds a free slot, and that slot becomes object type
+$%(shottype)02X, sprite $%(shotsprite)02X, Y velocity zero, X velocity
+<b>$%(shotspeed)02X.00 px/frame to the right</b></td><td class='n'>$C6FF</td></tr>
+</tbody></table>
+<p>Then <code>$C61E</code> onwards does something no other screen does to the player: it
+<b>clamps the ship inside the camera window</b> &mdash; X to <code>scrollX + $%(wl)02X</code>
+through <code>scrollX + $%(wl)02X + $%(ww)02X</code>, and Y to
+<code>scrollY + $%(wt)02X</code> through <code>scrollY + $%(wt)02X + $%(wh)02X</code>. You
+cannot fall behind the scroll and you cannot outrun it; the screen carries you.</p>
+<p>The ship's sprite id is <code>$2D</code>, or <code>$2E</code> on alternate frames while any
+direction is held (<code>$C609</code>). Object slot 0 is below <code>$0F</code>, so bank 1
+<code>$8E96</code> takes the record from the low-slot table at <code>$AA1B</code>: sprite
+<code>$2D</code> is <code>$AD9E</code>, which is the three-byte shorthand for <b>one 8&times;8
+sprite, tile <code>$F1</code>, attribute <code>$41</code></b> &mdash; palette 1, flipped
+horizontally. Palette 1 is the fixed sprite palette every screen gets,
+<code>$0F $38 $27 $16</code>: pale yellow, orange, red-orange. A gold ship, one tile across.</p>
+<div class='callout'><b>Where tile <code>$F1</code> comes from is not established, so the ship is
+not drawn on this page.</b> The only upload in the ROM that covers it is bank 1
+<code>$9992</code>, six tiles to PPU <code>$0EF0</code> chosen by <code>equippedWeapon</code>
+&mdash; and <code>$999B</code> is <code>LDY $D1 / DEY / BMI</code>, which skips that upload when
+the weapon index is zero, which <code>$93D3</code> has just made it. Searched and negative:
+every <code>LDX #$0F / LDY #$10</code> and every <code>LDX #$0F / LDY #$00</code> pair in the
+256 KB (none at all), and every <code>LDX #$0E / LDY #$F0</code> pair (exactly one, the weapon
+upload above). So either something reaches PPU <code>$0EF0</code> by a route those searches do
+not see, or the ship is drawn out of whatever the previous screen left in CHR RAM. This project
+has published &ldquo;nothing reaches this&rdquo; eight times and been wrong eight times, so what
+is asserted here is only that those three searches came back the way they did.</div>
+
+<h2>What damages you, and by how much</h2>
+<p>The fuel tank is <code>$C6</code>/<code>$C7</code>, sixteen bits, and <code>$F1F1</code>
+fills it to <b>$E000, %(tank)s units</b> on the way in. It is the only meter that matters here:
+lives are zero, so the frame the tank empties is the end of the run.</p>
+<table><thead><tr><th>What</th><th>Cost</th><th>Of a full tank</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td><b>Touching a wall</b></td><td><b>the whole tank</b> &mdash; both bytes stored zero</td>
+<td class='n'>100%%</td><td class='n'>bank 0 $C72A</td></tr>
+<tr><td>Touching a meteorite or an eye, shields down</td><td>$%(contact)02X off the <i>high</i>
+byte, which is %(contactunits)s units</td><td class='n'>%(contactpct).1f%%</td>
+<td class='n'>bank 1 $83E6</td></tr>
+<tr><td>Touching one with shields up</td><td>nothing at all</td><td class='n'>0%%</td>
+<td class='n'>bank 1 $83D3</td></tr>
+<tr><td>Moving</td><td>nothing &mdash; the ship's movement is not thrust, and the per-frame
+thrust charge at bank 7 <code>$866B</code> is not on its path</td><td class='n'>&mdash;</td>
+<td class='n'>&mdash;</td></tr>
+</tbody></table>
+<p><b>The wall rule belongs to this stage and it is four instructions.</b> Bank 2's terrain
+routine &mdash; entry <code>$1E</code> of that bank &mdash; clears <code>$DD</code> when it
+starts and ORs a bit into it for each side it collided against. The ordinary game reads that as
+a bounce. The ship's handler reads it as death:</p>
+<pre><code>$C721: LDX #$00 / LDA #$02 / LDY #$1E / JSR $FFAC   ; bank 2's terrain collision
+$C72A: LDA $DD / BEQ $C734
+       LDA #$00 / STA $C7 / STA $C6                ; touched anything: tank to zero
+$C734: RTS</code></pre>
+<p>The game's ordinary speed-proportional wall drain at bank 2 <code>$8FEE</code> still runs
+first &mdash; it scales the impact velocity by 16 with no shield and by 2 with one &mdash; but
+on this screen what it subtracts makes no difference, because <code>$C72A</code> zeroes the pair
+a few instructions later regardless.</p>
+<p><b>The contact rule is the game's general one, and a flag byte picks the number.</b> Bank 1's
+player-versus-object loop at <code>$8272</code> walks slots <code>$0F</code> to
+<code>$1E</code>, and on a hit reads the <i>other</i> object's behaviour byte from
+<code>$881D</code>. All four end-game types are <code>$84</code> or <code>$85</code>: bit 7 set,
+bits 4 and 5 clear. Bits 4 and 5 are the contact-damage class and clear is the mild one &mdash;
+<code>$83D3</code> returns without touching the tank when shields are up, and
+<code>$83E6</code> takes $%(contact)02X off the high byte when they are not. A type carrying bit
+4 or 5 would empty the tank outright on contact; none of these four does.</p>
+<div class='callout'><b>Whether the shield can be raised in this stage at all has not been
+established here.</b> Bank 0 <code>$C825</code> is what sets <code>$65</code>, and it sits
+inside the <i>pod's</i> behaviour handler, which object type $06 never reaches; Down is a
+steering button here. Both of those are in the disassembly. The step between them &mdash; that
+no other writer sets <code>$65</code> on this screen &mdash; has not been checked exhaustively,
+so it is not asserted.</div>
+<p>One more thing happens on contact and is not damage: the meteorites <b>die</b>. Their
+behaviour byte has bit 0 clear, so <code>$83B5</code> does <code>DEC $0441,X</code> on the
+object the ship touched, their hit points are 1, it reaches zero, and the object is cleared. The
+eyes' byte has bit 0 <i>set</i>, so touching an eye costs the same fuel and does the eye no harm
+whatever.</p>
+
+<h2>What is in the tunnel</h2>
+<p>Bank 4's record for screen 26 places <b>%(nplace)d objects</b> &mdash; more than the sixteen
+slots bank 4 uses, so they are not all resident at once &mdash; and there are four object types
+between them:</p>
+<table><thead><tr><th></th><th>Type</th><th></th><th>Placed</th><th>Spawn ids</th>
+<th>Sprite ids</th><th>HP</th><th>Handler</th><th>Flags</th><th>Hit handler</th></tr></thead>
+<tbody>%(kinds)s</tbody></table>
+<p>The names in that table are this page's, coined from what each handler does, and each is one
+sentence of code:</p>
+<ul>
+<li><b>$B6</b>, sprite id <code>$FF</code>, is <b>never drawn</b> &mdash; <code>$FF</code> is
+the id bank 1 <code>$8922</code> tests for and skips. <code>$BFC0</code> waits until
+<code>scrollX</code> passes its own X, then gives itself an X velocity of four and a fraction
+with the volatile RNG byte <code>$5A</code> as the fraction, and sets its own sprite id to
+<code>persistEnemyIds[$0393] + $56</code>. It is a launcher that becomes the thing it
+launches.</li>
+<li><b>$B5</b> (<code>$BFF6</code>) does the same but simpler: X velocity 2.00 with the sign
+byte set, so it comes at the ship head-on.</li>
+<li><b>$B4</b> (<code>$C032</code>) counts <code>$0422,X</code> up to <code>$10</code> first,
+then leaves with both velocity high bytes at 2 and the X sign at 3 &mdash; a diagonal.</li>
+<li>All three share a guard at <b><code>$C011</code></b>, and it is what ends the shooting
+gallery: <code>LDA $4D / CMP #$%(spawnscroll)02X / BCC (return normally)</code>, then
+<code>CMP #$%(arenascroll)02X</code> &mdash; once the camera's high byte reaches
+<code>$%(arenascroll)02X</code>, which is scroll X %(arenax)s, the guard pulls the caller's
+return address off the stack and jumps to <code>$B818</code> instead. Past that point nothing
+new launches. <b>That is where the boss arena begins, written as a number.</b></li>
+</ul>
+
+<h3>The meteorites</h3>
+<p>Five sizes, and the size <i>is</i> the sprite id. They are drawn from tiles
+<code>$2D</code>&ndash;<code>$5C</code> of the sprite pattern table, which is exactly where the
+copy loop described further down puts <b>the background</b> &mdash; the rocks flying at you are
+made of the same tiles as the walls beside you.</p>
+<div class='eg'>%(rocks)s</div>
+<p>Shooting one runs custom hit handler 4, bank 1 <code>$8A92</code>, and it is Asteroids:</p>
+<pre><code>$8A92: LDA $0374,X / SEC / SBC #$AF / STA $12 / BEQ (destroy)
+       LDA #$AF / STA $0374,X          ; the survivor becomes the smallest
+       LDA #$01 / STA $0441,X
+       LDY #$07                        ; then fill $12 free slots among $17-$1E
+       ... type $21, sprite $AF, this object's X and Y, health 1 ...</code></pre>
+<p>So a shot never subtracts hit points from a rock. It reads the sprite id, and <b>sprite id
+minus <code>$AF</code> is the number of fragments it breaks into</b>: the <code>$B3</code> in
+the picture becomes an <code>$AF</code> plus four more <code>$AF</code>s, each of which takes
+one more shot. Each fragment's direction comes from the six four-entry arrays at
+<code>$8AF9</code>.</p>
+
+<h2>The boss</h2>
+<p>The boss is not an object. It is a shape in the terrain &mdash; the isolated mass at the
+right-hand end of the layout above &mdash; with <b>five eyes</b> placed on it as ordinary
+objects, all of spawn id <code>$5E</code> and object type <code>$B7</code>. This is that arena
+as the ROM composes it:</p>
+<div class='bosspic'><img src='%(boss)s' alt='the final boss' width='%(bw2)d'
+ height='%(bh2)d'></div>
+<p style='color:var(--dim);font-size:12px'>%(bw)d &times; %(bh)d pixels of screen 26 starting at
+(%(bx)s, %(by)s), drawn at 3&times;. Terrain from bank 3 <code>$B716</code> through the same
+pipeline the planet maps use; eyes from the metasprite record at bank 1 <code>$C388</code>, at
+their own bank 4 coordinates. All five are shown open; in play each is independently shut or
+open. Nothing about the arrangement is this page's invention &mdash; that is the point of
+drawing it from the placement stream rather than by eye.</p>
+
+<h3>One eye</h3>
+<div class='eg'>%(eyeart)s</div>
+<p>Bank 7 <code>$C063</code> is the whole of an eye. Its first act is a clamp:</p>
+<pre><code>$C066: LDA $0441,X / CMP #$%(hptest)02X / BCC $C072 / LDA #$%(hp)02X / STA $0441,X</code></pre>
+<p><code>BCC</code> is taken when the eye's health is <i>below</i> <code>$%(hptest)02X</code>, so
+in the ordinary case the clamp does nothing, and otherwise it pins the value at <b>%(hpd)d</b>.
+That agrees with the other end: bank 7's per-type starting hit points at <code>$AB29</code> give
+type <code>$B7</code> exactly %(hpd)d, and bank 7 <code>$B7AD</code> is what writes it once when
+the object is created.</p>
+<p>The rest is a two-state cycle, and both states are gated on
+<code>TXA / CLC / ADC $5D / AND #$%(stepmask)02X</code> &mdash; the eye's own slot number plus
+the frame counter &mdash; so the five eyes update on different frames and never move in
+step.</p>
+<ol>
+<li><b>Shut.</b> <code>INC $0403,X</code>, then <code>AND #$%(timermask)02X</code> on the
+result: the eye opens on the tick the timer passes a multiple of $%(timerspan)02X. The timer is
+then reloaded from the random-number generator &mdash; <code>TXA / AND #$01 / TAY /
+LDA $005A,Y / AND #$%(timermask)02X</code>, which is <code>$5A</code> for even slots and
+<code>$5B</code> for odd &mdash; so every opening after the first runs on a clock the player's
+own input drives.</li>
+<li><b>Opening.</b> <code>$0422,X</code> steps, masked <code>AND #$07</code>, and indexes the
+eight sprite ids at <code>$C0B4</code>: <code>%(frames)s</code>. Three distinct frames, and five
+of the eight steps draw the open one.</li>
+</ol>
+
+<h3>How much damage a shot does</h3>
+<p>None, in the usual sense. The eye's behaviour byte is <code>$85</code> &mdash; bit 7 set
+&mdash; so bank 1 <code>$88E2</code> routes the hit through custom handler 5 and the ordinary
+subtract-and-clamp at <code>$88F3</code> never runs at all. Handler 5 is bank 1
+<code>$8A7E</code>:</p>
+<pre><code>$8A7E: LDA $0374,X / CMP #$%(open)02X / BNE $8A20   ; not the open frame? bounce, no damage
+       LDY #$01 / STY $EC / DEY / STY $ED
+       DEC $0441,X                          ; exactly one hit point
+       BEQ (destroy) / RTS</code></pre>
+<table><thead><tr><th></th><th></th><th>From</th></tr></thead><tbody>
+<tr><td>Health per eye</td><td class='n'><b>%(hpd)d</b></td><td class='n'>bank 7 $AB29 entry
+$B7, and the clamp at $C06D</td></tr>
+<tr><td>Damage per shot</td><td class='n'><b>1</b></td><td class='n'><code>DEC $0441,X</code> at
+$8A8C &mdash; the shot's own $0441 is never read</td></tr>
+<tr><td>Shots to kill one eye</td><td class='n'><b>%(hpd)d</b></td><td class='n'>the two
+above</td></tr>
+<tr><td>Shots to kill the boss</td><td class='n'><b>%(allhp)d</b></td><td class='n'>five
+eyes</td></tr>
+<tr><td>When a shot counts</td><td>only while that eye's sprite id is $%(open)02X</td>
+<td class='n'>the <code>CMP</code> at $8A81</td></tr>
+</tbody></table>
+<p>The shot itself is object type $%(shottype)02X with %(shothp)d hit points of its own, and
+those hit points are what it would deal to anything on the ordinary damage path. Against an eye
+they are not consulted, so <b>no weapon, upgrade or pod in the game changes how many shots the
+boss takes</b>.</p>
+<p>Two stores in that handler are worth flagging on their own. <code>STY $EC</code> and
+<code>STY $ED</code> set an index and a counter that bank 0 reads at <code>$AD1B</code> and
+<code>$AD20</code> as <code>LDA $ABE2,Y / STA $10 / LDA $ABE3,Y / STA $11</code> &mdash; through
+sixteen bytes at <code>$ABE2</code> that are <b>one of the two remaining unclaimed stretches in
+the whole 256 KB</b>. That gap's annotation says what would settle it: <i>what sets
+<code>$EC</code> would settle it</i>. This is what sets <code>$EC</code>. It does not decode the
+bytes and they are still not claimed here, but the reader now has a caller, and the caller is
+the boss being hit.</p>
+
+<h3>Winning</h3>
+<p>The screen's own handler tests it once a frame, and the test is a type comparison rather than
+a health one:</p>
+<pre><code>$AC04: LDX #$00 / LDY #$04
+       LDA $032E,Y / CMP #$06 / BCC (skip) / INX     ; $032E is objectType + $17
+       DEY / BPL ...                                 ; slots $17-$1B, the five eyes
+$AC14: JSR $AC04 / TXA / BNE (not yet)
+       LDA $5D / AND #$1E / BNE (not this frame)
+$AC20: ... the credits</code></pre>
+<p>A destroyed eye has had its type cleared, so counting the slots whose type is still
+<code>$06</code> or more counts the eyes still alive. When that count reaches zero &mdash; and
+on one frame in sixteen, which is what the <code>AND #$1E</code> costs &mdash; the run falls
+into <code>$AC20</code>, which tears the mode down, loads two palette sets, starts song
+<code>$20</code> and ends <code>LDA #$FF / JMP $9EFE</code>. That is the ending.</p>
+<p>Getting there needs one thing first. <code>$AA99</code> opens <code>BIT $9A / BVC</code>, so
+<code>$AC14</code> is reached only once <b>bit 6</b> of <code>$9A</code> is set, and the one
+instruction in the ROM that sets it is <code>$AAF4</code> &mdash; the last waypoint of the
+autopilot below. The boss cannot be defeated until the ship has arrived.</p>
+
+<h2>The autopilot</h2>
+<p>Two parallel 26-entry tables at <code>$AB97</code> and <code>$ABB1</code> steer the ship when
+you are not. <code>$AABD</code> reads the first as a camera X &mdash; <code>TAY / AND #$1F</code>
+is the high byte and <code>TYA / AND #$E0</code> the low &mdash; and advances the index in
+<code>$E0</code> when <code>scrollX</code> arrives there. The second table's low two bits become
+the X drift and bits 2&ndash;3 the Y drift, expressed as the very same sign bytes the pad
+produces: 1 is Right's, 2 or 3 is Left's, <code>$04</code> is Down's, <code>$08</code> or
+<code>$0C</code> is Up's. <code>$AB1D</code> then applies them &mdash; but only on an axis the
+pad is not touching, and to a cap of <b>$%(autocap)02X.00 px/frame</b> against the ship's own
+$%(cap)02X.00. You always win the argument.</p>
+<table class='wp'><thead><tr><th>#</th><th>$AB97</th><th>Camera X</th><th>$ABB1</th>
+<th>X drift</th><th>Y drift</th></tr></thead><tbody>%(waypoints)s</tbody></table>
+<p>The last entry is the one that matters. Its drift byte is <code>$00</code>, and
+<code>$AADE</code> branches on that before storing anything: that arm clears both drifts, clears
+object slot <code>$1E</code>, gives it a Y velocity, writes <code>$80</code> into
+<code>$EB</code> and <code>$E0</code>, and finishes <code>LDA #$40 / ORA $9A / STA $9A</code>
+&mdash; the arrival bit. From that frame on, the first thing <code>$AA99</code> does each frame
+is call the boss-defeated check.</p>
+<div class='callout'><b>%(backwards)d of the 26 waypoints step backwards in X</b> (marked in the
+table), which means the index only advances if the camera returns to a position it has already
+passed. The camera follows a ship that can move left inside its window, so that is possible;
+whether it is what these entries are for has not been traced, and no reading of them is offered
+here beyond what <code>$AABD</code> and <code>$AADB</code> literally do with the bytes.</div>
+
+<h2>Where the sprites come from</h2>
+<p>GAME.md carried this as open: <i>&ldquo;the four boss types draw sprite ids
+$AF&ndash;$B4, which bank 1's keyed ranges either do not cover or cover with a block whose tiles
+the records index past the end of. Something else uploads the end-game level's sprites and it
+has not been found.&rdquo;</i> It is found, and it is the one place in the CHR loader that
+mentions this screen:</p>
+<pre><code>$99FA: LDA $3B / CMP #$1A / BEQ $9A01 / RTS       ; the tail of $98F1, the player CHR loader
+$9A19: BIT $9A / BPL (skip)                       ; bit 7, set by $93D9
+$9A1D: LDX #$00 / LDY #$00 / JSR $9B01            ; PPUADDR = $0000
+       LDA #$C5 / STA $04 / LDA #$F4              ; bank 1 $F4C5
+       LDX #$B2 / LDY #$01 / JSR $A4FC            ; RLE, %(chrtiles)d tiles
+$9A33: LDX #$12 / LDY #$70                        ; then PPU $1270 upward...
+       ... read 16 bytes, set PPUADDR to $02xx, write them straight back ...
+$9A65: CPY #$D0 / BNE / CPX #$15 / BNE            ; ...as far as $15D0</code></pre>
+<p>Two uploads, and the second is the interesting one. It copies <b>%(copyn)d tiles,
+$%(copyfirst)02X to $%(copylast)02X, straight out of pattern table 1 into pattern table 0</b>
+&mdash; the background into the sprites. That is why the meteorite records index tiles
+<code>$2D</code>&ndash;<code>$5C</code>, why they have no keyed range and never needed one, and
+why they look like the walls. The eyes and the ship's shot come out of the other upload, the
+%(chrtiles)d tiles of <code>$F4C5</code>, whose own annotation had said only <i>&ldquo;uploaded
+to PPU $0000 from $9A30&rdquo;</i>.</p>
+<p>The music is picked by the same flag: <code>$90E6</code> is
+<code>BIT $9A / BPL / LDA #$%(song)02X</code> just before <code>$D480</code>, so this screen
+plays <b>song $%(song)02X</b>, number %(songn)d of the ROM's 34. Which tune that is has not been
+identified here &mdash; see <a href='sound.html'>Sound</a> for why only one song in this ROM
+has been.</p>
+
+<h2>Every routine that belongs to this stage</h2>
+<p>Reached only when <code>$3B</code> is 26, or reached generally but branching specifically on
+it. This is the list; anything not on it is the ordinary game doing its ordinary job.</p>
+<table><thead><tr><th>Address</th><th>What</th><th>How it is tied to screen 26</th></tr></thead>
+<tbody>
+<tr><td class='n'>bank 0 $93C2</td><td>the twelve-piece test and the entry sequence</td>
+<td><code>LDA #$1A / STA $3B</code> at $93DD</td></tr>
+<tr><td class='n'>bank 0 $D899</td><td>are all twelve Warpship pieces collected</td>
+<td>the gate on that path</td></tr>
+<tr><td class='n'>bank 0 $F212</td><td>makes object slot 0 type $06, sprite $2D</td>
+<td><code>CPX #$1A / BNE</code></td></tr>
+<tr><td class='n'>bank 0 $AA99</td><td>the screen handler: colour cycle, autopilot, arrival</td>
+<td>entry 26 of the 42-way table at $A81A, used by no other screen</td></tr>
+<tr><td class='n'>bank 0 $AAAE</td><td>expands one colour-ramp byte into a three-shade
+palette</td><td>called only from $AAA7</td></tr>
+<tr><td class='n'>bank 0 $AB1D</td><td>applies the autopilot's drift to slot 0</td>
+<td>the tail of $AA99</td></tr>
+<tr><td class='n'>bank 0 $AA82</td><td>the sixteen-byte colour ramp</td>
+<td>read only at $AAAE</td></tr>
+<tr><td class='n'>bank 0 $AB97 / $ABB1</td><td>the 26 waypoints and their drifts</td>
+<td>read only at $AABD and $AADB</td></tr>
+<tr><td class='n'>bank 0 $C57A</td><td>the ship: direct pad control, camera clamp, fire, and the
+wall-death test</td><td>entry 6 of $BE18, and only screen 26 makes slot 0 type $06</td></tr>
+<tr><td class='n'>bank 0 $AC04</td><td>counts the boss eyes still alive</td>
+<td>reads slots $17&ndash;$1B</td></tr>
+<tr><td class='n'>bank 0 $AC14</td><td>boss defeated: the guard, and the credits at $AC20</td>
+<td>called only from $AAA4</td></tr>
+<tr><td class='n'>bank 0 $90E6</td><td>picks song $%(song)02X</td>
+<td><code>BIT $9A / BPL</code></td></tr>
+<tr><td class='n'>bank 1 $99FA</td><td>the branch that loads this screen's sprites</td>
+<td><code>CMP #$1A / BEQ</code></td></tr>
+<tr><td class='n'>bank 1 $9A1D</td><td>decompresses $F4C5 to PPU $0000</td>
+<td>gated on bit 7 of $9A</td></tr>
+<tr><td class='n'>bank 1 $9A33</td><td>copies %(copyn)d background tiles into the sprite
+table</td><td>the same gate</td></tr>
+<tr><td class='n'>bank 1 $F4C5</td><td>the %(chrtiles)d tiles: the eyes and the ship's shot</td>
+<td>its only reader is $9A30</td></tr>
+<tr><td class='n'>bank 1 $8A92</td><td>custom hit handler 4: the meteorite split</td>
+<td>reached only by types $B4&ndash;$B6, all of them end-game types</td></tr>
+<tr><td class='n'>bank 1 $8A7E</td><td>custom hit handler 5: one hit point off an open eye</td>
+<td>reached only by type $B7</td></tr>
+<tr><td class='n'>bank 7 $BFC0</td><td>the recycling launcher, type $B6</td>
+<td>only screen 26 places it</td></tr>
+<tr><td class='n'>bank 7 $BFF6</td><td>the leftward launcher, type $B5</td>
+<td>only screen 26 places it</td></tr>
+<tr><td class='n'>bank 7 $C032</td><td>the diagonal launcher, type $B4</td>
+<td>only screen 26 places it</td></tr>
+<tr><td class='n'>bank 7 $C011</td><td>the shared guard that stops the launchers at the
+arena</td><td>called by all three</td></tr>
+<tr><td class='n'>bank 7 $C063</td><td>one boss eye</td>
+<td>entry 183 of the negative-type dispatch; only screen 26 places type $B7</td></tr>
+<tr><td class='n'>bank 7 $C0B4</td><td>the eight eye frames</td><td>read only at $C0AD</td></tr>
+<tr><td class='n'>bank 2 $9886</td><td>the 27-byte screen record</td>
+<td>entry 26 of $956E/$9598</td></tr>
+<tr><td class='n'>bank 3 $B716</td><td>the 672-byte layout</td><td>entry 26 of $859A</td></tr>
+<tr><td class='n'>bank 4 $93F0</td><td>the 197-byte placement record</td>
+<td>entry 26 of $80F3</td></tr>
+<tr><td class='n'>bank 0 $EFE1</td><td>the attribute map</td><td>entry 26 of $E1D5</td></tr>
+</tbody></table>
+
+<h2>Every placement, in the order bank 4 stores them</h2>
+<table><thead><tr><th></th><th>#</th><th>Spawn id</th><th>Type</th><th>Sprite</th><th>X</th>
+<th>Y</th><th>Record</th></tr></thead><tbody>%(places)s</tbody></table>
+
+<h2>What is still open</h2>
+<ul>
+<li><b>Tile <code>$F1</code>, the ship itself.</b> Three searches, listed above, and none of
+them finds an upload that fills it on this screen.</li>
+<li><b>The sixteen bytes at bank 0 <code>$ABE2</code></b>, read at <code>$AD1B</code> with the
+index <code>$8A7E</code> sets. One of the ROM's last two unclaimed stretches, and it sits in the
+middle of this stage's own code.</li>
+<li><b>The %(backwards)d backwards waypoints.</b></li>
+<li><b>Whether the shield can be raised here at all.</b></li>
+<li><b>Bank 2's item list for this screen is screen 25's.</b> The record's pointer at
+<code>$A044</code> and its count of three are the ship-part cave's, byte for byte, and the three
+items it names are a wormhole, a cave warp and a Warpship piece &mdash; none of which belongs in
+a shooter. Whether they are ever placed has not been traced, and they are deliberately not
+marked on the picture above.</li>
+<li><b>Bank 0 <code>$9DFC</code>'s <code>CMP #$1A</code></b> is in the warp handler, and its
+<code>+16</code> branch would send screen 26 to a screen 42 that does not exist. Nothing here
+establishes that the branch is reachable.</li>
+</ul>
+
+<p style='margin-top:2rem'><a href='minigame.html'>&larr; The bonus minigame</a> &middot;
+<a href='planets.html'>The planets &rarr;</a></p>
+<script>
+(function () {
+  document.querySelectorAll('.mapunit').forEach(function (unit) {
+    var img = unit.querySelector('.mapimg'), box = unit.querySelector('.mapbox');
+    var w = img.width, btns = unit.querySelectorAll('.mapzoom button');
+    function zoom(z) {
+      var px = z === 'fit' ? Math.min(box.clientWidth - 2, w) : w * parseFloat(z);
+      img.style.width = px + 'px';
+      img.style.height = 'auto';
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        zoom(b.dataset.z);
+      });
+    });
+    zoom('fit');
+    addEventListener('resize', function () {
+      var on = unit.querySelector('.mapzoom button[aria-pressed=true]');
+      if (on && on.dataset.z === 'fit') { zoom('fit'); }
+    });
+  });
+})();
+</script>
+"""
+
+
+def build_endgame(rm: RomMap, pm) -> str:
+    """Screen 26: the horizontal shooter behind twelve Warpship pieces."""
+    en = Enemies(rm)
+    eg = Endgame(rm, pm, en)
+    o = eg.operand
+    fig, nfo, width, height = _eg_layout_figure(eg, pm)
+    sp = en.sprite_palette(ENDGAME_SCREEN)
+    boss_uri, bx, by, bw, bh = _eg_boss_picture(eg, pm)
+    waypoints = eg.waypoints()
+
+    eye_art = "".join(
+        "<figure><img src='%s' alt='eye frame $%02X' style='width:%dpx'>"
+        "<figcaption><b>$%02X</b><br>%s</figcaption></figure>"
+        % (_eg_sprite_uri(eg, sid, sp, 4), sid, eg.sprite(sid)[0] * 4, sid, h(label))
+        for sid, label in ((0xB4, "shut"), (0xB5, "opening"),
+                           (0xB6, "open - the only frame a shot counts on")))
+    # sid - $AF is what $8A92 puts in $12: the number of fragments. Zero means the BEQ two
+    # instructions earlier has already taken the destroy path, so say that rather than "0".
+    rock_art = "".join(
+        "<figure><img src='%s' alt='meteorite $%02X' style='width:%dpx'>"
+        "<figcaption><b>$%02X</b><br>%d tiles<br>%s</figcaption></figure>"
+        % (_eg_sprite_uri(eg, sid, sp, 3), sid, eg.sprite(sid)[0] * 3, sid,
+           len(eg.metasprite(sid)[1]),
+           "destroyed outright" if sid == 0xAF else "splits into %d" % (sid - 0xAF))
+        for sid in ROCK_SPRITES)
+
+    kinds = "".join(
+        "<tr><td class='dot'><i style='background:%s'></i></td><td class='n'>$%02X</td>"
+        "<td>%s</td><td class='n'>%d</td><td class='n'>%s</td><td class='n'>%s</td>"
+        "<td class='n'>%d</td><td class='n'>bank 7 $%04X</td><td class='n'>$%02X</td>"
+        "<td class='n'>bank 1 $%04X</td></tr>"
+        % (ENDGAME_TYPE_COLOURS[k["type"]], k["type"], h(ENDGAME_TYPE_NAMES[k["type"]]),
+           k["n"], ", ".join("$%02X" % i for i in k["ids"]),
+           ", ".join("$%02X" % s for s in k["sprites"]), k["health"], k["handler"],
+           k["flags"], en.hit_handler(k["type"]))
+        for k in eg.kinds())
+
+    wp = "".join(
+        "<tr class='%s'><td class='n'>%d</td><td class='n'>$%02X</td><td class='n'>%s</td>"
+        "<td class='n'>$%02X</td><td>%s</td><td>%s</td></tr>"
+        % ("back" if i and w["x"] < waypoints[i - 1]["x"] else "",
+           w["index"], w["byte"], "{:,}".format(w["x"]), w["drift"],
+           w["dx"] or "&mdash;", w["dy"] or "&mdash;")
+        for i, w in enumerate(waypoints))
+    backwards = sum(1 for i, w in enumerate(waypoints)
+                    if i and w["x"] < waypoints[i - 1]["x"])
+
+    places = "".join(
+        "<tr><td class='dot'><i style='background:%s'></i></td><td class='n'>%d</td>"
+        "<td class='n'>$%02X</td><td class='n'>$%02X</td><td class='n'>$%02X</td>"
+        "<td class='n'>%s</td><td class='n'>%s</td><td class='n'>$%04X</td></tr>"
+        % (ENDGAME_TYPE_COLOURS[p["type"]], p["index"], p["id"], p["type"], p["sprite"],
+           "{:,}".format(p["x"]), "{:,}".format(p["y"]), p["addr"])
+        for p in eg.placements())
+
+    tank = 0xE000
+    contact = o("contact_bare") << 8
+
+    body = ENDGAME_BODY % {
+        "css": ENDGAME_CSS,
+        "width": "{:,}".format(width), "height": "{:,}".format(height),
+        "cols": nfo["cols"], "rows": nfo["rows"],
+        "podx": nfo["pod_x"], "pody": nfo["pod_y"],
+        "figure": fig, "sources": _sources(rm, pm, nfo),
+        "accel": o("ship_accel"), "cap": o("ship_speed"), "autocap": o("auto_speed"),
+        "shottype": o("shot_type"), "shotsprite": o("shot_sprite"),
+        "shotspeed": o("shot_speed"), "shothp": en.health(o("shot_type")),
+        "wl": o("window_left"), "ww": o("window_width"),
+        "wt": o("window_top"), "wh": o("window_height"),
+        "tank": "{:,}".format(tank), "contact": o("contact_bare"),
+        "contactunits": "{:,}".format(contact), "contactpct": 100 * contact / tank,
+        "nplace": len(eg.placements()), "kinds": kinds, "rocks": rock_art,
+        "spawnscroll": o("spawn_scroll"), "arenascroll": o("arena_scroll"),
+        "arenax": "{:,}".format(o("arena_scroll") * 256),
+        "boss": boss_uri, "bw": bw, "bh": bh, "bw2": bw * 3, "bh2": bh * 3,
+        "bx": "{:,}".format(bx), "by": "{:,}".format(by),
+        "eyeart": eye_art,
+        "hp": o("eye_hp"), "hptest": o("eye_hp_test"), "hpd": o("eye_hp"),
+        "allhp": o("eye_hp") * 5, "open": o("eye_open_sprite"),
+        "stepmask": o("eye_step_mask"), "timermask": o("eye_timer_mask"),
+        "timerspan": o("eye_timer_mask") + 1,
+        "frames": " ".join("$%02X" % f for f in eg.eye_frames()),
+        "waypoints": wp, "backwards": backwards,
+        "chrtiles": eg.chr_block_tiles(),
+        "copyn": COPY_LAST_TILE - COPY_FIRST_TILE + 1,
+        "copyfirst": COPY_FIRST_TILE, "copylast": COPY_LAST_TILE,
+        "song": o("song"), "songn": o("song"),
+        "places": places,
+    }
+    return page("The end-game level - Solar Jetman ROM map", "planets.html", body)
+
+
 def build_site(rm: RomMap, root, out_dir) -> list:
     out_dir.mkdir(exist_ok=True)
     written = []
@@ -4925,6 +5573,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("warpzones.html", build_warpzones(rm, pm, approach))
     emit("cyberzones.html", build_cyberzones(rm, pm, approach))
     emit("minigame.html", build_minigame(rm))
+    emit("endgame.html", build_endgame(rm, pm))
     emit("objects.html", build_objects(rm, pm, approach))
     emit("enemies.html", build_enemies(rm, pm))
     emit("shop.html", build_shop(rm))

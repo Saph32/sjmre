@@ -797,9 +797,15 @@ and one `$11`** and nothing else, no planet screen holds a `$13` at all, and eve
 `$10` blue crystals** and nothing else. §4's account of the cyberzone — that you get one *after
 collecting a warpship piece* — is the cave → bonus room step of that table, arrived at there from play
 rather than from the ROM. Screen 26 is the odd one out: a 7,168 × 1,536 stage that reuses screen 25's list,
-and the `+16` branch would send it to screen 42, which does not exist. What reaches screen 26, and what
-sends the player to planet 2's middle section, are both open — the `$1A` placement on screen 1 is the only
-one of its ID in the ROM and no handler for it has been traced.
+and the `+16` branch would send it to screen 42, which does not exist.
+
+**What reaches screen 26 is now settled, and it is not this table.** Bank 0 `$93C2` calls `$D899`, which
+tests `$DE` for all eight bits and `$DF` for its top four — the twelve Warpship pieces — and on the equal
+path `$93DD` does `LDA #$1A / STA $3B`. So the end-game level is entered by collecting the last piece and
+not by any screen transition, which is why the `+16` branch pointing at a screen 42 costs nothing. The
+whole stage is written up on `docs/endgame.html`. **What sends the player to planet 2's middle section is
+still open** — the `$1A` placement on screen 1 is the only one of its ID in the ROM and no handler for it
+has been traced.
 
 *This settles a question that had been asked the other way round.* A planet's warpship piece is not on the
 planet's own map; it is a separate screen with its own record, its own dimensions and its own three-item
@@ -1297,9 +1303,25 @@ first two ids to an X sign of zero instead of taking it from `$0336,X`.
   indexed by object type, on the strength of bank 0 `$A81A`'s 42-way dispatch. That dispatch is
   *per-screen*, not per-type — see the Mistakes list in `CLAUDE.md` — so 42 was the wrong length to look
   for and there is no reason to expect that shape. The type space is 53 wide and the spawn-id space 97.
-- **Screen 26's sprite graphics.** The four boss types draw sprite ids `$AF`–`$B4`, which bank 1's keyed
-  ranges either do not cover or cover with a block whose tiles the records index past the end of.
-  Something else uploads the end-game level's sprites and it has not been found.
+- ~~**Screen 26's sprite graphics.**~~ **Closed.** This was recorded as "the four boss types draw sprite
+  ids `$AF`–`$B4`, which bank 1's keyed ranges either do not cover or cover with a block whose tiles the
+  records index past the end of. Something else uploads the end-game level's sprites and it has not been
+  found." It is bank 1 `$9A1D`, and the branch that reaches it is `$99FA` — `LDA $3B / CMP #$1A / BEQ
+  $9A01`, sitting at the tail of `$98F1`, the player CHR loader, and the only place in the loader that
+  names this screen. With bit 7 of `$9A` set (`$93D9` sets it on the way in) it decompresses bank 1
+  `$F4C5` to PPU `$0000` — 28 tiles, the eyes and the ship's shot — and then `$9A33` copies **54 tiles,
+  `$27` to `$5C`, out of pattern table 1 into pattern table 0**. That second step is the answer to why the
+  meteorites have no keyed range and never needed one: *they are drawn from background tiles*, which is
+  also why they look like the walls. The lesson is the one this file keeps relearning — the searches that
+  failed were all searches for a **range**, and what was missing was a **screen-conditional branch inside
+  a routine already fully disassembled**. `$F4C5`'s own generated annotation had said "uploaded to PPU
+  $0000 from $9A30" for the whole life of the file and nobody had asked what `$9A30` was for.
+- **Tile `$F1`, the end-game ship itself, is open.** Sprite `$2D` in the low-slot table is the three-byte
+  shorthand for one 8 × 8 sprite, tile `$F1`, attribute `$41`. The only upload covering that tile is
+  bank 1 `$9992`, six tiles to PPU `$0EF0` selected by `equippedWeapon` — and `$999B` skips it when the
+  weapon index is zero, which `$93D3` has just made it. Three searches, all negative: `LDX #$0F / LDY #$10`
+  and `LDX #$0F / LDY #$00` anywhere in the 256 KB (none), and `LDX #$0E / LDY #$F0` (one, the upload
+  above). Extend that list, do not repeat it.
 
 ### What tile sheet the world-object sprites are drawn from
 
@@ -1647,14 +1669,28 @@ same four places.** Nothing about that was predictable from the bytes alone.
 | bank 0 `$A81A` screen dispatch | 10 distinct handlers | all 13 share `$A941` | `$AA99`, used once in 42 | both `$A942`, used nowhere else | all 13 share `$A8BD` |
 | bank 0 `$E1D5` screen data | 13 distinct | `$F1DD` with 5 exceptions | `$EFE1`, unique | `$F1DD` | all `$F1DD` |
 | bank 2 `$956E` record pointers | 13 distinct | 13 distinct | 1 | 2 | 13 distinct |
-| bank 3 `$859A` layout pointers | 12 distinct | 13 distinct | `$DEB4` | 2 | 8 distinct |
+| bank 3 `$859A` layout pointers | 12 distinct | 13 distinct | `$B716` | 2 | 8 distinct |
 | bank 4 `$80F3` record pointers | 13 distinct | 13 distinct | 197 B record | 6 B records | all 13 share `$94C1` |
+
+> **A correction in that table.** The layout-pointer column read `$DEB4` for screen 26 and the pointer is
+> `$B716`. `$859A` is one of the few tables in this ROM that stores its pointers as **contiguous
+> little-endian pairs** rather than split, and the bytes at `$85CE` are `16 B7`; `$DEB4` is not a layout
+> at all, it is an address 7,354 bytes inside the map-data block at `$C1FA`. `annotations/regions/10-level.json`
+> has had the right answer under the name `bank3.screen_B716` for the whole life of the file, and the 30
+> distinct layout blocks tile `$870B`–`$BA01` exactly with `$B716` among them — so two things in this
+> repository disagreed and nothing compared them. Caught while building `docs/endgame.html`, whose own
+> figure is drawn through `sjm/maps.py` and therefore had the pointer right while the prose beside it did
+> not.
+>
+> The prose above also said "an item list of 47", which reads as bank 2's item list; it is bank 4's enemy
+> list. Bank 2's item list for screen 26 is screen 25's, three records at `$A044`.
 
 Two of those rows do work the others cannot. The **cyberzone** group is the same address repeated
 thirteen times in three separate tables — one cyberzone layout, one dispatch handler, one 6-byte record,
 stored once and pointed at from thirteen slots. And the **26–28 trio splits 1 + 2**, which is what
 settles which is which: screen 26 has its own dispatch handler used nowhere else in the table, its own
-screen-data pointer, a 672-byte layout, a 197-byte record and an item list of 47 — while 27 and 28 share
+screen-data pointer, a 672-byte layout, a 197-byte record and a bank 4 enemy list of 47 — while 27 and 28
+share
 a single dispatch handler used by no other screen, take the null screen-data pointer, and have 6-byte
 records with item lists of 1. One substantial standalone stage and a matched pair of near-empty rooms is
 exactly the shape of an end-game level and two warp zones, and it is the ROM that says which of the

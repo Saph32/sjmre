@@ -613,12 +613,25 @@ Good next targets:
   the geometry of the 41 shape records at bank 2 `$F954` beyond the first list (horizontal spans, three
   bytes each, read at `$899C`); the 287 leftover bytes at bank 3 `$8F13`; and why screen 7's layout is one
   row short of what its own record demands.
-- **What reaches screen 26, and what sends the player to planet 2's middle section.** Bank 0 `$9DF7` maps
-  the 42 screens completely — planet *n*, cave *n*+13, bonus room *n*+29, plus two hub rooms whose exits are
-  the two-key table at `$9DBA` — and screen 26 fits nowhere in it: a 7,168 x 1,536 stage reusing screen 25's
-  item list, with the cave branch's `+16` pointing it at a screen 42 that does not exist. The `$1A`
-  placement on screen 1 is the only one of its ID in the ROM and no handler for it has been traced. See
-  GAME.md section 3.
+- **~~What reaches screen 26~~ — closed, and it was never going to be in the screen-transition table.**
+  Bank 0 `$9DF7` maps the 42 screens completely — planet *n*, cave *n*+13, bonus room *n*+29, plus two hub
+  rooms — and screen 26 fits nowhere in it, which was recorded here as the open question. It fits nowhere
+  in it because nothing transitions to it: bank 0 `$93C2` calls `$D899`, which is `LDY $DE / INY / BNE`
+  then `LDY $DF / CPY #$F0` — the twelve Warpship pieces — and the equal path does `LDA #$1A / STA $3B` at
+  `$93DD`. The `+16` branch pointing at a screen 42 that does not exist is therefore harmless rather than
+  suspicious. **The whole stage is now written up at `docs/endgame.html` and `tools/sjm/endgame.py`**, and
+  three things fell out of reading it that had been open elsewhere: the sprite upload nobody had found
+  (bank 1 `$99FA`/`$9A1D`, and the 54-tile background-into-sprites copy at `$9A33`); the one instruction
+  that turns the pod into the ship (`$F21A`, `LDA #$06` into `$0317` on this screen only); and a **caller
+  for `$EC`**, which is what bank 0 `$ABE2`'s annotation said would settle one of the ROM's last two gaps —
+  bank 1 `$8A7E` sets it when a shot lands on an open boss eye. That does not decode the sixteen bytes and
+  they are still unclaimed, but the reader now has a caller. **What sends the player to planet 2's middle
+  section is still open** — the `$1A` placement on screen 1 is the only one of its ID in the ROM and no
+  handler for it has been traced. See GAME.md section 3.
+- **Tile `$F1`, the end-game ship's only tile.** Nothing found so far uploads it on screen 26; the one
+  upload that covers it is skipped because `equippedWeapon` is zeroed on the way in. Three searches are
+  listed as negative on `docs/endgame.html`. Extend that list, do not repeat it — and do not write it up
+  as unreachable, because that claim has been published here eight times and been wrong eight times.
 - **Planet 2's two placements outside its own map**, `$9E8C` and `$9E91`, at X = 5005 and 5230 on a
   4,096-wide map — a fuel tank and a small wormhole. Nothing clamps an object's position, only the camera,
   so they are reachable, and the project owner reports the wormhole breaks the game when entered. Bank 3's
