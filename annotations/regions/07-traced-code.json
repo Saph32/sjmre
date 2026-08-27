@@ -38,22 +38,22 @@
       "offset": 1109,
       "size": 7,
       "kind": "code",
-      "name": "Bank 0 code at $8445",
+      "name": "Count down to the next attract item",
       "bank": 0,
       "cpu_addr": 33861,
       "sha1": "8ac7c6ce5db5a455c1f25774a81df6bce3971be6",
-      "description": "7 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "INC $0D / BEQ $8452. $0D is a one-byte timer the title screen leaves running, so the wrap - not a comparison - is what starts an attract item. Everything else falls through to $8449's JMP $8577. The region runs to $844B: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_8452",
       "offset": 1122,
       "size": 296,
       "kind": "code",
-      "name": "Bank 0 code at $8452",
+      "name": "Start the next attract item",
       "bank": 0,
       "cpu_addr": 33874,
       "sha1": "33f09d79d72e3b5c1bec446324d0399965ed9862",
-      "description": "296 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "The attract cycle. INC $0512 then a single LSR: an odd value branches to the animation at $849E, an even one sets a demo up here. It zeroes the waypoint index $0510, writes $80 into the attract-mode flag $050F, and puts $C0 into $DC - bits 7 and 6, the shield and the booster both delivered, so the demo pod is better equipped than a new game's. $0512 >> 1 then indexes the two four-entry arrays that overlap at $844E, one entry into currentMapId and one into equippedWeapon, and CMP #$03 resets the counter at the last index. Because the increment comes before the shift the demo branch only ever sees an even value, so index 0 of both arrays is unreachable. The three reachable pairs are screen 6 with weapon $01, screen 4 with $08 and screen 10 with $06 - planets 7, 5 and 11. Ends at $849B with JMP $9003, the ordinary start-of-screen path, so a demo runs the real game code from there on. See docs/demo.html. The region runs to $8579: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_8587",
@@ -2073,11 +2073,11 @@
       "offset": 197118,
       "size": 365,
       "kind": "code",
-      "name": "Find screen data by search",
+      "name": "Fly the demo pod to its next waypoint",
       "bank": 6,
       "cpu_addr": 33262,
       "sha1": "78361337395d5911b75b8c3530631258644a6cd9",
-      "description": "Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every other lookup in this ROM indexes a table directly; this one searches, which is why the arrays are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The region runs to $835A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "description": "Bank 6's entry 9, and the title-screen demo's autopilot. CORRECTION: this was named \"find screen data by search\" - the search is real and the block it finds is not screen data, it is a flight path. Called once a frame from bank 0 $950C behind LDA $050F / BEQ, so it runs only during attract mode. It searches the three keys at $802D for the current screen, takes that screen's route pointer into $10/$11, folds the demo's shield decision into $19 out of the countdown at $0511, and reads the waypoint $0510 names as five bytes - a 16-bit target X, a 16-bit target Y and an arrival radius. It subtracts the pod's position to get |dx| and |dy| and builds $13: bit 6 set when the target is to the right, bit 7 when it is above, each then exclusive-ORed with the matching velocity sign flag at $0336 and $0355, so that $C0 means the pod is already closing on both axes. If |dx| + |dy| is below the radius it does INC $0510 and re-enters for the next waypoint; otherwise it asks $83D5 whether to brake and $8431 which of eight compass directions to face, steps the pod's facing one notch a frame by pressing Left or Right, and ORs a thrust bit in. Every output is a store into $18 or $19, which is why nothing downstream of the pad can tell this from a player. See docs/demo.html. The region runs to $835A: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_835B",
@@ -2093,13 +2093,24 @@
     {
       "id": "bank6.code_83D5",
       "offset": 197605,
-      "size": 235,
+      "size": 92,
       "kind": "code",
-      "name": "Bank 6 code at $83D5",
+      "name": "Decide whether the demo should brake",
       "bank": 6,
       "cpu_addr": 33749,
-      "sha1": "a61fc2ff958a8712816fe141d817e48e30090ed2",
-      "description": "235 bytes of instructions, reached by following control flow from bank 6's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "c92523e6bcd3dae4f583d84dd9d62cdf41e144e2",
+      "description": "Builds the Manhattan distance |dx| + |dy| into $08/$09, then tests $13 against $C0 - both closing flags set. If the pod is not closing on both axes it returns A = 0 with carry clear and the caller just thrusts toward the target. Otherwise it adds whichever velocity components the flags name, and if their sum is below $10 returns the same. Above that it shifts the speed right twice and subtracts the distance, returning A = 1 with the carry from that comparison: carry set means a quarter of the speed exceeds the distance, and $82C0 then aims the pod at $20 minus the octant step - half a turn - and thrusts, which is how a human slows down in this game as well. The region runs to $8430: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank6.code_8431",
+      "offset": 197697,
+      "size": 143,
+      "kind": "code",
+      "name": "Reduce a vector to one of eight compass directions",
+      "bank": 6,
+      "cpu_addr": 33841,
+      "sha1": "8b6561d9c82db660d29ca148cab39b96a14ef8b5",
+      "description": "Takes a target in $0C/$0D and $0E/$0F, subtracts object X's position, records the two signs in $13 - bit 1 for a target to the left, bit 0 for one above - and splits each quadrant three ways by comparing |dx| and |dy| against each other and against twice each other. The mostly-horizontal arm returns ($13 & 2) * 2 + 2, the mostly-vertical arm (($13 & 1) ^ 1) * 4, and the diagonal arm reads $84C0. Put the three arms side by side and the numbering is an ordinary compass with 0 up, 2 right, 4 down and 6 left, which is what establishes the four bytes at $84C0 as the odd steps of it. Y is saved in $14 and restored, so the caller can keep it. The region runs to $84BF: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank6.code_84C4",

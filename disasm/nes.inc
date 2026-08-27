@@ -522,12 +522,45 @@ nmiVector        = $050A
 ; $D1 and $D3, and the three are returned to stock together by $96CA.
 equippedBullets  = $050E
 
-; soundOff (this project) Bit 7 suppresses sound. Set to $80 at bank 0 $8463 and cleared at
-; $876E. The effect path tests it once, centrally, at $F438 in the request dispatcher, and the
-; two direct far calls that bypass the queue test it too - bank 0 $CC82. The music wrapper at
-; $D480 does not test it at all, so for music the check falls to the call sites; $90E1 is one
-; that does it.
-soundOff         = $050F
+; attractMode (this project) Bit 7 set while the title-screen demo is running. Bank 0 $8463
+; writes $80 entering a demo and $876E writes 0 entering the planet information screen, which
+; is the first thing a real game does. CORRECTION: this project published the byte as
+; soundOff. Silencing is one of its effects and the three sound sites are real - $90E1, $CC82
+; and $F438 all do BIT $050F / BMI and skip - but four more sites read it and none of them is
+; about sound. $9500 is LDA $050F / BEQ around the far call that runs the demo's autopilot in
+; bank 6; $C8D1 guards the block that arms the demo's shield countdown at $0511; $955D returns
+; to the title when object 0's type reaches $02, the ejected Jetman; and $95C6 takes the
+; demo's own death path. Naming the byte after what it does to the APU is what kept those four
+; out of view. See docs/demo.html.
+attractMode      = $050F
+
+; demoWaypoint (this project) Index into the current demo route's waypoint list. Zeroed by
+; bank 0 $845E entering a demo and incremented by bank 6 $82AE when the pod arrives; bank 6
+; $821E turns it into a record offset with ASL / ASL / CLC / ADC $0510, so the stride is 5.
+; Nothing bounds it - $82AE is a bare INC and the driver re-enters with no comparison against
+; a count - so past the last record of a route it would read the next block, and past index 51
+; the times-five would wrap Y. Written and read nowhere else.
+demoWaypoint     = $0510
+
+; demoShieldTimer (this project) How many more frames the demo wants its shields up, and it is
+; the one piece of state the two halves of the autopilot share. Bank 0 $C902 sets it to $20 -
+; only ever reached through $C8D1's LDA $050F / BEQ, so this is demo-only code - after walking
+; one object slot per two frames through slots 15 to 30 and finding one within $E0. Bank 6
+; $8208 spends it: while the value is at or above $1E it ORs $04 into $19, which is Down and
+; raises the shield at $C81F, and when it reaches zero it ORs $08, which is Up and lowers it
+; at $C810. Between $1D and $01 it presses nothing. The whole block is skipped while $66 is
+; non-zero, because a towed object and raised shields are mutually exclusive.
+demoShieldTimer  = $0511
+
+; attractCycle (this project) Which attract item comes next. Bank 0 $8452 does INC $0512 then
+; LSR: an odd value goes to the eleven-frame animation at $849E, an even one to a demo with
+; $0512 >> 1 indexing the two overlapping four-entry arrays based at $844B and $844E - a
+; screen into $3B and a weapon into $D1. $8470 does CMP #$03 and resets the byte to zero at
+; the last index, so the six states cycle animation, planet 7, animation, planet 5, animation,
+; planet 11. Because the increment comes before the shift, index 0 of both arrays is
+; unreachable, which is why the screen array's base sits on $844B, the last byte of the STA
+; $3B above it. Written and read nowhere else.
+attractCycle     = $0512
 
 ; persistObjectId (datacrystal) Persistent object ID.
 persistObjectId  = $0513

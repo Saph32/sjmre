@@ -9,7 +9,7 @@
       "bank": 6,
       "cpu_addr": 32813,
       "sha1": "d3ca9a8256b94f4dcf611cf2a6e306fea22f973a",
-      "description": "Three parallel 3-byte arrays: screen numbers to match at $802D, then pointer low bytes at $8030 and high bytes at $8033. Bank 6's entry 9 at $81EE walks the key array comparing each entry against the screen selector $3B and stops on a match, so this is a lookup by search rather than by index - the only one of its kind found so far. Only screens 6, 4, 10 use it. The loop has no terminator, so a screen not in the list would run Y past the end; the caller evidently never does that.",
+      "description": "Three parallel 3-byte arrays: screen numbers to match at $802D, then pointer low bytes at $8030 and high bytes at $8033. Bank 6's entry 9 at $81EE walks the key array comparing each entry against the screen selector $3B and stops on a match, so this is a lookup by search rather than by index - the only one of its kind found so far. The loop has no terminator, so a screen not in the list would run Y past the end. WHAT IT SELECTS: the title-screen demo's flight path. Only screens 6, 4 and 10 - planets 7, 5 and 11 - can have one, and those are exactly the three the attract cycle offers: bank 0 $8452 writes $3B from the four-entry array based at $844B, and indices 1, 2 and 3 of it are $06, $04 and $0A. Index 0 is unreachable because $0512 is incremented before the LSR that selects the demo branch, so the caller never asks for a screen this table does not hold.",
       "fields": [
         {
           "offset": 0,
@@ -90,33 +90,34 @@
       "offset": 196678,
       "size": 135,
       "kind": "data",
-      "name": "Screen 6 data ($8036)",
+      "name": "Demo route for screen 6 (planet 7)",
       "bank": 6,
       "cpu_addr": 32822,
       "sha1": "451e48723f939fc64c60095746eb7d05ccf1e1cd",
-      "description": "135 bytes for screen 6, reached through the search table at $802D. Bounded by the next block at $80BD; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded."
+      "description": "27 five-byte waypoints for the title-screen demo on screen 6, planet 7, reached through the search table at $802D. THE RECORD: $821E builds the offset as $0510 * 5 with ASL / ASL / CLC / ADC $0510, and the driver then makes five LDA ($10),Y reads in a row - bytes 0 and 1 a 16-bit target X, bytes 2 and 3 a 16-bit target Y, and byte 4 compared at $82AA against |dx| + |dy| so that a sum below it makes $82AE do INC $0510 and re-enter for the next waypoint. The block is 135 bytes, which is 27 records with nothing over. THE CHECKS, and none of them was arranged for: every one of the 27 targets falls inside this planet's own 4608 x 4096-pixel surface; the first is at (1928, 86) against a pod start of (1915, 194) from bytes 4-7 of bank 2's screen record, which is 121 pixels away and derived from a different bank entirely; and drawn over the composed map the whole route stays in open space, threading gaps and shafts, while nothing in the drawing consults the terrain. Radii run $18 to $90 and shrink where the route narrows. EXTENT: bounded by the next block, and the last of the three by $81EE, the driver's own first byte and an address the bank's entry table already names - the table and the three routes fill $802D-$81ED exactly. NOT CLAIMED: that a demo ever reaches the last record. Nothing bounds $0510; $82AE is a bare INC with no comparison against a count."
     },
     {
       "id": "bank6.screendata_80BD",
       "offset": 196813,
       "size": 125,
       "kind": "data",
-      "name": "Screen 4 data ($80BD)",
+      "name": "Demo route for screen 4 (planet 5)",
       "bank": 6,
       "cpu_addr": 32957,
       "sha1": "c8c51f038b4d97bd8bcd01897a141b7c0eb9747a",
-      "description": "125 bytes for screen 4, reached through the search table at $802D. Bounded by the next block at $813A; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded."
+      "description": "25 five-byte waypoints for the title-screen demo on screen 4, planet 5, reached through the search table at $802D. THE RECORD: $821E builds the offset as $0510 * 5 with ASL / ASL / CLC / ADC $0510, and the driver then makes five LDA ($10),Y reads in a row - bytes 0 and 1 a 16-bit target X, bytes 2 and 3 a 16-bit target Y, and byte 4 compared at $82AA against |dx| + |dy| so that a sum below it makes $82AE do INC $0510 and re-enter for the next waypoint. The block is 125 bytes, which is 25 records with nothing over. THE CHECKS, and none of them was arranged for: every one of the 25 targets falls inside this planet's own 3840 x 3328-pixel surface; the first is at (1787, 112) against a pod start of (1915, 194) from bytes 4-7 of bank 2's screen record, which is 210 pixels away and derived from a different bank entirely; and drawn over the composed map the whole route stays in open space, threading gaps and shafts, while nothing in the drawing consults the terrain. Radii run $0C to $60 and shrink where the route narrows. EXTENT: bounded by the next block, and the last of the three by $81EE, the driver's own first byte and an address the bank's entry table already names - the table and the three routes fill $802D-$81ED exactly. NOT CLAIMED: that a demo ever reaches the last record. Nothing bounds $0510; $82AE is a bare INC with no comparison against a count."
     },
     {
       "id": "bank6.screendata_813A",
       "offset": 196938,
       "size": 180,
       "kind": "data",
-      "name": "Screen 10 data ($813A)",
+      "name": "Demo route for screen 10 (planet 11)",
       "bank": 6,
       "cpu_addr": 33082,
       "sha1": "a0f7d68daa2130ccc33c1f514e41a99ed34e3e15",
-      "description": "180 bytes for screen 10, reached through the search table at $802D. Bounded by the next block at $81EE; the three blocks and the table together fill $802D-$81ED exactly, with the last ending where entry 9's own code begins. Format not decoded."
+      "description": "36 five-byte waypoints for the title-screen demo on screen 10, planet 11, reached through the search table at $802D. THE RECORD: $821E builds the offset as $0510 * 5 with ASL / ASL / CLC / ADC $0510, and the driver then makes five LDA ($10),Y reads in a row - bytes 0 and 1 a 16-bit target X, bytes 2 and 3 a 16-bit target Y, and byte 4 compared at $82AA against |dx| + |dy| so that a sum below it makes $82AE do INC $0510 and re-enter for the next waypoint. The block is 180 bytes, which is 36 records with nothing over. THE CHECKS, and none of them was arranged for: every one of the 36 targets falls inside this planet's own 5120 x 2816-pixel surface; the first is at (2180, 129) against a pod start of (2299, 194) from bytes 4-7 of bank 2's screen record, which is 184 pixels away and derived from a different bank entirely; and drawn over the composed map the whole route stays in open space, threading gaps and shafts, while nothing in the drawing consults the terrain. Radii run $06 to $50 and shrink where the route narrows. EXTENT: bounded by the next block, and the last of the three by $81EE, the driver's own first byte and an address the bank's entry table already names - the table and the three routes fill $802D-$81ED exactly. NOT CLAIMED: that a demo ever reaches the last record. Nothing bounds $0510; $82AE is a bare INC with no comparison against a count."
     }
-  ]
+  ],
+  "comment": "The title-screen demo's routes. Bank 6's entry 9 at $81EE is an autopilot: it flies the pod to a list of waypoints by writing the controller bytes at $18 and $19 itself, so nothing downstream of the pad can tell a demo from a player. The search table names one route per screen and the three routes are 88 five-byte records - a 16-bit X, a 16-bit Y and an arrival radius. Decoded from $821E-$82AC and checked three ways: every block divides by five with nothing over, every waypoint lands inside its own planet's surface, and the first waypoint of each is within about a tile and a half of that screen's own pod start, which comes from a 27-byte record in bank 2 that the routes have nothing to do with. Drawn on the maps the routes stay in open space throughout. See docs/demo.html and GAME.md section 11."
 }

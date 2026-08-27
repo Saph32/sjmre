@@ -908,5 +908,22 @@ Good next targets:
   spheres really do look like planets. Widths 1,1,1,2,2,3,3,4,3,3,2,2,1,1,1 really do rise and fall
   like a circle. Both were built by asking "what could this be?" rather than "what reads it, and with
   what index?" — and the second question was answerable in both cases from bytes already claimed.
+- **Named a byte after one of its effects, and the name hid four of its seven readers.** `$050F` was
+  published as `soundOff`, which is true as far as it goes: three sites do `BIT $050F / BMI` and skip
+  the sound. It is the **attract-mode flag**. The other four readers have nothing to do with sound —
+  `$9500` far-calls the title demo's autopilot in bank 6, `$C8D1` arms the demo's shield countdown at
+  `$0511`, `$955D` returns to the title when the pod dies and `$95C6` takes the demo's own death path
+  — and all four had been sitting in the disassembly, in a bank the RAM map never gets read against.
+  The whole demo is 449 bytes and it went unnoticed the entire life of the project. **A name that
+  describes what a byte does to one subsystem will stop anyone asking what else reads it**; when
+  naming a flag, count its readers and make the name cover all of them, or say in the entry that it
+  does not. `annotations/ram.json` now carries the correction. See GAME.md §13.
+- And the block that held the demo's routes had been claimed and described as *"Screen 6 data, format
+  not decoded"* — three blocks, one per screen, tiling perfectly, with a search table naming them. All
+  of that was right. What was wrong was one word: they are not screen data, they are **flight paths**,
+  five bytes a waypoint, and the routine that reads them was named "find screen data by search" on the
+  strength of the search alone. The decode took reading `$821E`-`$82AC` once. **When an annotation
+  names a block after the thing that selects it rather than after what reads the bytes, it has
+  described the pointer, not the data.**
 
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

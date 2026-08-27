@@ -5,11 +5,11 @@
       "offset": 197840,
       "size": 4,
       "kind": "data",
-      "name": "Four-entry lookup",
+      "name": "The four diagonal compass steps",
       "bank": 6,
       "cpu_addr": 33984,
       "sha1": "d70fcbf16dd6be22c5ce75864fef62fa7319f1b4",
-      "description": "Read at $84A1 with the index in $13, returning the entry in A. The routine saves and restores Y around it, so it is a helper called from somewhere that needs Y kept. Four bytes is the gap exactly."
+      "description": "03 01 05 07, read at $84A1 with the index in $13 and returned in A. $8431 sorts the vector to a target into eight compass directions and computes two of its three arms - the mostly-horizontal one as ($13 & 2) * 2 + 2 and the mostly-vertical one as (($13 & 1) ^ 1) * 4 - so this table is only the diagonal arm. $13 carries the two signs, bit 1 for a target to the left and bit 0 for one above, and putting the three arms side by side resolves the numbering into an ordinary compass: 0 up, 2 right, 4 down, 6 left, and these four the odd steps between them. That agreement is what establishes the four bytes; nothing about them says it on their own. The caller multiplies the result by four against the pod's 32-step facing, so an autopilot can only aim at eight of the 32. Y is saved in $14 across the read because $8431's caller needs it. Four bytes is the gap exactly."
     },
     {
       "id": "bank6.tbl_88E6",

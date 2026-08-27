@@ -689,7 +689,7 @@ dispatch already gave, reached there by a different route.
 > caught this; the count field could, and it was sitting two bytes before the pointer this section had
 > already decoded and written down.
 
-**This answers §13's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
+**This answers §14's question 5.** Byte `$0B` of a screen record, masked with `$07`, indexes `$9567`, and
 the result goes straight into `$05FF`, the graphics set. The six distinct values in that table are the six
 tile sets. The mapping is a field in the screen's own record — not anything derived from the planet number,
 which is why looking for a planet-to-tile-set table found nothing.
@@ -2215,7 +2215,104 @@ belongs to the crystal rooms by the `CMP #$0D` at `$C163`); how the pod's sprite
 the low-slot metasprite record for id `$00` names tiles `$F7`/`$F8` while the hardware draws tiles
 `$01`/`$02`; and whether the 97th entry of each layout array is ever read.
 
-## 13. Open questions this document does not answer
+## 13. The title-screen demo
+
+*Confirmed.* Leave the title screen alone and the game plays itself. **The demo is not a recording of
+button presses.** It is 88 waypoints in three lists of five-byte records, flown by an autopilot in
+bank 6 that reads the pod's position and then *writes the controller bytes itself*. The site page is
+[docs/demo.html](docs/demo.html).
+
+**The attract cycle.** Bank 0 `$8445` is `INC $0D / BEQ $8452` — a one-byte timer the title screen
+leaves running, so the wrap is what starts an attract item. `$8452` does `INC $0512` then one `LSR`:
+odd goes to the eleven-frame animation at `$849E`, even sets up a demo. The even branch zeroes the
+waypoint index `$0510`, sets the attract flag `$050F` to `$80`, writes `$C0` into `$DC` — the shield
+and the booster both delivered, so the demo pod is better equipped than a new game's — and uses
+`$0512 >> 1` to index two four-entry arrays that overlap at `$844E`, one entry into `currentMapId` and
+one into `equippedWeapon`. `CMP #$03` resets the counter at the last index, so the six states cycle
+animation, demo, animation, demo, animation, demo. Because the increment comes before the shift, index
+0 of both arrays is unreachable — which is why the screen array's base `$844B` is the last byte of the
+`STA $3B` above it.
+
+| `$0512` | Screen | Planet | Weapon | Route | Bytes | Waypoints | Radii |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 6 | 7 | `$01` | `$8036` | 135 | 27 | `$18`–`$90` |
+| 4 | 4 | 5 | `$08` | `$80BD` | 125 | 25 | `$0C`–`$60` |
+| 6 | 10 | 11 | `$06` | `$813A` | 180 | 36 | `$06`–`$50` |
+
+`$8452` ends with `JMP $9003`, the ordinary start-of-screen path, so from there a demo runs the real
+game code.
+
+**The route format.** Bank 6's entry 9 at `$81EE` searches the three keys at `$802D` for the current
+screen and takes the route pointer out of the split arrays at `$8030`/`$8033` — the only lookup of that
+shape found in the ROM, and the reason only three screens can have a route: the loop has no not-found
+path. `$821E` builds the record offset as `$0510 * 5` (`ASL / ASL / CLC / ADC $0510`) and five
+`LDA ($10),Y` reads follow: **a 16-bit target X, a 16-bit target Y, and an arrival radius** compared at
+`$82AA` against `|dx| + |dy|`. Below the radius, `$82AE` does `INC $0510` and re-enters. The nine table
+bytes and the three blocks fill `$802D`–`$81ED` exactly, ending on the driver's own first byte, which
+is an address the bank's entry table already names.
+
+**Four checks, and none of them was arranged for.** Every block divides by five with nothing over.
+Every one of the 88 targets falls inside its own planet's surface. The first waypoint of each
+route is within about a tile and a half of that screen's pod start, which comes from bytes 4–7 of a
+27-byte record in bank 2 that the routes have nothing to do with. And **drawn over the composed maps
+all three routes stay in open space** — threading gaps between formations, diving down shafts —
+while nothing in the drawing consults the terrain.
+
+**How it steers.** `$8431` reduces the vector to the target to one of eight compass directions: it puts
+the two signs in `$13` (bit 1 for a target to the left, bit 0 for one above) and splits each quadrant
+three ways by comparing `|dx|` and `|dy|` against each other and against twice each other. Two arms
+compute their answer, `($13 & 2) * 2 + 2` and `(($13 & 1) ^ 1) * 4`; the diagonal arm reads the four
+bytes at `$84C0`. **Side by side the three arms resolve into an ordinary compass** — 0 up, 2 right, 4
+down, 6 left — which is what establishes those four bytes, since nothing about them says it alone. The
+pod's facing is 5 bits masked `AND #$1F`, so there are 32 of them and the autopilot, multiplying its
+octant by four, can aim at eight. `$82D4` presses Left or Right one step a frame until the two agree.
+
+`$83D5` decides whether to brake. It builds `|dx| + |dy|`, then tests `$13` against `$C0` — bits 7 and
+6 were exclusive-ORed at `$8285` with the velocity sign flags at `$0336` and `$0355`, so `$C0` means
+**the pod is already closing on both axes**. Only then does it add the velocity components, and only if
+their sum is at least `$10`. It shifts that speed right twice and compares it with the distance; carry
+set means a quarter of the speed exceeds the distance, and `$82C0` aims at `$20` minus the octant step
+— half a turn — and thrusts. The autopilot brakes by turning round, which is how the game is played.
+
+What it holds while turning differs by screen: towing anything gives `ORA #$60` (thrust and booster),
+screen 4 adds nothing and coasts, screen 10 gives `ORA #$40` (thrust without the booster), and
+otherwise `ORA #$60`. The booster bit only does anything because of the `$C0` in `$DC`: bank 7 `$8691`
+tests bit 6 before it will look at Select, and boosted thrust costs `$10` of fuel a frame against `$02`.
+
+**Shields, in two banks.** Bank 0 `$C8D1` sits inside the pod's per-frame handler behind
+`LDA $050F / BEQ`, so it is demo-only code: it walks one object slot per two frames through slots
+15–30, far-calls bank 7 for the distance, and writes `$20` into `$0511` if anything is within `$E0`.
+Bank 6 `$8208` spends it — at or above `$1E` it ORs `$04` (Down, shields up) into `$19`, and at zero it
+ORs `$08` (Up, shields down). Three frames of shield per scare. The whole block is skipped while `$66`
+is non-zero, because the tow beam and raised shields are mutually exclusive.
+
+**Firing.** `$832E` checks once every 32 frames: `LDA $5D / AND #$1F / BNE` to leave, then four `ROL`s
+of the frame counter plus `#$17` picks a slot. Only the top three bits survive the mask, so that walks
+object slots 23–30 and back in 256 frames. A type of `$06` or more gets `$80` or `$A0` — A, with Select
+on alternate sweeps. That store is `STA $19`, not `ORA`, so on the one frame in 32 where the demo
+shoots, a shield press computed earlier in the same routine is thrown away.
+
+**How it ends.** `$9505` is `LDA $19 / BEQ` — anything newly pressed on either pad jumps to `$923A`,
+which clears `$DC`, `$D1` and all 31 object slots and returns to the title. The autopilot's own writes
+cannot trigger it, because they happen inside the call that test guards. Otherwise `$955D` tests the
+flag again and then object 0's type for exactly `$02`, the ejected Jetman: the pod dying ends the demo.
+
+**A correction this turned up: `$050F` is not `soundOff`.** `annotations/ram.json` carried that name
+and bit 7 does silence the game — `$90E1`, `$CC82` and `$F438` all do `BIT $050F / BMI` and skip. But
+four more sites read the byte and none is about sound: `$9500` runs the autopilot, `$C8D1` arms the
+demo's shields, `$955D` returns to the title on death and `$95C6` takes the demo's own death path. It
+is the attract-mode flag; silence is one of its effects, and **naming a byte after one of its effects
+is what kept the other four readers out of view.** The same pass renamed bank 6 `$81EE` from "find
+screen data by search" — the search was real and what it finds is not screen data.
+
+**Not claimed:** that a demo ever reaches its last waypoint. Nothing bounds `$0510`; `$82AE` is a bare
+`INC` and the driver re-enters with no comparison against a count, so past the last record it would
+read the next block, and past index 51 the `*5` would wrap `Y`. Whether a run gets that far is a
+question about play. Nor is it established what `$A8`–`$B7` holds during a demo: `$C8DD` compares each
+of those sixteen bytes against its own index and skips the proximity test unless all sixteen match,
+and bank 2 `$F5C8` reads the same array while drawing the status bar.
+
+## 14. Open questions this document does not answer
 
 1. **Where are the string length tables?** Mostly answered, and one of the three needed no table at all.
    The equipment names are split by a sixteen-entry length table at bank 1 `$96A7` — see §2. The 38

@@ -129,7 +129,7 @@ b0_L80B1:
     JSR b0_LD7D7                        ; 80BD  20 D7 D7
     JSR b0_LD831                        ; 80C0  20 31 D8
     LDA #$00                            ; 80C3  A9 00
-    STA $0512                           ; 80C5  8D 12 05
+    STA attractCycle                    ; 80C5  8D 12 05
 b0_L80C8:
     JSR b0_LF2D4                        ; 80C8  20 D4 F2
     LDA #$02                            ; 80CB  A9 02
@@ -484,7 +484,7 @@ b0_L834F:
 b0_L837F:
     CMP #$05                            ; 837F  C9 05
     BEQ b0_L8386                        ; 8381  F0 03
-    JMP b0_Bank0CodeAt8445_8445         ; 8383  4C 45 84
+    JMP b0_CountDownToTheNextAttractItem_8445; 8383  4C 45 84
 b0_L8386:
     LDA $0C                             ; 8386  A5 0C
     PHA                                 ; 8388  48
@@ -610,21 +610,22 @@ b0_ShowTheSpaceLooniesLogo_83E3:
 ; branch in bank 0 names $8440.
 ; ----------------------------------------------------------------------------------------------
 b0_TwoInstructionsBetweenTwoRoutines_8440:
-    BCS b0_Bank0CodeAt8452_8452         ; 8440  B0 10
+    BCS b0_StartTheNextAttractItem_8452 ; 8440  B0 10
     JMP b0_L8577                        ; 8442  4C 77 85
 
 ; ----------------------------------------------------------------------------------------------
 ; $8445-$844B  7 bytes  code  [bank0.code_8445]
 ; file 0x000455
-; Bank 0 code at $8445
+; Count down to the next attract item
 ;
-; 7 bytes of instructions, reached by following control flow from bank 0's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; INC $0D / BEQ $8452. $0D is a one-byte timer the title screen leaves running, so the wrap -
+; not a comparison - is what starts an attract item. Everything else falls through to $8449's
+; JMP $8577. The region runs to $844B: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b0_Bank0CodeAt8445_8445:
+b0_CountDownToTheNextAttractItem_8445:
     INC $0D                             ; 8445  E6 0D
-    BEQ b0_Bank0CodeAt8452_8452         ; 8447  F0 09
+    BEQ b0_StartTheNextAttractItem_8452 ; 8447  F0 09
     JMP b0_L8577                        ; 8449  4C 77 85
 
 ; ----------------------------------------------------------------------------------------------
@@ -646,22 +647,31 @@ b0_TailsOfTwoFourEntryArrays_844C:
 ; ----------------------------------------------------------------------------------------------
 ; $8452-$8579  296 bytes  code  [bank0.code_8452]
 ; file 0x000462
-; Bank 0 code at $8452
+; Start the next attract item
 ;
-; 296 bytes of instructions, reached by following control flow from bank 0's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; The attract cycle. INC $0512 then a single LSR: an odd value branches to the animation at
+; $849E, an even one sets a demo up here. It zeroes the waypoint index $0510, writes $80 into
+; the attract-mode flag $050F, and puts $C0 into $DC - bits 7 and 6, the shield and the booster
+; both delivered, so the demo pod is better equipped than a new game's. $0512 >> 1 then indexes
+; the two four-entry arrays that overlap at $844E, one entry into currentMapId and one into
+; equippedWeapon, and CMP #$03 resets the counter at the last index. Because the increment comes
+; before the shift the demo branch only ever sees an even value, so index 0 of both arrays is
+; unreachable. The three reachable pairs are screen 6 with weapon $01, screen 4 with $08 and
+; screen 10 with $06 - planets 7, 5 and 11. Ends at $849B with JMP $9003, the ordinary start-of-
+; screen path, so a demo runs the real game code from there on. See docs/demo.html. The region
+; runs to $8579: it is the contiguous traced run beginning at this routine, so bytes later in it
+; may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b0_Bank0CodeAt8452_8452:
-    INC $0512                           ; 8452  EE 12 05
-    LDA $0512                           ; 8455  AD 12 05
+b0_StartTheNextAttractItem_8452:
+    INC attractCycle                    ; 8452  EE 12 05
+    LDA attractCycle                    ; 8455  AD 12 05
     LSR A                               ; 8458  4A
     BCS b0_L849E                        ; 8459  B0 43
     PHA                                 ; 845B  48
     LDA #$00                            ; 845C  A9 00
-    STA $0510                           ; 845E  8D 10 05
+    STA demoWaypoint                    ; 845E  8D 10 05
     LDA #$80                            ; 8461  A9 80
-    STA soundOff                        ; 8463  8D 0F 05
+    STA attractMode                     ; 8463  8D 0F 05
     LDA #$C0                            ; 8466  A9 C0
     STA permanentUpgrades               ; 8468  85 DC
     JSR b0_Bank0CodeAtD33C_D33C         ; 846A  20 3C D3
@@ -670,7 +680,7 @@ b0_Bank0CodeAt8452_8452:
     CMP #$03                            ; 846F  C9 03
     BNE b0_L8478                        ; 8471  D0 05
     LDA #$00                            ; 8473  A9 00
-    STA $0512                           ; 8475  8D 12 05
+    STA attractCycle                    ; 8475  8D 12 05
 b0_L8478:
     LDA $844B,Y                         ; 8478  B9 4B 84
     STA currentMapId                    ; 847B  85 3B
@@ -1106,7 +1116,7 @@ b0_EnterThePlanetInformationScreen_8761:
     STA stack                           ; 8766  8D 00 01
     STA $0101                           ; 8769  8D 01 01
     LDY #$00                            ; 876C  A0 00
-    STY soundOff                        ; 876E  8C 0F 05
+    STY attractMode                     ; 876E  8C 0F 05
     LDA currentMapId                    ; 8771  A5 3B
 b0_L8773:
     SEC                                 ; 8773  38
@@ -2528,7 +2538,7 @@ b0_L90D8:
 b0_L90DE:
     ASL A                               ; 90DE  0A
     ADC #$08                            ; 90DF  69 08
-    BIT soundOff                        ; 90E1  2C 0F 05
+    BIT attractMode                     ; 90E1  2C 0F 05
     BMI b0_L90F7                        ; 90E4  30 11
     BIT $9A                             ; 90E6  24 9A
     BPL b0_L90EE                        ; 90E8  10 04
@@ -3122,7 +3132,7 @@ b0_L94F5:
     LDA frameCounter                    ; 94FB  A5 5D
     ROR A                               ; 94FD  6A
     BCS b0_L9573                        ; 94FE  B0 73
-    LDA soundOff                        ; 9500  AD 0F 05
+    LDA attractMode                     ; 9500  AD 0F 05
     BEQ b0_L9513                        ; 9503  F0 0E
     LDA $19                             ; 9505  A5 19
     BEQ b0_L950C                        ; 9507  F0 03
@@ -3166,7 +3176,7 @@ b0_L954C:
     JSR b0_Bank0CodeAtA14D_A14D         ; 9556  20 4D A1
     LDA $3F                             ; 9559  A5 3F
     BNE b0_L95C1                        ; 955B  D0 64
-    LDA soundOff                        ; 955D  AD 0F 05
+    LDA attractMode                     ; 955D  AD 0F 05
     BEQ b0_L9570                        ; 9560  F0 0E
     LDA objectType                      ; 9562  AD 17 03
     CMP #$02                            ; 9565  C9 02
@@ -3221,7 +3231,7 @@ b0_L95C1:
 b0_L95C4:
     BEQ b0_L95C4                        ; 95C4  F0 FE
 b0_L95C6:
-    LDA soundOff                        ; 95C6  AD 0F 05
+    LDA attractMode                     ; 95C6  AD 0F 05
     BEQ b0_L95D1                        ; 95C9  F0 06
     LDA #$00                            ; 95CB  A9 00
     STA $3F                             ; 95CD  85 3F
@@ -11268,9 +11278,9 @@ b0_LC8C0:
     LDA #$02                            ; C8CA  A9 02
     LDY #$1E                            ; C8CC  A0 1E
     JSR b0_FarCallTrampolineBank0_FFAC  ; C8CE  20 AC FF
-    LDA soundOff                        ; C8D1  AD 0F 05
+    LDA attractMode                     ; C8D1  AD 0F 05
     BEQ b0_LC907                        ; C8D4  F0 31
-    LDA $0511                           ; C8D6  AD 11 05
+    LDA demoShieldTimer                 ; C8D6  AD 11 05
     BNE b0_LC905                        ; C8D9  D0 2A
     LDX #$0F                            ; C8DB  A2 0F
 b0_LC8DD:
@@ -11295,7 +11305,7 @@ b0_LC8DD:
     BCS b0_LC905                        ; C8FE  B0 05
 b0_LC900:
     LDA #$20                            ; C900  A9 20
-    STA $0511                           ; C902  8D 11 05
+    STA demoShieldTimer                 ; C902  8D 11 05
 b0_LC905:
     LDX #$00                            ; C905  A2 00
 b0_LC907:
@@ -11779,7 +11789,7 @@ b0_LCC79:
     PHA                                 ; CC7F  48
     TYA                                 ; CC80  98
     PHA                                 ; CC81  48
-    BIT soundOff                        ; CC82  2C 0F 05
+    BIT attractMode                     ; CC82  2C 0F 05
     BMI b0_LCC92                        ; CC85  30 0B
     LDA #$06                            ; CC87  A9 06
     STA soundRequest_                   ; CC89  85 FD
@@ -16987,7 +16997,7 @@ b0_LF424:
     LDA #$00                            ; F432  A9 00
     STA soundRequest,X                  ; F434  95 F3
     LDA $F4,X                           ; F436  B5 F4
-    BIT soundOff                        ; F438  2C 0F 05
+    BIT attractMode                     ; F438  2C 0F 05
     BMI b0_LF444                        ; F43B  30 07
     STA soundRequest_                   ; F43D  85 FD
     LDA #$04                            ; F43F  A9 04

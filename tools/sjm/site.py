@@ -15,6 +15,7 @@ The site is deliberately split by the question a reader arrives with:
     warpzones.html  the two hub rooms, and where each of their exits leads
     cyberzones.html the thirteen bonus rooms, which are one room recoloured
     minigame.html   the vertical scroller behind a vanishing wormhole
+    demo.html       the title-screen demo, and the waypoints it flies
     sound.html      the sound engine, its songs and its effects
     equipment.html  what each item does, and the byte in the engine that decides it
     password.html   the 12-letter password format
@@ -33,6 +34,7 @@ from .disasm import Bank
 from .enemies import Enemies, FAMILIES, UNPLACED, screen_kind, screen_label
 from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
                   rgb_png_uri, rgba_png_uri)
+from .demo import BIT_MEANING, BUTTONS, Demo, ROUTE_END, SEARCH_KEYS
 from .endgame import (COPY_FIRST_TILE, COPY_LAST_TILE, Endgame, ROCK_SPRITES,
                       SCREEN as ENDGAME_SCREEN)
 from .maps import ITEM_NAMES, PlanetMap
@@ -3099,7 +3101,10 @@ in thirteen colour schemes, and <a href='minigame.html'>the bonus minigame</a> &
 scroller planets 1, 5 and 9 hide behind a vanishing wormhole, which is a different thing again.
 And so does <a href='endgame.html'>the end-game level</a> &mdash; screen 26, a horizontal shooter
 with its own controls, its own sprites and a five-eyed boss, reached only with all twelve
-Warpship pieces.</p>
+Warpship pieces.
+And <a href='demo.html'>the title-screen demo</a> visits three of these planets on its own: it is
+not a recording of button presses but 88 waypoints and an autopilot that writes the controller
+bytes itself.</p>
 
 <p>Each <b>Map</b> link opens that planet's whole surface, composed from the ROM the same way
 the frames above are: the layout in bank 3, a 64-byte chunk per 128-pixel cell, four tiles per
@@ -5552,6 +5557,297 @@ def build_endgame(rm: RomMap, pm) -> str:
     return page("The end-game level - Solar Jetman ROM map", "planets.html", body)
 
 
+DEMO_CSS = """
+.rt{margin:0 0 1.5rem}
+.rt img{width:100%;image-rendering:pixelated;border:1px solid var(--line);display:block}
+.rt figcaption{color:var(--dim);font-size:.83rem;margin-top:.4rem}
+.wp{font-size:.8rem}
+.wp td,.wp th{padding:2px 6px}
+.key i{display:inline-block;width:11px;height:11px;border:1px solid var(--line);
+  vertical-align:-1px;margin-right:.3rem}
+"""
+
+
+def _demo_route_figure(dm, screen: int, shrink: int = 8) -> str:
+    """One planet, box-averaged to 1:8, with the route drawn over it.
+
+    The picture is the strongest check this page has and it is worth saying exactly what it
+    exercises: the layout, chunk, metatile and CHR chain that ``maps.py`` already draws
+    everywhere else, plus **the waypoint decode and nothing else**. If the five-byte record
+    were the wrong shape the line would cut through walls, because nothing here consults
+    the terrain.
+    """
+    rows, wp = dm.route_image(screen, shrink)
+    st = dm.route_stats(screen)
+    uri = rgb_png_uri(rows, 1)
+    return (
+        "<figure class='rt'><img src='%s' alt='the demo route on planet %d'>"
+        "<figcaption><b>Planet %d</b> (screen %d), %d&times;%d pixels shown at 1:%d. "
+        "<span class='key'><i style='background:#58F898'></i>the pod's start, bytes 4-7 of "
+        "the screen record &middot; <i style='background:#F83800'></i>the %d waypoints "
+        "&middot; <i style='background:#FCFCFC'></i>the straight lines between them, which "
+        "are drawn here and are <i>not</i> the path the pod flies</span></figcaption>"
+        "</figure>" % (uri, st["planet"], st["planet"], screen, st["width"], st["height"],
+                       shrink, st["n"]))
+
+
+def build_demo(rm: RomMap, pm) -> str:
+    """The title-screen demo: 88 waypoints and an autopilot that types on the controller."""
+    dm = Demo(rm, pm)
+    o = dm.operand
+    legs = dm.cycle()
+    stats = {leg["screen"]: dm.route_stats(leg["screen"]) for leg in legs}
+    total_wp = sum(s["n"] for s in stats.values())
+    total_bytes = sum(s["bytes"] for s in stats.values()) + 9
+    span = ROUTE_END - SEARCH_KEYS
+
+    cycle_rows = "".join(
+        "<tr><td class='n'>%d</td><td class='n'>$%02X</td><td class='n'>%d</td>"
+        "<td><a href='map%d.html'>Planet %d</a></td><td class='n'>$%02X</td>"
+        "<td class='n'>$%04X</td><td class='n'>%d</td></tr>"
+        % (leg["counter"], leg["index"], leg["screen"], leg["planet"], leg["planet"],
+           leg["weapon"], leg["route"], stats[leg["screen"]]["n"])
+        for leg in legs)
+
+    route_rows = "".join(
+        "<tr><td><a href='map%d.html'>Planet %d</a></td><td class='n'>%d</td>"
+        "<td class='n'>$%04X</td><td class='n'>%d</td><td class='n'>%d</td>"
+        "<td class='n'>%d&times;%d</td><td class='n'>%d, %d</td>"
+        "<td class='n'>%+d, %+d</td><td class='n'>$%02X&ndash;$%02X</td></tr>"
+        % (s["planet"], s["planet"], s["screen"], s["addr"], s["bytes"], s["n"],
+           s["width"], s["height"], s["pod_x"], s["pod_y"],
+           s["first_dx"], s["first_dy"], s["min_radius"], s["max_radius"])
+        for s in (stats[leg["screen"]] for leg in legs))
+
+    oct_rows = "".join(
+        "<tr><td class='n'>%d</td><td>%s, %s</td><td class='n'>%d</td>"
+        "<td class='n'>%d</td><td class='n'>%d</td></tr>"
+        % (r["flags"], "left" if r["left"] else "right", "up" if r["up"] else "down",
+           r["steep"], r["diagonal"], r["flat"])
+        for r in dm.octants())
+
+    bit_rows = "".join(
+        "<tr><td class='n'>$%02X</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+        % (bit, h(name), h(BIT_MEANING[bit][0]), BIT_MEANING[bit][1])
+        for bit, name in BUTTONS if bit in BIT_MEANING)
+
+    wp_tables = "".join(
+        "<div><h4>Planet %d &mdash; $%04X, %d records</h4><table class='wp'>"
+        "<tr><th>#</th><th>Address</th><th>X</th><th>Y</th><th>Radius</th></tr>%s</table></div>"
+        % (stats[leg["screen"]]["planet"], stats[leg["screen"]]["addr"],
+           stats[leg["screen"]]["n"],
+           "".join("<tr><td class='n'>%d</td><td class='n'>$%04X</td><td class='n'>%d</td>"
+                   "<td class='n'>%d</td><td class='n'>$%02X</td></tr>"
+                   % (w["index"], w["addr"], w["x"], w["y"], w["radius"])
+                   for w in dm.route(leg["screen"])))
+        for leg in legs)
+
+    figures = "".join(_demo_route_figure(dm, leg["screen"]) for leg in legs)
+
+    body = """<style>%(css)s</style>
+<h1>The title-screen demo</h1>
+<p class='lede'>Leave the title screen alone and the game flies itself. The demo is
+<b>not a recording of button presses</b> &mdash; it is %(nwp)d waypoints in three lists of
+five-byte records, and an autopilot in bank 6 that reads the pod's position, works out which way
+to point, and then <i>writes the controller bytes itself</i>. Everything downstream of the pad
+runs exactly as it does for a player, because as far as the rest of the engine is concerned a
+player is what it has.</p>
+
+<div class='callout'><b>A correction: <code>$050F</code> is not <code>soundOff</code>.</b>
+This project's RAM map carried that name, and bit&nbsp;7 does silence the game &mdash; three
+sites test it and skip, at <code>$90E1</code>, <code>$CC82</code> and <code>$F438</code>. But
+four more sites read the same byte and not one of them is about sound: <code>$9500</code> runs
+the autopilot, <code>$C8D1</code> arms the demo's shields, <code>$955D</code> sends the game back
+to the title when the pod dies, and <code>$95C6</code> takes the demo's own death path. Bank 0
+<code>$8463</code> sets it to <code>$%(flag)02X</code> on the way into a demo and
+<code>$876E</code> clears it on the way into the planet information screen, which is the first
+thing a real game does. It is the attract-mode flag. Silence is one of its effects, and naming
+the byte after that effect is what hid the other four readers.</div>
+
+<h2>The attract cycle</h2>
+<p>The title screen's own counter runs out into bank 0 <code>$8445</code>, which is
+<code>INC $0D / BEQ $8452</code> &mdash; a one-byte timer, so the wrap is what starts an attract
+item. <code>$8452</code> then does <code>INC $0512</code> and a single <code>LSR</code>:</p>
+<ul>
+<li><b>Odd</b> &rarr; <code>$849E</code>, the animated sequence. It loads palette set
+<code>$13</code>, far-calls bank 6's entries <code>$15</code> and <code>$18</code>, and steps a
+frame number through <code>$A34A + 176 &times; frame</code> &mdash; a 16&times;11 grid of tile
+numbers per frame.</li>
+<li><b>Even</b> &rarr; a demo. <code>$0512 &gt;&gt; 1</code> indexes the two four-entry arrays
+that overlap at <code>$844E</code>, the same shape as the mode dispatch at <code>$95F1</code>:
+one entry into <code>currentMapId</code>, one into <code>equippedWeapon</code>. It also zeroes
+<code>$0510</code>, sets <code>$050F</code>, and writes <code>#$%(upg)02X</code> into
+<code>$DC</code> &mdash; bits&nbsp;7 and 6, which is the shield and the booster both delivered,
+so the demo pod is better equipped than a new game's.</li>
+</ul>
+<p>Because <code>$0512</code> is incremented <i>before</i> the shift, the demo branch only ever
+sees an even value, so index&nbsp;0 of both arrays is unreachable &mdash; which is just as well,
+since the screen array's base <code>$844B</code> is the last byte of the <code>STA $3B</code>
+above it. <code>CMP #$%(wrap)02X</code> resets the counter after index 3. So the two alternate,
+and the demo works through three planets in turn:</p>
+<table><tr><th><code>$0512</code></th><th>Index</th><th>Screen</th><th>Planet</th>
+<th>Weapon</th><th>Route</th><th>Waypoints</th></tr>%(cycle)s</table>
+
+<h2>Where the routes live</h2>
+<p>Bank 6's entry&nbsp;9 opens by <b>searching</b> rather than indexing: <code>$81EE</code> walks
+the three keys at <code>$802D</code> comparing each against <code>currentMapId</code> and takes
+the matching pointer out of the split arrays at <code>$8030</code>/<code>$8033</code>. It is the
+only lookup of that shape found in the ROM, and it is why only three screens can have a route
+&mdash; the loop has no not-found path, so a fourth screen would run <code>Y</code> off the end.
+The nine table bytes and the three blocks fill <code>$802D</code>&ndash;<code>$81ED</code>
+exactly: %(bytes)d bytes, ending on the driver's own first instruction, which is the address the
+bank's public entry table already names.</p>
+
+<h3>The record</h3>
+<p><code>$821E</code> builds the offset as <code>$0510 &times; 5</code> &mdash;
+<code>ASL / ASL / CLC / ADC $0510</code> &mdash; and the driver then makes five
+<code>LDA ($10),Y</code> reads in a row. Two build a 16-bit target X and two a 16-bit target Y;
+the fifth is compared at <code>$82AA</code> against <code>|dx| + |dy|</code>, and when the sum is
+below it <code>$82AE</code> does <code>INC $0510</code> and re-enters. So the record is
+<b>X, Y, arrival radius</b>, and every block divides by five with nothing over.</p>
+<table><tr><th>Planet</th><th>Screen</th><th>Address</th><th>Bytes</th><th>Waypoints</th>
+<th>Map</th><th>Pod starts at</th><th>First waypoint, relative</th><th>Radii</th></tr>
+%(routes)s</table>
+<p>Three things check the decode and none of them was arranged for. Every block is a whole
+number of records. Every one of the %(nwp)d waypoints falls inside its own planet's surface,
+which four random bytes per record would not. And the first waypoint of each route sits within
+about a tile and a half of the pod's own starting position, taken from bytes 4&ndash;7 of a
+27-byte screen record in a different bank that this page never touches.</p>
+
+<h2>Drawing them</h2>
+<p>And then there is the fourth check, which is to draw it. Each planet below is composed from the ROM the way
+every other map on this site is, box-averaged to 1:8 so the ground keeps its texture, with the
+route drawn on top. <b>Nothing in the drawing consults the terrain</b> &mdash; the waypoints are
+plotted where their bytes say &mdash; so the fact that all three routes stay inside open space,
+thread the gaps between formations and dive down the shafts is evidence about the record layout
+and not about the renderer.</p>
+%(figures)s
+<p class='cap'>The white lines are straight segments between consecutive waypoints, drawn to make
+the order readable. The pod does not fly them: it is under gravity and thrust the whole time and
+the real trajectory sags between targets, which is part of what the arrival radius is for.</p>
+
+<h2>How it steers</h2>
+<p>The driver's whole output is four stores into <code>$18</code> and two into <code>$19</code>.
+These are the bits it sets and the code it is driving:</p>
+<table><tr><th>Bit</th><th>Button</th><th>Effect</th><th>Read by</th></tr>%(bits)s</table>
+
+<h3>Which way to point</h3>
+<p><code>$8431</code> reduces the vector to the target to one of eight compass directions. It
+records the two signs in <code>$13</code> &mdash; bit&nbsp;1 for a target to the left,
+bit&nbsp;0 for one above &mdash; and then splits each quadrant three ways by comparing
+<code>|dx|</code> and <code>|dy|</code> against each other and against twice each other. Two of
+the three arms compute their answer (<code>($13 &amp; 2) &times; 2 + 2</code> and
+<code>(($13 &amp; 1) ^ 1) &times; 4</code>); the diagonal arm reads the four bytes at
+<code>$84C0</code>. Put the three arms side by side and the numbering resolves into an ordinary
+compass with 0 at the top, which is a check on the <code>$84C0</code> table that nothing about
+those four bytes gives away on its own:</p>
+<table><tr><th><code>$13</code></th><th>Target is</th><th>Mostly vertical</th><th>Diagonal</th>
+<th>Mostly horizontal</th></tr>%(octants)s</table>
+<p>The pod's facing is a 5-bit value in its sprite ID, masked <code>AND #$%(fmask)02X</code> at
+<code>$C925</code>, so there are 32 of them; the autopilot multiplies its octant by four and can
+therefore only ever aim at eight. <code>$82D4</code> compares that against the current facing and
+presses Left or Right &mdash; one step a frame, exactly as a player's press would &mdash; until
+the two agree.</p>
+
+<h3>When to thrust, and when to turn round</h3>
+<p><code>$83D5</code> is the interesting half. It builds <code>|dx| + |dy|</code> as the
+distance, then checks <code>$13</code> against <code>$C0</code>: bits&nbsp;7 and 6 were
+exclusive-ORed with the pod's two velocity sign flags at <code>$0336</code> and
+<code>$0355</code> back at <code>$8285</code>, so <code>$C0</code> means <b>the pod is already
+moving toward the target on both axes</b>. Only then does it add the two velocity components,
+and only if their sum is at least <code>#$%(bfloor)02X</code>. It shifts that speed right twice
+and compares it with the distance. If a quarter of the speed exceeds the distance the carry comes
+back set, and <code>$82C0</code> takes the other arm: <code>#$%(turn)02X</code> minus the octant
+step, masked &mdash; <b>half a turn</b>. The autopilot brakes by pointing the pod backwards and
+thrusting, which is how a human plays this game too.</p>
+<p>What it holds while turning is chosen per screen, and the three legs are not the same:</p>
+<ul>
+<li><b>Towing something</b> (<code>carriedObject</code> non-zero) &rarr;
+<code>ORA #$%(tboost)02X</code>: thrust and booster.</li>
+<li><b>Screen %(scoast)d</b> &rarr; nothing added at all. It coasts through its turns.</li>
+<li><b>Screen %(splain)d</b> &rarr; <code>ORA #$%(tplain)02X</code>: thrust without the
+booster.</li>
+<li><b>Otherwise</b> &rarr; <code>ORA #$%(tboost)02X</code>.</li>
+</ul>
+<p>The booster bit only does anything because of the <code>#$%(upg)02X</code> written into
+<code>$DC</code> at demo start: bank 7 <code>$8691</code> tests bit&nbsp;6 of that byte before it
+will look at Select at all, and when it does the thrust costs <code>$10</code> of fuel a frame
+instead of <code>$02</code>.</p>
+
+<h2>Shields, in two banks</h2>
+<p>The demo raises its own shields, and the logic is split. Bank 0 <code>$C8D1</code> sits in the
+pod's per-frame handler behind <code>LDA $050F / BEQ</code>, so it is demo-only code: it walks
+one object slot per two frames through slots 15&ndash;30, far-calls bank 7 for the distance, and
+if anything is inside <code>#$%(near)02X</code> it writes <code>#$%(sframes)02X</code> into
+<code>$0511</code>. Bank 6 <code>$8208</code> spends it: while the counter is at or above
+<code>#$%(sthr)02X</code> it ORs <code>#$%(sup)02X</code> &mdash; Down &mdash; into the
+newly-pressed byte, and once it reaches zero it ORs <code>#$%(sdown)02X</code> &mdash; Up. So the
+demo holds the shield up for three frames when something comes near and drops it again, and the
+whole thing is skipped while it is towing, because shields and the tow beam are mutually
+exclusive.</p>
+
+<h2>Firing</h2>
+<p><code>$832E</code> is one check every 32 frames: <code>LDA $5D / AND #$%(fire)02X / BNE</code>
+to leave, then four <code>ROL</code>s of the frame counter plus <code>#$17</code> to pick a
+slot. Because only the top three bits of the counter survive the mask, that walks object slots
+23 to 30 and back in 256 frames &mdash; one per check, all eight per sweep. If the slot holds a
+type of <code>#$%(ftype)02X</code> or more it presses A, with Select on alternate sweeps
+(<code>#$%(fa)02X</code> or <code>#$%(faB)02X</code>). This store is a plain <code>STA $19</code>
+rather than an <code>ORA</code>, so on the one frame in 32 where the demo shoots, a shield press
+computed earlier in the same routine is overwritten.</p>
+
+<h2>How it ends</h2>
+<p>Two ways, both in bank 0's per-frame body:</p>
+<ul>
+<li><b>A button.</b> <code>$9505</code> is <code>LDA $19 / BEQ</code> &mdash; anything newly
+pressed, on either pad, jumps to <code>$923A</code>, which clears <code>$DC</code>,
+<code>$D1</code> and all 31 object slots and goes back to the title screen. The autopilot's own
+writes cannot trigger it because they happen after this test, in the call it guards.</li>
+<li><b>The pod dies.</b> <code>$955D</code> tests the flag again and then object&nbsp;0's type
+for exactly <code>#$%(dead)02X</code>, the ejected Jetman. Same exit.</li>
+</ul>
+
+<h2>What this page does not claim</h2>
+<ul>
+<li><b>That a demo ever finishes its route.</b> Nothing bounds <code>$0510</code>:
+<code>$82AE</code> is a bare <code>INC</code> and the driver re-enters with no comparison against
+a count. Past the last record it would read the next block's bytes as waypoints, and past
+index&nbsp;51 the <code>&times;5</code> would wrap <code>Y</code> altogether. Whether a run gets
+that far is a question about play and the bytes do not answer it.</li>
+<li><b>What <code>$A8</code>&ndash;<code>$B7</code> holds during a demo.</b> The shield check at
+<code>$C8DD</code> compares each of those sixteen bytes against its own index and skips the
+proximity test unless all sixteen match. Bank 2 <code>$F5C8</code> reads the same array while
+drawing the status bar. What the comparison is testing for has not been established.</li>
+<li><b>That the routes are good, or winnable.</b> They are what the bytes say. How far a pod
+actually gets down one of them is not in the ROM.</li>
+</ul>
+
+<h2>The waypoints</h2>
+<p>All %(nwp)d of them, as the driver reads them.</p>
+<div class='msgrid' style='display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start'>
+%(wps)s</div>
+
+<p style='margin-top:2rem'><a href='planets.html'>&larr; The planets</a> &middot;
+<a href='endgame.html'>The end-game level &rarr;</a></p>
+""" % {
+        "css": DEMO_CSS,
+        "nwp": total_wp, "bytes": total_bytes,
+        "flag": o("flag_on"), "upg": o("upgrades"), "wrap": o("cycle_wrap"),
+        "cycle": cycle_rows, "routes": route_rows, "figures": figures,
+        "bits": bit_rows, "octants": oct_rows,
+        "fmask": o("facing_mask"), "bfloor": o("brake_floor"), "turn": o("turn_full"),
+        "tboost": o("thrust_boost"), "tplain": o("thrust_plain"),
+        "scoast": o("screen_noboost"), "splain": o("screen_plain"),
+        "near": o("near"), "sframes": o("shield_frames"), "sthr": o("shield_threshold"),
+        "sup": o("shields_up"), "sdown": o("shields_down"),
+        "fire": o("fire_mask"), "ftype": o("fire_type"),
+        "fa": o("fire_a"), "faB": o("fire_a_boost"), "dead": o("dead_type"),
+        "wps": wp_tables,
+    }
+    assert span == total_bytes, "the search table and its three routes no longer tile"
+    return page("The title-screen demo - Solar Jetman ROM map", "planets.html", body)
+
+
 def build_site(rm: RomMap, root, out_dir) -> list:
     out_dir.mkdir(exist_ok=True)
     written = []
@@ -5574,6 +5870,7 @@ def build_site(rm: RomMap, root, out_dir) -> list:
     emit("cyberzones.html", build_cyberzones(rm, pm, approach))
     emit("minigame.html", build_minigame(rm))
     emit("endgame.html", build_endgame(rm, pm))
+    emit("demo.html", build_demo(rm, pm))
     emit("objects.html", build_objects(rm, pm, approach))
     emit("enemies.html", build_enemies(rm, pm))
     emit("shop.html", build_shop(rm))

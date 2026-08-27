@@ -36,7 +36,7 @@ b6_L8015:
 b6_L8018:
     JMP b6_PointAtAnAnimationFrame_8612 ; 8018  4C 12 86
 b6_L801B:
-    JMP b6_FindScreenDataBySearch_81EE  ; 801B  4C EE 81
+    JMP b6_FlyTheDemoPodToItsNextWaypoint_81EE; 801B  4C EE 81
 b6_L801E:
     JMP b6_CentreTheScrollOnThePod_8938 ; 801E  4C 38 89
 b6_L8021:
@@ -56,9 +56,13 @@ b6_L802A:
 ; Three parallel 3-byte arrays: screen numbers to match at $802D, then pointer low bytes at
 ; $8030 and high bytes at $8033. Bank 6's entry 9 at $81EE walks the key array comparing each
 ; entry against the screen selector $3B and stops on a match, so this is a lookup by search
-; rather than by index - the only one of its kind found so far. Only screens 6, 4, 10 use it.
-; The loop has no terminator, so a screen not in the list would run Y past the end; the caller
-; evidently never does that.
+; rather than by index - the only one of its kind found so far. The loop has no terminator, so a
+; screen not in the list would run Y past the end. WHAT IT SELECTS: the title-screen demo's
+; flight path. Only screens 6, 4 and 10 - planets 7, 5 and 11 - can have one, and those are
+; exactly the three the attract cycle offers: bank 0 $8452 writes $3B from the four-entry array
+; based at $844B, and indices 1, 2 and 3 of it are $06, $04 and $0A. Index 0 is unreachable
+; because $0512 is incremented before the LSR that selects the demo branch, so the caller never
+; asks for a screen this table does not hold.
 ; ----------------------------------------------------------------------------------------------
 b6_ScreenSearchTable_802D:
 ;
@@ -92,13 +96,25 @@ b6_ScreenSearchTable_802D:
 ; ----------------------------------------------------------------------------------------------
 ; $8036-$80BC  135 bytes  data  [bank6.screendata_8036]
 ; file 0x030046
-; Screen 6 data ($8036)
+; Demo route for screen 6 (planet 7)
 ;
-; 135 bytes for screen 6, reached through the search table at $802D. Bounded by the next block
-; at $80BD; the three blocks and the table together fill $802D-$81ED exactly, with the last
-; ending where entry 9's own code begins. Format not decoded.
+; 27 five-byte waypoints for the title-screen demo on screen 6, planet 7, reached through the
+; search table at $802D. THE RECORD: $821E builds the offset as $0510 * 5 with ASL / ASL / CLC /
+; ADC $0510, and the driver then makes five LDA ($10),Y reads in a row - bytes 0 and 1 a 16-bit
+; target X, bytes 2 and 3 a 16-bit target Y, and byte 4 compared at $82AA against |dx| + |dy| so
+; that a sum below it makes $82AE do INC $0510 and re-enter for the next waypoint. The block is
+; 135 bytes, which is 27 records with nothing over. THE CHECKS, and none of them was arranged
+; for: every one of the 27 targets falls inside this planet's own 4608 x 4096-pixel surface; the
+; first is at (1928, 86) against a pod start of (1915, 194) from bytes 4-7 of bank 2's screen
+; record, which is 121 pixels away and derived from a different bank entirely; and drawn over
+; the composed map the whole route stays in open space, threading gaps and shafts, while nothing
+; in the drawing consults the terrain. Radii run $18 to $90 and shrink where the route narrows.
+; EXTENT: bounded by the next block, and the last of the three by $81EE, the driver's own first
+; byte and an address the bank's entry table already names - the table and the three routes fill
+; $802D-$81ED exactly. NOT CLAIMED: that a demo ever reaches the last record. Nothing bounds
+; $0510; $82AE is a bare INC with no comparison against a count.
 ; ----------------------------------------------------------------------------------------------
-b6_Screen6Data8036_8036:
+b6_DemoRouteForScreen6Planet7_8036:
     .byte $88,$07,$56,$00,$40,$F8,$08,$B8,$00,$60,$48,$0A,$C8,$00,$60,$A0               ; 8036  ..V.@....`H...`.
     .byte $0B,$78,$00,$60,$E8,$0B,$68,$00,$40,$68,$0C,$70,$00,$30,$BA,$0C               ; 8046  .x.`..h.@h.p.0..
     .byte $C4,$00,$20,$B4,$0C,$EE,$00,$18,$0D,$0B,$27,$00,$60,$08,$0A,$38               ; 8056  .. .......'.`..8
@@ -112,13 +128,25 @@ b6_Screen6Data8036_8036:
 ; ----------------------------------------------------------------------------------------------
 ; $80BD-$8139  125 bytes  data  [bank6.screendata_80BD]
 ; file 0x0300CD
-; Screen 4 data ($80BD)
+; Demo route for screen 4 (planet 5)
 ;
-; 125 bytes for screen 4, reached through the search table at $802D. Bounded by the next block
-; at $813A; the three blocks and the table together fill $802D-$81ED exactly, with the last
-; ending where entry 9's own code begins. Format not decoded.
+; 25 five-byte waypoints for the title-screen demo on screen 4, planet 5, reached through the
+; search table at $802D. THE RECORD: $821E builds the offset as $0510 * 5 with ASL / ASL / CLC /
+; ADC $0510, and the driver then makes five LDA ($10),Y reads in a row - bytes 0 and 1 a 16-bit
+; target X, bytes 2 and 3 a 16-bit target Y, and byte 4 compared at $82AA against |dx| + |dy| so
+; that a sum below it makes $82AE do INC $0510 and re-enter for the next waypoint. The block is
+; 125 bytes, which is 25 records with nothing over. THE CHECKS, and none of them was arranged
+; for: every one of the 25 targets falls inside this planet's own 3840 x 3328-pixel surface; the
+; first is at (1787, 112) against a pod start of (1915, 194) from bytes 4-7 of bank 2's screen
+; record, which is 210 pixels away and derived from a different bank entirely; and drawn over
+; the composed map the whole route stays in open space, threading gaps and shafts, while nothing
+; in the drawing consults the terrain. Radii run $0C to $60 and shrink where the route narrows.
+; EXTENT: bounded by the next block, and the last of the three by $81EE, the driver's own first
+; byte and an address the bank's entry table already names - the table and the three routes fill
+; $802D-$81ED exactly. NOT CLAIMED: that a demo ever reaches the last record. Nothing bounds
+; $0510; $82AE is a bare INC with no comparison against a count.
 ; ----------------------------------------------------------------------------------------------
-b6_Screen4Data80BD_80BD:
+b6_DemoRouteForScreen4Planet5_80BD:
     .byte $FB,$06,$70,$00,$40,$62,$06,$D2,$00,$30,$70,$06,$D8,$01,$38,$4C               ; 80BD  ..p.@b...0p...8L
     .byte $06,$EF,$02,$60,$16,$06,$9C,$03,$50,$F9,$05,$60,$04,$28,$FE,$04               ; 80CD  ...`....P..`.(..
     .byte $6F,$04,$28,$28,$04,$71,$04,$20,$CE,$03,$86,$05,$28,$7A,$03,$40               ; 80DD  o.((.q. ....(z.@
@@ -131,13 +159,25 @@ b6_Screen4Data80BD_80BD:
 ; ----------------------------------------------------------------------------------------------
 ; $813A-$81ED  180 bytes  data  [bank6.screendata_813A]
 ; file 0x03014A
-; Screen 10 data ($813A)
+; Demo route for screen 10 (planet 11)
 ;
-; 180 bytes for screen 10, reached through the search table at $802D. Bounded by the next block
-; at $81EE; the three blocks and the table together fill $802D-$81ED exactly, with the last
-; ending where entry 9's own code begins. Format not decoded.
+; 36 five-byte waypoints for the title-screen demo on screen 10, planet 11, reached through the
+; search table at $802D. THE RECORD: $821E builds the offset as $0510 * 5 with ASL / ASL / CLC /
+; ADC $0510, and the driver then makes five LDA ($10),Y reads in a row - bytes 0 and 1 a 16-bit
+; target X, bytes 2 and 3 a 16-bit target Y, and byte 4 compared at $82AA against |dx| + |dy| so
+; that a sum below it makes $82AE do INC $0510 and re-enter for the next waypoint. The block is
+; 180 bytes, which is 36 records with nothing over. THE CHECKS, and none of them was arranged
+; for: every one of the 36 targets falls inside this planet's own 5120 x 2816-pixel surface; the
+; first is at (2180, 129) against a pod start of (2299, 194) from bytes 4-7 of bank 2's screen
+; record, which is 184 pixels away and derived from a different bank entirely; and drawn over
+; the composed map the whole route stays in open space, threading gaps and shafts, while nothing
+; in the drawing consults the terrain. Radii run $06 to $50 and shrink where the route narrows.
+; EXTENT: bounded by the next block, and the last of the three by $81EE, the driver's own first
+; byte and an address the bank's entry table already names - the table and the three routes fill
+; $802D-$81ED exactly. NOT CLAIMED: that a demo ever reaches the last record. Nothing bounds
+; $0510; $82AE is a bare INC with no comparison against a count.
 ; ----------------------------------------------------------------------------------------------
-b6_Screen10Data813A_813A:
+b6_DemoRouteForScreen10Planet11_813A:
     .byte $84,$08,$81,$00,$40,$0C,$08,$88,$00,$40,$2E,$07,$20,$00,$50,$50               ; 813A  ....@....@.. .PP
     .byte $06,$A0,$00,$50,$27,$06,$29,$01,$40,$31,$06,$BD,$01,$30,$31,$06               ; 814A  ...P'.).@1...01.
     .byte $E4,$03,$20,$2B,$06,$53,$04,$18,$81,$06,$52,$04,$18,$C7,$06,$6B               ; 815A  .. +.S....R....k
@@ -154,16 +194,26 @@ b6_Screen10Data813A_813A:
 ; ----------------------------------------------------------------------------------------------
 ; $81EE-$835A  365 bytes  code  [bank6.code_81EE]
 ; file 0x0301FE
-; Find screen data by search
+; Fly the demo pod to its next waypoint
 ;
-; Bank 6's entry 9. Walks the 3-entry key array at $802D comparing each against the screen
-; selector $3B, and on a match takes the matching pointer from $8030/$8033 into $10/$11. Every
-; other lookup in this ROM indexes a table directly; this one searches, which is why the arrays
-; are only three long. It goes on to decrement the timer at $0511 and fold flags into $19. The
-; region runs to $835A: it is the contiguous traced run beginning at this routine, so bytes
-; later in it may belong to routines that follow and are not yet named.
+; Bank 6's entry 9, and the title-screen demo's autopilot. CORRECTION: this was named "find
+; screen data by search" - the search is real and the block it finds is not screen data, it is a
+; flight path. Called once a frame from bank 0 $950C behind LDA $050F / BEQ, so it runs only
+; during attract mode. It searches the three keys at $802D for the current screen, takes that
+; screen's route pointer into $10/$11, folds the demo's shield decision into $19 out of the
+; countdown at $0511, and reads the waypoint $0510 names as five bytes - a 16-bit target X, a
+; 16-bit target Y and an arrival radius. It subtracts the pod's position to get |dx| and |dy|
+; and builds $13: bit 6 set when the target is to the right, bit 7 when it is above, each then
+; exclusive-ORed with the matching velocity sign flag at $0336 and $0355, so that $C0 means the
+; pod is already closing on both axes. If |dx| + |dy| is below the radius it does INC $0510 and
+; re-enters for the next waypoint; otherwise it asks $83D5 whether to brake and $8431 which of
+; eight compass directions to face, steps the pod's facing one notch a frame by pressing Left or
+; Right, and ORs a thrust bit in. Every output is a store into $18 or $19, which is why nothing
+; downstream of the pad can tell this from a player. See docs/demo.html. The region runs to
+; $835A: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b6_FindScreenDataBySearch_81EE:
+b6_FlyTheDemoPodToItsNextWaypoint_81EE:
     LDY #$00                            ; 81EE  A0 00
     LDA currentMapId                    ; 81F0  A5 3B
 b6_L81F2:
@@ -178,9 +228,9 @@ b6_L81FA:
     STA $11                             ; 8202  85 11
     LDA carriedObject                   ; 8204  A5 66
     BNE b6_L821E                        ; 8206  D0 16
-    LDA $0511                           ; 8208  AD 11 05
+    LDA demoShieldTimer                 ; 8208  AD 11 05
     BEQ b6_L8218                        ; 820B  F0 0B
-    DEC $0511                           ; 820D  CE 11 05
+    DEC demoShieldTimer                 ; 820D  CE 11 05
     CMP #$1E                            ; 8210  C9 1E
     BCC b6_L821E                        ; 8212  90 0A
     LDA #$04                            ; 8214  A9 04
@@ -191,11 +241,11 @@ b6_L821A:
     ORA $19                             ; 821A  05 19
     STA $19                             ; 821C  85 19
 b6_L821E:
-    LDA $0510                           ; 821E  AD 10 05
+    LDA demoWaypoint                    ; 821E  AD 10 05
     ASL A                               ; 8221  0A
     ASL A                               ; 8222  0A
     CLC                                 ; 8223  18
-    ADC $0510                           ; 8224  6D 10 05
+    ADC demoWaypoint                    ; 8224  6D 10 05
     TAY                                 ; 8227  A8
     LDA #$40                            ; 8228  A9 40
     STA $13                             ; 822A  85 13
@@ -270,13 +320,13 @@ b6_L8285:
     INY                                 ; 82A9  C8
     CMP ($10),Y                         ; 82AA  D1 10
     BCS b6_L82B4                        ; 82AC  B0 06
-    INC $0510                           ; 82AE  EE 10 05
-    JMP b6_FindScreenDataBySearch_81EE  ; 82B1  4C EE 81
+    INC demoWaypoint                    ; 82AE  EE 10 05
+    JMP b6_FlyTheDemoPodToItsNextWaypoint_81EE; 82B1  4C EE 81
 b6_L82B4:
-    JSR b6_Bank6CodeAt83D5_83D5         ; 82B4  20 D5 83
+    JSR b6_DecideWhetherTheDemoShouldBrake_83D5; 82B4  20 D5 83
     PHP                                 ; 82B7  08
     LDX #$00                            ; 82B8  A2 00
-    JSR b6_L8431                        ; 82BA  20 31 84
+    JSR b6_ReduceAVectorToOneOfEightCompassDire_8431; 82BA  20 31 84
     PLP                                 ; 82BD  28
     BCC b6_L8311                        ; 82BE  90 51
     PHP                                 ; 82C0  08
@@ -470,15 +520,21 @@ b6_SineTable_83C5:
     .byte $00,$18,$30,$47,$5A,$6A,$76,$7D,$80,$7D,$76,$6A,$5A,$47,$30,$18               ; 83C5  ..0GZjv}.}vjZG0.
 
 ; ----------------------------------------------------------------------------------------------
-; $83D5-$84BF  235 bytes  code  [bank6.code_83D5]
+; $83D5-$8430  92 bytes  code  [bank6.code_83D5]
 ; file 0x0303E5
-; Bank 6 code at $83D5
+; Decide whether the demo should brake
 ;
-; 235 bytes of instructions, reached by following control flow from bank 6's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Builds the Manhattan distance |dx| + |dy| into $08/$09, then tests $13 against $C0 - both
+; closing flags set. If the pod is not closing on both axes it returns A = 0 with carry clear
+; and the caller just thrusts toward the target. Otherwise it adds whichever velocity components
+; the flags name, and if their sum is below $10 returns the same. Above that it shifts the speed
+; right twice and subtracts the distance, returning A = 1 with the carry from that comparison:
+; carry set means a quarter of the speed exceeds the distance, and $82C0 then aims the pod at
+; $20 minus the octant step - half a turn - and thrusts, which is how a human slows down in this
+; game as well. The region runs to $8430: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b6_Bank6CodeAt83D5_83D5:
+b6_DecideWhetherTheDemoShouldBrake_83D5:
     LDA $04                             ; 83D5  A5 04
     CLC                                 ; 83D7  18
     ADC $06                             ; 83D8  65 06
@@ -533,7 +589,23 @@ b6_L841D:
     SBC $09                             ; 842C  E5 09
     LDA #$01                            ; 842E  A9 01
     RTS                                 ; 8430  60
-b6_L8431:
+
+; ----------------------------------------------------------------------------------------------
+; $8431-$84BF  143 bytes  code  [bank6.code_8431]
+; file 0x030441
+; Reduce a vector to one of eight compass directions
+;
+; Takes a target in $0C/$0D and $0E/$0F, subtracts object X's position, records the two signs in
+; $13 - bit 1 for a target to the left, bit 0 for one above - and splits each quadrant three
+; ways by comparing |dx| and |dy| against each other and against twice each other. The mostly-
+; horizontal arm returns ($13 & 2) * 2 + 2, the mostly-vertical arm (($13 & 1) ^ 1) * 4, and the
+; diagonal arm reads $84C0. Put the three arms side by side and the numbering is an ordinary
+; compass with 0 up, 2 right, 4 down and 6 left, which is what establishes the four bytes at
+; $84C0 as the odd steps of it. Y is saved in $14 and restored, so the caller can keep it. The
+; region runs to $84BF: it is the contiguous traced run beginning at this routine, so bytes
+; later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b6_ReduceAVectorToOneOfEightCompassDire_8431:
     LDA #$00                            ; 8431  A9 00
     STA $13                             ; 8433  85 13
     STY $14                             ; 8435  84 14
@@ -596,7 +668,7 @@ b6_L8481:
     RTS                                 ; 849E  60
 b6_L849F:
     LDY $13                             ; 849F  A4 13
-    LDA b6_FourEntryLookup_84C0,Y       ; 84A1  B9 C0 84
+    LDA b6_TheFourDiagonalCompassSteps_84C0,Y; 84A1  B9 C0 84
     LDY $14                             ; 84A4  A4 14
     RTS                                 ; 84A6  60
 b6_L84A7:
@@ -619,13 +691,20 @@ b6_L84A7:
 ; ----------------------------------------------------------------------------------------------
 ; $84C0-$84C3  4 bytes  data  [bank6.tbl_84C0]
 ; file 0x0304D0
-; Four-entry lookup
+; The four diagonal compass steps
 ;
-; Read at $84A1 with the index in $13, returning the entry in A. The routine saves and restores
-; Y around it, so it is a helper called from somewhere that needs Y kept. Four bytes is the gap
-; exactly.
+; 03 01 05 07, read at $84A1 with the index in $13 and returned in A. $8431 sorts the vector to
+; a target into eight compass directions and computes two of its three arms - the mostly-
+; horizontal one as ($13 & 2) * 2 + 2 and the mostly-vertical one as (($13 & 1) ^ 1) * 4 - so
+; this table is only the diagonal arm. $13 carries the two signs, bit 1 for a target to the left
+; and bit 0 for one above, and putting the three arms side by side resolves the numbering into
+; an ordinary compass: 0 up, 2 right, 4 down, 6 left, and these four the odd steps between them.
+; That agreement is what establishes the four bytes; nothing about them says it on their own.
+; The caller multiplies the result by four against the pod's 32-step facing, so an autopilot can
+; only aim at eight of the 32. Y is saved in $14 across the read because $8431's caller needs
+; it. Four bytes is the gap exactly.
 ; ----------------------------------------------------------------------------------------------
-b6_FourEntryLookup_84C0:
+b6_TheFourDiagonalCompassSteps_84C0:
     .byte $03,$01,$05,$07                                                               ; 84C0  ....
 
 ; ----------------------------------------------------------------------------------------------
