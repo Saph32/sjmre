@@ -3,3 +3,4 @@ __pycache__/
 *.nes
 *.nes.deb
 midi/
+*.cdl
