@@ -965,4 +965,18 @@ Good next targets:
   would ever have shown. **When an outside source both names a thing and pictures it, the picture is
   the evidence and the name is decoration.**
 
+- Documented 52 enemies exhaustively and called it the roster, when it was **one spawner's** roster.
+  Bank 7's dispatch loop at `$BD55` has two arms and this project only ever followed one: negative
+  types through `$AA17`/`$AA4C`, which is what bank 4 places. The positive arm, `$AA4D`/`$AA75`, is
+  mostly shots and explosions — and holds **type `$23`, a creature bank 0 spawns on a timer on every
+  planet in the game**, three at a time, which drops a pickup that bank 1 singles out by name:
+  `LDA $0317,X / CMP #$23`. The enemies page said the manual's Saucer Forcers were "drawn as
+  creatures that are not on this page at all", which was true and read as a puzzle about the manual.
+  It was a statement about the page. **The fix took a savestate and no new tooling**: dump the object
+  slots, find the type that is not in the roster, and read its dispatch entry. The general form is the
+  one this file keeps writing down — *a completeness claim is about the mechanism you enumerated, not
+  about the ROM* — but this instance is worth its own line, because the mechanism that was missed was
+  **the other half of a two-way branch in a routine already annotated**, four instructions from one
+  that was fully understood.
+
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

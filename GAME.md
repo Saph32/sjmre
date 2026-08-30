@@ -1309,6 +1309,43 @@ and `$02`, whose sprites are the floor and ceiling mountings, and their Y signs 
 with zero Y velocity are `$0F` and `$10`, the two wall mountings; and `$C6D4` special-cases exactly those
 first two ids to an X sign of zero instead of taking it from `$0336,X`.
 
+### The one the spawner does not place
+
+*Status: **Confirmed** for every address below; the manual's name for it is the project owner's,
+matched from the manual's illustration.* Everything above is bank 4's roster, and every type in it
+is **negative**. `$BD55` has a second arm: a positive type dispatches through `$AA4D`/`$AA75`, and
+most of what is in that table is machinery — shots, explosions, what a pickup turns into. **One
+entry is a creature.**
+
+**Object type `$23`**, handler bank 7 `$BD85`, one hit point from `$AB07`. It is drawn from three
+sprite ids `$B9`/`$BA`/`$BB` whose records at `$C6A8`, `$C6B9` and `$C6CA` each place **one tile
+four times** — `$BD`, `$BE` or `$BF` at ±4 in both axes with the mirror bits set to suit — so it is
+a sphere that splits along its equator, closed, ajar and wide open. The frame comes from
+`LDA $5D / LSR ×3 / AND #$03` indexing the four bytes at `$BD81`, `B9 BA BB B9`: **the global frame
+counter, not per-object state**, so every one of them on a screen opens and closes in step.
+
+Bank 0 `$A663` is the only site in the ROM that writes `#$23` into `$0317`. It refuses unless
+`$3B` is under `$0D` — the thirteen planet surfaces — takes one of slots `$17`-`$19`, so **three at
+a time is the ceiling**, and `$D49F` puts it 32 pixels beyond the camera edge at the pod's own
+height plus `($5B AND $7F) - $40`. It flies in from the side, steers by the pod through `$BAD4`,
+fires the ordinary bolt every 64 ticks (`$D2CE`: type `$15`, sprite `$33`), and once `$0393,X`
+reaches `$10` it accelerates sideways and **leaves** rather than exploding.
+
+**Shooting one leaves a different pickup from everything else, and bank 1 names the type in an
+instruction.** `$88A4` is `LDA $0317,X / CMP #$23`: this creature drops sprite `$64` as type `$25`,
+anything else drops sprite `$55` as type `$24`. Bank 0 `$A282` keys on the *sprite id* and bank 1
+`$84FA` on the *type*, and the two agree — the container is `#$25` to the score adder plus `$1F`
+of weapon energy `$C9` clamped at `$E0`, the star is `#$50` and no energy. The score is BCD, so
+**25 points and 50 points**.
+
+**The spawn gate is a timer, and saying so matters because the observation that prompted this was
+"they appear when you idle".** `$A643` is `LDA $5D / AND #$FE` — twice in every 256 frames — and
+then either the player is towing something with the bonus-run count `$6E AND $7F` at 3 or more, or
+`($5E EOR $07) AND $03` is zero and `$5A` is positive. `$5E` is the frame counter's high byte, so
+that is another window. **The only player-dependent term in the whole gate is `$5A`**, the volatile
+RNG, four of whose eight addends are the controller bytes. That is a route by which idling could
+change the rate; it has not been measured here.
+
 ### What is still open
 
 - **The manual's five names** — Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
@@ -1326,10 +1363,19 @@ first two ids to an X sign of zero instead of taking it from `$0336,X`.
   meanwhile argued *against* that name on the grounds that Double-Barrelled Piston Pumpers "describes a
   cylinder, a rod and a bulb very exactly". It does, and it is the wrong creature. Both corrections are
   on the page.
-- **The two manual names that are on nothing here** — Saucer Forcers and Double-Barrelled Piston
-  Pumpers. The illustrations show creatures that appear on `docs/enemies.html` **not at all**, which is
-  a question about the roster rather than about the names: this chain covers what bank 4's spawner
-  places, and whatever those two are is reached some other way. Savestates showing them are to come.
+- ~~**The two manual names that are on nothing here**~~ — **half closed.** This was recorded as a
+  question about the roster rather than about the names, on the reasoning that the chain above covers
+  only what bank 4's spawner places and those two must be reached some other way. That was right, and
+  a savestate from the project owner settled the first of them in one sitting: **the Saucer Forcers
+  are object type `$23`**, the drifting sphere above, created by bank 0 on a timer and dispatched
+  through the *positive* half of `$BD55` that this section had never looked at. **Double-Barrelled
+  Piston Pumpers is still open.** The positive dispatch has around 38 live entries and nobody has
+  surveyed them; that is where to look, and `$AA4D`/`$AA75` is the table.
+- **What else is in the positive-type dispatch.** Types `$0A`-`$2F` and up go through
+  `$AA4D`/`$AA75` and this project has read four of them. Most will be shots, explosions and
+  pickups, which is exactly why the one creature in there sat unnoticed while the negative half was
+  documented down to the last flag bit. **A roster drawn from one spawner is a roster of that
+  spawner.**
 - **No per-enemy score value has been found.** This section previously expected a 42-entry score table
   indexed by object type, on the strength of bank 0 `$A81A`'s 42-way dispatch. That dispatch is
   *per-screen*, not per-type — see the Mistakes list in `CLAUDE.md` — so 42 was the wrong length to look

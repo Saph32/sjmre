@@ -3183,7 +3183,7 @@ b0_L953B:
     LDA b0_TenSignFlagsADuplicateOfA143_BE0E,X; 9547  BD 0E BE
     BNE b0_L95A0                        ; 954A  D0 54
 b0_L954C:
-    JSR b0_LA627                        ; 954C  20 27 A6
+    JSR b0_PerFrameTheDriftingSpheresAndTheFuel_A627; 954C  20 27 A6
     LDA #$01                            ; 954F  A9 01
     LDY #$33                            ; 9551  A0 33
     JSR b0_FarCallTrampolineBank0_FFAC  ; 9553  20 AC FF
@@ -5700,11 +5700,11 @@ b0_TowWeightPerItemId_A535:
     .byte $02,$00,$02                                                                   ; A545  ...
 
 ; ----------------------------------------------------------------------------------------------
-; $A548-$A816  719 bytes  code  [bank0.code_A548]
+; $A548-$A626  223 bytes  code  [bank0.code_A548]
 ; file 0x002558
 ; Bank 0 code at $A548
 ;
-; 719 bytes of instructions, reached by following control flow from bank 0's documented entry
+; 223 bytes of instructions, reached by following control flow from bank 0's documented entry
 ; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
@@ -5845,7 +5845,29 @@ b0_LA614:
     JMP b0_LA604                        ; A623  4C 04 A6
 b0_LA626:
     RTS                                 ; A626  60
-b0_LA627:
+
+; ----------------------------------------------------------------------------------------------
+; $A627-$A816  496 bytes  code  [bank0.code_A627]
+; file 0x002637
+; Per-frame: the drifting spheres and the fuel meter
+;
+; Called once a frame from $954C and does three unrelated jobs. First, when bit 7 of $9B is set,
+; $A5F0 builds an index out of slot $17's own X and Y positions and $A604 copies sixteen bytes
+; from $03D8 into $86-$95, the sprite palette shadow; what that is for is not established here.
+; Second, unless slot 0 is object type $09, it far-calls bank 2 entry $24 and then runs the
+; spawn gate for object type $23, the drifting sphere: $A643 tests LDA $5D / AND #$FE, true
+; twice in every 256 frames, and passes either when the player is towing something with the
+; bonus-run count $6E AND $7F at 3 or more, or when ($5E EOR $07) AND $03 is zero and $5A is
+; positive. $A663 then refuses unless $3B is under $0D - the thirteen planet surfaces - scans
+; slots $17 to $19 for a free one, so three at a time is the ceiling, and fills it in with type
+; $23 and sprite $B9 after $D49F places it 32 pixels beyond the camera edge at the pod's height
+; plus ($5B AND $7F) - $40. This is the only site in the ROM that writes #$23 into $0317. Third,
+; $A68A eases fuelDisplayed at $05CE one step a frame toward the real fuel high byte at $C7,
+; which is why the status bar's two meters are drawn from different kinds of byte. The region
+; runs to $A816: it is the contiguous traced run beginning at this routine, so bytes later in it
+; may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_PerFrameTheDriftingSpheresAndTheFuel_A627:
     BIT $9B                             ; A627  24 9B
     BPL b0_LA635                        ; A629  10 0A
     LDX #$17                            ; A62B  A2 17

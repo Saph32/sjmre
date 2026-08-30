@@ -6212,14 +6212,23 @@ b1_PreMirroredCopyOfTheItalianRacingJet_DB85:
 ; ----------------------------------------------------------------------------------------------
 ; $DF45-$E044  256 bytes  graphics  [bank1.gfx_DF45]
 ; file 0x00DF55
-; Sixteen tiles uploaded to PPU $0DE0
+; Sixteen tiles uploaded after PPU $0DE0, landing at $0DF0
 ;
 ; Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address
 ; with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X.
 ; $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count
-; fixes the extent exactly - no guessing at where the block ends. Sixteen tiles.
+; fixes the extent exactly - no guessing at where the block ends. Sixteen tiles. CORRECTION:
+; this entry was named 'uploaded to PPU $0DE0' and that is the address the loader last set, not
+; the one these tiles reach. $997D sets PPU $0DE0, $9986 uploads the single tile at $FE12 into
+; it, and $998F follows with these sixteen without setting an address at all - $9AE3 leaves it
+; advanced - so they land at $0DF0 and occupy tiles $DF to $EE. The neighbouring blocks at $E0B5
+; and $E255 were already named 'after PPU $0BD0' for exactly this reason; this one was not. An
+; FCEUX savestate of planet 2 supplied by the project owner settles it from outside the ROM: all
+; 256 bytes are byte for byte the live pattern table from tile $DF, and 22 of 256 from tile $DE.
+; The last of the sixteen, tile $EE, is the container a destroyed drifting sphere leaves - the
+; record for sprite $64 draws it twice, mirrored. See the Enemies page.
 ; ----------------------------------------------------------------------------------------------
-b1_SixteenTilesUploadedToPPU0DE0_DF45:
+b1_SixteenTilesUploadedAfterPPU0DE0Land_DF45:
     .byte $5A,$BC,$BD,$BD,$5A,$1A,$34,$10,$66,$C2,$C3,$C3,$66,$26,$2C,$18               ; DF45  Z...Z.4.f...f&,.
     .byte $2C,$5A,$5A,$72,$34,$18,$08,$00,$34,$66,$66,$6E,$3C,$18,$08,$00               ; DF55  ,ZZr4...4ffn<...
     .byte $1C,$28,$04,$14,$08,$08,$00,$00,$14,$34,$1C,$1C,$08,$08,$00,$00               ; DF65  .(.......4......
@@ -7477,7 +7486,15 @@ b1_OneTileUploadedToPPU0DE0_FE12:
 ; Uncompressed 8x8 tiles uploaded to CHR RAM by the loader at $98F1, which sets a PPU address
 ; with $9B01 and then calls the uploader at $9AE3 with the source in A/Y and a tile count in X.
 ; $9AE3 copies 16 bytes per tile straight to PPUDATA and advances the pointer, so the count
-; fixes the extent exactly - no guessing at where the block ends. Eleven tiles.
+; fixes the extent exactly - no guessing at where the block ends. Eleven tiles, landing at PPU
+; $0BD0 and so numbered $BD to $C7. What is in them is known: $BD, $BE and $BF are the three
+; frames of the drifting sphere, object type $23 - closed, ajar, wide open - each drawn by one
+; of the records $C6A8, $C6B9 and $C6CA as a single tile repeated four times about the origin;
+; $C0 to $C5 are the star that sprite ids $55 and $56 draw, which is what every other destroyed
+; object leaves behind. None of those records is covered by a keyed range, so their tile numbers
+; are absolute and this block is what fixes them. Checked against an FCEUX savestate of planet
+; 2: all 176 bytes are byte for byte the live pattern table from tile $BD, and the OAM entries
+; for a sphere on that screen are tile $BD at the four offsets and mirror bits the record holds.
 ; ----------------------------------------------------------------------------------------------
 b1_ElevenTilesUploadedToPPU0BD0_FE22:
     .byte $06,$11,$27,$4F,$9F,$9F,$19,$33,$07,$1E,$38,$70,$E0,$E0,$1E,$3C               ; FE22  ..'O...3..8p...<

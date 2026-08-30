@@ -340,7 +340,8 @@ class Enemies:
         """
         return self.accounts_for(sid, True) and not self.accounts_for(sid, False)
 
-    def sprite_cells(self, sid: int, low: bool = False):
+    def sprite_cells(self, sid: int, low: bool = False,
+                     sheet: bytes | None = None, first_tile: int = 0):
         """Compose one metasprite into a grid of ``palette * 4 + pixel``, 0 being transparent.
 
         ``low`` picks the tables used for object slots below $0F - items, weapons and the
@@ -348,18 +349,25 @@ class Enemies:
         is where enemies live. Passing the wrong one does not fail: it draws a real record from
         a real block and gets a different object.
 
+        ``sheet`` overrides the keyed lookup for a record whose tile numbers are **absolute**,
+        where no range covers the id and the sheet is therefore not implied by the record at
+        all. It has to come from an uploader instead, and ``first_tile`` is the tile number
+        the block's first tile is uploaded as, so a caller that passes one has to say where
+        both came from. Nothing here checks that claim.
+
         Returns ``(width, height, rows)``, or ``None`` when nothing honest can be drawn -
         either no keyed range in that table covers this sprite id, or the record's tiles all
         fall outside the block it does map to.
         """
-        sheets = self._sheets_low if low else self._sheets
-        if sid not in sheets:
-            return None
+        if sheet is None:
+            sheets = self._sheets_low if low else self._sheets
+            if sid not in sheets:
+                return None
+            sheet = sheets[sid]
         ptr = self.metasprite_ptr(sid, low)
         first, last = MS_RANGE_LOW if low else MS_RANGE
         if not first <= ptr < last:
             return None
-        sheet = sheets[sid]
         n = self._byte(self.b1, ptr)
         if n == 0:                                   # the three-byte shorthand: one sprite
             entries = [(0, 0, self._byte(self.b1, ptr + 1), self._byte(self.b1, ptr + 2))]
@@ -374,8 +382,8 @@ class Enemies:
         h = max(e[1] for e in entries) - y0 + 8
         rows = [[0] * w for _ in range(h)]
         for dx, dy, tile, attr in entries:
-            o = tile * 16
-            if o + 16 > len(sheet):
+            o = (tile - first_tile) * 16
+            if o < 0 or o + 16 > len(sheet):
                 continue
             for y in range(8):
                 p0, p1 = sheet[o + y], sheet[o + 8 + y]

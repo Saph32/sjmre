@@ -432,13 +432,24 @@
     {
       "id": "bank0.code_A548",
       "offset": 9560,
-      "size": 719,
+      "size": 223,
       "kind": "code",
       "name": "Bank 0 code at $A548",
       "bank": 0,
       "cpu_addr": 42312,
-      "sha1": "affbb7613a6be2f23a7e5bc94ebc960c697ae216",
-      "description": "719 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "9f8f2d4038868c7b7b70fc8bfa906e5827d1c294",
+      "description": "223 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_A627",
+      "offset": 9783,
+      "size": 496,
+      "kind": "code",
+      "name": "Per-frame: the drifting spheres and the fuel meter",
+      "bank": 0,
+      "cpu_addr": 42535,
+      "sha1": "1ad56f7bdc494e14628d8e134515892df5fc0691",
+      "description": "Called once a frame from $954C and does three unrelated jobs. First, when bit 7 of $9B is set, $A5F0 builds an index out of slot $17's own X and Y positions and $A604 copies sixteen bytes from $03D8 into $86-$95, the sprite palette shadow; what that is for is not established here. Second, unless slot 0 is object type $09, it far-calls bank 2 entry $24 and then runs the spawn gate for object type $23, the drifting sphere: $A643 tests LDA $5D / AND #$FE, true twice in every 256 frames, and passes either when the player is towing something with the bonus-run count $6E AND $7F at 3 or more, or when ($5E EOR $07) AND $03 is zero and $5A is positive. $A663 then refuses unless $3B is under $0D - the thirteen planet surfaces - scans slots $17 to $19 for a free one, so three at a time is the ceiling, and fills it in with type $23 and sprite $B9 after $D49F places it 32 pixels beyond the camera edge at the pod's height plus ($5B AND $7F) - $40. This is the only site in the ROM that writes #$23 into $0317. Third, $A68A eases fuelDisplayed at $05CE one step a frame toward the real fuel high byte at $C7, which is why the status bar's two meters are drawn from different kinds of byte. The region runs to $A816: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_A817",
@@ -2711,11 +2722,11 @@
       "offset": 245141,
       "size": 389,
       "kind": "code",
-      "name": "Bank 7 code at $BD85",
+      "name": "The drifting sphere",
       "bank": 7,
       "cpu_addr": 48517,
       "sha1": "a0b4e85365eea786e54bc791b6be574c1dcbc5e1",
-      "description": "389 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "The handler for object type $23, reached through the positive-type half of the dispatch at $BD55 - $AA4D/$AA75 rather than the $AA17/$AA4C pair the enemy roster uses. Bank 4's spawner never places one; bank 0 $A663 creates them on a timer, on planet screens only. LDA $5D / LSR / LSR / LSR / AND #$03 indexes the four bytes at $BD81 - B9 BA BB B9 - into $0374,X, so the sprite id is a function of the global frame counter and every sphere on screen animates in step, eight frames a step: records $C6A8, $C6B9 and $C6CA each draw one tile ($BD, $BE, $BF) four times at plus and minus 4 with the mirror bits set to suit, which is what makes the halves part symmetrically. Once $0393,X reaches $10 it stops steering, accelerates sideways through $B886 until the high byte clamps at 3, and leaves. Below that it steers by the pod with $BAD4, A=$80/Y=$02 normally and A=$82/Y=$10 while the player is towing something with the bonus-run count at 3 or more, and every 64 ticks with $0393,X odd it takes a free slot and calls $D2CE, which is type $15 sprite $33 - the same bolt the fixed guns fire - handing over its own X velocity. It has one hit point, from $AB07+$23. Bank 1 $88A4 names the type in an instruction: destroying one leaves sprite $64 as type $25 where anything else leaves sprite $55 as type $24, and collecting that is 25 points in BCD plus $1F of weapon energy rather than 50 and none. Identified from a savestate supplied by the project owner. The region runs to $BF09: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_BF2B",

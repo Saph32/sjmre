@@ -4727,6 +4727,28 @@ def _foe_sprite(en: Enemies, sid: int, palette: list[int], scale: int = 3) -> st
     return rgba_png_uri([[rgb[c] for c in row] for row in rows], scale)
 
 
+def _abs_sprite(en: Enemies, sid: int, low: bool, block: int, tiles: int,
+                first_tile: int, palette: list[int], scale: int = 3) -> str | None:
+    """One metasprite drawn against a block named by an uploader rather than by a keyed range.
+
+    Every record on this page above is drawn against the block bank 1's screen loader files for
+    that sprite id's range. These three are not in any range, so their tile numbers are absolute
+    and the block has to come from whatever uploads it - here the player CHR loader at $98F1,
+    which sets a PPU address and then names the source as an immediate pair. The caller passes
+    both the block and the tile number its first tile lands on, and says in the page text where
+    it got them.
+    """
+    cells = en.sprite_cells(sid, low, sheet=en.b1[block - 0x8000: block - 0x8000 + tiles * 16],
+                            first_tile=first_tile)
+    if cells is None:
+        return None
+    _, _, rows = cells
+    rgb = [None if c == 0 else
+           tuple(int(NES_RGB[palette[c] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+           for c in range(16)]
+    return rgba_png_uri([[rgb[c] for c in row] for row in rows], scale)
+
+
 def build_enemies(rm: RomMap, pm) -> str:
     """The enemy roster: what the ROM stores, drawn, and named by this project."""
     en = Enemies(rm)
@@ -4941,6 +4963,121 @@ this shape and not the only one.</p>
            b7[0xC644 - 0x8000 + i - 1] - (256 if b7[0xC644 - 0x8000 + i - 1] > 127 else 0))
         for i in range(1, 17))
 
+    # ---------------------------------------------------------------- the drifting sphere
+    #
+    # Object type $23. It is not in this page's roster because this page's roster is bank 4's:
+    # 52 spawn ids, types $86-$BA, every one of them negative and dispatched through $AA17 and
+    # $AA4C. $BD55's other arm sends a *positive* type through $AA4D/$AA75, and bank 0 creates
+    # this one on a timer. Reported by the project owner with a savestate; every address below
+    # is read from the ROM. The five records here are drawn against blocks named by bank 1's
+    # player CHR loader, because no keyed range covers any of them - see the page text.
+    sphere_pal = en.sprite_palette(1)
+    sphere_figs = "".join(
+        "<figure><img alt='sprite $%02X' src='%s'><figcaption>$%02X</figcaption></figure>"
+        % (sid, _abs_sprite(en, sid, False, 0xFE22, 11, 0xBD, sphere_pal, 4), sid)
+        for sid in (0xBB, 0xBA, 0xB9))
+    drop_fig = ("<figure><img alt='sprite $64' src='%s'><figcaption>$64</figcaption></figure>"
+                % _abs_sprite(en, 0x64, True, 0xDF45, 16, 0xDF, sphere_pal, 4))
+    other_fig = "".join(
+        "<figure><img alt='sprite $%02X' src='%s'><figcaption>$%02X</figcaption></figure>"
+        % (sid, _abs_sprite(en, sid, True, 0xFE22, 11, 0xBD, sphere_pal, 4), sid)
+        for sid in (0x55, 0x56))
+    planet_chips = "".join("<span class='planet'>%s</span>" % h(screen_label(i))
+                           for i in range(13))
+    sphere_section = f"""
+<h2>The one this page does not place</h2>
+<p>Everything above is bank 4's: 52 spawn ids, object types <code>$86</code>&ndash;<code>$BA</code>,
+<b>every one of them negative</b>. That is not the whole of the object dispatch.
+{_region_link(rm, 7, 0xBD55, "$BD55")} has two arms, and the other one sends a <b>positive</b>
+type through a second split table at <code>$AA4D</code>/<code>$AA75</code>. Most of what is in
+there is machinery &mdash; shots, explosions, the things a pickup turns into. <b>One entry is a
+creature</b>, and nothing in bank 4 places it, which is why it has never been on this page.</p>
+
+<article class='foe' id='drifting-sphere'>
+<h3>Drifting Sphere<span class='coined'>name coined here</span><span class='coined manualname'>manual: Saucer Forcers</span></h3>
+<div class='split'>
+<div class='foeart'>{sphere_figs}</div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>1<i style='width:3px'></i></span></dd>
+<dt>Object type</dt><dd>$23 &mdash; positive, so it dispatches through <code>$AA4D</code>/<code>$AA75</code></dd>
+<dt>Spawn ids</dt><dd class='plain'>none &mdash; bank 4's arrays never name it</dd>
+<dt>Handler</dt><dd>bank 7 {_region_link(rm, 7, 0xBD85, "$BD85")}</dd>
+<dt>Created by</dt><dd>bank 0 {_region_link(rm, 0, 0xA627, "$A663")}</dd>
+<dt>Placed</dt><dd class='plain'>on the thirteen planet surfaces, three at a time at most</dd>
+</dl>
+<p><b>Why the name.</b> A sphere that splits across its equator: three frames &mdash; closed, ajar,
+wide open &mdash; and the halves separate symmetrically because <b>each frame is one tile drawn
+four times</b>: tile <code>$BD</code>, <code>$BE</code> or <code>$BF</code> at <code>&plusmn;4</code>
+in both axes with the two mirror bits set to suit. The records are <code>$C6A8</code>,
+<code>$C6B9</code> and <code>$C6CA</code>, four entries each.</p>
+<p><b>What the code does.</b> {_region_link(rm, 7, 0xBD85, "$BD85")} opens
+<code>LDA $5D / LSR / LSR / LSR / AND #$03</code> and indexes the four-byte table at
+{_region_link(rm, 7, 0xBD81, "$BD81")} &mdash; <code>B9 BA BB B9</code> &mdash; so the frame is a
+function of <b>the global frame counter</b>: every sphere on the screen opens and closes in step,
+eight frames a step, and none of them has an animation byte of its own. It steers by the pod
+through <code>$BAD4</code>, harder when the player is towing something and the bonus run is three
+or more. Every 64 ticks it takes a free slot and calls <code>$D2CE</code> &mdash; type
+<code>$15</code>, sprite <code>$33</code>, the same bolt the Scallop Guns fire. When its own
+counter at <code>$0393,X</code> reaches <code>$10</code> it stops all of that, accelerates
+sideways to the maximum <code>$B886</code> allows and <b>leaves</b>.</p>
+</div></div>
+<div class='where'>{planet_chips}</div>
+</article>
+
+<h3>Where it comes from, and what it leaves</h3>
+<p>Bank 0 {_region_link(rm, 0, 0xA627, "$A663")} is the only thing in the ROM that writes
+<code>#$23</code> into <code>$0317</code>. It refuses unless <code>$3B</code> is under
+<code>$0D</code> &mdash; <b>the thirteen planet surfaces and nothing else</b> &mdash; then scans
+slots <code>$17</code> to <code>$19</code> for a free one, so <b>three at a time is the ceiling</b>,
+and hands the slot to {_region_link(rm, 0, 0xD49F, "$D49F")}, which puts it 32 pixels beyond the
+camera edge at the pod's own height plus <code>($5B AND $7F) - $40</code>. It flies in from the
+side.</p>
+<div class='callout'><b>The gate is a timer, not an idle detector, and the difference is worth
+stating.</b> The test at <code>$A643</code> is <code>LDA $5D / AND #$FE</code> &mdash; true twice
+in every 256 frames. Past that there are two ways through: the player is towing something and the
+bonus-run count <code>$6E AND $7F</code> is 3 or more, which spawns one outright; or
+<code>($5E EOR $07) AND $03</code> is zero and <code>$5A</code> is positive. <code>$5E</code> is
+the frame counter's high byte, so that is another window and not anything the player does.
+<b>The only player-dependent term in the whole gate is <code>$5A</code></b>, the volatile RNG
+&mdash; and four of that byte's eight addends are the controller bytes, so what a player is
+pressing does feed the sign bit this branch reads. That is the mechanism. How it shows up in play
+has not been measured here, and the project owner's report that these appear while idling is an
+observation this page can explain a route for but has not verified.</div>
+<div class='split' style='grid-template-columns:150px minmax(0,1fr)'>
+<div class='foeart'>{drop_fig}{other_fig}</div>
+<div>
+<p><b>Shooting one leaves something to collect, and it is not the usual thing.</b> Bank 1
+{_region_link(rm, 1, 0x88F3, "$88A4")} names this creature in an instruction:
+<code>LDA $0317,X / CMP #$23</code>. Every other destructible drops sprite <code>$55</code> as
+type <code>$24</code> &mdash; the star &mdash; and this one drops sprite <code>$64</code> as type
+<code>$25</code>, the flat container. Both land in slots <code>$0B</code>&ndash;<code>$0E</code>,
+which is below <code>$0F</code>, so both are drawn from the <b>low-slot</b> metasprite tables and
+not the ones the roster above uses.</p>
+<p><b>What each is worth is written twice, in two banks, keyed on two different bytes.</b> Bank 0
+{_region_link(rm, 0, 0xA282, "$A282")} tests the <em>sprite id</em> against <code>$64</code>;
+bank 1 {_region_link(rm, 1, 0x84FA, "$84FA")} tests the <em>object type</em> against
+<code>$24</code>. They agree: the container is <code>#$25</code> into the score adder and
+<code>$1F</code> added to weapon energy <code>$C9</code>, clamped at <code>$E0</code>; the star is
+<code>#$50</code> and no energy. The score is BCD, so those are <b>25</b> and <b>50</b> points.
+Two routines reaching the same answer from different bytes is why this one is not a reading of a
+single instruction.</p>
+</div></div>
+<div class='callout' style='border-left-color:var(--good)'><b>Drawn against a block an uploader
+names, and checked against the hardware.</b> No keyed range covers any of these five records, so
+their tile numbers are absolute and this page will not draw such a record on a guess. The sheet is
+named by bank 1's player CHR loader at {_region_link(rm, 1, 0x98F1, "$98F1")}: it sets PPU
+<code>$0BD0</code> and uploads eleven tiles from <code>$FE22</code>, which is tiles
+<code>$BD</code>&ndash;<code>$C7</code> &mdash; the sphere's three and the star's six. A savestate
+of planet 2 from the project owner settles it from outside the ROM. Those 176 bytes are <b>byte
+for byte</b> the live pattern table from tile <code>$BD</code>, and the four OAM entries for one
+of the two spheres on that screen are tile <code>$BD</code> at exactly the offsets and mirror bits
+the record holds. The same state corrected a block name: the sixteen tiles at <code>$DF45</code>
+land at PPU <code>$0DF0</code>, not the <code>$0DE0</code> the loader last set, because the upload
+before it was a single tile and the uploader leaves the address advanced. The container is the
+last of those sixteen, tile <code>$EE</code>.</div>
+"""
+
     body = f"""
 <h1>Enemies</h1>
 <p class='lede'>The ROM has no word for these. What it has is a list of one-byte ids per screen,
@@ -5066,6 +5203,8 @@ X = 32,768, Y = 32,768 &mdash; far outside a room that is 1,024 pixels across. A
 enemy in its table and never on its screen.</p>
 <div class='scrollx'><table><thead><tr><th>#</th><th>Screen</th><th>Objects</th><th>Stream</th><th>Ids</th>
 <th>What</th></tr></thead><tbody>{''.join(screen_rows)}</tbody></table></div>
+
+{sphere_section}
 
 <h2>What this page does not answer</h2>
 <ul>

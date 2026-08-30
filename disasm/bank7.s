@@ -6063,13 +6063,28 @@ b7_FourSpriteIDs_BD81:
 ; ----------------------------------------------------------------------------------------------
 ; $BD85-$BF09  389 bytes  code  [bank7.code_BD85]
 ; file 0x03BD95
-; Bank 7 code at $BD85
+; The drifting sphere
 ;
-; 389 bytes of instructions, reached by following control flow from bank 7's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; The handler for object type $23, reached through the positive-type half of the dispatch at
+; $BD55 - $AA4D/$AA75 rather than the $AA17/$AA4C pair the enemy roster uses. Bank 4's spawner
+; never places one; bank 0 $A663 creates them on a timer, on planet screens only. LDA $5D / LSR
+; / LSR / LSR / AND #$03 indexes the four bytes at $BD81 - B9 BA BB B9 - into $0374,X, so the
+; sprite id is a function of the global frame counter and every sphere on screen animates in
+; step, eight frames a step: records $C6A8, $C6B9 and $C6CA each draw one tile ($BD, $BE, $BF)
+; four times at plus and minus 4 with the mirror bits set to suit, which is what makes the
+; halves part symmetrically. Once $0393,X reaches $10 it stops steering, accelerates sideways
+; through $B886 until the high byte clamps at 3, and leaves. Below that it steers by the pod
+; with $BAD4, A=$80/Y=$02 normally and A=$82/Y=$10 while the player is towing something with the
+; bonus-run count at 3 or more, and every 64 ticks with $0393,X odd it takes a free slot and
+; calls $D2CE, which is type $15 sprite $33 - the same bolt the fixed guns fire - handing over
+; its own X velocity. It has one hit point, from $AB07+$23. Bank 1 $88A4 names the type in an
+; instruction: destroying one leaves sprite $64 as type $25 where anything else leaves sprite
+; $55 as type $24, and collecting that is 25 points in BCD plus $1F of weapon energy rather than
+; 50 and none. Identified from a savestate supplied by the project owner. The region runs to
+; $BF09: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_Bank7CodeAtBD85_BD85:
+b7_TheDriftingSphere_BD85:
     LDA frameCounter                    ; BD85  A5 5D
     LSR A                               ; BD87  4A
     LSR A                               ; BD88  4A

@@ -177,6 +177,12 @@
     },
     {
       "bank": 0,
+      "addr": 42535,
+      "name": "Per-frame: the drifting spheres and the fuel meter",
+      "description": "Called once a frame from $954C and does three unrelated jobs. First, when bit 7 of $9B is set, $A5F0 builds an index out of slot $17's own X and Y positions and $A604 copies sixteen bytes from $03D8 into $86-$95, the sprite palette shadow; what that is for is not established here. Second, unless slot 0 is object type $09, it far-calls bank 2 entry $24 and then runs the spawn gate for object type $23, the drifting sphere: $A643 tests LDA $5D / AND #$FE, true twice in every 256 frames, and passes either when the player is towing something with the bonus-run count $6E AND $7F at 3 or more, or when ($5E EOR $07) AND $03 is zero and $5A is positive. $A663 then refuses unless $3B is under $0D - the thirteen planet surfaces - scans slots $17 to $19 for a free one, so three at a time is the ceiling, and fills it in with type $23 and sprite $B9 after $D49F places it 32 pixels beyond the camera edge at the pod's height plus ($5B AND $7F) - $40. This is the only site in the ROM that writes #$23 into $0317. Third, $A68A eases fuelDisplayed at $05CE one step a frame toward the real fuel high byte at $C7, which is why the status bar's two meters are drawn from different kinds of byte."
+    },
+    {
+      "bank": 0,
       "addr": 43031,
       "name": "Screen dispatch",
       "description": "The 42-way jump table entry point, indexed by the screen selector $3B. The largest dispatch in the ROM and the counterpart to bank 3's 42-entry layout table."
@@ -960,6 +966,12 @@
       "addr": 48469,
       "name": "Object type dispatch loop",
       "description": "Walks the 31 object slots, X from 1 to $1E, reading each slot's type byte from $0317,X. A zero type is skipped; a positive one dispatches through the split table at $AA4D/$AA75; a negative one through a second table read from $AA17/$AA4C with Y unmasked. Each handler is entered with JMP ($0010) at $BD7E. The CPX #$1F is one of the two independent confirmations that the object table holds 31 slots."
+    },
+    {
+      "bank": 7,
+      "addr": 48517,
+      "name": "The drifting sphere",
+      "description": "The handler for object type $23, reached through the positive-type half of the dispatch at $BD55 - $AA4D/$AA75 rather than the $AA17/$AA4C pair the enemy roster uses. Bank 4's spawner never places one; bank 0 $A663 creates them on a timer, on planet screens only. LDA $5D / LSR / LSR / LSR / AND #$03 indexes the four bytes at $BD81 - B9 BA BB B9 - into $0374,X, so the sprite id is a function of the global frame counter and every sphere on screen animates in step, eight frames a step: records $C6A8, $C6B9 and $C6CA each draw one tile ($BD, $BE, $BF) four times at plus and minus 4 with the mirror bits set to suit, which is what makes the halves part symmetrically. Once $0393,X reaches $10 it stops steering, accelerates sideways through $B886 until the high byte clamps at 3, and leaves. Below that it steers by the pod with $BAD4, A=$80/Y=$02 normally and A=$82/Y=$10 while the player is towing something with the bonus-run count at 3 or more, and every 64 ticks with $0393,X odd it takes a free slot and calls $D2CE, which is type $15 sprite $33 - the same bolt the fixed guns fire - handing over its own X velocity. It has one hit point, from $AB07+$23. Bank 1 $88A4 names the type in an instruction: destroying one leaves sprite $64 as type $25 where anything else leaves sprite $55 as type $24, and collecting that is 25 points in BCD plus $1F of weapon energy rather than 50 and none. Identified from a savestate supplied by the project owner."
     },
     {
       "bank": 7,
