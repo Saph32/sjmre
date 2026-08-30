@@ -190,13 +190,24 @@
     {
       "id": "bank0.code_9148",
       "offset": 4440,
-      "size": 356,
+      "size": 283,
       "kind": "code",
       "name": "The gem tally",
       "bank": 0,
       "cpu_addr": 37192,
-      "sha1": "fee6e5dbd95c1c104d4bf555ff7181eb4230f631",
-      "description": "The per-frame body of the screen that pays out $67, the gem counter. Nothing calls it: it is the resume point vblank handler $B33B jumps to instead of returning, and $B33B is installed by $B056 at the end of mode 6. Once every sixteen frames $9166 decrements $67, raises the sound pitch by two, and $91A3 far-calls bank 0 entry 7 - the six-digit BCD add over the money digits at $CB-$D0 - with $000100, a hundred credits, except that $9197 tests the running count in $0C against 10 and passes $001100 instead. So ten gems pay 9 x 100 + 1,100 = 2,000 credits: a hundred each and a thousand for the set, which is the ROM's own statement of a figure GAME.md had carried as a lead from outside it. When the frame counter reaches $FF, $91C8 reads $DB; if it is non-zero the routine copies $05A6-$05AB back into the player's X, Y, type and sprite id and jumps to $9029. Those six bytes are written in exactly one place in the ROM, the bonus minigame's setup at $CF20, and read in exactly one, here. The region runs to $92AB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+      "sha1": "002fa2f6aaf47fbffdafe592d16dbf4ea638b6c2",
+      "description": "The per-frame body of the screen that pays out $67, the gem counter. Nothing calls it: it is the resume point vblank handler $B33B jumps to instead of returning, and $B33B is installed by $B056 at the end of mode 6. Once every sixteen frames $9166 decrements $67, raises the sound pitch by two, and $91A3 far-calls bank 0 entry 7 - the six-digit BCD add over the money digits at $CB-$D0 - with $000100, a hundred credits, except that $9197 tests the running count in $0C against 10 and passes $001100 instead. So ten gems pay 9 x 100 + 1,100 = 2,000 credits: a hundred each and a thousand for the set, which is the ROM's own statement of a figure GAME.md had carried as a lead from outside it. When the frame counter reaches $FF, $91C8 reads $DB; if it is non-zero the routine copies $05A6-$05AB back into the player's X, Y, type and sprite id and jumps to $9029. Those six bytes are written in exactly one place in the ROM, the bonus minigame's setup at $CF20, and read in exactly one, here. The region runs to $9262: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_9263",
+      "offset": 4723,
+      "size": 73,
+      "kind": "code",
+      "name": "The map screen's frame loop",
+      "bank": 0,
+      "cpu_addr": 37475,
+      "sha1": "f2941ad5d39d29be3cd25abe641de5456a4582bb",
+      "description": "The resume point vblank handler $B740 jumps to. Start ($19 & $10) restores the music and returns to the in-game loop at $9029; otherwise it steps the two marker palettes and waits. $92B4 indexed by bits 4-3 of the frame counter fills $8B-$8D, sprite palette 1, which is the pod marker - white, blue, purple, orange, a step every eight frames. $92AC indexed by bit 4 fills $8F-$91, sprite palette 2, the object markers, alternating 30 20 00 with 0F 00 30 every sixteen frames. The region runs to $92AB: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_92C4",
@@ -1006,33 +1017,55 @@
       "offset": 23850,
       "size": 282,
       "kind": "code",
-      "name": "Bank 0 code at $DD1A",
+      "name": "Build the map screen's tiles from the terrain",
       "bank": 0,
       "cpu_addr": 56602,
       "sha1": "79a597dd6f1d83db0e10c795abcac9fa1911eac4",
-      "description": "282 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "The mapping device's picture is not stored anywhere - this builds it. Copies the two far-read helpers at $DCF5 into $0596 and $05A9, sweeps the whole layout at $DD52 for the lowest and highest chunk index in use (ignoring 0, 1 and 2) into $04 and $05, and renders that range one CHR tile per chunk from PPU $1000 upwards, tile 0 blank. Each tile is 64 pixels and a chunk is 64 metatiles, so one pixel is one 16 x 16-pixel metatile and one tile is one 128 x 128-pixel cell of the world. The two bit planes come from two different tables: $0596 reads the metatile number from bank 3's chunk and $05A9 reads that metatile's collision class from bank 2's $F6EC, and CMP #$01 / ROL turns each into a pixel. Plane 0 is 'solid', plane 1 is 'not blank' EOR 'solid', so colour 1 is terrain you collide with, colour 2 is scenery you fly through and colour 0 is empty - colour 3 never occurs, checked over all three metatile sets and every chunk any planet uses. $DDF5 then erases the scenery colour for chunk indices $2C to $50. $DDA8 sets $A0, where the panel tileset will land, and $DE31 leaves the lowest chunk index in $AA for $E112 to subtract. The region runs to $DE33: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_DE38",
       "offset": 24136,
       "size": 138,
       "kind": "code",
-      "name": "Bank 0 code at $DE38",
+      "name": "Blank a row of the row buffer",
       "bank": 0,
       "cpu_addr": 56888,
       "sha1": "25278df9fc8210fa7ae93f73bcc92ed07d8e1d9c",
-      "description": "138 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Fills $0102 for $20 bytes with A, zero from $DE38 and one from $DE34. The map screen calls it at $DFA4 for the rows below the bottom of a layout shorter than the sixteen-row window. The region runs to $DEC1: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_DEE4",
       "offset": 24308,
-      "size": 740,
+      "size": 16,
       "kind": "code",
       "name": "Bank 0 code at $DEE4",
       "bank": 0,
       "cpu_addr": 57060,
-      "sha1": "2d4cc06603e43cd8deb99c68b4822ebb8401f9f6",
-      "description": "740 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "c84271e30067e9e6c98ee3baca9fa8e6d87448b7",
+      "description": "16 bytes of instructions, reached by following control flow from bank 0's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+    },
+    {
+      "id": "bank0.code_DEF4",
+      "offset": 24324,
+      "size": 542,
+      "kind": "code",
+      "name": "Enter the mapping device screen",
+      "bank": 0,
+      "cpu_addr": 57076,
+      "sha1": "8cbe8e81ea324b63af172e4fae94b35f8fc40aaa",
+      "description": "Reached by JMP from $9234 when Select is newly pressed on a planet and either mapping-device flag is set. Silences the APU, calls $DD1A to build the map's tiles out of the planet's own terrain, adds two to $A0 and far-calls bank 6 entry 2 to lay the panel frame down over the top, far-calls bank 1 entry 3 and bank 5 entry 4 for the marker sprites, loads palette set 8, then computes the window origin into $AD and $AE and fills sixteen rows of sixteen tiles at nametable $2088. $DFEB draws the three marker passes, and $E0F0 parks sprite 0 at Y $BE, installs vblank handler $B740 and drops into the frame loop at $9263. The region runs to $E111: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank0.code_E112",
+      "offset": 24866,
+      "size": 182,
+      "kind": "code",
+      "name": "One row of the map window",
+      "bank": 0,
+      "cpu_addr": 57618,
+      "sha1": "daaca458871e737ec8da789ded086c02e1e3c85d",
+      "description": "Sixteen layout cells to sixteen tile numbers in $0102, read through the bank 3 helper at $0596. A cell below 3 becomes tile 0, which is blank; anything else becomes cell minus $AA plus 1, $AA being the lowest chunk index $DD1A found, so the built tiles are numbered from 1 in chunk order. Nothing bounds the sixteen reads by the layout width - see the entry for $DEF4. The region runs to $E1C7: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank0.code_E1C8",

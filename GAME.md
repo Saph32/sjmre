@@ -572,6 +572,21 @@ alone and parks the middle pass off-screen with Y `$F8` when it is clear. **That
 whole difference between the two devices** — the plain one shows terrain, your pod and the ship; the
 Super one adds every item on the planet.
 
+**The map itself is not stored anywhere — it is drawn from the terrain when you press Select.**
+`$DD1A` builds the CHR for it at runtime, one 8×8 tile per layout chunk and **one pixel per
+16×16-pixel metatile**, so a 128×128-pixel cell of the world becomes one character of the map. The
+two bit planes come from two different tables, read through two helpers the routine copies into RAM
+first: `$0596` fetches the metatile number from bank 3's chunk and `$05A9` fetches that metatile's
+collision class from bank 2's `$F6EC`. Plane 0 is *solid*, plane 1 is *not blank* `EOR` *solid* — so
+colour 1 is terrain you collide with, colour 2 is scenery you fly through, colour 0 is empty, and
+colour 3 never occurs. `$DD52` sweeps the whole layout first and builds only the chunk indices in
+use, which is why `$E112` numbers the tiles `cell − $AA + 1`. The window is 16×16 tiles at nametable
+`$2088`, centred on the pod and clamped at both edges. Two consequences fall out of the code and
+neither has been watched happen in the running game: **planet 1 is 8 cells wide and nothing bounds
+the sixteen-byte row read**, so its right-hand half is the row below; and **planet 12 needs 187 tiles
+where the panel tileset lands at tile `$54`**, so 670 of its 2,254 cells draw panel furniture. See
+`docs/equipment.html`, which redraws all thirteen from the ROM.
+
 > **A collision this does not resolve.** Select *held* (`$18`) is the special-weapon and boost
 > modifier; the map reads Select *newly pressed* (`$19`). `$19` is `(new EOR old) AND new`, so the
 > first frame of any Select press also satisfies the map test — which suggests that on a planet, once

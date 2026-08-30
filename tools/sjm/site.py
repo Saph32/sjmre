@@ -37,7 +37,7 @@ from .gfx import (decompress, indexed_png_uri, pixels_png_uri, png_data_uri,
 from .demo import BIT_MEANING, BUTTONS, Demo, ROUTE_END, SEARCH_KEYS
 from .endgame import (COPY_FIRST_TILE, COPY_LAST_TILE, Endgame, ROCK_SPRITES,
                       SCREEN as ENDGAME_SCREEN)
-from .maps import ITEM_NAMES, PlanetMap
+from .maps import ITEM_NAMES, MapDevice, PlanetMap
 from .minigame import Minigame
 from .model import KINDS, RomMap
 from .text import decode as decode_text
@@ -2350,10 +2350,26 @@ EQUIP_CODE = [
      "animation instead of a two-frame one."),
     ("Map", 0, 0x921B, "Select opens the map",
      "Only below screen 13, and only if either flag is set."),
-    ("Map", 0, 0xDFEB, "Draw it",
+    ("Map", 0, 0xDEF4, "Enter the map screen",
+     "Builds the tiles, far-calls bank 6 for the frame, loads palette set 8, fills the window, "
+     "then installs vblank handler <code>$B740</code> and resumes at <code>$9263</code>."),
+    ("Map", 0, 0xDD1A, "Build the map's tiles from the terrain",
+     "One 8 &times; 8 tile per layout chunk, one pixel per metatile. Plane 0 is the collision "
+     "class from bank 2 <code>$F6EC</code>, plane 1 is that XOR &ldquo;metatile is not "
+     "blank&rdquo;. Also sets <code>$AA</code>, the lowest chunk index, and <code>$A0</code>."),
+    ("Map", 0, 0xDCF5, "The two far-read helpers",
+     "Copied into <code>$0596</code> and <code>$05A9</code>, one byte from bank 3 and one from "
+     "bank 2 with the latch put back."),
+    ("Map", 0, 0xE112, "One row of the window",
+     "Sixteen cells to sixteen tile numbers, <code>cell &minus; $AA + 1</code>, with 0, 1 and 2 "
+     "coming out blank."),
+    ("Map", 0, 0xDFEB, "Draw the markers",
      "Three passes over <code>$0C</code>: the pod, then every persistent object, then the "
      "mothership marker. <code>$E0C0</code> parks the middle pass off-screen with Y "
      "<code>$F8</code> unless <code>$060D</code> is set."),
+    ("Map", 0, 0x9263, "The map's frame loop",
+     "Start leaves; otherwise it steps the two marker palettes from <code>$92AC</code> and "
+     "<code>$92B4</code> and waits for the next vblank."),
     ("Pods", 1, 0x94ED, "The purchase gate",
      "<code>AND $DC</code> against 3 for the Nippon and 2 for the Italian, so you may trade up "
      "but not down."),
@@ -2527,6 +2543,40 @@ def build_equipment(rm: RomMap, pm) -> str:
         for group, bnk, addr, what, note in EQUIP_CODE)
 
     undrawn_list = ", ".join("$%02X" % n for n in undrawn)
+
+    # --- the mapping device ----------------------------------------------------------
+    # Rebuilt out of the ROM by sjm.maps.MapDevice, which is bank 0 $DD1A and $DEF4 in Python.
+    md = MapDevice(rm, pm)
+    map_pal = [tuple(int(NES_RGB[c & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
+               for c in (0x0F, 0x3C, 0x2C, 0x1C)]
+    map_survey = [md.survey(s) for s in range(13)]
+
+    def map_pic(s: int, scale: int = 2) -> str:
+        rows = md.picture(s)
+        big = [bytearray(v for v in r for _ in range(scale)) for r in rows for _ in range(scale)]
+        return indexed_png_uri(big, map_pal)
+
+    def map_win(s: int, scale: int = 2) -> str:
+        rows = md.window(s)[0]
+        big = [bytearray(v for v in r for _ in range(scale)) for r in rows for _ in range(scale)]
+        return indexed_png_uri(big, map_pal)
+
+    map_rows = "".join(
+        "<tr><td class='n'>%d</td><td class='n'>%d &times; %d</td>"
+        "<td class='n'>%d&ndash;%d</td><td class='n'>%d</td><td class='n'>$%02X</td>"
+        "<td class='n'>%s</td></tr>"
+        % (s["planet"], s["cols"], s["rows"], s["chunk_lo"], s["chunk_hi"], s["tiles_built"],
+           s["panel_base"], ("&mdash;" if not s["overwritten"]
+                             else "<b>%d</b>" % s["overwritten"]))
+        for s in map_survey)
+
+    map_gallery = "".join(
+        "<figure><img alt='Planet %d as the mapping device draws it' src='%s'>"
+        "<figcaption>Planet %d &mdash; %d &times; %d cells</figcaption></figure>"
+        % (s["planet"], map_pic(s["screen"], 1), s["planet"], s["cols"], s["rows"])
+        for s in map_survey)
+
+    map_win_planet1 = map_win(0, 2)
 
     body = f"""
 <h1>Equipment</h1>
@@ -2808,20 +2858,138 @@ satisfies the map test as well &mdash; so on a planet, once you own a mapping de
 Select+B appears to open the map before the boost can happen, and Select only works as a modifier
 while it is already down. That follows from the two instructions and has not been checked against the
 running game, so it is written down as a consequence rather than as a finding.</p></div>
-<p>The map screen draws in three passes over a phase byte at <code>$0C</code>, and the difference
-between the two devices is the middle one:</p>
-<table><tr><th>Pass</th><th><code>$0C</code></th><th>Draws</th><th>Gated on</th></tr>
-<tr><td>1</td><td class='n'>$00</td><td>the pod, one sprite from <code>$0200</code></td>
+
+<h3>The map is not stored anywhere &mdash; it is drawn from the terrain when you press Select</h3>
+<p>There is no minimap data in the 256 KB. <code>$DEF4</code> is the whole entry sequence and its
+second call, <code>$DD1A</code>, <b>builds the map's CHR out of the planet's own layout</b>. The
+scale falls out of the terrain format: a planet is a grid of 128&nbsp;&times;&nbsp;128-pixel cells,
+each cell selects a 64-byte chunk of 8&nbsp;&times;&nbsp;8 metatiles, and each metatile is
+16&nbsp;&times;&nbsp;16 pixels. So a chunk holds exactly 64 metatiles and a CHR tile holds exactly
+64 pixels. <b>One chunk becomes one tile and one metatile becomes one pixel</b> &mdash; 1:16 in each
+axis, with no arithmetic at all.</p>
+<p>The first thing <code>$DD1A</code> does is copy two short routines into RAM at
+<code>$0596</code> and <code>$05A9</code>, because the data it needs lives in two banks the map
+screen is not running from: <code>$0596</code> switches to bank 3, reads one byte through
+<code>($10),Y</code> and switches back, and <code>$05A9</code> does the same for bank 2 through
+<code>($9D),Y</code>. Those two reads are the two bits of every pixel.</p>
+<table><tr><th>Plane</th><th>Read by</th><th>The test</th><th>Meaning</th></tr>
+<tr><td class='n'>0</td><td class='n'>$05A9</td>
+<td>collision class <code>&gt;= 1</code>, from bank 2's <code>$F6EC</code></td>
+<td>the metatile is <b>solid</b></td></tr>
+<tr><td class='n'>1</td><td class='n'>$0596</td>
+<td>metatile <code>&gt;= 1</code>, then <code>EOR</code> plane 0</td>
+<td>the metatile is <b>drawn but not solid</b></td></tr></table>
+<p>Both are <code>CMP #$01 / ROL</code>, which is how a carry becomes a pixel eight times a row.
+So the colours mean: <b>1 is terrain you collide with, 2 is scenery you fly through, 0 is empty
+space</b>. Colour 3 would need a metatile that is blank and solid at once; counted over all three
+metatile sets and every chunk any planet uses, it never occurs.</p>
+<div class='note'><b>Two tables that had never been read against each other</b>
+<p>The collision block at bank 2 <code>$F6EC</code> and bank 3's chunks are decoded in two
+different annotation files and neither cites the other. The map screen reads <i>both</i>, one byte
+apiece, to make one pixel &mdash; and it is the only place in the ROM that puts a metatile's shape
+and its collision class side by side for a human to look at.</p></div>
+
+<h3>Only the chunks this planet uses are built</h3>
+<p><code>$DD52</code> sweeps the entire layout first, keeping the lowest and highest chunk index it
+sees and ignoring 0, 1 and 2. Only that <i>range</i> is rendered, tile 0 is written blank, and chunk
+<i>lo</i> becomes tile 1 &mdash; which is why the nametable fill at <code>$E112</code> is
+<code>cell &minus; $AA + 1</code> with <code>$AA</code> holding <i>lo</i>, and why a cell of 0, 1 or
+2 comes out blank. Every planet below is drawn here by running that loop again over the ROM:</p>
+<div class='gallery'>{map_gallery}</div>
+<p class='caption'>The colours are the ones the hardware would use. Palette set 8, loaded at
+<code>$DF1D</code>, puts <code>3C 2C 1C</code> in background palette 2, and the panel's attribute
+block at bank 6 <code>$E2F2</code> holds <code>$AA</code> &mdash; palette 2 in all four quadrants
+&mdash; for exactly the four attribute rows and four attribute columns the map window covers. The
+backdrop is the planet's own; set 8 does not touch it.</p>
+
+<h3>What you see is a 16 &times; 16 window, centred on the pod</h3>
+<p>Those pictures are larger than the game ever shows. The nametable fill writes sixteen rows of
+sixteen tiles at <code>$2088</code> &mdash; tile row 4, column 8 &mdash; and <code>$DF20</code>
+picks the origin: the pod's position shifted right seven places is its cell, minus 8 centres the
+window on it, and the result is clamped to 0 at one end and <code>mapWidth &minus; 15</code> at the
+other. The same eight instructions run again for Y into <code>$AE</code>. <code>$D878</code>
+multiplies the row origin by the row stride and <code>$10</code>/<code>$11</code> walks the layout
+one row per pass.</p>
+<div class='note'><b>The row is guarded and the column is not</b>
+<p><code>$DFA0</code> blanks a row once the layout runs out below it. Nothing does the same for
+columns, and the read is a flat sixteen bytes from a pointer that advances by the row stride &mdash;
+so a layout narrower than the window reads straight on into the next row. <b>Planet 1 is the only
+one this can happen to</b>, at 8 &times; 8 cells: its right-hand eight columns are the row below it.
+The other twelve planets are 24 cells wide or more.</p>
+<figure style='margin-top:.6rem'><img alt='Planet 1 as the game writes it to the nametable'
+src='{map_win_planet1}'>
+<figcaption>Planet 1's sixteen rows of sixteen tiles as <code>$DF92</code> writes them &mdash;
+eight columns of map, eight columns of the row below, and eight blank rows.</figcaption></figure>
+</div>
+
+<h3>Where the tiles go, and the one planet where they do not fit</h3>
+<p><code>$DDA8</code> puts <code>$52</code> in <code>$A0</code>, or <code>$60</code> when the
+metatile set is 2, and <code>$DF02</code> adds two before far-calling bank 6's panel builder, which
+uploads its 64-tile set at <code>$1000 + $A0 &times; 16</code>. So the built map tiles start at tile
+0 and grow upwards, the panel lands on top of them at tile <code>$54</code> or <code>$62</code>, and
+those two constants are the ceiling. They are sized for the job: the largest metatile-set-0 or -1
+planet needs 78 tiles against a ceiling of 82, and the largest set-2 planet needs 93 against 96.</p>
+<div class='scrollx'><table><thead><tr><th>Planet</th><th>Cells</th><th>Chunks used</th>
+<th>Tiles built</th><th>Panel at</th><th>Overwritten</th></tr></thead>
+<tbody>{map_rows}</tbody></table></div>
+<div class='note'><b>Planet 12 overruns by 103 tiles, and its map is drawn with the panel's
+graphics from tile <code>$54</code> up</b>
+<p>Planet 12 is 46 &times; 49 cells and its layout reaches from chunk 3 to chunk 189, so
+<code>$DD1A</code> builds 187 tiles into a space the panel claims 82 tiles into. The panel is
+uploaded <i>after</i> the map tiles, so it wins, and 670 of the planet's 2,254 cells &mdash; every
+cell whose chunk is 86 to 149 &mdash; draw panel furniture instead of terrain. That is what the
+lower part of planet 12's picture above is: not a decode error, but what the tile builder and the
+panel builder between them leave in CHR RAM. <b>This follows from the two routines and the order
+they run in, and has not been watched happen in the running game</b> &mdash; a check worth one look
+that has not been made.</p></div>
+<p>One more thing is done to a tile on the way out. <code>$DDF5</code> tests the chunk index against
+<code>$2C</code> and <code>$51</code>, and for chunks in between it ANDs plane 0 with the complement
+of plane 1 and clears plane 1, which erases the scenery colour and leaves only what you can hit.
+Chunk numbers are absolute rather than per-planet, so this reaches only planets 4, 7 and 12 &mdash;
+the three built from metatile set 0 whose layouts run that high &mdash; and it is the thin outlined
+band across their pictures.</p>
+
+<h3>The markers</h3>
+<p>Everything above is background. The three things drawn on top of it are sprites, written in three
+passes over a phase byte at <code>$0C</code> by the loop at <code>$DFEB</code>, and the difference
+between the two devices is the middle pass:</p>
+<table><tr><th>Pass</th><th><code>$0C</code></th><th>Draws</th><th>Tile</th><th>Gated on</th></tr>
+<tr><td>1</td><td class='n'>$00</td><td>the pod, object slot 0</td><td class='n'>$85</td>
 <td>&mdash;</td></tr>
 <tr><td>2</td><td class='n'>$80</td><td>every persistent object on the planet, from
-<code>$0513</code>/<code>$052D</code>/<code>$0547</code></td>
+<code>$0513</code>/<code>$052D</code>/<code>$0547</code>, slots <code>$BA</code>&minus;1 down to 1</td>
+<td class='n'>$85</td>
 <td class='n'><b>$060D</b> &mdash; else Y = <code>$F8</code>, off-screen</td></tr>
-<tr><td>3</td><td class='n'>$40</td><td>the mothership marker, tiles
-<code>$AD</code>/<code>$AE</code></td><td>&mdash;</td></tr></table>
+<tr><td>3</td><td class='n'>$40</td><td>the mothership marker, two tiles eight pixels apart</td>
+<td class='n'>$AD, $AE</td><td>&mdash;</td></tr></table>
 <p>So the Mapping Device gives you terrain, your own position and the ship; the Super Mapping
 Device adds every item on the planet. That is the whole of the difference, in one
 <code>BNE</code> at <code>$E0C3</code>, and it is also the difference between $1,500 and
 $5,000.</p>
+<p>A marker's position is the window's arithmetic taken one step further. <code>$D3C8</code> shifts
+three more places with the fractional byte in <code>$04</code>, so a marker moves eight pixels per
+cell and one pixel per sixteenth of a cell &mdash; smooth, not snapped to the character grid.
+<code>$E04D</code> then subtracts the window origin and drops anything outside 0&ndash;15, so an
+object outside the visible window is simply not drawn. X becomes <code>$40</code> plus the offset
+and Y becomes <code>$1C</code> plus it, which is the window's corner. One object gets special
+handling: if you are towing something, <code>$0D</code> holds its slot and pass 2 takes that
+marker's position from the live object array rather than the persistent list, because a towed
+object's stored position is stale.</p>
+<div class='note'><b>Two palette tables in bank 0 that had no purpose written against them</b>
+<p><code>$92AC</code> and <code>$92B4</code> are annotated as &ldquo;two palettes of three&rdquo;
+and &ldquo;four palettes of three&rdquo;, correct about their shape and silent about their job.
+They are the markers. The map's frame loop at <code>$9263</code> indexes <code>$92B4</code> with
+bits 4&ndash;3 of the frame counter into <code>$8B</code>&ndash;<code>$8D</code>, which is sprite
+palette 1 &mdash; the pod &mdash; so the pod marker cycles white, blue, purple, orange, a step every
+eight frames. It indexes <code>$92AC</code> with bit 4 into <code>$8F</code>&ndash;<code>$91</code>,
+sprite palette 2, the object markers, which alternates <code>30 20 00</code> with
+<code>0F 00 30</code> every sixteen frames &mdash; so the items blink between white and black. The
+ordinary palette handler uploads both; the map screen writes no PPU registers itself after the
+first frame.</p></div>
+<p>The map screen also keeps the game's own status panel. <code>$E1C1</code> far-calls bank 1
+<code>$9169</code>, the sprite&nbsp;0 hit routine, and <code>$E0F5</code> parks sprite 0 at
+Y&nbsp;<code>$BE</code>, so the bottom of the map screen is the same raster split as the bottom of
+the game.</p>
 
 <h2>The pods &mdash; items 15 and 16</h2>
 <p>The pod is bits 1&ndash;0 of <code>$DC</code>, and five separate routines read it that way.

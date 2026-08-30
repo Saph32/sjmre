@@ -1477,7 +1477,7 @@ b0_L89AB:
     STA $03                             ; 89D6  85 03
     STA shopLastIndex                   ; 89D8  85 A9
 b0_L89DA:
-    JSR b0_Bank0CodeAtDE38_DE38         ; 89DA  20 38 DE
+    JSR b0_BlankARowOfTheRowBuffer_DE38 ; 89DA  20 38 DE
     LDA #$01                            ; 89DD  A9 01
     LDY #$42                            ; 89DF  A0 42
     JSR b0_FarCallTrampolineBank0_FFAC  ; 89E1  20 AC FF
@@ -2587,7 +2587,7 @@ b0_L913E:
     JMP b0_L9570                        ; 9145  4C 70 95
 
 ; ----------------------------------------------------------------------------------------------
-; $9148-$92AB  356 bytes  code  [bank0.code_9148]
+; $9148-$9262  283 bytes  code  [bank0.code_9148]
 ; file 0x001158
 ; The gem tally
 ;
@@ -2601,7 +2601,7 @@ b0_L913E:
 ; had carried as a lead from outside it. When the frame counter reaches $FF, $91C8 reads $DB; if
 ; it is non-zero the routine copies $05A6-$05AB back into the player's X, Y, type and sprite id
 ; and jumps to $9029. Those six bytes are written in exactly one place in the ROM, the bonus
-; minigame's setup at $CF20, and read in exactly one, here. The region runs to $92AB: it is the
+; minigame's setup at $CF20, and read in exactly one, here. The region runs to $9262: it is the
 ; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
 ; that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
@@ -2717,7 +2717,7 @@ b0_L921B:
     BEQ b0_L9237                        ; 922D  F0 08
     LDA #$0F                            ; 922F  A9 0F
     STA APUSTATUS                       ; 9231  8D 15 40
-    JMP b0_LDEF4                        ; 9234  4C F4 DE
+    JMP b0_EnterTheMappingDeviceScreen_DEF4; 9234  4C F4 DE
 b0_L9237:
     JMP b0_L9570                        ; 9237  4C 70 95
 b0_L923A:
@@ -2738,7 +2738,21 @@ b0_L9251:
     DEX                                 ; 925D  CA
     BPL b0_L9251                        ; 925E  10 F1
     JMP b0_L80C8                        ; 9260  4C C8 80
-b0_L9263:
+
+; ----------------------------------------------------------------------------------------------
+; $9263-$92AB  73 bytes  code  [bank0.code_9263]
+; file 0x001273
+; The map screen's frame loop
+;
+; The resume point vblank handler $B740 jumps to. Start ($19 & $10) restores the music and
+; returns to the in-game loop at $9029; otherwise it steps the two marker palettes and waits.
+; $92B4 indexed by bits 4-3 of the frame counter fills $8B-$8D, sprite palette 1, which is the
+; pod marker - white, blue, purple, orange, a step every eight frames. $92AC indexed by bit 4
+; fills $8F-$91, sprite palette 2, the object markers, alternating 30 20 00 with 0F 00 30 every
+; sixteen frames. The region runs to $92AB: it is the contiguous traced run beginning at this
+; routine, so bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_TheMapScreenSFrameLoop_9263:
     JSR b0_StartAFrameAndServeOneSoundRequest_F40D; 9263  20 0D F4
     JSR b0_Bank0CodeAtD451_D451         ; 9266  20 51 D4
     LDA frameCounter                    ; 9269  A5 5D
@@ -4822,7 +4836,7 @@ b0_Bank0CodeAt9EEB_9EEB:
     LDY #$23                            ; 9EF4  A0 23
     LDX #$A0                            ; 9EF6  A2 A0
     JSR b0_LD3C3                        ; 9EF8  20 C3 D3
-    JMP b0_Bank0CodeAtDE38_DE38         ; 9EFB  4C 38 DE
+    JMP b0_BlankARowOfTheRowBuffer_DE38 ; 9EFB  4C 38 DE
 b0_L9EFE:
     STA $DA                             ; 9EFE  85 DA
     JSR b0_LD87E                        ; 9F00  20 7E D8
@@ -8647,7 +8661,7 @@ b0_LB740:
     PLP                                 ; B743  28
     LDX #$FF                            ; B744  A2 FF
     TXS                                 ; B746  9A
-    JMP b0_L9263                        ; B747  4C 63 92
+    JMP b0_TheMapScreenSFrameLoop_9263  ; B747  4C 63 92
 b0_LB74A:
     JSR b0_LB79C                        ; B74A  20 9C B7
     LDA #$21                            ; B74D  A9 21
@@ -14404,13 +14418,25 @@ b0_TwoFarReadHelpers_DCF5:
 ; ----------------------------------------------------------------------------------------------
 ; $DD1A-$DE33  282 bytes  code  [bank0.code_DD1A]
 ; file 0x005D2A
-; Bank 0 code at $DD1A
+; Build the map screen's tiles from the terrain
 ;
-; 282 bytes of instructions, reached by following control flow from bank 0's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; The mapping device's picture is not stored anywhere - this builds it. Copies the two far-read
+; helpers at $DCF5 into $0596 and $05A9, sweeps the whole layout at $DD52 for the lowest and
+; highest chunk index in use (ignoring 0, 1 and 2) into $04 and $05, and renders that range one
+; CHR tile per chunk from PPU $1000 upwards, tile 0 blank. Each tile is 64 pixels and a chunk is
+; 64 metatiles, so one pixel is one 16 x 16-pixel metatile and one tile is one 128 x 128-pixel
+; cell of the world. The two bit planes come from two different tables: $0596 reads the metatile
+; number from bank 3's chunk and $05A9 reads that metatile's collision class from bank 2's
+; $F6EC, and CMP #$01 / ROL turns each into a pixel. Plane 0 is 'solid', plane 1 is 'not blank'
+; EOR 'solid', so colour 1 is terrain you collide with, colour 2 is scenery you fly through and
+; colour 0 is empty - colour 3 never occurs, checked over all three metatile sets and every
+; chunk any planet uses. $DDF5 then erases the scenery colour for chunk indices $2C to $50.
+; $DDA8 sets $A0, where the panel tileset will land, and $DE31 leaves the lowest chunk index in
+; $AA for $E112 to subtract. The region runs to $DE33: it is the contiguous traced run beginning
+; at this routine, so bytes later in it may belong to routines that follow and are not yet
+; named.
 ; ----------------------------------------------------------------------------------------------
-b0_Bank0CodeAtDD1A_DD1A:
+b0_BuildTheMapScreenSTilesFromTheTerrai_DD1A:
     LDA #$80                            ; DD1A  A9 80
     BNE b0_LDD20                        ; DD1C  D0 02
     LDA #$00                            ; DD1E  A9 00
@@ -14593,13 +14619,14 @@ b0_SetAToOneAndSkip_DE34:
 ; ----------------------------------------------------------------------------------------------
 ; $DE38-$DEC1  138 bytes  code  [bank0.code_DE38]
 ; file 0x005E48
-; Bank 0 code at $DE38
+; Blank a row of the row buffer
 ;
-; 138 bytes of instructions, reached by following control flow from bank 0's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Fills $0102 for $20 bytes with A, zero from $DE38 and one from $DE34. The map screen calls it
+; at $DFA4 for the rows below the bottom of a layout shorter than the sixteen-row window. The
+; region runs to $DEC1: it is the contiguous traced run beginning at this routine, so bytes
+; later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b0_Bank0CodeAtDE38_DE38:
+b0_BlankARowOfTheRowBuffer_DE38:
     LDA #$00                            ; DE38  A9 00
 b0_LDE3A:
     LDY #$1F                            ; DE3A  A0 1F
@@ -14749,11 +14776,11 @@ b0_OneOAMSprite_DEE0:
     .byte $82,$FE,$20,$B9                                                               ; DEE0  .. .
 
 ; ----------------------------------------------------------------------------------------------
-; $DEE4-$E1C7  740 bytes  code  [bank0.code_DEE4]
+; $DEE4-$DEF3  16 bytes  code  [bank0.code_DEE4]
 ; file 0x005EF4
 ; Bank 0 code at $DEE4
 ;
-; 740 bytes of instructions, reached by following control flow from bank 0's documented entry
+; 16 bytes of instructions, reached by following control flow from bank 0's documented entry
 ; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
 ; What it does is not established yet.
 ; ----------------------------------------------------------------------------------------------
@@ -14764,12 +14791,28 @@ b0_Bank0CodeAtDEE4_DEE4:
     STA objectXHi,X                     ; DEED  9D 1F 02
     STA objectYHi,X                     ; DEF0  9D 7C 02
     RTS                                 ; DEF3  60
-b0_LDEF4:
+
+; ----------------------------------------------------------------------------------------------
+; $DEF4-$E111  542 bytes  code  [bank0.code_DEF4]
+; file 0x005F04
+; Enter the mapping device screen
+;
+; Reached by JMP from $9234 when Select is newly pressed on a planet and either mapping-device
+; flag is set. Silences the APU, calls $DD1A to build the map's tiles out of the planet's own
+; terrain, adds two to $A0 and far-calls bank 6 entry 2 to lay the panel frame down over the
+; top, far-calls bank 1 entry 3 and bank 5 entry 4 for the marker sprites, loads palette set 8,
+; then computes the window origin into $AD and $AE and fills sixteen rows of sixteen tiles at
+; nametable $2088. $DFEB draws the three marker passes, and $E0F0 parks sprite 0 at Y $BE,
+; installs vblank handler $B740 and drops into the frame loop at $9263. The region runs to
+; $E111: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_EnterTheMappingDeviceScreen_DEF4:
     JSR b0_LD7CD                        ; DEF4  20 CD D7
     LDA #$00                            ; DEF7  A9 00
     STA APUSTATUS                       ; DEF9  8D 15 40
     JSR b0_L9A3D                        ; DEFC  20 3D 9A
-    JSR b0_Bank0CodeAtDD1A_DD1A         ; DEFF  20 1A DD
+    JSR b0_BuildTheMapScreenSTilesFromTheTerrai_DD1A; DEFF  20 1A DD
     INC $A0                             ; DF02  E6 A0
     INC $A0                             ; DF04  E6 A0
     LDA #$06                            ; DF06  A9 06
@@ -14861,11 +14904,11 @@ b0_LDF92:
     SBC #$01                            ; DF9E  E9 01
     CMP mapHeight                       ; DFA0  C5 39
     BCC b0_LDFAA                        ; DFA2  90 06
-    JSR b0_Bank0CodeAtDE38_DE38         ; DFA4  20 38 DE
+    JSR b0_BlankARowOfTheRowBuffer_DE38 ; DFA4  20 38 DE
     JMP b0_LDFAF                        ; DFA7  4C AF DF
 b0_LDFAA:
     LDY #$00                            ; DFAA  A0 00
-    JSR b0_LE112                        ; DFAC  20 12 E1
+    JSR b0_OneRowOfTheMapWindow_E112    ; DFAC  20 12 E1
 b0_LDFAF:
     LDX #$00                            ; DFAF  A2 00
     JSR b0_WriteSixteenTilesToPPUDATA_B28E; DFB1  20 8E B2
@@ -15059,7 +15102,20 @@ b0_LE0F0:
     LDX #$40                            ; E10B  A2 40
     LDY #$B7                            ; E10D  A0 B7
     JMP b0_LD82B                        ; E10F  4C 2B D8
-b0_LE112:
+
+; ----------------------------------------------------------------------------------------------
+; $E112-$E1C7  182 bytes  code  [bank0.code_E112]
+; file 0x006122
+; One row of the map window
+;
+; Sixteen layout cells to sixteen tile numbers in $0102, read through the bank 3 helper at
+; $0596. A cell below 3 becomes tile 0, which is blank; anything else becomes cell minus $AA
+; plus 1, $AA being the lowest chunk index $DD1A found, so the built tiles are numbered from 1
+; in chunk order. Nothing bounds the sixteen reads by the layout width - see the entry for
+; $DEF4. The region runs to $E1C7: it is the contiguous traced run beginning at this routine, so
+; bytes later in it may belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b0_OneRowOfTheMapWindow_E112:
     LDA #$80                            ; E112  A9 80
     BMI b0_LE118                        ; E114  30 02
     LDA #$00                            ; E116  A9 00

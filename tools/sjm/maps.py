@@ -221,3 +221,155 @@ class PlanetMap:
                             out[y0 + y][x0:x0 + 16] = block[y]
         self._cache[screen] = (width, rows * 128, out)
         return self._cache[screen]
+
+
+# ------------------------------------------------------------------ the mapping device
+
+CLASS_TABLE = 0xF6EC        # bank 2, three sets of 170 - collision class per metatile
+PANEL_TILES = 0xE84F        # bank 6, the info-panel tileset, RLE, source length $027C
+PANEL_LEN = 0x027C
+MAP_COLS = MAP_ROWS = 16    # the window is 16 x 16 tiles at nametable $2088
+
+
+def decompress_panel(b6: bytes) -> bytes:
+    """Bank 6's 64-tile info-panel set, the one that lands on top of the built map tiles."""
+    return gfx.decompress(b6, PANEL_TILES - 0x8000, PANEL_LEN)[:1024]
+
+
+class MapDevice:
+    """Rebuild the mapping device's screen the way bank 0 does, out of the same bytes.
+
+    The map is not stored anywhere. Bank 0 ``$DD1A`` **builds the CHR for it at runtime** from
+    the planet's own terrain: one 8 x 8 tile per layout chunk, one *pixel* per 16 x 16-pixel
+    metatile, so the 64 metatiles of a chunk become the 64 pixels of a tile and a 128 x 128-pixel
+    cell of the world becomes one character of the map. Two bits per pixel and they come from
+    two different tables - ``$0596`` reads the metatile number out of bank 3's chunk and
+    ``$05A9`` reads that metatile's collision class out of bank 2's ``$F6EC``:
+
+        plane 0   collision class >= 1        the pixel is solid
+        plane 1   (metatile >= 1) XOR solid   the pixel is drawn but not solid
+
+    which gives colour 1 for terrain you collide with, colour 2 for scenery you fly through and
+    colour 0 for empty space. Colour 3 would need a metatile that is blank and solid at once and
+    no set has one, checked over all three.
+
+    ``$DD52`` first sweeps the whole layout for the lowest and highest chunk index in use,
+    ignoring 0, 1 and 2, and only that range is built - so a planet pays for the chunks it
+    actually uses. Tile 0 is written blank and chunk *lo* becomes tile 1, which is why the
+    nametable fill at ``$E112`` is ``cell - $AA + 1`` with ``$AA`` holding *lo*.
+    """
+
+    def __init__(self, rm, pm: PlanetMap):
+        self.rm, self.pm = rm, pm
+        self._cache: dict[int, dict] = {}
+
+    def _bank(self, n: int) -> bytes:
+        off = self.rm.meta["banks"][n]["offset"]
+        return self.rm.rom[off:off + 0x8000]
+
+    def survey(self, screen: int) -> dict:
+        """The $DD52 sweep: which chunks this planet uses, and where the tiles land."""
+        if screen in self._cache:
+            return self._cache[screen]
+        i = self.pm.info(screen)
+        b3 = self._bank(3)
+        cols, rows = i["cols"], i["rows"]
+        layout = b3[i["layout"] - 0x8000:][:cols * rows]
+        used = [c for c in layout if c >= 3]
+        lo, hi = min(used), max(used)
+        # $DD99: the panel tileset's base, chosen by the metatile set, then $DF02's two INCs.
+        base = 0x60 if i["metatile_set"] == 2 else 0x52
+        out = {
+            **i, "chunk_lo": lo, "chunk_hi": hi,
+            "tiles_built": hi - lo + 1, "distinct_chunks": len(set(used)),
+            "panel_base": base + 2,
+            "overwritten": max(0, (hi - lo + 1) - (base + 2)),
+        }
+        self._cache[screen] = out
+        return out
+
+    def chr_page(self, screen: int) -> bytearray:
+        """Pattern table 1 as the map screen leaves it: the tiles $DD1A builds, then the info
+        panel's 64 tiles uploaded over the top at ``$A0`` + 2. The order matters and this is the
+        order bank 0 uses - ``$DEF4`` builds the map tiles first and far-calls the panel after."""
+        s = self.survey(screen)
+        b2, b3, b6 = self._bank(2), self._bank(3), self._bank(6)
+        cls = b2[CLASS_TABLE - 0x8000 + s["metatile_set"] * 170:][:170]
+        chunks = b3[CHUNKS - 0x8000:]
+        page = bytearray(4096)                       # $DDC1 writes tile 0 blank
+        for k, c in enumerate(range(s["chunk_lo"], s["chunk_hi"] + 1)):
+            chunk = chunks[c * 64:c * 64 + 64]
+            p0, p1 = [], []
+            for my in range(8):
+                a = b = 0
+                for mx in range(8):
+                    m = chunk[my * 8 + mx]
+                    a = (a << 1) | (1 if m >= 1 else 0)
+                    b = (b << 1) | (1 if cls[m] >= 1 else 0)
+                p0.append(b)
+                p1.append(a ^ b)
+            if 0x2C <= c < 0x51:                     # $DDF5, scenery erased for these chunks
+                p0 = [p0[j] & (p1[j] ^ 0xFF) for j in range(8)]
+                p1 = [0] * 8
+            at = (k + 1) * 16
+            if at + 16 <= 4096:
+                page[at:at + 16] = bytes(p0 + p1)
+        panel = decompress_panel(b6)
+        at = s["panel_base"] * 16
+        page[at:at + len(panel)] = panel[:4096 - at]
+        return page
+
+    @staticmethod
+    def _tile(page: bytes, n: int) -> list[list[int]]:
+        o = (n & 0xFF) * 16
+        return [[((page[o + y] >> (7 - x)) & 1) | (((page[o + 8 + y] >> (7 - x)) & 1) << 1)
+                 for x in range(8)] for y in range(8)]
+
+    def picture(self, screen: int) -> list[bytearray]:
+        """Every cell of the layout drawn as its map character - the whole minimap, which is
+        more than the game ever shows at once. 8 pixels per 128 x 128-pixel cell."""
+        s = self.survey(screen)
+        b3 = self._bank(3)
+        cols, rows = s["cols"], s["rows"]
+        layout = b3[s["layout"] - 0x8000:][:cols * rows]
+        page = self.chr_page(screen)
+        out = [bytearray(cols * 8) for _ in range(rows * 8)]
+        for cy in range(rows):
+            for cx in range(cols):
+                c = layout[cy * cols + cx]
+                px = self._tile(page, 0 if c < 3 else c - s["chunk_lo"] + 1)
+                for y in range(8):
+                    out[cy * 8 + y][cx * 8:cx * 8 + 8] = bytes(px[y])
+        return out
+
+    def window(self, screen: int, pod_x: int | None = None,
+               pod_y: int | None = None) -> tuple[list[bytearray], int, int]:
+        """The 16 x 16 tiles the game actually writes to nametable ``$2088``, and the window
+        origin in cells. Reproduces ``$DF20``-``$DFD0`` including the two things it does not
+        guard: a row is blanked when the layout runs out below, but a *column* is not, so a
+        layout narrower than the window is read straight on into the next row."""
+        s = self.survey(screen)
+        b3 = self._bank(3)
+        cols, rows = s["cols"], s["rows"]
+        layout = b3[s["layout"] - 0x8000:]
+        px = s["pod_x"] if pod_x is None else pod_x
+        py = s["pod_y"] if pod_y is None else pod_y
+
+        def origin(cell: int, extent: int) -> int:
+            o = cell - 8
+            if o < 0:
+                return 0
+            return o if o + 16 <= extent else max(0, extent - 15)
+
+        ox, oy = origin(px >> 7, cols - 1), origin(py >> 7, rows - 1)
+        page = self.chr_page(screen)
+        out = [bytearray(MAP_COLS * 8) for _ in range(MAP_ROWS * 8)]
+        for r in range(MAP_ROWS):
+            blank = r >= rows
+            at = (oy + r) * cols + ox
+            for k in range(MAP_COLS):
+                c = 0 if blank else layout[at + k]
+                t = self._tile(page, 0 if c < 3 else c - s["chunk_lo"] + 1)
+                for y in range(8):
+                    out[r * 8 + y][k * 8:k * 8 + 8] = bytes(t[y])
+        return out, ox, oy

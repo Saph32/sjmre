@@ -93,6 +93,12 @@
     },
     {
       "bank": 0,
+      "addr": 37475,
+      "name": "The map screen's frame loop",
+      "description": "The resume point vblank handler $B740 jumps to. Start ($19 & $10) restores the music and returns to the in-game loop at $9029; otherwise it steps the two marker palettes and waits. $92B4 indexed by bits 4-3 of the frame counter fills $8B-$8D, sprite palette 1, which is the pod marker - white, blue, purple, orange, a step every eight frames. $92AC indexed by bit 4 fills $8F-$91, sprite palette 2, the object markers, alternating 30 20 00 with 0F 00 30 every sixteen frames."
+    },
+    {
+      "bank": 0,
       "addr": 37914,
       "name": "The GAME OVER sequence",
       "description": "Not entered by any JSR or JMP in the bank: it is the resume point the vblank handler at $B634 jumps to instead of returning, so the mode re-enters here once a frame and the body spins at $949B waiting for the next one. While frameCounter is below $0D it far-calls bank 1 entry 27 to stage the next 32 bytes of CHR. On the frame it equals $0D it spawns object slots $17 and $18 with type $0C and sprite IDs $B7 and $B8 - the two halves of the words. From then on it reads the sixteen-entry table at $94CE with (frameCounter >> 2) & $0F and writes it to slot $17's Y, then reads it again four entries further round for slot $18, which is what makes the letters bob out of phase with their neighbours. At $F0 the spin ends and the teardown at $949D runs."
@@ -342,6 +348,30 @@
       "addr": 56126,
       "name": "The trading post's sprites and its till",
       "description": "Two jobs a frame. First the till: while $AD says a purchase is pending, every eighth frame it finds the most significant non-zero digit of the price at $017E, decrements it and subtracts that power of ten from the account through $DA30, so the balance visibly counts down; when nothing is left it credits the item - INC $05FF,X, or the pod bits of $DC if this is a pod shop - and clears $AD. Then the sprites: nine OAM entries for the selected item's picture at tile $77 plus nine times its number, nine more for the box around it, and the two tiles of the YOU OWN digit into $0147 and $0148 by way of the digit tables at $9693 and $969D. The rest of it stamps the next item's picture into the nametable a column at a time as the strip scrolls."
+    },
+    {
+      "bank": 0,
+      "addr": 56602,
+      "name": "Build the map screen's tiles from the terrain",
+      "description": "The mapping device's picture is not stored anywhere - this builds it. Copies the two far-read helpers at $DCF5 into $0596 and $05A9, sweeps the whole layout at $DD52 for the lowest and highest chunk index in use (ignoring 0, 1 and 2) into $04 and $05, and renders that range one CHR tile per chunk from PPU $1000 upwards, tile 0 blank. Each tile is 64 pixels and a chunk is 64 metatiles, so one pixel is one 16 x 16-pixel metatile and one tile is one 128 x 128-pixel cell of the world. The two bit planes come from two different tables: $0596 reads the metatile number from bank 3's chunk and $05A9 reads that metatile's collision class from bank 2's $F6EC, and CMP #$01 / ROL turns each into a pixel. Plane 0 is 'solid', plane 1 is 'not blank' EOR 'solid', so colour 1 is terrain you collide with, colour 2 is scenery you fly through and colour 0 is empty - colour 3 never occurs, checked over all three metatile sets and every chunk any planet uses. $DDF5 then erases the scenery colour for chunk indices $2C to $50. $DDA8 sets $A0, where the panel tileset will land, and $DE31 leaves the lowest chunk index in $AA for $E112 to subtract."
+    },
+    {
+      "bank": 0,
+      "addr": 56888,
+      "name": "Blank a row of the row buffer",
+      "description": "Fills $0102 for $20 bytes with A, zero from $DE38 and one from $DE34. The map screen calls it at $DFA4 for the rows below the bottom of a layout shorter than the sixteen-row window."
+    },
+    {
+      "bank": 0,
+      "addr": 57076,
+      "name": "Enter the mapping device screen",
+      "description": "Reached by JMP from $9234 when Select is newly pressed on a planet and either mapping-device flag is set. Silences the APU, calls $DD1A to build the map's tiles out of the planet's own terrain, adds two to $A0 and far-calls bank 6 entry 2 to lay the panel frame down over the top, far-calls bank 1 entry 3 and bank 5 entry 4 for the marker sprites, loads palette set 8, then computes the window origin into $AD and $AE and fills sixteen rows of sixteen tiles at nametable $2088. $DFEB draws the three marker passes, and $E0F0 parks sprite 0 at Y $BE, installs vblank handler $B740 and drops into the frame loop at $9263."
+    },
+    {
+      "bank": 0,
+      "addr": 57618,
+      "name": "One row of the map window",
+      "description": "Sixteen layout cells to sixteen tile numbers in $0102, read through the bank 3 helper at $0596. A cell below 3 becomes tile 0, which is blank; anything else becomes cell minus $AA plus 1, $AA being the lowest chunk index $DD1A found, so the built tiles are numbered from 1 in chunk order. Nothing bounds the sixteen reads by the layout width - see the entry for $DEF4."
     },
     {
       "bank": 0,

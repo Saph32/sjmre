@@ -345,6 +345,21 @@ Knowing these saves hours:
   tool. **Before running a search, check what the RAM map already says about the addresses in front of
   you.**
 
+- **A picture the game shows you may be generated rather than stored, and a search for it will
+  always come back empty.** The mapping device's minimap is not in the 256 KB. Bank 0 `$DD1A` builds
+  its CHR at runtime out of the planet's own layout, one tile per chunk and one *pixel* per metatile,
+  and the two bit planes come from **two tables in two different banks** — the metatile number from
+  bank 3's chunk and that metatile's collision class from bank 2's `$F6EC`, reached through two
+  far-read helpers the routine copies into RAM at `$0596` and `$05A9` first. Nothing names either
+  block as an operand, so neither `find-readers.py` nor a grep for the address would ever have
+  reported it. **The tell is a routine that writes CHR RAM from a loop with no source pointer in
+  sight**; ask what it is reading, not where the picture is.
+- **And it was the only place in the ROM that reads two decoded blocks against each other.**
+  `annotations/regions/44-bank2-f6ec.json` decodes the collision classes and `10-level.json` decodes
+  the chunks, and neither cites the other. One routine consumes both, a byte apiece, to make one
+  pixel. That is the `$AA1B`-dead-pointer failure again: the finding was not missing, the
+  cross-reference was.
+
 - **An outside source that cites addresses is worth an afternoon; one that describes the game is worth a
   lead.** The TASvideos game resources page for this ROM was added late and is different in kind from the
   others in `GAME.md`'s Sources: it names RAM bytes and ROM instruction addresses, so almost every
@@ -557,6 +572,15 @@ Good next targets:
   otherwise cover end to end. The records chain by key and the chain skips `$54` to `$57`; the search
   loop at `$C8FD` has no not-found path, so the game never asks for a key the tables do not hold. Find
   what asks for `$E4C5`.
+
+- **Two consequences of the map screen that follow from the code and have not been watched
+  happen.** `$DF92` reads a flat sixteen bytes per row from a pointer that advances by the layout's
+  row stride, and `$DFA0` guards the *rows* but nothing guards the *columns* — so planet 1, the only
+  layout narrower than the sixteen-tile window at 8 cells, should show its own right-hand half as the
+  row below it. And `$DD1A` builds 187 tiles for planet 12 while `$DDA8`/`$DF02` put the panel
+  tileset at tile `$54`, so 670 of that planet's 2,254 cells should draw panel furniture instead of
+  terrain. Both are rendered on `docs/equipment.html` by re-running the routines over the ROM. A
+  savestate or one look at the running game settles each of them, and neither has been done.
 
 - **The GAME OVER teardown**, bank 0 `$949D`-`$94CB`: eight calls in a row, none of them named, ending
   in `JMP $9570`. The sequence around them is now understood (GAME.md §10), so these eight have more
