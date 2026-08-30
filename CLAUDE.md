@@ -950,4 +950,19 @@ Good next targets:
   names a block after the thing that selects it rather than after what reads the bytes, it has
   described the pointer, not the data.**
 
+- Guessed at two of the manual's five enemy names from what the words suggested about a shape, and got
+  both wrong. The Bellows Crab was written up as the manual's "Double-Barrelled Piston Pumpers"
+  "or the Piston Pump; the ROM does not choose", and the Petal Mine as the "Crystal Snappers"
+  because that name "suited something this numerous". The manual **draws each of its five creatures
+  beside its name**, and the pictures say Limpet Cannons are the Scallop Gun, Mega-Gravity Planets the
+  Cobalt Ball and Crystal Snappers the **Piston Pump** — whose own entry had argued against that name
+  on the grounds that Double-Barrelled Piston Pumpers "describes a cylinder, a rod and a bulb very
+  exactly". **It does. It is still the wrong creature.** That sentence is the whole lesson: a name that
+  fits a shape exactly is not evidence about which shape it was given to, because the fit is being
+  judged by the same faculty that is looking for it — the resemblance failure from bank 1's `$F185`,
+  one level up, at the level of words rather than pixels. Two of the five names belong to creatures that
+  are on `docs/enemies.html` **not at all**, which no amount of matching wording to the 52 drawn shapes
+  would ever have shown. **When an outside source both names a thing and pictures it, the picture is
+  the evidence and the name is decoration.**
+
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

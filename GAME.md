@@ -1249,8 +1249,9 @@ that the data is a four-stage ramp; which meter uses it is not established.
 
 ## 7. Enemies
 
-*Status: **Confirmed** for the roster and the tables behind it; **Lead** for the manual's names, which
-still match nothing in the ROM.* The whole roster is on `docs/enemies.html`, drawn; what follows is the
+*Status: **Confirmed** for the roster and the tables behind it. The manual's names are **Confirmed
+against the manual's own illustrations** for three of the five, and remain tied to **nothing in the
+ROM** — no byte in the 256 KB connects a name to a type.* The whole roster is on `docs/enemies.html`, drawn; what follows is the
 mechanism.
 
 **There are 52 of them**, and the chain that produces that number runs from a screen to a handler:
@@ -1311,9 +1312,24 @@ first two ids to an X sign of zero instead of taking it from `$0336,X`.
 ### What is still open
 
 - **The manual's five names** — Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
-  Piston Pumpers, Crystal Snappers, Mega-Gravity Planets. **Not one is tied to a type byte.** The names
-  on `docs/enemies.html` are this project's own, coined from the pixels, and each says which pixels.
-  Where a shape plausibly matches a manual name the entry says so and stops there.
+  Piston Pumpers, Crystal Snappers, Mega-Gravity Planets. The manual **draws each one beside its name**,
+  and the project owner has matched three of the pictures to families on `docs/enemies.html`: **Limpet
+  Cannons are the Scallop Gun, Mega-Gravity Planets are the Cobalt Ball, Crystal Snappers are the Piston
+  Pump.** That is a match of pictures to pixels. **Not one of the five is tied to a type byte**, and an
+  illustration cannot do that — it would take a source that cites addresses or a debugger session naming
+  the type of a creature on screen. The names on the page stay as this project coined them, each saying
+  which pixels it came from.
+  **Two earlier guesses at manual names were wrong, and both were made the same way** — from what the
+  words suggested about a shape. The Bellows Crab was offered as the Double-Barrelled Piston Pumpers
+  "or the Piston Pump; the ROM does not choose", and the Petal Mine as the Crystal Snappers because the
+  name "suited something this numerous". The Crystal Snappers are the Piston Pump, whose entry had
+  meanwhile argued *against* that name on the grounds that Double-Barrelled Piston Pumpers "describes a
+  cylinder, a rod and a bulb very exactly". It does, and it is the wrong creature. Both corrections are
+  on the page.
+- **The two manual names that are on nothing here** — Saucer Forcers and Double-Barrelled Piston
+  Pumpers. The illustrations show creatures that appear on `docs/enemies.html` **not at all**, which is
+  a question about the roster rather than about the names: this chain covers what bank 4's spawner
+  places, and whatever those two are is reached some other way. Savestates showing them are to come.
 - **No per-enemy score value has been found.** This section previously expected a 42-entry score table
   indexed by object type, on the strength of bank 0 `$A81A`'s 42-way dispatch. That dispatch is
   *per-screen*, not per-type — see the Mistakes list in `CLAUDE.md` — so 42 was the wrong length to look

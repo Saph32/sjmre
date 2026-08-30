@@ -261,6 +261,7 @@ table.placements tr.oob td{border-color:color-mix(in srgb,var(--warm) 30%,var(--
 .foe .coined{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--warm);
              border:1px solid color-mix(in srgb,var(--warm) 40%,var(--line));border-radius:4px;
              padding:.05rem .4rem;margin-left:.5rem;vertical-align:.18em;font-weight:600}
+.foe .manualname{color:var(--dim);border-color:var(--line)}
 .foe .split{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:.8rem}
 @media(min-width:760px){.foe .split{grid-template-columns:270px minmax(0,1fr)}}
 .foeart{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;align-content:flex-start}
@@ -4851,13 +4852,18 @@ def build_enemies(rm: RomMap, pm) -> str:
             for t in types)
 
         anchor = fam["name"].lower().replace(" ", "-")
-        manual = ("<p class='cap' style='margin:.6rem 0 0'>The manual names five kinds of enemy "
-                  "and this project has matched none of them to a type byte: %s.</p>"
-                  % fam["manual"]) if fam.get("manual") else ""
+        if fam.get("manual_name"):
+            lead = ("<b>The manual calls it %s.</b> " % h(fam["manual_name"]))
+        else:
+            lead = "<b>The manual.</b> "
+        manual = ("<p class='cap' style='margin:.6rem 0 0'>%s%s.</p>"
+                  % (lead, fam["manual"])) if fam.get("manual") else ""
+        badge = ("<span class='coined manualname'>manual: %s</span>"
+                 % h(fam["manual_name"])) if fam.get("manual_name") else ""
 
         cards.append(f"""
 <article class='foe' id='{h(anchor)}'>
-<h3>{h(fam['name'])}<span class='coined'>name coined here</span></h3>
+<h3>{h(fam['name'])}<span class='coined'>name coined here</span>{badge}</h3>
 <div class='split'>
 <div class='foeart'>{''.join(figs)}</div>
 <div>
@@ -4950,8 +4956,13 @@ grouping: types that share a handler, a tile block and a hit-point value are one
 because that is what the code treats as one creature. Each entry says which pixels its name was
 taken from, so the naming can be disagreed with on the evidence. The game's manual does name five
 kinds &mdash; Limpet Cannons, Saucer Forcers, Double-Barrelled Piston Pumpers, Crystal Snappers
-and Mega-Gravity Planets &mdash; and <b>not one of them has been matched to a type byte</b>;
-where a shape looks like one of them the entry says so and stops there.</div>
+and Mega-Gravity Planets &mdash; and it <b>draws each one beside its name</b>. Three of those
+pictures have been matched to families here by the project owner: the Limpet Cannons are the
+Scallop Gun, the Mega-Gravity Planets are the Cobalt Ball and the Crystal Snappers are the
+Piston Pump. Those three are matches of pictures to pixels, <b>not to a type byte</b> &mdash;
+the ROM stores no name and nothing in it ties one to a handler. The names on this page are left
+as they were coined. The remaining two, Saucer Forcers and Double-Barrelled Piston Pumpers, are
+drawn as creatures that are not on this page at all, and what they are is open.</div>
 
 <h2>How an enemy gets on screen</h2>
 <p>Bank 0 <code>$90F7</code> sets the play screen up: it loads palette sets <code>$0A</code> and
@@ -5067,9 +5078,15 @@ only undrawn entries.</li>
 every routine decodes, but only the boss eye at {_region_link(rm, 7, 0xC063, "$C063")} has been
 read end to end. The descriptions above quote the opening instructions and the constants; they
 are not claims about how each enemy behaves in play.</li>
-<li><b>The manual's five names.</b> None is tied to a type byte. Matching them would need
-either a source that cites addresses or a debugger session that names the type of a creature on
-screen &mdash; the same two things that settled every other identification in this project.</li>
+<li><b>The manual's five names.</b> Three are now matched to families here from the manual's
+own labelled illustrations &mdash; Limpet Cannons, Mega-Gravity Planets and Crystal Snappers.
+<b>None is tied to a type byte</b>, and a picture cannot do that: it takes a source that cites
+addresses or a debugger session that names the type of a creature on screen. The other two,
+Saucer Forcers and Double-Barrelled Piston Pumpers, are drawn as creatures that appear nowhere
+on this page, which is a question about the roster rather than about the names &mdash; savestates
+showing them are to come. <b>Two earlier guesses at manual names were wrong</b>, both made from
+what the words suggested about a shape; the corrections are on the Bellows Crab and the Petal
+Mine.</li>
 <li><b>The rest of the record.</b> The placement stream and the id list account for every byte
 of all thirty records, so there is no third field hiding in them &mdash; but nothing here says
 what the base positions mean for an object that moves, and several types overwrite their own

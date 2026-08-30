@@ -441,9 +441,12 @@ def screen_kind(n: int) -> str:
 # for any of these: what it holds is the type byte, and types that share a handler, a sprite
 # block and a hit-point value are grouped here as one creature because that is what the code
 # treats them as. Each ``look`` says which pixels the name was taken from, so a reader who
-# disagrees can see exactly what was being described. Where the game's manual has a name that
-# plausibly matches, it is quoted as such - GAME.md section 7 carries those as a Lead, and
-# nothing here promotes them.
+# disagrees can see exactly what was being described. The game's manual names five creatures
+# and draws each one beside its name; the project owner has matched three of those pictures to
+# families here, and those three carry a ``manual_name``. That is a match of pictures to pixels
+# and not of anything in the ROM, which stores no name at all - see GAME.md section 7. Two
+# families previously carried a guess at a manual name and both guesses were wrong; the
+# corrections are kept in their ``manual`` text rather than deleted.
 #
 # ``types`` is the list of object type bytes in the family. Everything else on the page -
 # hit points, damage flags, handler address, sprite ids, which screens - is read from the ROM.
@@ -470,9 +473,13 @@ FAMILIES = [
                 "($C684), <b>close</b> (<code>DEC $0374,X</code> twice). The delays either "
                 "side are masked RNG bytes from $5A and $5B, so no two shells on a screen stay "
                 "in step.",
-        "manual": "the manual's <q>Limpet Cannons (fixed firing robots)</q> is the obvious "
-                  "candidate - the shape, the mounting and the firing cycle all fit - but "
-                  "nothing in the ROM says the word",
+        "manual_name": "Limpet Cannons",
+        "manual": "the manual draws <q>Limpet Cannons (fixed firing robots)</q> beside the name "
+                  "and the picture is this shell, matched to it by the project owner. The shape, "
+                  "the mounting and the firing cycle had made this the obvious candidate all "
+                  "along; what settles it is the illustration. <b>Nothing in the ROM says the "
+                  "word</b>, here or anywhere - no manual name is tied to a type byte by any "
+                  "byte in the 256 KB",
     },
     {
         "name": "Bellows Crab",
@@ -487,8 +494,12 @@ FAMILIES = [
                 "which is what a jack made of independently destructible parts looks like from "
                 "the table. $CB9A and $CB6D both drive $CD69, and $CB95 falls into $CB9A: the "
                 "preset-and-fall-through idiom again.",
-        "manual": "the manual's <q>Double-Barrelled Piston Pumpers</q> could be this or could "
-                  "be the Piston Pump below; the ROM does not choose",
+        "manual": "<b>Correction.</b> This entry offered the manual's <q>Double-Barrelled "
+                  "Piston Pumpers</q> as being either this creature or the Piston Pump below, "
+                  "and said the ROM does not choose. It is neither. The manual's illustrations "
+                  "tie three of its five names to families on this page, and the remaining two "
+                  "- Saucer Forcers and Double-Barrelled Piston Pumpers - are drawn as creatures "
+                  "that are not on this page at all. What those two are is open",
     },
     {
         "name": "Thorn Post",
@@ -538,6 +549,11 @@ FAMILIES = [
         "note": "$C78C opens <code>JSR $BCA6</code>, compares the result against $BF and folds "
                 "the difference into $0422,X, so where the pod is steers it. Four hit points, "
                 "and flag bit 2, whose further path at bank 1 $8906 is not established.",
+        "manual_name": "Mega-Gravity Planets",
+        "manual": "the manual's labelled illustration for <q>Mega-Gravity Planets</q> is this "
+                  "sphere, matched to it by the project owner. The name and $C78C's arithmetic "
+                  "agree - a thing that pulls toward where the pod is - but the arithmetic was "
+                  "read first and it is the picture that fixes the name",
     },
     {
         "name": "Magma Ball",
@@ -584,8 +600,10 @@ FAMILIES = [
                 "rather than 64. <b>Only six of the sixteen ids are ever placed</b>, all six on "
                 "one screen - the other ten sit in the array with a real sprite and a real type "
                 "and no screen list naming them.",
-        "manual": "the manual's <q>Crystal Snappers</q> is a candidate for something this "
-                  "numerous, and the ROM does not say",
+        "manual": "<b>Correction.</b> This entry offered the manual's <q>Crystal Snappers</q> "
+                  "for it, on no better reasoning than that the name suited something this "
+                  "numerous. That was a guess from the word and not from the picture: the manual "
+                  "draws Crystal Snappers as the Piston Pump, below",
     },
     {
         "name": "Stalked Petal",
@@ -609,8 +627,14 @@ FAMILIES = [
                 "$03B2,X - the spawn id - subtracts $43 and indexes the two four-entry tables "
                 "at $C0BC and $C0C0 for the two velocity sign flags, so its four ids are four "
                 "fixed directions.",
-        "manual": "the manual's <q>Double-Barrelled Piston Pumpers</q> describes a cylinder, a "
-                  "rod and a bulb very exactly - and so does the Bellows Crab's concertina",
+        "manual_name": "Crystal Snappers",
+        "manual": "the manual's labelled illustration for <q>Crystal Snappers</q> is this "
+                  "cylinder, matched to it by the project owner. <b>Correction:</b> this entry "
+                  "previously offered the manual's <q>Double-Barrelled Piston Pumpers</q> "
+                  "instead, because a cylinder, a rod and a bulb are exactly what that name "
+                  "describes. They are, and it is still the wrong creature - which is the whole "
+                  "trouble with matching a name to a shape by what the words suggest. The name "
+                  "on this page stays as it was, coined from the pixels",
     },
     {
         "name": "Domecap",
