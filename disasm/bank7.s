@@ -7996,25 +7996,42 @@ b7_FourSpriteIDs_C910:
 ; ----------------------------------------------------------------------------------------------
 ; $C914-$C916  3 bytes  data  [bank7.tbl_C914]
 ; file 0x03C924
-; Three values
+; How high the turret rides on a scissor jack
 ;
-; 19 14 1E, read at $C93C into $04 with the index taken as A minus $5D, so the caller's value
-; starts at $5D. Three entries ending at $C917, where the next claimed region begins - 4 + 3 is
-; the seven-byte gap.
+; 19 14 1E - 25, 20 and 30 pixels. $C933 reads it with the column's own sprite id minus $5D, so
+; there is one entry per frame of the scissor jack's linkage ($5D to $5F) and the gun on top
+; follows the linkage as it opens. The magenta cannon needs no table: its 22 frames are regular,
+; and $C92C takes the offset as sprite id minus $57 directly. Three entries, and the reader's
+; index fixes that.
 ; ----------------------------------------------------------------------------------------------
-b7_ThreeValues_C914:
+b7_HowHighTheTurretRidesOnAScissorJack_C914:
     .byte $19,$14,$1E                                                                   ; C914  ...
 
 ; ----------------------------------------------------------------------------------------------
 ; $C917-$CA17  257 bytes  code  [bank7.code_C917]
 ; file 0x03C927
-; Bank 7 code at $C917
+; The turret head
 ;
-; 257 bytes of instructions, reached by following control flow from bank 7's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; Handler for object types $1C and $1D, the gun that rides on top of either extending column -
+; $CA30's magenta cannon or $CC2A's scissor jack. Both are positive types, so they dispatch
+; through $AA4D/$AA75 and are not in bank 4's spawn arrays at all: nothing places one, a column
+; creates it. If the slot $0422,X names is empty the head removes itself through $B818.
+; Otherwise it copies the column's X and sets its own Y to the column's minus an offset taken
+; from the column's own sprite id: for a column of type $9B or above, sprite id minus $57, so
+; the head rides exactly as high as the column has extended; for the scissor jack, the three
+; bytes at $C914 indexed by sprite id minus $5D. Type $1C then animates through the four sprite
+; ids at $CA18 - 55 56 57 56 - with the X mirror flags at $CA1C, and type $1D through the eight
+; at $CA20 with the flags at $CA28, which is the head turning: all of $55 to $5B come out of one
+; 30-tile block at bank 1 $E9E5. On the frames where the counter lines up and a slot is free it
+; fires - $BCA6 works out which side the pod is on and leaves bit 6 of $08 set when it is to the
+; right, the shot is placed 24 pixels that way, given an X velocity high byte of 8 and type $1B
+; sprite $5C, and $B08F requests the sound. Verified against a savestate: rebuilding this record
+; from the ROM reproduces the hardware's twelve OAM entries exactly, and the column's six,
+; position, tile and attribute. The region runs to $CA17: it is the contiguous traced run
+; beginning at this routine, so bytes later in it may belong to routines that follow and are not
+; yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_Bank7CodeAtC917_C917:
+b7_TheTurretHead_C917:
     LDY $0422,X                         ; C917  BC 22 04
     LDA objectType,Y                    ; C91A  B9 17 03
     BNE b7_LC922                        ; C91D  D0 03
@@ -8034,7 +8051,7 @@ b7_LC933:
     SEC                                 ; C938  38
     SBC #$5D                            ; C939  E9 5D
     TAY                                 ; C93B  A8
-    LDA b7_ThreeValues_C914,Y           ; C93C  B9 14 C9
+    LDA b7_HowHighTheTurretRidesOnAScissorJack_C914,Y; C93C  B9 14 C9
     STA $04                             ; C93F  85 04
 b7_LC941:
     LDY $14                             ; C941  A4 14
@@ -8130,76 +8147,94 @@ b7_LC9D3:
 b7_LC9F8:
     INC objectItemId,X                  ; C9F8  FE B2 03
 b7_LC9FB:
-    LDA b7_SpriteIDsFourFrames_CA18,Y   ; C9FB  B9 18 CA
+    LDA b7_TheTurretHeadSFourFramesType1C_CA18,Y; C9FB  B9 18 CA
     STA objectSpriteId,X                ; C9FE  9D 74 03
-    LDA b7_XSignFourFrames_CA1C,Y       ; CA01  B9 1C CA
+    LDA b7_XMirrorTheTurretHeadSFourFrames_CA1C,Y; CA01  B9 1C CA
     STA objectXVelNeg,X                 ; CA04  9D 36 03
     RTS                                 ; CA07  60
 b7_LCA08:
     INC objectItemId,X                  ; CA08  FE B2 03
 b7_LCA0B:
-    LDA b7_SpriteIDsEightFrames_CA20,Y  ; CA0B  B9 20 CA
+    LDA b7_TheTurretHeadSEightFramesType1D_CA20,Y; CA0B  B9 20 CA
     STA objectSpriteId,X                ; CA0E  9D 74 03
-    LDA b7_XSignEightFrames_CA28,Y      ; CA11  B9 28 CA
+    LDA b7_XMirrorTheTurretHeadSEightFrames_CA28,Y; CA11  B9 28 CA
     STA objectXVelNeg,X                 ; CA14  9D 36 03
     RTS                                 ; CA17  60
 
 ; ----------------------------------------------------------------------------------------------
 ; $CA18-$CA1B  4 bytes  data  [bank7.tbl_CA18]
 ; file 0x03CA28
-; Sprite IDs, four frames
+; The turret head's four frames, type $1C
 ;
-; 55 56 57 56, read at $C9FB into $0374,X. Four entries, fixed by the next base at $CA1C.
+; 55 56 57 56, read at $C9FB into $0374,X. Four entries, fixed by the next base at $CA1C. This
+; is the gun on top of an extending column - $CA30's or $CC2A's - turning: the ids are records
+; in one 30-tile block at bank 1 $E9E5, and $CA1C's mirror flags are the other half of the
+; rotation.
 ; ----------------------------------------------------------------------------------------------
-b7_SpriteIDsFourFrames_CA18:
+b7_TheTurretHeadSFourFramesType1C_CA18:
     .byte $55,$56,$57,$56                                                               ; CA18  UVWV
 
 ; ----------------------------------------------------------------------------------------------
 ; $CA1C-$CA1F  4 bytes  data  [bank7.tbl_CA1C]
 ; file 0x03CA2C
-; X sign, four frames
+; X mirror, the turret head's four frames
 ;
-; 00 00 00 01, read at $CA01 into $0336,X. Pairs with $CA18: three frames one way and the fourth
-; the other.
+; 00 00 00 01, read at $CA01 into $0336,X, which bank 1 $8E55 reads as the horizontal flip.
+; Pairs with $CA18: three frames one way and the fourth mirrored, which is how four records make
+; a full turn.
 ; ----------------------------------------------------------------------------------------------
-b7_XSignFourFrames_CA1C:
+b7_XMirrorTheTurretHeadSFourFrames_CA1C:
     .byte $00,$00,$00,$01                                                               ; CA1C  ....
 
 ; ----------------------------------------------------------------------------------------------
 ; $CA20-$CA27  8 bytes  data  [bank7.tbl_CA20]
 ; file 0x03CA30
-; Sprite IDs, eight frames
+; The turret head's eight frames, type $1D
 ;
-; 58 59 57 59 58 5B 5A 5B, read at $CA0B into $0374,X by a second routine of the same shape.
-; Eight entries, fixed by the next base at $CA28. It shares tile $57 with $CA18's set, so the
-; two animations are of the same object.
+; 58 59 57 59 58 5B 5A 5B, read at $CA0B into $0374,X. Eight entries, fixed by the next base at
+; $CA28. The $1D head - the one a type $9C or $9A column carries - turns through eight frames
+; where the $1C head takes four. It shares $57 with $CA18's set because the two animations are
+; of the same gun.
 ; ----------------------------------------------------------------------------------------------
-b7_SpriteIDsEightFrames_CA20:
+b7_TheTurretHeadSEightFramesType1D_CA20:
     .byte $58,$59,$57,$59,$58,$5B,$5A,$5B                                               ; CA20  XYWYX[Z[
 
 ; ----------------------------------------------------------------------------------------------
 ; $CA28-$CA2F  8 bytes  data  [bank7.tbl_CA28]
 ; file 0x03CA38
-; X sign, eight frames
+; X mirror, the turret head's eight frames
 ;
 ; 00 00 00 01 01 01 00 00, read at $CA11 into $0336,X. Unlike $C8AA this one has no $FF and its
 ; reader does not test the sign, so eight is the whole of it. The four arrays here fill $CA18 to
 ; $CA30 - 4 + 4 + 8 + 8 is 24, the gap exactly - and the last ends where the next claimed region
 ; begins.
 ; ----------------------------------------------------------------------------------------------
-b7_XSignEightFrames_CA28:
+b7_XMirrorTheTurretHeadSEightFrames_CA28:
     .byte $00,$00,$00,$01,$01,$01,$00,$00                                               ; CA28  ........
 
 ; ----------------------------------------------------------------------------------------------
-; $CA30-$CD64  821 bytes  code  [bank7.code_CA30]
+; $CA30-$CC1D  494 bytes  code  [bank7.code_CA30]
 ; file 0x03CA40
-; Bank 7 code at $CA30
+; The magenta cannon's column
 ;
-; 821 bytes of instructions, reached by following control flow from bank 7's documented entry
-; points. The run decodes end to end with no illegal opcode, so every byte in it is executable.
-; What it does is not established yet.
+; One of the two extending columns that carry a turret; $CC2A is the other and the two are the
+; same routine to the instruction for their first 40 bytes. Handler for object types $9B and
+; $9C, which bank 4 places as spawn ids $15 and $16. With $0422,X still zero it finds a free
+; slot above its own, links the two through $0422 in both directions, and creates the turret
+; head that rides on it: type $1C for a $9B column and type $1D for a $9C one, positioned by
+; $B7E3 at $05 = $EF, seventeen pixels up, and given its own hit points by $B7AD - 16 or 12,
+; against this column's 255 and its flag byte $01, which is the bit bank 1 $83B1 reads as
+; 'cannot be damaged'. So the column is scenery and the head is the thing a shot can kill. After
+; that it extends: Y velocity 1, and while $0355,X is clear it steps its own sprite id up to $7D
+; and while set steps it down to $68, one a frame, jumping to $B87D at either end, which flips
+; $0355 and reverses it. Sprite ids $68 to $7D are 22 frames of the same five-tile block at bank
+; 1 $ECC5, four hardware sprites at $68 and nine at $7D - the column growing a segment at a
+; time. It also checks the head is still there each frame and far-calls bank 1 entry $3C when
+; the head's type has become 4 or 5. Identified from a savestate supplied by the project owner.
+; The region runs to $CC1D: it is the contiguous traced run beginning at this routine, so bytes
+; later in it may belong to routines that follow and are not yet named.
 ; ----------------------------------------------------------------------------------------------
-b7_Bank7CodeAtCA30_CA30:
+b7_TheMagentaCannonSColumn_CA30:
     LDA $0422,X                         ; CA30  BD 22 04
     BNE b7_LCA84                        ; CA33  D0 4F
     BMI b7_LCA44                        ; CA35  30 0D
@@ -8466,14 +8501,45 @@ b7_LCC15:
     JSR b7_LB818                        ; CC1A  20 18 B8
 b7_LCC1D:
     RTS                                 ; CC1D  60
-b7_LCC1E:
+
+; ----------------------------------------------------------------------------------------------
+; $CC1E-$CC29  12 bytes  code  [bank7.code_CC1E]
+; file 0x03CC2E
+; The cannon's shot
+;
+; Handler for object type $1B, the projectile the turret head at $C917 fires. Three
+; instructions: move, decrement $0393,X, and call $B818 to remove itself when that reaches zero.
+; $C9F2 loads it with $40, so the shot lives 64 frames, and $C9E8 gives it an X velocity high
+; byte of 8, so it crosses about 512 pixels. Its entry in the positive hit-point table at $AB07
+; is 255, and $88F3 spends that same byte as the damage an object deals. The region runs to
+; $CC29: it is the contiguous traced run beginning at this routine, so bytes later in it may
+; belong to routines that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b7_TheCannonSShot_CC1E:
     JSR b7_LB9D6                        ; CC1E  20 D6 B9
     DEC objectCustom,X                  ; CC21  DE 93 03
     BNE b7_LCC29                        ; CC24  D0 03
     JMP b7_LB818                        ; CC26  4C 18 B8
 b7_LCC29:
     RTS                                 ; CC29  60
-b7_LCC2A:
+
+; ----------------------------------------------------------------------------------------------
+; $CC2A-$CD64  315 bytes  code  [bank7.code_CC2A]
+; file 0x03CC3A
+; The scissor jack's column
+;
+; One of the two extending columns that carry a turret; $CC2A is the other and the two are the
+; same routine to the instruction for their first 40 bytes. Handler for object types $99 and
+; $9A, spawn ids $13 and $14. The same construction as $CA30: a free slot above its own, linked
+; both ways through $0422, carrying a turret head of type $1C or $1D - here started on sprite
+; $50 or $53 rather than $58 or $55, though $C917 overwrites that on the first frame from its
+; own tables. The head sits $E7, twenty-five pixels, above. This column's own frames are sprite
+; ids $5D to $5F out of the ten-tile block at bank 1 $EC25, and $C914's three bytes 19 14 1E are
+; how far above each of those three frames the head rides. The region runs to $CD64: it is the
+; contiguous traced run beginning at this routine, so bytes later in it may belong to routines
+; that follow and are not yet named.
+; ----------------------------------------------------------------------------------------------
+b7_TheScissorJackSColumn_CC2A:
     LDA $0422,X                         ; CC2A  BD 22 04
     BNE b7_LCC7E                        ; CC2D  D0 4F
     BMI b7_LCC3E                        ; CC2F  30 0D

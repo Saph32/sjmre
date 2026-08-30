@@ -504,10 +504,9 @@ FAMILIES = [
                 "preset-and-fall-through idiom again.",
         "manual": "<b>Correction.</b> This entry offered the manual's <q>Double-Barrelled "
                   "Piston Pumpers</q> as being either this creature or the Piston Pump below, "
-                  "and said the ROM does not choose. It is neither. The manual's illustrations "
-                  "tie three of its five names to families on this page, and the remaining two "
-                  "- Saucer Forcers and Double-Barrelled Piston Pumpers - are drawn as creatures "
-                  "that are not on this page at all. What those two are is open",
+                  "and said the ROM does not choose. It is neither: that name is the Magenta "
+                  "Cannon, two families down, settled by the manual's illustration and a "
+                  "savestate. All five of the manual's names are now placed",
     },
     {
         "name": "Thorn Post",
@@ -532,21 +531,49 @@ FAMILIES = [
         "look": "a green lazy-tongs linkage with violet pins at every joint, a tan bar across "
                 "the top and two violet feet. $5E is the same linkage with its feet further "
                 "apart and the diamond flatter, so the two records are the jack extending.",
-        "note": "Flag byte $01 - <b>cannot be damaged at all</b>, the bit tested at bank 1 "
-                "$83B1 and $88CA - and 255 starting hit points to go with it. Both types run "
-                "$CC2A, which scans the object array upward from its own slot before doing "
-                "anything else.",
+        "note": "<b>Correction, of the same kind as the Magenta Cannon's.</b> This entry read "
+                "the flag byte $01 - <b>cannot be damaged at all</b>, the bit tested at bank 1 "
+                "$83B1 and $88CA - together with 255 starting hit points, and said $CC2A "
+                "<q>scans the object array upward from its own slot before doing anything "
+                "else</q>. That scan is a search for a <b>free slot</b>, and what goes in it is "
+                "a turret head, object type $1C or $1D, linked to this column both ways through "
+                "$0422 and sitting 25 pixels above it. This is the same machine as the Magenta "
+                "Cannon with a different column: $CA30 and $CC2A are the same routine to the "
+                "instruction for 40 bytes. The head is destructible where the column is not, "
+                "which is what the flag byte and the 255 were really saying. $C914's three bytes "
+                "- 25, 20, 30 - are how high the gun rides on each of this linkage's three "
+                "frames.",
     },
     {
-        "name": "Magenta Press",
+        "name": "Magenta Cannon",
         "types": [0x9B, 0x9C],
-        "look": "a squat magenta block with a heavy flange top and bottom, standing on a body "
-                "of vertical bars. $69 draws the bars longer, which reads as the press "
-                "extending.",
-        "note": "Indestructible on the same two counts as the Scissor Jack: flag byte $01 and "
-                "255 hit points. $CA30 opens exactly as $CC2A does - walk the slots above this "
-                "one - and the two handlers sit 500 bytes apart doing recognisably the same "
-                "job to different shapes.",
+        "extra": [0x6E, 0x7D],
+        "extra_note": "Two more of the 22 frames: $6E is six hardware sprites and $7D is nine, "
+                      "against $68's four. $CAB6 does <code>INC $0374,X</code> up to $7D and "
+                      "$CAC4 <code>DEC</code> down to $68, one a frame, so the whole run is the "
+                      "column extending and retracting rather than 22 separate records.",
+        "look": "a magenta column of ribbed segments that grows and shrinks. What is drawn here "
+                "is only the column: <b>the gun on top of it is a separate object</b>, object "
+                "type $1C or $1D, which this page's roster does not cover because those types "
+                "are positive. See the section below.",
+        "note": "<b>Correction.</b> This entry was published as the <q>Magenta Press</q> - <q>a "
+                "squat magenta block with a heavy flange top and bottom, standing on a body of "
+                "vertical bars</q>, with <q>$69 draws the bars longer, which reads as the press "
+                "extending</q>. The extending was right and everything the name asserted was "
+                "wrong. It is a cannon: $CA30's first act is to take a free slot and put a "
+                "turret head in it, linked both ways through $0422, and the head is what fires "
+                "and what a shot can kill - 16 hit points against this column's 255, which is "
+                "why the column carries flag byte $01, cannot be damaged. The description was "
+                "written from <b>one record, $68, the retracted column with no head</b>, and a "
+                "block that is drawn short and squat is going to read as a press. $CA30 also "
+                "steps its own sprite id and moves a pixel a frame, flipping direction at $B87D "
+                "when it reaches either end.",
+        "manual_name": "Double-Barrelled Piston Pumpers",
+        "manual": "the manual's labelled illustration for <q>Double-Barrelled Piston Pumpers</q> "
+                  "is this machine, matched to it by the project owner, who supplied the "
+                  "savestate that took the entry apart. A piston that pumps, with a gun on it: "
+                  "the name describes the whole two-object machine and this family is the lower "
+                  "half of it",
     },
     {
         "name": "Cobalt Ball",

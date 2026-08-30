@@ -2854,22 +2854,44 @@
       "offset": 248103,
       "size": 257,
       "kind": "code",
-      "name": "Bank 7 code at $C917",
+      "name": "The turret head",
       "bank": 7,
       "cpu_addr": 51479,
       "sha1": "d0ca20d94431aa136ad1c621860a558d763c053f",
-      "description": "257 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "description": "Handler for object types $1C and $1D, the gun that rides on top of either extending column - $CA30's magenta cannon or $CC2A's scissor jack. Both are positive types, so they dispatch through $AA4D/$AA75 and are not in bank 4's spawn arrays at all: nothing places one, a column creates it. If the slot $0422,X names is empty the head removes itself through $B818. Otherwise it copies the column's X and sets its own Y to the column's minus an offset taken from the column's own sprite id: for a column of type $9B or above, sprite id minus $57, so the head rides exactly as high as the column has extended; for the scissor jack, the three bytes at $C914 indexed by sprite id minus $5D. Type $1C then animates through the four sprite ids at $CA18 - 55 56 57 56 - with the X mirror flags at $CA1C, and type $1D through the eight at $CA20 with the flags at $CA28, which is the head turning: all of $55 to $5B come out of one 30-tile block at bank 1 $E9E5. On the frames where the counter lines up and a slot is free it fires - $BCA6 works out which side the pod is on and leaves bit 6 of $08 set when it is to the right, the shot is placed 24 pixels that way, given an X velocity high byte of 8 and type $1B sprite $5C, and $B08F requests the sound. Verified against a savestate: rebuilding this record from the ROM reproduces the hardware's twelve OAM entries exactly, and the column's six, position, tile and attribute. The region runs to $CA17: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_CA30",
       "offset": 248384,
-      "size": 821,
+      "size": 494,
       "kind": "code",
-      "name": "Bank 7 code at $CA30",
+      "name": "The magenta cannon's column",
       "bank": 7,
       "cpu_addr": 51760,
-      "sha1": "224f828450d6619d94f3ea8f1b04abc683f6da1f",
-      "description": "821 bytes of instructions, reached by following control flow from bank 7's documented entry points. The run decodes end to end with no illegal opcode, so every byte in it is executable. What it does is not established yet."
+      "sha1": "c0bd493e44761277f08044deb2f83cfcef297a46",
+      "description": "One of the two extending columns that carry a turret; $CC2A is the other and the two are the same routine to the instruction for their first 40 bytes. Handler for object types $9B and $9C, which bank 4 places as spawn ids $15 and $16. With $0422,X still zero it finds a free slot above its own, links the two through $0422 in both directions, and creates the turret head that rides on it: type $1C for a $9B column and type $1D for a $9C one, positioned by $B7E3 at $05 = $EF, seventeen pixels up, and given its own hit points by $B7AD - 16 or 12, against this column's 255 and its flag byte $01, which is the bit bank 1 $83B1 reads as 'cannot be damaged'. So the column is scenery and the head is the thing a shot can kill. After that it extends: Y velocity 1, and while $0355,X is clear it steps its own sprite id up to $7D and while set steps it down to $68, one a frame, jumping to $B87D at either end, which flips $0355 and reverses it. Sprite ids $68 to $7D are 22 frames of the same five-tile block at bank 1 $ECC5, four hardware sprites at $68 and nine at $7D - the column growing a segment at a time. It also checks the head is still there each frame and far-calls bank 1 entry $3C when the head's type has become 4 or 5. Identified from a savestate supplied by the project owner. The region runs to $CC1D: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank7.code_CC1E",
+      "offset": 248878,
+      "size": 12,
+      "kind": "code",
+      "name": "The cannon's shot",
+      "bank": 7,
+      "cpu_addr": 52254,
+      "sha1": "8fd0e99f30eefa88e209a88f24332439012a4a01",
+      "description": "Handler for object type $1B, the projectile the turret head at $C917 fires. Three instructions: move, decrement $0393,X, and call $B818 to remove itself when that reaches zero. $C9F2 loads it with $40, so the shot lives 64 frames, and $C9E8 gives it an X velocity high byte of 8, so it crosses about 512 pixels. Its entry in the positive hit-point table at $AB07 is 255, and $88F3 spends that same byte as the damage an object deals. The region runs to $CC29: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
+    },
+    {
+      "id": "bank7.code_CC2A",
+      "offset": 248890,
+      "size": 315,
+      "kind": "code",
+      "name": "The scissor jack's column",
+      "bank": 7,
+      "cpu_addr": 52266,
+      "sha1": "ff2e0fe01dc8c323bb18c1142c41ddf89a85c33c",
+      "description": "One of the two extending columns that carry a turret; $CC2A is the other and the two are the same routine to the instruction for their first 40 bytes. Handler for object types $99 and $9A, spawn ids $13 and $14. The same construction as $CA30: a free slot above its own, linked both ways through $0422, carrying a turret head of type $1C or $1D - here started on sprite $50 or $53 rather than $58 or $55, though $C917 overwrites that on the first frame from its own tables. The head sits $E7, twenty-five pixels, above. This column's own frames are sprite ids $5D to $5F out of the ten-tile block at bank 1 $EC25, and $C914's three bytes 19 14 1E are how far above each of those three frames the head rides. The region runs to $CD64: it is the contiguous traced run beginning at this routine, so bytes later in it may belong to routines that follow and are not yet named."
     },
     {
       "id": "bank7.code_CD69",

@@ -237,40 +237,40 @@
       "offset": 248360,
       "size": 4,
       "kind": "data",
-      "name": "Sprite IDs, four frames",
+      "name": "The turret head's four frames, type $1C",
       "bank": 7,
       "cpu_addr": 51736,
       "sha1": "83eae46ad6577e94bedfe8e0eb4849e87fc45c51",
-      "description": "55 56 57 56, read at $C9FB into $0374,X. Four entries, fixed by the next base at $CA1C."
+      "description": "55 56 57 56, read at $C9FB into $0374,X. Four entries, fixed by the next base at $CA1C. This is the gun on top of an extending column - $CA30's or $CC2A's - turning: the ids are records in one 30-tile block at bank 1 $E9E5, and $CA1C's mirror flags are the other half of the rotation."
     },
     {
       "id": "bank7.tbl_CA1C",
       "offset": 248364,
       "size": 4,
       "kind": "data",
-      "name": "X sign, four frames",
+      "name": "X mirror, the turret head's four frames",
       "bank": 7,
       "cpu_addr": 51740,
       "sha1": "479e04f3d12d112b5c04c9ee67e4b1e6e201ea4e",
-      "description": "00 00 00 01, read at $CA01 into $0336,X. Pairs with $CA18: three frames one way and the fourth the other."
+      "description": "00 00 00 01, read at $CA01 into $0336,X, which bank 1 $8E55 reads as the horizontal flip. Pairs with $CA18: three frames one way and the fourth mirrored, which is how four records make a full turn."
     },
     {
       "id": "bank7.tbl_CA20",
       "offset": 248368,
       "size": 8,
       "kind": "data",
-      "name": "Sprite IDs, eight frames",
+      "name": "The turret head's eight frames, type $1D",
       "bank": 7,
       "cpu_addr": 51744,
       "sha1": "9ffac49e48532f704158d757fc9f7a36e03f0cbb",
-      "description": "58 59 57 59 58 5B 5A 5B, read at $CA0B into $0374,X by a second routine of the same shape. Eight entries, fixed by the next base at $CA28. It shares tile $57 with $CA18's set, so the two animations are of the same object."
+      "description": "58 59 57 59 58 5B 5A 5B, read at $CA0B into $0374,X. Eight entries, fixed by the next base at $CA28. The $1D head - the one a type $9C or $9A column carries - turns through eight frames where the $1C head takes four. It shares $57 with $CA18's set because the two animations are of the same gun."
     },
     {
       "id": "bank7.tbl_CA28",
       "offset": 248376,
       "size": 8,
       "kind": "data",
-      "name": "X sign, eight frames",
+      "name": "X mirror, the turret head's eight frames",
       "bank": 7,
       "cpu_addr": 51752,
       "sha1": "7c2fa0782abb9184672202760781d018cf85a4a0",

@@ -1346,6 +1346,37 @@ that is another window. **The only player-dependent term in the whole gate is `$
 RNG, four of whose eight addends are the controller bytes. That is a route by which idling could
 change the rate; it has not been measured here.
 
+### Two of the families are half a machine
+
+*Status: **Confirmed**, and it corrects two published entries.* The Magenta Cannon (types `$9B`,
+`$9C`, handler `$CA30`) and the Scissor Jack (`$99`, `$9A`, handler `$CC2A`) were written up as
+creatures with **255 hit points and flag byte `$01`, cannot be damaged**. Both numbers are right and
+the reading was wrong. They are **columns**, and the first thing each handler does is find a free
+slot above its own, link the two through `$0422` in both directions, and put a **turret head** in it
+— object type `$1C` or `$1D`. `$CA30` and `$CC2A` are the same routine to the instruction for their
+first 40 bytes.
+
+**The head is the part a shot can kill**: 16 hit points for a `$1C`, 12 for a `$1D`, out of the
+*positive* table at `$AB07`. The column being indestructible was never a statement about the
+creature's toughness — it is scenery holding a gun up.
+
+- **It rides at the height the column has reached**, and `$C917` says so in one subtraction: the
+  head's Y is the column's Y minus `spriteId - $57`. The column's own 22 frames, sprite ids `$68` to
+  `$7D` out of the five-tile block at bank 1 `$ECC5`, are the piston extending — four hardware
+  sprites at `$68`, nine at `$7D` — stepped by `INC`/`DEC` one a frame with `$B87D` flipping the
+  direction at each end. The Scissor Jack's linkage is irregular, so it gets a table instead:
+  `$C914` is `19 14 1E`, 25, 20 and 30 pixels, indexed by `spriteId - $5D`.
+- **The turning is a sprite id and a mirror bit.** Type `$1C` steps `$CA18` (`55 56 57 56`) against
+  the X flags at `$CA1C`; type `$1D` steps the eight at `$CA20` against `$CA28`. Both come out of one
+  30-tile block at bank 1 `$E9E5`, which is why they share frame `$57`.
+- **Firing** goes through `$BCA6`, which leaves bit 6 of `$08` set when the pod is to the right; the
+  shot is placed 24 pixels that way with an X velocity high byte of 8. It is type `$1B`, sprite
+  `$5C`, tile `$84` of the same block, and `$CC1E` counts `$0393,X` down from `$40` — 64 frames,
+  about 512 pixels.
+
+**Checked against the hardware.** Rebuilding these records from the ROM reproduces the savestate's
+OAM exactly: twelve entries for the head and six for the column, every tile, offset and attribute.
+
 ### What is still open
 
 - **The manual's five names** — Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
@@ -1363,19 +1394,18 @@ change the rate; it has not been measured here.
   meanwhile argued *against* that name on the grounds that Double-Barrelled Piston Pumpers "describes a
   cylinder, a rod and a bulb very exactly". It does, and it is the wrong creature. Both corrections are
   on the page.
-- ~~**The two manual names that are on nothing here**~~ — **half closed.** This was recorded as a
-  question about the roster rather than about the names, on the reasoning that the chain above covers
-  only what bank 4's spawner places and those two must be reached some other way. That was right, and
-  a savestate from the project owner settled the first of them in one sitting: **the Saucer Forcers
-  are object type `$23`**, the drifting sphere above, created by bank 0 on a timer and dispatched
-  through the *positive* half of `$BD55` that this section had never looked at. **Double-Barrelled
-  Piston Pumpers is still open.** The positive dispatch has around 38 live entries and nobody has
-  surveyed them; that is where to look, and `$AA4D`/`$AA75` is the table.
-- **What else is in the positive-type dispatch.** Types `$0A`-`$2F` and up go through
-  `$AA4D`/`$AA75` and this project has read four of them. Most will be shots, explosions and
-  pickups, which is exactly why the one creature in there sat unnoticed while the negative half was
-  documented down to the last flag bit. **A roster drawn from one spawner is a roster of that
-  spawner.**
+- ~~**The two manual names that are on nothing here**~~ — **closed, by two savestates, and both
+  answers were in the same place.** This was recorded as a question about the roster rather than
+  about the names, on the reasoning that the chain above covers only what bank 4's spawner places.
+  That was right twice over. **Saucer Forcers are object type `$23`**, the drifting sphere, which
+  bank 0 creates on a timer; **Double-Barrelled Piston Pumpers is the Magenta Cannon**, which *was*
+  on the page — as its lower half, described from one record as a press. Both answers lie through
+  the *positive* arm of `$BD55`, `$AA4D`/`$AA75`, which this section had never looked at.
+- **What else is in the positive-type dispatch.** Types `$0A` upward go through `$AA4D`/`$AA75` and
+  this project has now read eight of them. Most are shots, explosions and pickups, which is exactly
+  why a creature and a gun sat in there unnoticed while the negative half was documented down to the
+  last flag bit. **A roster drawn from one spawner is a roster of that spawner** — and the second
+  case is the sharper one, because the family *was* on the page with every number right.
 - **No per-enemy score value has been found.** This section previously expected a 42-entry score table
   indexed by object type, on the strength of bank 0 `$A81A`'s 42-way dispatch. That dispatch is
   *per-screen*, not per-type — see the Mistakes list in `CLAUDE.md` — so 42 was the wrong length to look

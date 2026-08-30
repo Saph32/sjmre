@@ -4984,14 +4984,81 @@ this shape and not the only one.</p>
         for sid in (0x55, 0x56))
     planet_chips = "".join("<span class='planet'>%s</span>" % h(screen_label(i))
                            for i in range(13))
+
+    # ------------------------------------------------------------------ the turret head
+    #
+    # Types $1C and $1D, positive again. The Magenta Cannon and the Scissor Jack are each an
+    # indestructible column plus one of these, and this page had both families down as whole
+    # creatures with 255 hit points. The head's records are covered by a keyed range, so these
+    # are drawn the ordinary way.
+    turret_figs = "".join(
+        "<figure><img alt='sprite $%02X' src='%s'><figcaption>$%02X</figcaption></figure>"
+        % (sid, _foe_sprite(en, sid, sphere_pal, 3), sid)
+        for sid in (0x55, 0x56, 0x57, 0x58, 0x59, 0x5A, 0x5B, 0x5C))
+    turret_section = f"""
+<h2>The gun on top of two of the families above</h2>
+<article class='foe' id='turret-head'>
+<h3>Turret Head<span class='coined'>name coined here</span></h3>
+<div class='split'>
+<div class='foeart'>{turret_figs}</div>
+<div>
+<dl>
+<dt>Hit points</dt><dd><span class='hp'>16 or 12<i style='width:16px'></i></span></dd>
+<dt>Object types</dt><dd>$1C and $1D &mdash; positive, through <code>$AA4D</code>/<code>$AA75</code></dd>
+<dt>Spawn ids</dt><dd class='plain'>none. A column creates it</dd>
+<dt>Handler</dt><dd>bank 7 {_region_link(rm, 7, 0xC917, "$C917")}</dd>
+<dt>Created by</dt><dd>bank 7 {_region_link(rm, 7, 0xCA30, "$CA30")} (Magenta Cannon) and
+{_region_link(rm, 7, 0xCC2A, "$CC2A")} (Scissor Jack)</dd>
+</dl>
+<p><b>Two objects, one machine.</b> The Magenta Cannon and the Scissor Jack are not creatures with
+255 hit points and a flag bit saying they cannot be hurt. They are <b>columns</b>, and the first
+thing each does is take a free slot above its own, link the two through <code>$0422</code> in both
+directions, and put one of these on top. <b>The head is what a shot kills</b> &mdash; 16 hit points
+on a Magenta Cannon, 12 on a Scissor Jack, from the positive table at <code>$AB07</code>.</p>
+<p><b>It rides at the height the column has reached, and the code says so in one subtraction.</b>
+{_region_link(rm, 7, 0xC917, "$C917")} sets the head's Y to the column's Y minus <b>the column's
+own sprite id minus <code>$57</code></b>. In the savestate the column is on sprite <code>$6E</code>,
+so the offset is 23, and the two objects' Y positions are 396 and 373. The Scissor Jack's linkage
+is irregular, so it gets a table instead: the three bytes at {_region_link(rm, 7, 0xC914, "$C914")}
+are 25, 20 and 30.</p>
+<p><b>The turning is a sprite id and a mirror bit.</b> Type <code>$1C</code> steps the four ids at
+{_region_link(rm, 7, 0xCA18, "$CA18")} &mdash; <code>55 56 57 56</code> &mdash; against the flags at
+<code>$CA1C</code>; type <code>$1D</code> steps the eight at <code>$CA20</code> against
+<code>$CA28</code>. All of <code>$55</code>&ndash;<code>$5B</code> come out of one 30-tile block at
+bank 1 <code>$E9E5</code>, which is why the two animations share frame <code>$57</code>.</p>
+<p><b>Firing.</b> On the frames where the counter lines up and a slot is free, <code>$BCA6</code>
+works out which side the pod is on &mdash; it leaves bit 6 of <code>$08</code> set when the pod is
+to the right &mdash; and the shot goes 24 pixels that way with an X velocity high byte of <b>8</b>.
+It is object type <code>$1B</code>, sprite <code>$5C</code>, the last figure above and tile
+<code>$84</code> of the same block; {_region_link(rm, 7, 0xCC1E, "$CC1E")} counts its
+<code>$0393,X</code> down from <code>$40</code> and removes it, so it lives 64 frames and crosses
+about 512 pixels. Its entry in <code>$AB07</code> is 255, and <code>$88F3</code> spends that same
+byte as the damage an object deals.</p>
+</div></div>
+</article>
+<div class='callout' style='border-left-color:var(--good)'><b>Checked against the hardware, not by
+eye.</b> Rebuilding these records from the ROM &mdash; the metasprite, the block, and the base tile
+bank 1's screen loader filed for that sprite id's range &mdash; reproduces the savestate's OAM
+exactly: <b>twelve entries for the head and six for the column, every tile, offset and attribute
+byte</b>. The shot matches too, on tile and mirror, nine pixels along its own path, which is one
+frame of the velocity the code gives it.</div>
+<div class='callout'><b>What this cost, and it is the same cost twice.</b> The Magenta Cannon was
+published as a <q>press</q> and the Scissor Jack's handler as one that <q>scans the object array
+upward from its own slot before doing anything else</q>. Both descriptions were written from the
+family's own base record and its own dispatch entry, and <b>both stop one instruction short of the
+scan's purpose</b>, which is to find a slot for the gun. A roster built from one spawner will
+describe half a machine and read as complete, because every number in it is right.</div>
+"""
     sphere_section = f"""
-<h2>The one this page does not place</h2>
+<h2>The ones this page does not place</h2>
 <p>Everything above is bank 4's: 52 spawn ids, object types <code>$86</code>&ndash;<code>$BA</code>,
 <b>every one of them negative</b>. That is not the whole of the object dispatch.
 {_region_link(rm, 7, 0xBD55, "$BD55")} has two arms, and the other one sends a <b>positive</b>
 type through a second split table at <code>$AA4D</code>/<code>$AA75</code>. Most of what is in
-there is machinery &mdash; shots, explosions, the things a pickup turns into. <b>One entry is a
-creature</b>, and nothing in bank 4 places it, which is why it has never been on this page.</p>
+there is machinery &mdash; shots, explosions, the things a pickup turns into. <b>Some of it is
+not</b>, and nothing in bank 4 places any of it, which is why none of it has ever been on this
+page. Two savestates from the project owner have turned up two cases so far: a creature the game
+spawns on a timer, and <b>the half of two families above that does the shooting</b>.</p>
 
 <article class='foe' id='drifting-sphere'>
 <h3>Drifting Sphere<span class='coined'>name coined here</span><span class='coined manualname'>manual: Saucer Forcers</span></h3>
@@ -5093,13 +5160,14 @@ grouping: types that share a handler, a tile block and a hit-point value are one
 because that is what the code treats as one creature. Each entry says which pixels its name was
 taken from, so the naming can be disagreed with on the evidence. The game's manual does name five
 kinds &mdash; Limpet Cannons, Saucer Forcers, Double-Barrelled Piston Pumpers, Crystal Snappers
-and Mega-Gravity Planets &mdash; and it <b>draws each one beside its name</b>. Three of those
-pictures have been matched to families here by the project owner: the Limpet Cannons are the
-Scallop Gun, the Mega-Gravity Planets are the Cobalt Ball and the Crystal Snappers are the
-Piston Pump. Those three are matches of pictures to pixels, <b>not to a type byte</b> &mdash;
-the ROM stores no name and nothing in it ties one to a handler. The names on this page are left
-as they were coined. The remaining two, Saucer Forcers and Double-Barrelled Piston Pumpers, are
-drawn as creatures that are not on this page at all, and what they are is open.</div>
+and Mega-Gravity Planets &mdash; and it <b>draws each one beside its name</b>. <b>All five are
+now placed</b>, from the illustrations and, for the last two, from savestates the project owner
+supplied: Limpet Cannons are the Scallop Gun, Mega-Gravity Planets the Cobalt Ball, Crystal
+Snappers the Piston Pump, Saucer Forcers the Drifting Sphere below, and Double-Barrelled Piston
+Pumpers the Magenta Cannon. Those are matches of pictures to pixels, <b>not to a type byte</b>
+&mdash; the ROM stores no name and nothing in it ties one to a handler. The names on this page
+are left as they were coined, and where a name turned out to describe the wrong mechanism the
+entry says so rather than quietly changing.</div>
 
 <h2>How an enemy gets on screen</h2>
 <p>Bank 0 <code>$90F7</code> sets the play screen up: it loads palette sets <code>$0A</code> and
@@ -5206,6 +5274,8 @@ enemy in its table and never on its screen.</p>
 
 {sphere_section}
 
+{turret_section}
+
 <h2>What this page does not answer</h2>
 <ul>
 <li><b>Screen 26's sprites.</b> The four boss types draw sprite ids <code>$AF</code>&ndash;
@@ -5217,15 +5287,13 @@ only undrawn entries.</li>
 every routine decodes, but only the boss eye at {_region_link(rm, 7, 0xC063, "$C063")} has been
 read end to end. The descriptions above quote the opening instructions and the constants; they
 are not claims about how each enemy behaves in play.</li>
-<li><b>The manual's five names.</b> Three are now matched to families here from the manual's
-own labelled illustrations &mdash; Limpet Cannons, Mega-Gravity Planets and Crystal Snappers.
-<b>None is tied to a type byte</b>, and a picture cannot do that: it takes a source that cites
-addresses or a debugger session that names the type of a creature on screen. The other two,
-Saucer Forcers and Double-Barrelled Piston Pumpers, are drawn as creatures that appear nowhere
-on this page, which is a question about the roster rather than about the names &mdash; savestates
-showing them are to come. <b>Two earlier guesses at manual names were wrong</b>, both made from
-what the words suggested about a shape; the corrections are on the Bellows Crab and the Petal
-Mine.</li>
+<li><b>The manual's five names</b> &mdash; <b>all five are now placed</b>, three from the
+manual's labelled illustrations alone and two with a savestate to say which object in the ROM the
+picture is. <b>None is tied to a type byte</b>, and a picture cannot do that: it takes a source
+that cites addresses or a debugger session naming the type of a creature on screen, which is what
+the savestates supplied. <b>Three earlier guesses were wrong</b> and all three were made the same
+way, from what a word or a single frame suggested about a shape: the corrections are on the
+Bellows Crab, the Petal Mine and the Magenta Cannon.</li>
 <li><b>The rest of the record.</b> The placement stream and the id list account for every byte
 of all thirty records, so there is no third field hiding in them &mdash; but nothing here says
 what the base positions mean for an object that moves, and several types overwrite their own

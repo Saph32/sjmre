@@ -979,4 +979,18 @@ Good next targets:
   **the other half of a two-way branch in a routine already annotated**, four instructions from one
   that was fully understood.
 
+- And the same blind spot cost two more entries, in a form that had every number right. The Magenta
+  Press and the Scissor Jack were published as creatures with **255 hit points and flag byte `$01`,
+  cannot be damaged at all** — both facts read straight from the tables and both true. They are the
+  **columns of turrets**. `$CA30`'s and `$CC2A`'s first act is to find a free slot and put a gun in
+  it, object type `$1C` or `$1D`, 16 or 12 hit points, and *that* is what a shot kills. The Scissor
+  Jack's entry even described the search — "scans the object array upward from its own slot before
+  doing anything else" — and **stopped one instruction short of what the slot was for**. The Magenta
+  Press's whole description came from `$68`, the retracted column with no gun on it: a short squat
+  block reads as a press, and it drew correctly, and it was half a machine. **A roster built from one
+  spawner will describe half a machine and read as complete, because every number in it is right.**
+  What broke it was a savestate: two object slots linked through `$0422`, one type in the roster and
+  one not. When a family's flag byte says it cannot be damaged, ask what the player is supposed to
+  shoot.
+
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.

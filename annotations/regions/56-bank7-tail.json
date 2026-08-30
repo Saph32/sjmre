@@ -171,11 +171,11 @@
       "offset": 248100,
       "size": 3,
       "kind": "data",
-      "name": "Three values",
+      "name": "How high the turret rides on a scissor jack",
       "bank": 7,
       "cpu_addr": 51476,
       "sha1": "4c4c8e19efcfffb21bdc1dceae1f33d022081598",
-      "description": "19 14 1E, read at $C93C into $04 with the index taken as A minus $5D, so the caller's value starts at $5D. Three entries ending at $C917, where the next claimed region begins - 4 + 3 is the seven-byte gap."
+      "description": "19 14 1E - 25, 20 and 30 pixels. $C933 reads it with the column's own sprite id minus $5D, so there is one entry per frame of the scissor jack's linkage ($5D to $5F) and the gun on top follows the linkage as it opens. The magenta cannon needs no table: its 22 frames are regular, and $C92C takes the offset as sprite id minus $57 directly. Three entries, and the reader's index fixes that."
     },
     {
       "id": "bank7.tbl_CD65",
