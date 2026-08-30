@@ -4424,8 +4424,17 @@ about that arithmetic and not about the bytes.</li>
 ITEM_PRESET_SPRITE, ITEM_PRESET_TYPE = 0x86B1, 0x86CD   # bank 2, 28 entries each
 TOW_WEIGHT = 0xA535            # bank 0, 19 entries, read as $A534,Y with Y = item id
 ITEM_MONEY = 0xD52D            # bank 0, 36 three-byte packed-BCD records
-FLAGS_POSITIVE = 0x87F8        # bank 1, 37 entries, object type used directly
+FLAGS_POSITIVE = 0x87F8        # bank 1, object type used directly - see the note below
 FLAGS_NEGATIVE = 0x881D        # bank 1, type AND $7F
+
+# Bank 7's positive-type dispatch and its per-type hit points. The type space is $00-$27, forty
+# wide: the split dispatch is exactly 80 bytes and the negative table begins at the byte after
+# it. The other two arrays are shorter than that in the region map - FLAGS_POSITIVE is 37 and
+# LIMIT_POSITIVE 34 - because their last entries lie inside the region named for the negative
+# table, whose first six entries a negative type can never reach ($86 AND $7F is 6). Type $23's
+# single hit point is at $AB2A, which is one of them.
+DISPATCH_POS_LO, DISPATCH_POS_HI = 0xAA4D, 0xAA75   # bank 7, 40 entries each
+LIMIT_POSITIVE = 0xAB07                             # bank 7, 40 entries, running into $AB29
 CARGO_OFFSETS, CARGO_TEXT = 0x9F22, 0x9F34             # bank 0
 MSG_LO, MSG_HI = 0x9C72, 0x9CA6        # bank 1, 52 split pointers
 MSG_ELEMENTS = 28                      # message 28 + n is cargo n's element list
@@ -4456,7 +4465,7 @@ def build_objects(rm: RomMap, pm, a: Approach) -> str:
         off = rm.meta["banks"][n]["offset"]
         return rm.rom[off:off + 0x8000]
 
-    b0, b1, b2 = bank(0), bank(1), bank(2)
+    b0, b1, b2, b7 = bank(0), bank(1), bank(2), bank(7)
 
     def rd(b, addr, n):
         return b[addr - 0x8000:addr - 0x8000 + n]
@@ -4509,8 +4518,93 @@ def build_objects(rm: RomMap, pm, a: Approach) -> str:
                        % (t, byte, what))
         return "".join(out)
 
-    pos = flag_rows(FLAGS_POSITIVE, 0x00, 0x24, 0xFF)
     neg = flag_rows(FLAGS_NEGATIVE, 0x86, 0xBA, 0x7F)
+
+    # The forty positive types, one row each. Handler, hit points and flag byte come out of the
+    # ROM; the last three columns are POSITIVE_TYPES, written by hand from the handlers.
+    def flagwords(byte):
+        if byte & 0x80:
+            return "custom handler %d" % (byte & 0x0F)
+        bits = [n for m, n, _ in FLAG_BITS if m != 0x80 and byte & m]
+        return ", ".join(bits) if bits else "&mdash;"
+
+    pos_rows = []
+    for t in range(0x28):
+        handler = (b7[DISPATCH_POS_LO - 0x8000 + t]
+                   | (b7[DISPATCH_POS_HI - 0x8000 + t] << 8))
+        hp = b7[LIMIT_POSITIVE - 0x8000 + t]
+        flag = b1[FLAGS_POSITIVE - 0x8000 + t]
+        label, made, note = POSITIVE_TYPES[t]
+        pos_rows.append(
+            "<tr><td class='n'>$%02X</td><td><b>%s</b></td><td class='n'>%s</td>"
+            "<td class='n'>%s</td><td class='n'>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+            % (t, label, _region_link(rm, 7, handler),
+               hp if hp else "&mdash;", "$%02X" % flag,
+               flagwords(flag), made, note))
+    pos_rows = "".join(pos_rows)
+
+    positive_section = f"""
+<h2>The forty positive types</h2>
+<p class='lede'>Bank 7's dispatch loop at {_region_link(rm, 7, 0xBD55, "$BD55")} has two arms.
+The negative one is the enemy roster and the <a href='enemies.html'>Enemies page</a> covers it.
+This is the other, walked one entry at a time.</p>
+
+<div class='callout'><b>The positive type space is <code>$00</code>&ndash;<code>$27</code>, and
+three tables say so independently.</b> The split dispatch at <code>$AA4D</code> is <b>80 bytes</b>
+&mdash; 40 low and 40 high &mdash; and the byte after it is where the negative table starts, so a
+type of <code>$28</code> would read the high array as its low byte. The per-type hit points at
+<code>$AB07</code> and the behaviour flags at bank 1 <code>$87F8</code> are both cut short in the
+region map, at 34 and 37 entries, and <b>both run on into the negative table's first entries</b>
+&mdash; which the negative path cannot reach, because a negative type masks to <code>$06</code> or
+more. It is not a rounding error: type <code>$23</code>'s single hit point, the one that makes a
+Drifting Sphere die to one shot, is stored at <code>$AB2A</code>, six bytes inside the region
+called <i>per-type limit, negative types</i>. This is the overlap idiom this project has recorded
+before at bank 0's mode dispatch, where two arrays shared a byte because slot 0 of each was
+unused.</div>
+
+<div class='callout'><b>Slot 0 never dispatches</b>, and that is why some of these rows read as two
+different things. {_region_link(rm, 7, 0xBD55, "$BD55")} runs <code>X</code> from 1 to
+<code>$1E</code>. The type byte in slot 0 is <b>what the player currently is</b> &mdash; pod,
+Jetman, ship &mdash; and no handler ever runs for it, so <code>$01</code> and <code>$06</code> are
+free to mean something else in every other slot.</div>
+
+<div class='scrollx'><table><thead><tr><th>Type</th><th>What it is</th><th>Handler</th><th>HP</th>
+<th>Flags</th><th></th><th>What creates it</th><th>What the handler does</th></tr></thead>
+<tbody>{pos_rows}</tbody></table></div>
+
+<h3>What the survey found</h3>
+<ul>
+<li><b>Six of the forty never run anything.</b> <code>$07</code>, <code>$0C</code> and
+<code>$27</code> share one <code>RTS</code> at <code>$AB64</code>; <code>$11</code> has its own at
+<code>$C3DD</code>; <code>$00</code> is never dispatched at all. The sixth is <code>$26</code>,
+which does have a real handler &mdash; but its objects exist only on the mapping device's screen,
+which runs its own frame loop at bank 0 <code>$9263</code> &mdash; and that loop's own body has no
+far call to bank 7 at all, so as a dispatch entry this looks unused. <b>Looks</b>: two routines it
+calls have not been read through, and nothing here has traced every path into <code>$8EFC</code>.</li>
+<li><b>Most of the rest is machinery</b> &mdash; bullets, bolts, one-shot animations, fragments,
+the tow. Ten of them exist only to count something down and remove themselves.</li>
+<li><b>Four are the special weapons</b>, and they were <em>already documented</em>: GAME.md
+section 4's weapons table gives types <code>$0F</code>, <code>$10</code>, <code>$12</code> and
+<code>$14</code> with their handlers, read out of the nine-entry arrays at bank 0
+<code>$CE97</code>. Nothing had ever put that table beside this one. Three more &mdash;
+<code>$19</code>, <code>$1E</code>, <code>$1F</code> &mdash; were already on the Enemies page as
+what the three vent families emit.</li>
+<li><b>Two rows have no creator found.</b> <code>$0D</code>, which pins itself 56 pixels below the
+pod, and <code>$11</code>, whose handler is a bare <code>RTS</code>. The searches run were: every
+<code>STA</code>/<code>STX</code>/<code>STY</code> into <code>$0317</code> in the whole
+disassembly, <b>121</b> of them, each walked back to the last immediate in its own basic block;
+the five sites that store a type <em>from a table</em> (bank 2 <code>$86CD</code>, bank 0
+<code>$CE97</code> and <code>$DEC2</code>, bank 4 <code>$A2BE</code>, bank 7 <code>$8094</code>),
+with every entry of all five dumped; and the
+three helper routines that store whatever is in <code>A</code> (bank 0 <code>$CDA0</code>, bank 1
+<code>$89A7</code>, bank 7 <code>$CD61</code>). <b>That is a statement about those searches.</b>
+This project has published "nothing reaches this" eight times and been wrong eight times.</li>
+<li><b>And the survey found no third creature.</b> The two the savestates turned up &mdash; the
+Drifting Sphere and the Turret Head &mdash; are the whole of it. Everything else here is either
+the player's own equipment, an effect, or something a documented enemy emits.</li>
+</ul>
+"""
+
 
     bits_table = "".join("<tr><td class='n'>$%02X</td><td>%s</td><td>%s</td></tr>"
                          % (m, h(n), d) for m, n, d in FLAG_BITS)
@@ -4605,13 +4699,15 @@ copying the position across and making it type <code>$24</code> with sprite <cod
 <code>$88F3</code>.</p>
 
 <h4>Positive types</h4>
-<table><thead><tr><th>Type</th><th>Flags</th><th>Meaning</th></tr></thead><tbody>%s</tbody></table>
+<p>In the survey below, which carries the flag byte for all forty of them rather than only the
+ones whose byte is non-zero.</p>
 <h4>Negative types</h4>
 <p>The negative range in use is <code>$86</code>&ndash;<code>$BA</code>, which is fixed from
 outside bank 1: it is what bank 4's 97-entry type array stores and where bank 7's dispatch stops.
 Rows whose byte is zero are left out of both tables.</p>
 <table><thead><tr><th>Type</th><th>Flags</th><th>Meaning</th></tr></thead><tbody>%s</tbody></table>
 
+%s
 <h2>Cashing one in</h2>
 <p>Bank 0 <code>$D607</code> is what happens when a towed object reaches the mothership. It reads
 the carried object's id from <code>$03B2</code>, multiplies by three, and pulls a three-byte
@@ -4699,7 +4795,7 @@ values &mdash; not the order they happen to be written in, but one byte reaching
 routine. The ordering argument above is no longer what the pairing rests on.</div>
 
 <p style='margin-top:2rem'><a href='planets.html'>&larr; Back to the planets</a></p>
-""" % (items_table, bits_table, pos, neg, "".join(cargo))
+""" % (items_table, bits_table, neg, positive_section, "".join(cargo))
     return page("Objects - Solar Jetman ROM map", "objects.html", body)
 
 
@@ -4747,6 +4843,183 @@ def _abs_sprite(en: Enemies, sid: int, low: bool, block: int, tiles: int,
            tuple(int(NES_RGB[palette[c] & 0x3F][k:k + 2], 16) for k in (0, 2, 4))
            for c in range(16)]
     return rgba_png_uri([[rgb[c] for c in row] for row in rows], scale)
+
+
+# ------------------------------------------------------------------ the positive type space
+#
+# Bank 7's dispatch loop at $BD55 has two arms. The negative one, $AA17/$AA4C, is the enemy
+# roster and the Enemies page covers it. This is the other: 40 entries at $AA4D/$AA75 covering
+# types $00-$27, walked here one at a time. What each row asserts is what its handler's own
+# instructions say, and where a handler was read only far enough to classify it the text says
+# so. WHAT CREATES IT is the harder half and is not complete: two rows have no creator found,
+# and that is a statement about the searches listed under the table, not about the ROM.
+POSITIVE_TYPES = {
+    0x00: ("an empty slot",
+           "&mdash;",
+           "Never dispatched: $BD68's <code>BEQ</code> skips a zero type, so index 0 of the table "
+           "is unreachable and the byte it points at is the shared <code>RTS</code>."),
+    0x01: ("the pod, and a bonus-zone object",
+           "bank 0, sixteen sites, and bank 7 $8094",
+           "In <b>slot 0</b> this is the player's own form, and slot 0 never dispatches. In any "
+           "other slot the handler runs: it moves, counts $0393,X up to $90 and clears itself, "
+           "cycling the four sprite ids at $C910. Bank 7 $8094's per-row array for the bonus "
+           "minigame stores types 1, 2 and 3, which is where the other slots come from."),
+    0x02: ("a bonus-zone object that bounces",
+           "bank 0 $80CD, $8374, $C362, $C3CD, $C3ED",
+           "Calls $C8F3 &mdash; type $01's handler &mdash; then flips its Y direction against a "
+           "limit of $40 through $B934 and $B8EC."),
+    0x03: ("something that rides on another object",
+           "bank 2 $88DA, bank 7 $B223",
+           "On half the frames it copies the linked slot's X and its Y plus $16, so it hangs "
+           "below whatever $0422,X names."),
+    0x04: ("a one-shot animation",
+           "bank 0 $C78A, bank 1 $8561, $8662, bank 7 $822C",
+           "Counts $0393,X down from 4 and steps $03B2,X through the $FF-terminated list at "
+           "$8297, removing itself at the terminator. $04 and $05 share the handler and differ "
+           "only in where their list starts."),
+    0x05: ("a one-shot animation",
+           "bank 0 $C37B, $C79A, bank 1 $8973, $8980",
+           "The same handler as $04."),
+    0x06: ("the ship, and an invisible award marker",
+           "bank 0 $83FD, $A275, $F221, bank 1 $84E1, bank 7 $B00A",
+           "Two jobs on one byte. In slot 0 on screen 26 it is what the pod becomes &mdash; "
+           "$F21A is the only <code>LDA #$06</code> into $0317 on that screen. Elsewhere $A275 "
+           "makes one with sprite $FF, which draws nothing, and one pixel a frame of upward "
+           "velocity; $ABDB then reads the two award bits in $D2. It is the bonus award being "
+           "counted, not a thing you can see."),
+    0x07: ("inert",
+           "bank 0 $9D62, $C038, $C212, $CC33; item ids $15&ndash;$19",
+           "The handler is the bare <code>RTS</code> at $AB64. Bank 2's item table at $86CD "
+           "gives this type to five of the twenty-seven items."),
+    0x08: ("the pod's bullet",
+           "bank 0 $CD58 and $A23E",
+           "Moves, counts $0393,X down, and every fourth tick reads <code>equippedBullets</code> "
+           "at $050E. $CD61 loads its health &mdash; which $88F3 spends as damage &mdash; with "
+           "the bullet pack number plus one, so the pack the player bought is the damage."),
+    0x09: ("the tow",
+           "bank 0 $A424",
+           "$AEF6 opens on <code>carriedObject</code> and clears both it and the bonus-run "
+           "counter when there is nothing being towed."),
+    0x0A: ("an ordinary collectable",
+           "bank 2's item table at $86CD &mdash; 22 of the 27 items &mdash; and bank 0 $CF71",
+           "$AE6A opens <code>CPX carriedObject</code>: this is the type that knows how to be "
+           "towed. Most of what is worth picking up on a planet is one of these."),
+    0x0B: ("a four-frame effect",
+           "bank 0 $A3E9",
+           "Counts $0393,X down to zero and clears its own type; the sprite id is "
+           "$69 + ((custom &gt;&gt; 1) &amp; 3)."),
+    0x0C: ("inert",
+           "bank 0 $9439, $943C, bank 6 $ABF1, $AD26",
+           "The shared <code>RTS</code> again."),
+    0x0D: ("something pinned below the pod",
+           "<b>not found</b>",
+           "$AB82 copies slot 0's position with a Y offset of $38 &mdash; 56 pixels below the "
+           "pod &mdash; and pushes its X velocity up. Nothing found so far writes this type."),
+    0x0E: ("a collectable of a second kind",
+           "bank 2's item table &mdash; item ids $11 and $1A",
+           "Its own sprite alternates on the frame counter, and if it is the towed object it "
+           "jumps straight into $AE6A, the ordinary collectable's handler."),
+    0x0F: ("HOMING MISSILES",
+           "bank 0 $CDA0, from the nine-entry table at $CE97",
+           "Weapon code 1. $C28D picks a target and steers &mdash; see the weapons table in "
+           "GAME.md section 4, which had this type and three more written up long before this "
+           "survey and was never read against the dispatch."),
+    0x10: ("TIME BOMBS",
+           "bank 0 $CDA0, from $CE97",
+           "Weapon code 5. $CDED zeroes its velocity so it stays where it was dropped, and "
+           "$C3BC steps its sprite id to $42 and detonates."),
+    0x11: ("nothing established",
+           "<b>not found</b>",
+           "The handler is a bare <code>RTS</code> at $C3DD, its flag byte and its hit-point "
+           "entry are both zero, and no site found so far writes this type. That is a claim "
+           "about the searches below, not about the ROM."),
+    0x12: ("STAR BULLETS",
+           "bank 0 $CDA0, from $CE97",
+           "Weapon code 8. $C402 alternates sprites $27 and $28 on the frame counter and copies "
+           "itself into a free slot."),
+    0x13: ("a six-frame animation",
+           "bank 7 $C460",
+           "Moves, and every sixteenth tick steps $03B2,X through the six sprite ids at $C3DE, "
+           "removing itself when it reads the terminator."),
+    0x14: ("MULTI WARHEAD MISSILES",
+           "bank 0 $CDA0, from $CE97",
+           "Weapon code 6, and the same handler as $0F; $C389 gives this type a fuse four times "
+           "longer."),
+    0x15: ("an enemy's bolt",
+           "bank 7 $C783 and $D2CE",
+           "Move, count $0393,X down, remove. The fixed guns and the magenta cannon both fire "
+           "it, and $D2CE gives it sprite $33."),
+    0x16: ("a shot that homes first",
+           "bank 7 $B371, sprite $93",
+           "$B075 steers with $BAD4 while $0393,X is under $40 and then flies straight."),
+    0x17: ("something the boss puts in slot $19",
+           "bank 7 $B345, sprite $60",
+           "The creator hard-codes <code>LDY #$19</code> and refuses if that slot is taken; "
+           "slots $17&ndash;$1B are the boss eyes' health bytes. $C883 runs a twelve-frame "
+           "cycle out of $C89E with the X mirror flags at $C8AA and removes itself on the $FF."),
+    0x18: ("the same cycle, four sprites lower",
+           "bank 7 $CB4C, sprite $60",
+           "$C8B7 reads the same two tables as $C883 and subtracts 4 from the sprite id: the "
+           "preset-and-fall-through idiom done with an offset instead of a flag."),
+    0x19: ("the Bolt Vent's bolt",
+           "bank 7 $CD80, reached by <code>JMP</code> from $B721",
+           "Already on the Enemies page as what the Bolt Vent emits. Flag byte $40: it pops the "
+           "instant the pod touches it, with no health check."),
+    0x1A: ("a rising shot",
+           "bank 7 $CF59, sprite $52",
+           "Y velocity 8, sprite stepped up to $54, and $0393,X counted down from $80 to a "
+           "removal. Flag byte $51 &mdash; pops on contact, low damage class, cannot be shot."),
+    0x1B: ("the magenta cannon's shot",
+           "bank 7 $C9DE",
+           "The big projectile. $CC1E counts $0393,X down from $40, so it lives 64 frames at 8 "
+           "pixels a frame."),
+    0x1C: ("the turret head",
+           "bank 7 $CA5D and $CC57",
+           "The gun on a Magenta Cannon or a Scissor Jack. 16 hit points where the column under "
+           "it has 255 and cannot be damaged at all."),
+    0x1D: ("the turret head, eight-frame variant",
+           "bank 7 $CA54 and $CC4E",
+           "The same handler; the type is what picks the eight-frame table at $CA20 over the "
+           "four-frame one at $CA18."),
+    0x1E: ("the Domecap Vent's Domecap",
+           "bank 7 $B6CD, sprite $9A",
+           "Already on the Enemies page as what that vent emits."),
+    0x1F: ("the Dart Vent's dart",
+           "bank 7 $B6F2, sprite $A3",
+           "Already on the Enemies page as what that vent emits."),
+    0x20: ("the pod's bullet, sprite reset",
+           "bank 0 $C70C",
+           "$AE24 counts $0422,X up, writes sprite $6E every eighth frame and <b>falls into "
+           "$AE33</b>, type $08's handler. Two dispatch entries three bytes apart are one "
+           "routine."),
+    0x21: ("a growing effect",
+           "bank 0 $AE67",
+           "Counts $0393,X up, takes sprite $AF at 8, and removes itself when the count goes "
+           "negative."),
+    0x22: ("a part that dies with its parent",
+           "bank 7 $D13C",
+           "$D0DD reads $03B2,X as a slot number and removes itself unless the object there "
+           "still has a type of 6 or more."),
+    0x23: ("the Drifting Sphere",
+           "bank 0 $A663",
+           "The manual's Saucer Forcers. See the Enemies page."),
+    0x24: ("the fragment every kill leaves",
+           "bank 1 $88C5",
+           "Sprite $55, worth 50 points when collected."),
+    0x25: ("the container a Drifting Sphere leaves",
+           "bank 1 $88C5",
+           "Sprite $64, worth 25 points and $1F of weapon energy. The only reason there are two "
+           "of these is one <code>CMP #$23</code>."),
+    0x26: ("the map screen's pod marker",
+           "bank 0 $DE91, from five five-entry tables at $DEC2",
+           "<b>Placed but never dispatched.</b> The mapping device has its own frame loop at "
+           "$9263, which does not run bank 7's object loop at all; these two types are written "
+           "into the object array so that the sprite renderer draws them."),
+    0x27: ("the map screen's object markers",
+           "bank 0 $DE91",
+           "Four of the five entries. Its dispatch entry is the shared <code>RTS</code>, which "
+           "is consistent with a marker but is not evidence that it ever runs."),
+}
 
 
 def build_enemies(rm: RomMap, pm) -> str:

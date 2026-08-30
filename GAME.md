@@ -538,6 +538,11 @@ type, its sprite, and what it costs off the weapon-energy high byte `$C9`.
 | 5 | STAR BULLETS | 8 | `$12` | `$27` | `$20` | bank 7 `$C402` copies itself into a free slot every frame |
 | 6 | MULTI WARHEAD MISSILES | 6 | `$14` | `$27` | `$10` | the same handler as 1; `$C389` gives type `$14` a fuse four times longer |
 
+> **These four rows are four of the forty positive object types**, and for a long time this table
+> was the only place in the project that said so. Section 7's survey of `$AA4D`/`$AA75` now carries
+> them too. Neither table was wrong; they had simply never been read against each other, which is
+> how a creature and a gun stayed unnoticed in the same forty entries.
+
 `$CF01` decides whether a press fires a weapon or an ordinary bullet: **Select held**, `$D1` non-zero
 and `$C8`/`$C9` non-empty. `$CDA0` then refuses above object slot 6, so at most four are ever in the
 air.
@@ -1377,6 +1382,50 @@ creature's toughness — it is scenery holding a gun up.
 **Checked against the hardware.** Rebuilding these records from the ROM reproduces the savestate's
 OAM exactly: twelve entries for the head and six for the column, every tile, offset and attribute.
 
+### The other arm of the dispatch, surveyed
+
+*Status: **Confirmed** for the extent and for every handler address; the per-type readings are as
+deep as the entry says and no deeper.* `$BD55` sends a **negative** type through `$AA17`/`$AA4C`
+— everything above — and a **positive** one through `$AA4D`/`$AA75`. All forty of those are now
+walked, one at a time, on `docs/objects.html`.
+
+**The positive type space is `$00`-`$27`, and three tables say so independently.** The split
+dispatch is **80 bytes**, 40 low and 40 high, and the negative table begins at the byte after it.
+The per-type hit points at `$AB07` and bank 1's behaviour flags at `$87F8` are both *shorter* than
+40 in the region map — 34 and 37 — because their last entries lie inside the region named for the
+negative table, whose first six a negative type can never reach (`$86 AND $7F` is 6). That is not
+bookkeeping: **type `$23`'s single hit point lives at `$AB2A`**, six bytes inside
+*per-type limit, negative types*. It is the same overlap this project recorded at bank 0's mode
+dispatch, where two arrays shared a byte because slot 0 of each was unused.
+
+**Slot 0 never dispatches** — `$BD55` runs `X` from 1 to `$1E` — so the type byte in slot 0 is
+*what the player currently is*, and the same value in any other slot means something else. That is
+why `$01` is both the pod and a bonus-zone object, and `$06` both the end-game ship and an
+invisible marker that counts the bonus award.
+
+What the forty turned out to be:
+
+| | |
+| --- | --- |
+| **6** | never run anything — three share one `RTS`, one has its own, `$00` is never dispatched, and `$26` belongs to the mapping device, which runs its own frame loop |
+| **10** | count something down and remove themselves: one-shot animations, bolts, fragments |
+| **4** | the special weapons — **and they were already written up**, in section 4's weapons table, from the nine-entry arrays at bank 0 `$CE97`. Nothing had put that table beside this one |
+| **3** | what the three vent families emit, already on the Enemies page |
+| **2** | the pod's own bullet and its sprite-reset twin, which is `$AE24` falling into `$AE33` |
+| **2** | the two pickups, `$24` and `$25`, told apart by one `CMP #$23` |
+| **2** | creatures: the Drifting Sphere and the Turret Head, both found by savestate before this survey |
+| **2** | **no creator found** — `$0D`, which pins itself 56 pixels below the pod, and `$11`, whose handler is a bare `RTS` |
+| the rest | the tow, the collectables, and things that ride on another object |
+
+**The survey found no third creature**, and that is the useful negative: everything else in the
+positive half is the player's own equipment, an effect, or something a documented enemy emits.
+
+**The two with no creator are a claim about three searches**, listed on the page: all 121
+`STA`/`STX`/`STY` into `$0317` in the disassembly, each walked back to the last immediate in its
+own basic block; all five sites that store a type *from a table*, with every entry of all five
+dumped; and the three helpers that store whatever is in `A`. This project has published
+"nothing reaches this" eight times and been wrong eight times.
+
 ### What is still open
 
 - **The manual's five names** — Limpet Cannons (fixed firing robots), Saucer Forcers, Double-Barrelled
@@ -1401,11 +1450,10 @@ OAM exactly: twelve entries for the head and six for the column, every tile, off
   bank 0 creates on a timer; **Double-Barrelled Piston Pumpers is the Magenta Cannon**, which *was*
   on the page — as its lower half, described from one record as a press. Both answers lie through
   the *positive* arm of `$BD55`, `$AA4D`/`$AA75`, which this section had never looked at.
-- **What else is in the positive-type dispatch.** Types `$0A` upward go through `$AA4D`/`$AA75` and
-  this project has now read eight of them. Most are shots, explosions and pickups, which is exactly
-  why a creature and a gun sat in there unnoticed while the negative half was documented down to the
-  last flag bit. **A roster drawn from one spawner is a roster of that spawner** — and the second
-  case is the sharper one, because the family *was* on the page with every number right.
+- ~~**What else is in the positive-type dispatch**~~ — **surveyed**, all forty, above. Two entries
+  are left with no creator found and one handler, `$8EFC`, has not had every path into it traced.
+  **A roster drawn from one spawner is a roster of that spawner** — and the sharper of the two cases
+  that prompted this was the one where the family *was* on the page with every number right.
 - **No per-enemy score value has been found.** This section previously expected a 42-entry score table
   indexed by object type, on the strength of bank 0 `$A81A`'s 42-way dispatch. That dispatch is
   *per-screen*, not per-type — see the Mistakes list in `CLAUDE.md` — so 42 was the wrong length to look

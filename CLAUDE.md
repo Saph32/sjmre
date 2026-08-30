@@ -993,4 +993,15 @@ Good next targets:
   one not. When a family's flag byte says it cannot be damaged, ask what the player is supposed to
   shoot.
 
+- Surveyed the positive-type dispatch at last and found that **four of its forty entries had been
+  documented for months** — in `GAME.md`'s weapons table, which lists types `$0F`, `$10`, `$12` and
+  `$14` with their handlers, straight out of bank 0's nine-entry arrays at `$CE97`. Three more were
+  on the Enemies page as what the vent families emit. So seven of the forty were already known and
+  the project still could not say what the table held, because **nothing had ever put the two
+  documents side by side**. That is the `$AA1B` dead-pointer failure, the `$95FE` one-byte gap and
+  the bonus-zone mode all over again, and this time the count is explicit: seven rows of a
+  forty-row table, in two files, neither citing the other. The habit that fixes it is cheap and
+  keeps not being applied — **when a table is about to be surveyed, grep the prose for the
+  addresses in it first.**
+
 The pattern: an assumption that held several times treated as a rule. Check the code, not the habit.
